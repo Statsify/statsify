@@ -19,7 +19,6 @@
     "@orpc/contract": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/tanstack-query": "catalog:",
-    "@radix-ui/react-popover": "^1.1.15",
     "@radix-ui/react-slot": "^1.2.4",
     "@sentry/tanstackstart-react": "11.8.0",
     "@statsify/config": "workspace:^",

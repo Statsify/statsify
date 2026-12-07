@@ -37,7 +37,7 @@ import {
   SidebarItem,
 } from "../components/index.js";
 import { HistoricalTimes } from "@statsify/api-client";
-import { type Palette, getColorPalette } from "../themes/index.js";
+import { type Palette, getColorPalette } from "../themes/palette.js";
 import { QUESTS, cardColors } from "@statsify/catalog";
 import { addDays } from "date-fns";
 import { ratio } from "@statsify/math";

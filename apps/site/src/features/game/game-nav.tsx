@@ -7,7 +7,7 @@
  */
 
 import { Chevron } from "~/components/icons/chevron";
-import { GameIcon, hasGameIcon } from "~/components/ui/game-icon";
+import { GameIcon, pageIcon } from "~/components/ui/game-icon";
 import { Link } from "@tanstack/react-router";
 import { Menu } from "~/components/icons/menu";
 import { MinecraftText } from "~/components/ui/minecraft-text";
@@ -24,12 +24,13 @@ type NavGame = GameFrame["games"][number];
  */
 function GameName({ game }: { game: NavGame }) {
   const { t } = useTranslation();
+  const icon = pageIcon(game.id, game.key);
 
   return (
     <>
-      {game.id && hasGameIcon(game.id) && (
+      {icon && (
         <span aria-hidden className="size-6 shrink-0">
-          <GameIcon game={game.id} />
+          <GameIcon game={icon} />
         </span>
       )}
       <MinecraftText className="min-w-0">{game.name}</MinecraftText>

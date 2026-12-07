@@ -58,4 +58,5 @@ export const MEGAWALLS_PAGE: StatsGame<MegaWalls, Mode> = {
   Overview,
   Page,
   level: () => null,
+  record: (mode) => mode,
 };

@@ -6,23 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  BoxPanels,
-  FoldedList,
-  GameStat,
-  HeadlinePanels,
-  type Level,
-  ListLines,
-  ListPanel,
-  ListRowLines,
-  ListRows,
-  ListStat,
-  NoStatMatches,
-  SelectionStat,
-  StatGrid,
-  StatGridRow,
-  useLabelText,
-} from "~/features/game/game-page";
+import { BoxPanels, HeadlinePanels, type Level, NoStatMatches } from "~/features/game/game-page";
 import {
   Children,
   Fragment,
@@ -37,6 +21,20 @@ import { FilterBox, wordMatcher } from "~/components/filter-box";
 import type { GameContent, GameFrame, GameStatsPage, Heading } from "~/features/game/game-data";
 import { type LevelProgression, arrayGroup, formatRaceTime, toFinite } from "@statsify/util/util";
 import type { StatCell } from "@statsify/contract";
+import {
+  FoldedList,
+  GameStat,
+  ListLines,
+  ListPanel,
+  ListRowName,
+  ListStat,
+  SelectionStat,
+  StatGrid,
+  StatGridRow,
+  useLabelText,
+} from "~/features/game/stat-panel";
+import { BOX_GAP } from "~/components/ui/box";
+import { cn } from "~/lib/util";
 import { useNumberFormat } from "~/i18n/use-number-format";
 import { useTranslation } from "react-i18next";
 
@@ -128,7 +126,18 @@ export interface StatsGame<G, M extends string> {
   Page(props: { mode: M; submode: string | null; period?: string }): ReactNode;
   heading?(page: GameFrame): Partial<Heading>;
   level(stats: G, mode: M): LevelText | null;
+  // A link preview shows what this place stores of Wins, Losses and WLR.
+  record(mode: M, submode: string | null): RecordPlace<G> | null;
 }
+
+type RecordPlace<G> =
+  StatPath<G> extends infer P
+    ? P extends `${infer Place}.wins`
+      ? Place
+      : P extends "wins"
+        ? ""
+        : never
+    : never;
 
 type SharedContent = Omit<GameContent, "ranked"> & {
   ranked: Set<string>;
@@ -167,7 +176,7 @@ function formatValue(stat: AnyRead, raw: unknown, stats: object): Leaf {
 
 type ValueOptions = { selection?: boolean };
 
-function getStatValue(
+export function getStatValue(
   stat: AnyRead,
   page: StatsPage,
   { selection = false }: ValueOptions = {}
@@ -350,9 +359,13 @@ function asideShown(aside: ReactNode, page: StatsPage): boolean {
 }
 
 export function StatRow({ title, children }: { title?: string; children: ReactNode }) {
-  const page = usePage();
-  if (countStats(children, page) === 0) return null;
-  return <StatGridRow title={title}>{children}</StatGridRow>;
+  const count = countStats(children, usePage());
+  if (count === 0) return null;
+  return (
+    <StatGridRow title={title} count={count}>
+      {children}
+    </StatGridRow>
+  );
 }
 
 export function Selections({ children }: { children: ReactNode }) {
@@ -461,10 +474,13 @@ interface ListProps {
   plain?: boolean;
   ticks?: boolean;
   collapsed?: boolean;
+  // Two lines across on a phone, where each fits half its width.
+  pairs?: boolean;
   children: ReactNode;
 }
 
 const ListFilter = createContext("");
+const PairedLines = createContext(false);
 
 type Line = ReactElement<AnyStat>;
 
@@ -495,9 +511,15 @@ function useLineFilter() {
 export function ListRow({ name, children }: { name: string; children: ReactNode }) {
   const filterLines = useLineFilter();
   const lines = filterLines(collectLines(children), use(ListFilter));
+  const pairs = use(PairedLines);
   if (lines.length === 0) return null;
 
-  return <ListRowLines name={name}>{lines}</ListRowLines>;
+  return (
+    <>
+      <ListRowName name={name} />
+      <ListLines pairs={pairs}>{lines}</ListLines>
+    </>
+  );
 }
 
 export function StatList({
@@ -505,6 +527,7 @@ export function StatList({
   plain = false,
   ticks = false,
   collapsed = false,
+  pairs = false,
   children,
 }: ListProps) {
   const filterLines = useLineFilter();
@@ -517,23 +540,29 @@ export function StatList({
   const rows = Children.toArray(children).some(
     (child) => isValidElement(child) && child.type === ListRow
   );
-  const shown = rows ? <ListRows>{children}</ListRows> : <ListLines>{lines}</ListLines>;
+  const shown = rows ? (
+    <div className={cn("flex flex-col", BOX_GAP)}>{children}</div>
+  ) : (
+    <ListLines pairs={pairs}>{lines}</ListLines>
+  );
 
   return (
     <PlainLines value={plain}>
       <TickedLines value={ticks}>
-        {collapsed ? (
-          <FoldedList
-            heading={heading}
-            shown={lines.length}
-            total={all.length}
-            filtering={filter.trim() !== ""}
-          >
-            {shown}
-          </FoldedList>
-        ) : (
-          <ListPanel heading={heading}>{shown}</ListPanel>
-        )}
+        <PairedLines value={pairs}>
+          {collapsed ? (
+            <FoldedList
+              heading={heading}
+              shown={lines.length}
+              total={all.length}
+              filtering={filter.trim() !== ""}
+            >
+              {shown}
+            </FoldedList>
+          ) : (
+            <ListPanel heading={heading}>{shown}</ListPanel>
+          )}
+        </PairedLines>
       </TickedLines>
     </PlainLines>
   );

@@ -45,6 +45,7 @@
     "@swc/helpers": "catalog:",
     "date-fns": "catalog:",
     "i18next": "^27.2.1",
+    "lru-cache": "^11.5.3",
     "piscina": "4.9.4",
     "skia-canvas": "catalog:",
     "typedi": "catalog:"

@@ -6,6 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { notFoundMeta } from "./social-meta";
+
+export const EDGE_CACHE = "max-age=60, stale-while-revalidate=600, stale-if-error=86400";
+
+// The edge's `max-age`, so a loaded page goes stale when the edge's copy does.
+export const PAGE_STALE_MS = 60_000;
+
 // Player names can change hands, so keep redirects for only an hour.
 export const REDIRECT_HEADERS = {
   "Cache-Control": "public, max-age=3600",
@@ -13,3 +20,5 @@ export const REDIRECT_HEADERS = {
 };
 
 export const possessive = (username: string) => `${username}'${username.endsWith("s") ? "" : "s"}`;
+
+export const notFoundHead = (title: string) => ({ meta: notFoundMeta(title) });
