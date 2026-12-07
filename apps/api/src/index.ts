@@ -76,6 +76,7 @@ const siteService = new SiteService(
   playerLeaderboardService,
   playerSearchService,
   guildService,
+  sessionService,
   skinService,
   redis
 );

@@ -50,8 +50,20 @@ function Standard({ mode }: { mode: StandardMode }) {
       </StatRow>
       {mode !== "overall" && (
         <StatRow>
-          <Stat path={`${mode}.fastestMurdererWin`} color="§c" format={formatRecordTime} unset />
-          <Stat path={`${mode}.fastestDetectiveWin`} color="§b" format={formatRecordTime} unset />
+          <Stat
+            path={`${mode}.fastestMurdererWin`}
+            color="§c"
+            format={formatRecordTime}
+            unset
+            session={false}
+          />
+          <Stat
+            path={`${mode}.fastestDetectiveWin`}
+            color="§b"
+            format={formatRecordTime}
+            unset
+            session={false}
+          />
         </StatRow>
       )}
     </MainTable>
@@ -100,7 +112,7 @@ function Infection() {
     <MainTable aside={more}>
       <StatRow>
         <Stat path="infection.wins" color="§a" />
-        <Stat path="infection.lastAliveGames" color="§b" />
+        <Stat path="infection.lastAliveGames" color="§b" session={false} />
       </StatRow>
       <StatRow>
         <Stat path="infection.killsAsInfected" color="§2" />

@@ -7,6 +7,7 @@
  */
 
 import { GameShell, type Level } from "~/features/game/game-page";
+import { CompareShell } from "~/features/compare/compare-page";
 import {
   type GameContent,
   type GameFrame,
@@ -16,6 +17,7 @@ import {
   gameContentQuery,
 } from "~/features/game/game-data";
 import {
+  SessionLevelBar,
   type StatsGame,
   StatsContext,
   type StatsPage,
@@ -112,6 +114,7 @@ function getHeading(game: AnyStatsGame, page: GameFrame): Heading {
     word: "game.stats",
     mode: page.modes.length > 1 ? `${mode}${submode ? ` ${submode}` : ""}` : null,
     ...game.heading?.(page),
+    ...(page.session && { word: "game.session" }),
   };
 }
 
@@ -138,20 +141,45 @@ function getLevel(game: AnyStatsGame, page: StatsPage): Level | null {
 export function StatsView({ page }: { page: GameStatsPage }) {
   const game = useStatsGame(page.game.key);
   const shown = { ...page, ...useSharedContent(page.game.key) };
+  const level = !page.session || game.sessionProgression ? getLevel(game, shown) : null;
 
   return (
-    <StatsContext value={shown}>
+    <StatsContext value={{ kind: page.session ? "session" : "player", page: shown }}>
       <GameShell
         page={page}
         heading={getHeading(game, page)}
-        level={getLevel(game, shown)}
+        level={page.session ? null : level}
         overview={game.Overview && <game.Overview mode={page.mode} period={page.period} />}
       >
         <game.Page mode={page.mode} submode={page.submode} period={page.period} />
+        {page.session && level && <SessionLevelBar level={level} />}
       </GameShell>
     </StatsContext>
   );
 }
+
+export function StatsCompareView({ a, b }: { a: GameStatsPage; b: GameStatsPage }) {
+  const game = useStatsGame(a.game.key);
+  const content = useSharedContent(a.game.key);
+  const first = { ...a, ...content };
+  const second = { ...b, ...content };
+  const levels: [string | undefined, string | undefined] = [
+    getLevel(game, first)?.current,
+    getLevel(game, second)?.current,
+  ];
+
+  return (
+    <StatsContext value={{ kind: "compare", a: first, b: second }}>
+      <CompareShell a={a} b={b} heading={getHeading(game, a)} levels={levels}>
+        {game.Overview && <game.Overview mode={a.mode} period={a.period} />}
+        <game.Page mode={a.mode} submode={a.submode} period={a.period} />
+      </CompareShell>
+    </StatsContext>
+  );
+}
+
+export const statsHeading = async (page: GameStatsPage): Promise<Heading> =>
+  getHeading(await loadStatsGame(page.game.key), page);
 
 export async function statsHeadline(player: GameStatsPage, content: GameContent) {
   const game = await loadStatsGame(player.game.key);
@@ -163,4 +191,18 @@ export async function statsHeadline(player: GameStatsPage, content: GameContent)
     level: level && { label: level.label, value: level.current },
     cells,
   };
+}
+
+export async function statsHeadlinePairs(a: GameStatsPage, b: GameStatsPage, content: GameContent) {
+  const game = await loadStatsGame(a.game.key);
+  const shared = shareContent(content);
+  const [first, second] = [
+    { ...a, ...shared },
+    { ...b, ...shared },
+  ];
+  const pairs = getRecord(game, a).map((stat) => ({
+    a: getStatValue(stat, first),
+    b: getStatValue(stat, second),
+  }));
+  return { heading: getHeading(game, a), pairs };
 }

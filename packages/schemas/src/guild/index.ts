@@ -19,6 +19,8 @@ import type { APIData } from "@statsify/util";
 
 const limit = 100_000;
 
+export const GUILD_MASTER_PRIORITY = Number.MAX_SAFE_INTEGER;
+
 export class Guild {
   @Field({ mongo: { index: true, unique: true }, store: { required: true } })
   id: string;
@@ -174,7 +176,7 @@ export class Guild {
       new GuildRank({
         name: "Guild Master",
         tag: data.hideGmTag ? null : "GM",
-        priority: Number.MAX_SAFE_INTEGER,
+        priority: GUILD_MASTER_PRIORITY,
         defualt: false,
       }),
     ];
