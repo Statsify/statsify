@@ -9,14 +9,12 @@
 import { type APIMessageComponentEmoji, FormattingPatterns } from "discord-api-types/v10";
 import { LocalizationString, LocalizeFunction, translateField } from "../localize.js";
 
-const CUSTOM_EMOJI = new RegExp(`^${FormattingPatterns.Emoji.source}$`);
-
 export function parseEmoji(
   emote: LocalizationString,
   locale: LocalizeFunction
 ): APIMessageComponentEmoji {
   const emoji = translateField(locale, emote);
-  const custom = CUSTOM_EMOJI.exec(emoji)?.groups;
+  const custom = FormattingPatterns.Emoji.exec(emoji)?.groups;
 
   if (!custom) return { name: emoji, animated: false };
 
