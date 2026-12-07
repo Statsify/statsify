@@ -10,6 +10,7 @@ import { auth } from "./auth.ts";
 import { commands } from "./commands.ts";
 import { guild } from "./guild.ts";
 import { hypixelResources } from "./hypixel-resources.ts";
+import { linkedRoles } from "./linked-roles.ts";
 import { player } from "./player.ts";
 import { session } from "./session.ts";
 import { skin } from "./skin.ts";
@@ -21,6 +22,7 @@ export const contract = {
   commands,
   guild,
   hypixelResources,
+  linkedRoles,
   player,
   session,
   skin,

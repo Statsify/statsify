@@ -12,6 +12,7 @@ import { AuthService } from "#auth";
 import { CommandsService } from "#commands";
 import { GuildLeaderboardService, GuildService } from "#guild";
 import { HypixelService } from "#hypixel";
+import { LinkedRolesService } from "#linked-roles";
 import { Logger } from "@statsify/logger";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SessionService } from "#session";
@@ -61,11 +62,17 @@ const redis = await createRedisConnection(await config("database.redisUrl"));
 const hypixelService = new HypixelService();
 const playerSearchService = new PlayerSearchService(redis);
 const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
+const linkedRolesService = new LinkedRolesService(
+  () => playerService,
+  () => userService
+);
 const playerService = new PlayerService(
   hypixelService,
   playerLeaderboardService,
-  playerSearchService
+  playerSearchService,
+  linkedRolesService
 );
+const userService = new UserService(linkedRolesService);
 const guildLeaderboardService = new GuildLeaderboardService(redis);
 
 const app = createApp(
@@ -75,12 +82,13 @@ const app = createApp(
     guildService: new GuildService(hypixelService, playerService, guildLeaderboardService),
     guildLeaderboardService,
     hypixelService,
+    linkedRolesService,
     playerService,
     playerLeaderboardService,
     playerSearchService,
     sessionService: new SessionService(playerService),
     skinService: new SkinService(),
-    userService: new UserService(),
+    userService,
   },
   { mongo, redis }
 );

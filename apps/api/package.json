@@ -13,6 +13,7 @@
     "#hypixel": "./src/hypixel/index.ts",
     "#hypixel-resources": "./src/hypixel-resources/index.ts",
     "#leaderboards": "./src/leaderboards/index.ts",
+    "#linked-roles": "./src/linked-roles/index.ts",
     "#sentry": "./src/sentry/index.ts",
     "#skin": "./src/skin/index.ts",
     "#user": "./src/user/index.ts",
@@ -26,7 +27,8 @@
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
     "api-key": "node ./src/auth/api-key.ts",
-    "limit-redis": "node ./src/leaderboards/limit-redis.ts"
+    "limit-redis": "node ./src/leaderboards/limit-redis.ts",
+    "linked-roles": "node ./src/linked-roles/register.ts"
   },
   "dependencies": {
     "@orpc/openapi": "catalog:",
@@ -43,7 +45,9 @@
     "@statsify/util": "workspace:^",
     "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
+    "cookie": "^2.0.2",
     "date-fns": "catalog:",
+    "discord-api-types": "catalog:",
     "inquirer": "^14.3.0",
     "mongoose": "catalog:",
     "redis": "catalog:",
