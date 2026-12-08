@@ -69,6 +69,7 @@ export class SkinService {
     const skin = await this.getSkin(uuid).catch((error) => {
       if (error instanceof PlayerNotFoundException) return;
       if (error instanceof ORPCError && error.code === "INTERNAL_SERVER_ERROR") return;
+      if (error instanceof DOMException && error.name === "TimeoutError") return;
       throw error;
     });
 
