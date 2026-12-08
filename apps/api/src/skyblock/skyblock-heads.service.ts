@@ -7,11 +7,10 @@
  */
 
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
-import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
-import { Logger } from "@statsify/logger";
 import { SKIN_URL } from "@statsify/skyblock/icons";
-import { fetch } from "undici";
-import { keepAliveAgent } from "#hypixel";
+import { loadImage } from "@statsify/rendering";
+import { Logger } from "@statsify/logger";
+import { requestTexture } from "#skin";
 
 const HEAD_CACHE_SECONDS = 30 * 24 * 60 * 60;
 const FAILED_HEAD_CACHE_SECONDS = 5 * 60;
@@ -38,18 +37,10 @@ export class SkyBlockHeadsService {
     if (stored) return stored;
     if (failed > 0) return undefined;
 
-    const skin = await fetch(`${SKIN_URL}${hash}`, {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
-        return Buffer.from(await response.arrayBuffer());
-      })
-      .catch((error) => {
-        this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
-        return undefined;
-      });
+    const skin = await requestTexture(`${SKIN_URL}${hash}`).catch((error) => {
+      this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
+      return undefined;
+    });
 
     const image = skin && (await loadImage(skin).catch(() => undefined));
     if (!skin || !image) {
