@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// Its own entry, so importing @statsify/skyblock doesn't load skia-canvas.
 import { LRUCache } from "lru-cache";
 import { TEXTURE_PATHS } from "#data";
 import { createCanvas, loadImage } from "@statsify/rendering";
@@ -32,13 +31,13 @@ const TALL_GRASS = 31;
 const DOUBLE_PLANT = 175;
 const VINE = 106;
 const LILY_PAD = 111;
-const LEATHER = new Set([298, 299, 300, 301]);
+const LEATHER = [298, 299, 300, 301];
 const POTION = 373;
 const SPAWN_EGG = 383;
 const SKULL = 397;
 const FIREWORK_CHARGE = 402;
 const BANNER = 425;
-const CHESTS = new Set([54, 130, 146]);
+const CHESTS = [54, 130, 146];
 
 const LEATHER_COLOR = 0xa0_65_40;
 const WATER_COLOR = 0x38_5d_c6;
@@ -98,12 +97,12 @@ function getPlan(texture: ItemTexture): Plan | undefined {
   const path = TEXTURE_PATHS[`${id}:${damage}`] ?? TEXTURE_PATHS[id];
   if (!path) return undefined;
 
-  if (LEATHER.has(id))
+  if (LEATHER.includes(id))
     return {
       kind: "layers",
       layers: [{ path, tint: color ?? LEATHER_COLOR }, { path: `${path}_overlay` }],
     };
-  if (CHESTS.has(id)) return { kind: "chest", path };
+  if (CHESTS.includes(id)) return { kind: "chest", path };
   if (id === BANNER) return { kind: "banner", path };
   if (id === SKULL) return { kind: "face", path };
 
@@ -124,7 +123,6 @@ function getPlan(texture: ItemTexture): Plan | undefined {
     };
   }
 
-  // Eggs draw white, as the game does for an entity with no egg colors.
   if (id === SPAWN_EGG)
     return {
       kind: "layers",
@@ -180,7 +178,7 @@ async function drawLayer({ path, tint }: Layer) {
   const layer = createCanvas(BASE_SIZE, BASE_SIZE);
   const ctx = layer.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  // An animated texture stacks its frames, so this draws only the first.
+  // An animated texture stacks its frames from the top down.
   ctx.drawImage(image, 0, 0, image.width, image.width, 0, 0, BASE_SIZE, BASE_SIZE);
 
   if (tint !== undefined) {
@@ -230,7 +228,6 @@ async function drawBase(plan: Plan, key: string) {
       const skin = await headSource(plan.skin)
         .then((data) => (Buffer.isBuffer(data) ? loadImage(data) : data))
         .catch(() => undefined);
-      // A skin that fails draws Steve, as the game does, and isn't cached.
       if (!skin) icons.delete(key);
       const image = skin ?? (await loadTexture("entity/steve"));
       drawFace(ctx, image, hasHat(image));
@@ -251,7 +248,6 @@ async function drawBase(plan: Plan, key: string) {
       break;
     }
 
-    // Banners draw untinted, without their base color or patterns.
     case "banner": {
       ctx.drawImage(await loadTexture(plan.path), 1, 1, 20, 40, 4, 0, 8, 16);
       break;

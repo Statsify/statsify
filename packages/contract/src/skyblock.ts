@@ -65,7 +65,7 @@ export const skyblock = {
     .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
     .input(
       z.object({
-        // Texture URLs drop a hash's leading zeros, so some are under 64 long.
+        // Texture URLs drop a hash's leading zeros.
         hash: z.string().regex(/^[\da-f]{1,64}$/),
       })
     )

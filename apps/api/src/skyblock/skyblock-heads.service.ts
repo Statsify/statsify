@@ -13,9 +13,8 @@ import { SKIN_URL } from "@statsify/skyblock/icons";
 import { fetch } from "undici";
 import { keepAliveAgent } from "#hypixel";
 
-// A skin texture's URL is its hash, so a stored skin never goes stale.
-const HEAD_SECONDS = 30 * 24 * 60 * 60;
-const FAILED_HEAD_SECONDS = 5 * 60;
+const HEAD_CACHE_SECONDS = 30 * 24 * 60 * 60;
+const FAILED_HEAD_CACHE_SECONDS = 5 * 60;
 
 const headKey = (hash: string) => `skyblock:head:${hash}`;
 const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
@@ -55,13 +54,13 @@ export class SkyBlockHeadsService {
     const image = skin && (await loadImage(skin).catch(() => undefined));
     if (!skin || !image) {
       await this.#redis.set(failedHeadKey(hash), "1", {
-        expiration: { type: "EX", value: FAILED_HEAD_SECONDS },
+        expiration: { type: "EX", value: FAILED_HEAD_CACHE_SECONDS },
       });
       return undefined;
     }
 
     await this.#redis.set(headKey(hash), skin, {
-      expiration: { type: "EX", value: HEAD_SECONDS },
+      expiration: { type: "EX", value: HEAD_CACHE_SECONDS },
     });
     return skin;
   }
