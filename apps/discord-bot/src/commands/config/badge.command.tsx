@@ -24,6 +24,7 @@ import { User, UserTier } from "@statsify/schemas";
 import {
   PIXEL_EMOJI_SIZE,
   createCanvas,
+  downloadImage,
   getPixelEmoji,
   loadImage,
   render,
@@ -67,15 +68,16 @@ export class BadgeCommand {
     if (!BADGE_IMAGE_TYPES.includes(file.content_type ?? ""))
       throw new ErrorMessage("errors.unsupportedFileType");
 
-    const image = await loadImage(file.url).catch(() => {
-      throw new ErrorMessage("errors.unknown");
+    const buffer = await downloadImage(file.url);
+    const image = await loadImage(buffer).catch(() => {
+      throw new ErrorMessage("errors.unsupportedFileType");
     });
 
     const badge = this.#fitBadge(image);
     const { data } = badge.getContext("2d").getImageData(0, 0, badge.width, badge.height);
 
     // A file cut off before its pixel data still loads, but draws nothing
-    if (data.every((value) => value === 0)) throw new ErrorMessage("errors.unknown");
+    if (data.every((value) => value === 0)) throw new ErrorMessage("errors.unsupportedFileType");
 
     return this.#setBadge(context, user, badge);
   }
