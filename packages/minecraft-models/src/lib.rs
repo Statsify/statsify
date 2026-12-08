@@ -44,8 +44,8 @@ fn parse_json(text: &str) -> Result<Value, String> {
   Ok(value)
 }
 
-/// 1.8 reads empty array slots (`[,1]`, `[1,,2]`, `[1,]`) as null and skips them in `.mcmeta` frame lists.
-/// Packs rely on these stray commas and on trailing commas in objects.
+/// Drops the stray commas packs rely on: empty array slots (`[,1]`, `[1,,2]`, `[1,]`), which 1.8
+/// reads as null, and trailing commas in objects.
 fn strip_stray_commas(text: &str) -> String {
   const WHITESPACE: [char; 4] = [' ', '\t', '\n', '\r'];
 

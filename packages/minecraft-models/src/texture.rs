@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use crate::{Error, Pack};
 
-/// 1.8 draws items with an alpha test at 0.1, so a texel with this alpha or less never shows.
+/// The highest alpha 1.8's item alpha test at 0.1 hides.
 pub const ALPHA_CUTOFF: u8 = 25;
 
 const MAX_TEXTURE_PIXELS: u64 = 4096 * 4096;
@@ -15,14 +15,12 @@ pub struct Texture {
   pub height: u32,
   /// RGBA8, row by row from the top.
   pub rgba: Vec<u8>,
-  /// Whether some texel passes the alpha test without being opaque, so the texture needs blending
-  /// rather than a cutout.
+  /// Whether some texel passes the alpha test without being opaque.
   pub translucent: bool,
 }
 
-/// Decodes a texture. An animated strip is cut to the frame it holds longest at once, the first
-/// of equal holds: the look it rests on between bursts of motion, and its first frame when every
-/// frame lasts as long.
+/// Decodes a texture, cutting an animated strip to the frame it holds longest at once, the first of
+/// equal holds.
 pub fn load_texture(pack: &Pack, name: &str) -> Result<Texture, Error> {
   let bytes = pack
     .textures
@@ -47,8 +45,7 @@ pub fn load_texture(pack: &Pack, name: &str) -> Result<Texture, Error> {
         reason,
       })?;
 
-    // 1.8 cuts strips into squares as wide as the image, top to bottom, and drops a partial square
-    // at the bottom; it ignores the metadata's width and height
+    // 1.8 cuts strips into squares as wide as the image and ignores the metadata's width and height
     if let Some(frame) = shown {
       let frame_bytes = width as usize * width as usize * 4;
       rgba = rgba[frame * frame_bytes..][..frame_bytes].to_vec();
@@ -153,7 +150,7 @@ fn whole(value: &Value) -> Option<u64> {
   (number >= 0.0).then_some(number as u64)
 }
 
-// 1.8 takes frame times from 1 to i32::MAX; 0 would never advance
+// 1.8 takes frame times from 1 to i32::MAX
 fn duration(value: &Value) -> Option<u64> {
   whole(value).filter(|ticks| (1..=i32::MAX as u64).contains(ticks))
 }

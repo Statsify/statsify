@@ -65,7 +65,7 @@ pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
     let bounds = [element.from, element.to];
 
     for face in &element.faces {
-      // 1.8 draws an undefined variable with its missing-texture checker; skip the face instead
+      // 1.8 draws a face with an undefined variable as its missing-texture checker
       let Some(texture) = model.resolve_texture(&face.texture) else {
         continue;
       };
@@ -155,8 +155,7 @@ impl BakedRotation {
 
     let matrix = Matrix3::from(axis_angle(axis, Deg(rotation.angle)));
 
-    // `rescale` stretches the two axes across the turn so a rotated face spans the block again. 1.8
-    // checks only for 22.5 degrees: every other angle, 0 included, gets the 45-degree factor.
+    // With rescale, 1.8 stretches every angle but 22.5 by the 45-degree factor, 0 included
     let stretch = match (rotation.rescale, rotation.angle.abs() == 22.5) {
       (false, _) => 1.0,
       (true, true) => 1.0 / sin_cos(Deg(22.5)).1,

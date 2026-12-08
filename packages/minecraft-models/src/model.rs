@@ -124,8 +124,8 @@ impl Model {
       .fold(Display::default(), |parent, file| file.display.or(parent))
   }
 
-  /// Follows `#variable` references the way 1.8 does: each lookup starts again from the child, so a
-  /// parent's `"particle": "#side"` picks up the child's `side`. None for an undefined variable or a loop.
+  /// Follows `#variable` references like 1.8, each lookup starting again from the child: a parent's
+  /// `"particle": "#side"` takes the child's `side`. None for an undefined variable or a loop.
   pub(crate) fn resolve_texture(&self, reference: &str) -> Option<String> {
     let mut variable = reference.strip_prefix('#').unwrap_or(reference);
     let hops = self
