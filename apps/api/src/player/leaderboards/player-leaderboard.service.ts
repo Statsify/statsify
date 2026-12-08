@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
+import { CacheLevel, MAX_PLAYER_NAME_LENGTH, PlayerNotFoundException } from "@statsify/api-client";
 import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { Player } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
@@ -28,7 +28,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    if (input.length <= 16) {
+    if (input.length <= MAX_PLAYER_NAME_LENGTH) {
       const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
         uuid: true,
       });

@@ -9,7 +9,7 @@
 import { CacheInput, leaderboardField, leaderboardFields } from "./inputs.ts";
 import { Guild } from "@statsify/schemas";
 import type { LeaderboardResponse } from "./responses.ts";
-import { GuildQuery } from "@statsify/api-client";
+import { GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
 import { authMeta } from "./auth.ts";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
@@ -44,7 +44,7 @@ export const guild = {
         field: leaderboardField(Guild),
         page: z.coerce.number().int().min(0).default(0),
         position: z.coerce.number().int().min(1).optional(),
-        guild: z.string().min(3).max(32).nullish(),
+        guild: z.string().min(3).max(MAX_GUILD_NAME_LENGTH).nullish(),
       })
     )
     .output(type<LeaderboardResponse>()),

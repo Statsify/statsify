@@ -27,6 +27,7 @@ import {
   TextInputBuilder,
 } from "@statsify/discord";
 import { CommandListener } from "#lib";
+import { MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { Inject, Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { Ticket } from "@statsify/schemas";
@@ -58,7 +59,7 @@ export class TicketService {
             .label("What is your Minecraft username?")
             .placeholder("j4cobi")
             .minLength(1)
-            .maxLength(16)
+            .maxLength(MAX_PLAYER_NAME_LENGTH)
             .required(true)
             .style(TextInputStyle.Short)
         )

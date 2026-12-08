@@ -14,6 +14,7 @@ import {
   leaderboardField,
   leaderboardFields,
 } from "./inputs.ts";
+import { MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
@@ -67,7 +68,7 @@ export const player = {
   search: oc
     .meta(openapi({ method: "GET", path: "/player/search" }))
     .meta(authMeta({ weight: 0 }))
-    .input(z.object({ query: z.string().max(16) }))
+    .input(z.object({ query: z.string().max(MAX_PLAYER_NAME_LENGTH) }))
     .output(type<GetPlayerSearchResponse>()),
 
   leaderboard: oc

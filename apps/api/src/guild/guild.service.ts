@@ -10,6 +10,7 @@ import {
   CacheLevel,
   GuildNotFoundException,
   GuildQuery,
+  MAX_AUTOCOMPLETE_CHOICES,
   PlayerNotFoundException,
 } from "@statsify/api-client";
 import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
@@ -19,6 +20,8 @@ import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
+
+export const MISSING_MEMBER_NAME_PREFIX = "ERROR ";
 
 export class GuildService {
   readonly #logger = new Logger("GuildService");
@@ -162,6 +165,21 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
+  async search(query: string): Promise<string[]> {
+    if (!query) return [];
+    const prefix = query.toLowerCase();
+
+    const guilds = await this.#guildModel
+      .find({ nameToLower: { $gte: prefix, $lt: `${prefix}\uffff` } })
+      .sort({ nameToLower: 1 })
+      .limit(MAX_AUTOCOMPLETE_CHOICES)
+      .select({ name: true })
+      .lean()
+      .exec();
+
+    return guilds.map((guild) => guild.name);
+  }
+
   async #getCachedGuild(
     tag: string,
     type: GuildQuery
@@ -213,6 +231,9 @@ export class GuildService {
         .exec();
     }
 
+    // Hypixel doesn't find a renamed guild by its old name
+    if (type === GuildQuery.NAME) return;
+
     return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
@@ -246,7 +267,7 @@ export class GuildService {
     if (!member.username) {
       this.#logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
+      member.username = `${MISSING_MEMBER_NAME_PREFIX}${member.uuid}`;
       member.displayName = member.username;
 
       // Try again in 10 minutes
