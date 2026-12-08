@@ -164,9 +164,6 @@
       "title": "Crediti di Statsify",
       "translators": "Traduttori"
     },
-    "socials": {
-      "author": "Player Socials"
-    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",
