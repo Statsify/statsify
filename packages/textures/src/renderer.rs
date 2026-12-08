@@ -39,10 +39,6 @@ impl ItemRenderer {
     }
   }
 
-  pub fn stack(&self) -> &PackStack {
-    &self.stack
-  }
-
   pub fn animates(&self, item: &ItemStack) -> Result<bool> {
     if item.enchanted == Some(true) {
       return Ok(true);

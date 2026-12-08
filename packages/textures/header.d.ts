@@ -18,17 +18,3 @@ export type DyeColor =
   | "green"
   | "red"
   | "black";
-
-export type TextComponent =
-  | string
-  | TextComponent[]
-  | {
-      text?: string;
-      color?: string;
-      bold?: boolean;
-      italic?: boolean;
-      underlined?: boolean;
-      strikethrough?: boolean;
-      obfuscated?: boolean;
-      extra?: TextComponent[];
-    };
