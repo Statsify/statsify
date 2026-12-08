@@ -1,14 +1,23 @@
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use statsify_render_core::camera::Camera;
+use statsify_render_core::renderer::native::NativeBackend;
+use statsify_render_core::renderer::Renderer;
 use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
-use crate::model::{ModelKind, ModelOuterLayer};
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
-use crate::renderer::native::NativeBackend;
-use crate::renderer::{PngBytes, SkinRenderer};
 
-static SKIN_RENDERER: OnceCell<SkinRenderer<NativeBackend>> = OnceCell::const_new();
+static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
+
+pub(crate) async fn renderer() -> crate::error::Result<&'static Renderer<NativeBackend>> {
+  Ok(
+    SKIN_RENDERER
+      .get_or_try_init(|| Renderer::new(460, 800))
+      .await?,
+  )
+}
 
 #[napi(object)]
 #[derive(Default)]
@@ -31,25 +40,23 @@ pub async fn render_skin(
   extruded: bool,
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER
-    .get_or_try_init(|| SkinRenderer::new(460, 800))
-    .await?;
+  let renderer = renderer().await?;
   let options = options.unwrap_or_default();
 
-  let png = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
+  let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
     .await
     .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
 
-  Ok(png.into())
+  Ok(buffer.into())
 }
 
 fn draw_skin(
-  renderer: &SkinRenderer<NativeBackend>,
+  renderer: &Renderer<NativeBackend>,
   skin: &[u8],
   slim: bool,
   extruded: bool,
   options: RenderOptions,
-) -> Result<PngBytes> {
+) -> Result<Vec<u8>> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -62,18 +69,31 @@ fn draw_skin(
     ModelOuterLayer::D2
   };
 
-  let armor = options.armor.unwrap_or_default();
   let yaw = options.yaw.map(|yaw| yaw as f32);
 
-  let model = renderer.load_skin(
+  let model = Model::load(
+    renderer,
     skin,
     model_kind,
     model_outer_layer,
-    &armor,
-    options.glint.as_deref(),
-    options.cape.as_deref(),
-    options.pose.unwrap_or_default(),
+    &ModelOptions {
+      armor: options.armor.unwrap_or_default(),
+      glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
+    },
   )?;
 
-  Ok(renderer.render(&model, yaw)?)
+  let camera = match yaw {
+    Some(yaw) => renderer.camera().with_theta(yaw),
+    None => renderer.camera(),
+  };
+
+  let camera = Camera::Orbital(camera.fitted(model.points(), model.camera_radius()));
+
+  let buffer = renderer
+    .render(&model.draw_items(), &camera)
+    .map_err(crate::error::Error::from)?;
+
+  Ok(buffer)
 }
