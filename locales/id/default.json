@@ -19,7 +19,6 @@
     "available": "Check the availability of a Minecraft username",
     "badge": "Change your badge for every profile",
     "badge-reset": "Reset your profile badge",
-    "badge-set": "Upload a new profile badge",
     "badge-view": "View your current profile badge",
     "cape": "View someone's Minecraft and Optifine capes",
     "quests-command": "View your {{name}} questing stats",
