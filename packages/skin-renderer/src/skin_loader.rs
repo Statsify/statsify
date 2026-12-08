@@ -41,12 +41,6 @@ pub const CAPE_SIZE: (u32, u32) = (64, 32);
 // Like the game, pad a cape from the top left to 64x32 or the next doubling that fits it
 pub fn load_cape_from_memory(cape: &[u8]) -> Result<DynamicImage> {
   let cape = image::load_from_memory(cape)?;
-
-  // The padded texture has to fit the device's 2048 texture limit
-  if cape.width() > 2048 || cape.height() > 1024 {
-    return Err(Error::CapeTooLarge);
-  }
-
   let (mut width, mut height) = CAPE_SIZE;
 
   while width < cape.width() || height < cape.height() {
