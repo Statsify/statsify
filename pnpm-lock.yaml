@@ -685,6 +685,9 @@ importers:
       discord-api-types:
         specifier: 'catalog:'
         version: 0.38.62
+      discord-interactions:
+        specifier: ^4.4.0
+        version: 4.4.0
       i18next:
         specifier: ^27.2.1
         version: 27.2.11(typescript@7.0.2)
@@ -4315,6 +4318,10 @@ packages:
 
   discord-api-types@0.38.62:
     resolution: {integrity: sha512-HaBNBR5/IexJZg4Cvehcvf4jJ1d/0eXkPz0B+qeDTDcgG8t3UAqzRq2Ve9FaJbSbGPHliAAYMEwakSOB0fM79Q==}
+
+  discord-interactions@4.4.0:
+    resolution: {integrity: sha512-jjJx8iwAeJcj8oEauV43fue9lNqkf38fy60aSs2+G8D1nJmDxUIrk08o3h0F3wgwuBWWJUZO+X/VgfXsxpCiJA==}
+    engines: {node: '>=18.4.0'}
 
   dotenv@16.3.1:
     resolution: {integrity: sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ==}
@@ -9611,6 +9618,8 @@ snapshots:
   discontinuous-range@1.0.0: {}
 
   discord-api-types@0.38.62: {}
+
+  discord-interactions@4.4.0: {}
 
   dotenv@16.3.1: {}
 

@@ -12,9 +12,10 @@ import {
   InteractionType,
 } from "discord-api-types/v10";
 import { type IncomingMessage, type ServerResponse, createServer } from "node:http";
-import { type KeyObject, createPublicKey, verify } from "node:crypto";
 import { Logger } from "@statsify/logger";
+import { buffer } from "node:stream/consumers";
 import { finished } from "node:stream/promises";
+import { verifyKey } from "discord-interactions";
 import type { InteractionReply, InteractionResponder } from "./interaction.js";
 import type { RawFile } from "@discordjs/rest";
 
@@ -24,21 +25,13 @@ type InteractionRequestHandler = (
 ) => Promise<void>;
 
 export class InteractionServer {
-  readonly #key: KeyObject;
-  readonly #server = createServer((req, res) => this.#onRequest(req, res));
+  readonly #publicKey: string;
+  readonly #server = createServer((request, response) => this.#onRequest(request, response));
   #handler?: InteractionRequestHandler;
   readonly #logger = new Logger("InteractionServer");
 
   constructor(publicKey: string) {
-    this.#key = createPublicKey({
-      key: {
-        kty: "OKP",
-        crv: "Ed25519",
-        x: Buffer.from(publicKey, "hex").toString("base64url"),
-      },
-      format: "jwk",
-    });
-
+    this.#publicKey = publicKey;
     this.#server.on("error", (error) => this.#logger.error(error));
   }
 
@@ -53,62 +46,52 @@ export class InteractionServer {
     });
   }
 
-  async #onRequest(req: IncomingMessage, res: ServerResponse) {
-    const signature = req.headers["x-signature-ed25519"];
-    const timestamp = req.headers["x-signature-timestamp"];
+  async #onRequest(request: IncomingMessage, response: ServerResponse) {
+    const signature = request.headers["x-signature-ed25519"];
+    const timestamp = request.headers["x-signature-timestamp"];
+    const body = await buffer(request).catch(() => null);
 
-    const chunks: Buffer[] = [];
-
-    try {
-      for await (const chunk of req) chunks.push(chunk);
-    } catch {
-      res.destroy();
+    if (!body) {
+      response.destroy();
       return;
     }
-
-    const body = Buffer.concat(chunks);
 
     if (
       typeof signature !== "string" ||
       typeof timestamp !== "string" ||
-      !verify(
-        null,
-        Buffer.concat([Buffer.from(timestamp), body]),
-        this.#key,
-        Buffer.from(signature, "hex")
-      )
+      !(await verifyKey(body, signature, timestamp, this.#publicKey))
     ) {
-      res.writeHead(401).end();
+      response.writeHead(401).end();
       return;
     }
 
     const interaction = JSON.parse(body.toString()) as APIInteraction;
 
     if (interaction.type === InteractionType.Ping) {
-      await respond(res, { type: InteractionResponseType.Pong });
+      await respond(response, { type: InteractionResponseType.Pong });
       return;
     }
 
     try {
-      await this.#handler?.(interaction, (response) => respond(res, response));
+      await this.#handler?.(interaction, (reply) => respond(response, reply));
     } finally {
-      if (!res.writableEnded) res.writeHead(500).end();
+      if (!response.writableEnded) response.writeHead(500).end();
     }
   }
 }
 
-async function respond(res: ServerResponse, { files, ...response }: InteractionReply) {
-  const json = JSON.stringify(response);
+async function respond(response: ServerResponse, { files, ...reply }: InteractionReply) {
+  const json = JSON.stringify(reply);
 
   const [contentType, payload] = files?.length
     ? await toMultipart(json, files)
     : ["application/json", json];
 
-  res.writeHead(200, { "Content-Type": contentType });
+  response.writeHead(200, { "Content-Type": contentType });
 
-  res.end(payload);
+  response.end(payload);
   // end's callback never runs when Discord already closed the request
-  await finished(res);
+  await finished(response);
 }
 
 async function toMultipart(
