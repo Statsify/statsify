@@ -6,4 +6,4 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./leaderboard.service.js";
+export * from "./leaderboard.service.ts";

@@ -6,19 +6,20 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./delete.player.response.js";
-export * from "./get.gamecounts.response.js";
-export * from "./get.guild.response.js";
-export * from "./get.session.response.js";
-export * from "./get.key.response.js";
-export * from "./get.player.response.js";
-export * from "./get.skin-textures.response.js";
-export * from "./get.status.response.js";
-export * from "./get.user.response.js";
-export * from "./get.watchdog.response.js";
-export * from "./post.leaderboard.response.js";
-export * from "./post.rankings.response.js";
-export * from "./put.user-badge.response.js";
-export * from "./get.command-usage.response.js";
-export * from "./get.player-search.response.js";
-export * from "./success.response.js";
+export * from "./delete.player.response.ts";
+export * from "./error.response.ts";
+export * from "./get.gamecounts.response.ts";
+export * from "./get.guild.response.ts";
+export * from "./get.session.response.ts";
+export * from "./get.key.response.ts";
+export * from "./get.player.response.ts";
+export * from "./get.skin-textures.response.ts";
+export * from "./get.status.response.ts";
+export * from "./get.user.response.ts";
+export * from "./get.watchdog.response.ts";
+export * from "./post.leaderboard.response.ts";
+export * from "./post.rankings.response.ts";
+export * from "./put.user-badge.response.ts";
+export * from "./get.command-usage.response.ts";
+export * from "./get.player-search.response.ts";
+export * from "./success.response.ts";

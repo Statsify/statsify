@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { CacheLevel, GuildQuery, LeaderboardQuery } from "./constants.js";
+import { type CacheLevel, type GuildQuery, LeaderboardQuery } from "./constants.ts";
 import {
   DeletePlayerResponse,
   GetCommandUsageResponse,
