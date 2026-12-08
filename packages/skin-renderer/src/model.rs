@@ -254,7 +254,6 @@ pub struct Model {
   points: Vec<Vector3<f32>>,
 }
 
-// Keeps where every vertex ends up, so a render can fit the camera to them
 fn mesh_with_points(
   device: &wgpu::Device,
   geometry: Geometry,
@@ -323,7 +322,6 @@ impl Model {
     Ok(model)
   }
 
-  // Armor reaches past a bare player's frame, so every armored render shares one wider scale
   pub fn camera_radius(&self) -> f32 {
     if self.wears_armor {
       53.0
@@ -446,7 +444,7 @@ impl Model {
     let body = Part::Body.placement(ModelKind::Classic.arm_width());
     let (body_position, _) = body.resolve();
 
-    // Newer game versions move a cape out and up over a chestplate so it doesn't cut through
+    // Newer game versions move a cape out and up over a chestplate
     let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
     let top = body_position.y + body.dimensions.y / 2.0 + lift;
     let back = body_position.z - body.dimensions.z / 2.0 - gap;

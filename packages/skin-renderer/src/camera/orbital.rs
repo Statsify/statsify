@@ -78,7 +78,6 @@ impl OrbitalCamera {
     self
   }
 
-  // A fixed render isn't bound by the viewer's zoom limits
   pub fn fitted(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
     let back = self.eye().to_vec().normalize();
     let right = Vector3::unit_y().cross(back).normalize();
