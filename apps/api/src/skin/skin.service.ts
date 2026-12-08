@@ -390,7 +390,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
 const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 const WARLORDS_PACK = resourcePack("Warlords", "warlords");
 const SMASH_PACK = resourcePack("Smash Heroes", "smash");
-// The 1.8.9 client's own textures for what no game pack draws, such as mounts
+// minecraft-textures has a newer horse armor layout than the 1.8.9 one mounts draw
 const VANILLA_PACK = resourcePack("Minecraft 1.8.9", "vanilla-1.8.9");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
