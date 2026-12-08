@@ -126,7 +126,7 @@ export const WARLORDS_CAMERA = {
   mount: {
     width: 600,
     height: 800,
-    yaw: (-2 * Math.PI) / 9,
+    yaw: (2 * Math.PI) / 9,
     pitch: (5 * Math.PI) / 72,
   },
 };
