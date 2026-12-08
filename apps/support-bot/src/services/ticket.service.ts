@@ -35,6 +35,8 @@ import { Ticket } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import type { ReturnModelType } from "@typegoose/typegoose";
 
+const ISSUE_MAX_LENGTH = 3800;
+
 @Service()
 export class TicketService {
   readonly #channelService: ChannelService;
@@ -70,7 +72,7 @@ export class TicketService {
           new TextInputBuilder()
             .label("Briefly describe the issue you are facing?")
             .placeholder("I am experience an issue where...")
-            .maxLength(1024)
+            .maxLength(ISSUE_MAX_LENGTH)
             .required(true)
             .style(TextInputStyle.Paragraph)
         )
