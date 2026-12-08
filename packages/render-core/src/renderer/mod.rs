@@ -16,8 +16,6 @@ use winit::event::{ElementState, MouseScrollDelta};
 
 pub use self::backend::Backend;
 use crate::camera::{Camera, CameraUniform, OrbitalCamera};
-#[cfg(not(target_arch = "wasm32"))]
-use crate::error::Error;
 use crate::error::Result;
 use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
@@ -618,12 +616,6 @@ impl Renderer<native::NativeBackend> {
     height: u32,
   ) -> Result<Vec<u8>> {
     let device = self.backend.device();
-    let limit = device.limits().max_texture_dimension_2d;
-
-    if !(1..=limit).contains(&width) || !(1..=limit).contains(&height) {
-      return Err(Error::OutputSize(limit));
-    }
-
     let output_texture = native::NativeBackend::create_texture(device, width, height);
 
     let config = wgpu::SurfaceConfiguration {

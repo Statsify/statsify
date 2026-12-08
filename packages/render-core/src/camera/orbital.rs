@@ -161,12 +161,7 @@ impl OrbitalCamera {
   }
 
   // Unframed points only move the clipping planes
-  pub fn framed(
-    mut self,
-    points: &[Vector3<f32>],
-    unframed: &[Vector3<f32>],
-    margin: f32,
-  ) -> Option<Self> {
+  pub fn framed(mut self, points: &[Vector3<f32>], unframed: &[Vector3<f32>], margin: f32) -> Self {
     let (back, right, up) = self.axes();
     let (tan_x, tan_y) = self.half_tangents(margin);
 
@@ -198,10 +193,7 @@ impl OrbitalCamera {
       .map(|point| (eye - point).dot(back));
     self.znear = depths.clone().fold(f32::MAX, f32::min) / 2.0;
     self.zfar = depths.fold(f32::MIN, f32::max) * 2.0;
-
-    // The projection needs the near plane in front of the eye and the far plane clearly past it
-    let apart = self.znear > 0.0 && self.zfar - self.znear > f32::EPSILON;
-    (apart && self.view_projection_matrix().is_finite()).then_some(self)
+    self
   }
 
   fn update_radius(&mut self, radius: f32) {
@@ -299,7 +291,7 @@ mod tests {
 
   #[test]
   fn frames_points_centered() {
-    let camera = camera().framed(&points(), &[], 10.0).unwrap();
+    let camera = camera().framed(&points(), &[], 10.0);
     let [left, right, bottom, top] = gaps(&camera);
 
     // These points are taller than the frame for their width
@@ -316,8 +308,7 @@ mod tests {
       let camera = OrbitalCamera::new(target, WIDTH, HEIGHT)
         .with_theta(0.7)
         .with_phi(1.2)
-        .framed(&points, &[], 10.0)
-        .unwrap();
+        .framed(&points, &[], 10.0);
       let view_projection = camera.view_projection_matrix();
 
       for point in &points {
@@ -325,14 +316,11 @@ mod tests {
         assert!(clip.z.abs() < clip.w, "{scale}: {clip:?}");
       }
     }
-
-    let distant: Vec<_> = points().into_iter().map(|point| point * 1e30).collect();
-    assert!(camera().framed(&distant, &[], 10.0).is_none());
   }
 
   #[test]
   fn keeps_unframed_points_out_of_the_framing_but_between_the_clipping_planes() {
-    let framed = camera().framed(&points(), &[], 10.0).unwrap();
+    let framed = camera().framed(&points(), &[], 10.0);
     let (eye, back) = (framed.eye().to_vec(), framed.eye_offset().normalize());
     let depth = |point: &Vector3<f32>| (eye - point).dot(back);
     let nearest = points().iter().map(depth).fold(f32::MAX, f32::min);
@@ -345,7 +333,7 @@ mod tests {
       points()[0] + Vector3::unit_y().cross(back).normalize() * 100.0,
     ];
 
-    let camera = camera().framed(&points(), &unframed, 10.0).unwrap();
+    let camera = camera().framed(&points(), &unframed, 10.0);
     assert_eq!((camera.eye(), camera.target), (framed.eye(), framed.target));
 
     let view_projection = camera.view_projection_matrix();
