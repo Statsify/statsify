@@ -8,18 +8,18 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-cgmath = "0.18.0"
-image = "0.25.6"
-thiserror = "2.0.12"
+cgmath = { workspace = true }
+image = { workspace = true, default-features = true }
+thiserror = { workspace = true }
 strum = { version = "0.27.1", features = ["derive"] }
 statsify-render-core = { path = "../render-core" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wgpu = { version = "30.0.0", features = ["webgl"] }
+wgpu = { workspace = true, features = ["webgl"] }
 wasm-bindgen = "0.2.100"
 wasm-bindgen-futures = "0.4.50"
 web-sys = { version = "0.3.77", features = ["Document", "Window", "Element", "HtmlCanvasElement"] }
-winit = "0.29"
+winit = { workspace = true }
 console_error_panic_hook = "0.1.7"
 futures-channel = "0.3.31"
 tracing-wasm = "0.2.1"
@@ -28,7 +28,7 @@ tracing-wasm = "0.2.1"
 tokio = { version = "1.45.1", features = ["sync"] }
 napi = { version = "3.2.4", features = ["async"] }
 napi-derive = "3.2.4"
-wgpu = "30.0.0"
+wgpu = { workspace = true }
 
 [build-dependencies]
 napi-build = "2.2.0"
