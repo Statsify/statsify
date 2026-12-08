@@ -194,7 +194,6 @@ impl ModelLibrary {
         }
       };
 
-      // A face whose texels all fail the alpha test never shows, so the camera doesn't frame it
       let mut shown = vec![false; submesh.vertices.len()];
 
       for triangle in submesh.indices.as_chunks::<3>().0 {
@@ -275,7 +274,6 @@ pub async fn render_scene(
   let renderer = renderer().await?;
   let library = library.clone();
 
-  // Baking, loading and rendering block the thread, so they run off napi's async workers
   let buffer = spawn_blocking(move || draw_scene(renderer, &library, scene, output))
     .await
     .map_err(|error| Error::RenderPanicked(error.to_string()))??;

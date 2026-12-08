@@ -18,8 +18,7 @@ const SLIM_HAND: Vector3<f32> = Vector3::new(-1.0, -7.0, -1.0);
 // The game moves a sneaking player's held item 0.203125 blocks down the hand
 const SNEAKING_HAND_DROP: Vector3<f32> = Vector3::new(0.0, -3.25, 0.0);
 
-// The game draws a player at 0.9375 of the size it draws other entities, and this renderer draws
-// the player at a pixel per model unit, so other entities grow by the inverse around the feet
+// The game draws a player at 0.9375 of the size it draws other entities
 const PLAYER_SCALE: f32 = 0.9375;
 
 // An entity's model origin, this renderer's neck, is drawn 1.5078125 blocks above its feet
@@ -92,8 +91,6 @@ pub fn bone_transform(bone: Bone, wearer: &Wearer) -> Matrix4<f32> {
   }
 }
 
-// The game only wears items on entities, so a root model with a display context is worn by an
-// invisible, unposed armor stand standing where the player stands
 pub fn root_transform(display: Option<DisplayContext>) -> Matrix4<f32> {
   let standing = Wearer {
     arm_width: ModelKind::Classic.arm_width(),
