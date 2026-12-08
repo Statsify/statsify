@@ -7,14 +7,30 @@
  */
 
 import { type APIData, type Flatten, flatten } from "@statsify/util";
-import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
-import type { HypixelService } from "#hypixel";
+import {
+  CacheLevel,
+  HypixelUnavailableException,
+  PLAYER_CACHE_DURATION,
+  PlayerNotFoundException,
+  StatusNotFoundException,
+} from "@statsify/api-client";
+import { type HypixelService, keepAliveAgent } from "#hypixel";
+import { Logger } from "@statsify/logger";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
+import { fetch } from "undici";
 import { getModelForClass } from "@typegoose/typegoose";
 
+export const MOJANG_REQUEST_TIMEOUT = 5_000;
+
+interface PlayerLookup {
+  player: Player | null;
+  hypixelError?: HypixelUnavailableException;
+}
+
 export class PlayerService {
+  readonly #logger = new Logger("PlayerService");
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
   readonly #playerSearchService: PlayerSearchService;
@@ -41,6 +57,15 @@ export class PlayerService {
     cacheLevel: CacheLevel,
     selector?: Record<string, boolean>
   ): Promise<Player | null> {
+    const { player } = await this.getWithFallback(tag, cacheLevel, selector);
+    return player;
+  }
+
+  async getWithFallback(
+    tag: string,
+    cacheLevel: CacheLevel,
+    selector?: Record<string, boolean>
+  ): Promise<PlayerLookup> {
     // ensure we have all the necessary data to replace the player document if we don't do a cache only request
     if (selector && Object.keys(selector).length > 0) {
       selector.uuid = true;
@@ -53,13 +78,28 @@ export class PlayerService {
     const mongoPlayer = await this.#findMongoDocument(tag, selector);
 
     if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
-      return deserialize(Player, mongoPlayer);
+      return { player: deserialize(Player, mongoPlayer) };
     }
 
-    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
+    const uuid = mongoPlayer?.uuid ?? (await this.#resolveUuid(tag));
+    if (!uuid) return { player: null };
+    if (!mongoPlayer && tag.length <= 16) return this.getWithFallback(uuid, cacheLevel, selector);
+
+    let player: Player | null;
+
+    try {
+      player = await this.#hypixelService.getPlayer(uuid);
+    } catch (error) {
+      if (!mongoPlayer || !(error instanceof HypixelUnavailableException)) throw error;
+
+      return {
+        player: deserialize(Player, mongoPlayer),
+        hypixelError: error,
+      };
+    }
 
     if (player) {
-      player.expiresAt = Date.now() + 120_000;
+      player.expiresAt = Date.now() + PLAYER_CACHE_DURATION;
       player.sessionReset = mongoPlayer?.sessionReset;
       player.guildId = mongoPlayer?.guildId;
 
@@ -70,12 +110,12 @@ export class PlayerService {
 
       flatPlayer.isNew = !mongoPlayer;
 
-      return deserialize(Player, flatPlayer);
+      return { player: deserialize(Player, flatPlayer) };
     } else if (mongoPlayer) {
-      return deserialize(Player, mongoPlayer);
+      return { player: deserialize(Player, mongoPlayer) };
     }
 
-    return null;
+    return { player: null };
   }
 
   async update(data: APIData) {
@@ -90,7 +130,7 @@ export class PlayerService {
       await this.#playerSearchService.delete(mongoPlayer.username);
 
     player.guildId = mongoPlayer?.guildId;
-    player.expiresAt = Date.now() + 120_000;
+    player.expiresAt = Date.now() + PLAYER_CACHE_DURATION;
 
     return this.saveOne(player, false);
   }
@@ -105,7 +145,7 @@ export class PlayerService {
   }
 
   async getStatus(tag: string) {
-    const player = await this.get(tag, CacheLevel.CACHE, {
+    const player = await this.get(tag, CacheLevel.CACHE_ONLY, {
       uuid: true,
       displayName: true,
       prefixName: true,
@@ -116,7 +156,10 @@ export class PlayerService {
 
     const [status, games] = await Promise.all([
       this.#hypixelService.getStatus(player.uuid),
-      this.#hypixelService.getRecentGames(player.uuid),
+      this.#hypixelService.getRecentGames(player.uuid).catch((error) => {
+        if (error instanceof HypixelUnavailableException) return [];
+        throw error;
+      }),
     ]);
 
     if (!status) throw new StatusNotFoundException(player);
@@ -168,6 +211,39 @@ export class PlayerService {
     return flatPlayer;
   }
 
+  async getUuid(username: string): Promise<string> {
+    const url = `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(username)}`;
+
+    const response = await fetch(url, {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
+    }).catch((error) => {
+      this.#logger.error(error);
+      throw new HypixelUnavailableException();
+    });
+
+    if (response.status === 400 || response.status === 404) throw new PlayerNotFoundException();
+
+    if (!response.ok) {
+      this.#logger.error(`Fetching ${url} failed with status code ${response.status}`);
+      throw new HypixelUnavailableException();
+    }
+
+    const data = (await response.json()) as AccountProfile;
+    return data.id;
+  }
+
+  async #resolveUuid(tag: string): Promise<string | null> {
+    if (tag.length > 16) return tag;
+
+    try {
+      return await this.getUuid(tag);
+    } catch (error) {
+      if (error instanceof PlayerNotFoundException) return null;
+      throw error;
+    }
+  }
+
   async #findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
@@ -188,4 +264,11 @@ export class PlayerService {
 
     return flatten(mongoPlayer);
   }
+}
+
+interface AccountProfile {
+  id: string;
+  name: string;
+  legacy?: true;
+  demo?: true;
 }

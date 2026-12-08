@@ -58,7 +58,7 @@ const { connection: mongo } = await mongoose.connect(await config("database.mong
 });
 const redis = await createRedisConnection(await config("database.redisUrl"));
 
-const hypixelService = new HypixelService();
+const hypixelService = new HypixelService(redis);
 const playerSearchService = new PlayerSearchService(redis);
 const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
 const playerService = new PlayerService(
@@ -79,7 +79,7 @@ const app = createApp(
     playerLeaderboardService,
     playerSearchService,
     sessionService: new SessionService(playerService),
-    skinService: new SkinService(),
+    skinService: new SkinService(playerService),
     userService: new UserService(),
   },
   { mongo, redis }

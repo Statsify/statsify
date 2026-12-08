@@ -12,13 +12,14 @@ import { authed } from "../orpc.ts";
 
 export const playerRouter = authed.player.router({
   get: authed.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
-    const player = await context.playerService.get(tag, cache);
+    const { player, hypixelError } = await context.playerService.getWithFallback(tag, cache);
 
     if (!player) throw new PlayerNotFoundException();
 
     return {
       success: !!player,
       player,
+      hypixelUnavailable: Boolean(hypixelError),
     };
   }),
 

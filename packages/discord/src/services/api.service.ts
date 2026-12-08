@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ButtonBuilder, LocalizeFunction } from "#messages";
+import { ButtonBuilder, type IMessage, type LocalizeFunction } from "#messages";
 import { ButtonStyle } from "discord-api-types/v10";
 import {
   ApiRequestError,
@@ -15,6 +15,7 @@ import {
   GUILD_ID_REGEX,
   GuildNotFoundException,
   GuildQuery,
+  HypixelUnavailableException,
   LeaderboardQuery,
   SessionNotFoundException,
   ApiService as StatsifyApiService,
@@ -55,6 +56,7 @@ export class ApiService extends StatsifyApiService {
         const error = err.response.data as ErrorResponse;
 
         if (error.message === "player") throw this.missingPlayer(type, tag);
+        if (error.message === "hypixel") throw this.hypixelUnavailable(error);
 
         throw this.unknownError();
       });
@@ -69,6 +71,7 @@ export class ApiService extends StatsifyApiService {
       const error = err.response.data as ErrorResponse;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
+      if (error.message === "hypixel") throw this.hypixelUnavailable(error);
 
       if (error.message === "session") {
         const { displayName } = error as ErrorResponse<SessionNotFoundException["data"]>;
@@ -101,6 +104,7 @@ export class ApiService extends StatsifyApiService {
       const error = err.response.data as ErrorResponse;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
+      if (error.message === "hypixel") throw this.hypixelUnavailable(error);
 
       if (error.message === "status") {
         const { displayName } = error as ErrorResponse<StatusNotFoundException["data"]>;
@@ -173,6 +177,7 @@ export class ApiService extends StatsifyApiService {
       }
 
       if (error.message === "player") throw this.missingPlayer(playerType, input);
+      if (error.message === "hypixel") throw this.hypixelUnavailable(error);
 
       throw this.unknownError();
     });
@@ -180,7 +185,10 @@ export class ApiService extends StatsifyApiService {
 
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
+      const error = err.response?.data as ErrorResponse | undefined;
+      if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
       if (err.response?.status === 404) return null;
+
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
   }
@@ -209,6 +217,15 @@ export class ApiService extends StatsifyApiService {
       if (error.message === "player") throw this.missingPlayer(type, tag);
 
       throw this.unknownError();
+    });
+  }
+
+  override resetPlayerSession(tag: string) {
+    return super.resetPlayerSession(tag).catch((err: ApiRequestError) => {
+      const error = err.response?.data as ErrorResponse | undefined;
+      if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
+
+      throw err;
     });
   }
 
@@ -298,6 +315,29 @@ export class ApiService extends StatsifyApiService {
 
   unknownError() {
     return new ErrorMessage("errors.unknown");
+  }
+
+  hypixelUnavailable({ retryAfter }: ErrorResponse<HypixelUnavailableException["data"]>) {
+    if (retryAfter === undefined) return new ErrorMessage("errors.hypixelUnavailable");
+
+    const seconds = retryAfter > 60 ? Math.ceil(retryAfter / 60) * 60 : retryAfter;
+
+    return new ErrorMessage(
+      (t) => t("errors.hypixelRateLimited.title"),
+      (t) => t("errors.hypixelRateLimited.description", { time: seconds * 1000 })
+    );
+  }
+
+  hypixelBusyNotice(
+    { hypixelUnavailable, expiresAt }: { hypixelUnavailable?: boolean; expiresAt: number },
+    cacheDuration?: number
+  ): IMessage | undefined {
+    if (!hypixelUnavailable) return;
+    if (cacheDuration === undefined) return { content: (t) => t("hypixelBusy.noAge") };
+
+    const age = Math.max(Date.now() - (expiresAt - cacheDuration), 1000);
+
+    return { content: (t) => t("hypixelBusy.age", { time: age }) };
   }
 
   #isDiscordId(tag: string) {
