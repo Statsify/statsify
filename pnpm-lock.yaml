@@ -757,6 +757,12 @@ importers:
         specifier: workspace:^
         version: link:../render-core
 
+  packages/textures:
+    devDependencies:
+      '@statsify/minecraft-models':
+        specifier: workspace:^
+        version: link:../minecraft-models
+
   packages/util: {}
 
 packages:

@@ -3,11 +3,13 @@ use statsify_render_core::geometry::axis_angle;
 
 use crate::UNITS_PER_BLOCK;
 
-/// A model's `display` transforms for the contexts scenes draw, as 1.8 names them.
+/// A model's `display` transforms for the contexts scenes and items draw, as 1.8 names them.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Display {
   pub thirdperson: Option<Transform>,
   pub head: Option<Transform>,
+  /// Read with the modern rules only.
+  pub gui: Option<Transform>,
 }
 
 impl Display {
@@ -22,8 +24,17 @@ impl Display {
     Display {
       thirdperson: pick(self.thirdperson, parent.thirdperson),
       head: pick(self.head, parent.head),
+      ..Display::default()
     }
   }
+}
+
+/// How the GUI lights a model: from the side, shading each face by its angle, or flat.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GuiLight {
+  #[default]
+  Side,
+  Front,
 }
 
 /// One `display` entry with the values as written in the model.
