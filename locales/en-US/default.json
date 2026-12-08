@@ -135,7 +135,7 @@
       "title": "Possible GTB Solutions"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Need support? Join our Discord and create a ticket to contact us directly.",
       "games": {
         "description": "Statsify supports the majority of games offered on Hypixel. To check your stats in a game run `/[game]`. For example you can run `/bedwars` to check your BedWars stats.",
         "title": "Games"
@@ -152,8 +152,7 @@
         "description": "You can view general Minecraft information such as skins, UUIDs, capes through `/skin`, `/uuid`, and `/cape` respectively. Statsify also has commands to generate Minecraft text through `/text`. View Minecraft colors through `/colors` and preview Minecraft servers through `/server`.",
         "title": "Minecraft"
       },
-      "title": "Statsify Help",
-      "description": "Need support? Join our Discord and create a ticket to contact us directly."
+      "title": "Statsify Help"
     },
     "invite": {
       "description": "Click the button below to invite Statsify to your Discord server.",
