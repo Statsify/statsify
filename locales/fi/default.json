@@ -164,9 +164,6 @@
       "title": "Statsifyn tekijät",
       "translators": "Kääntäjät"
     },
-    "socials": {
-      "author": "Player Socials"
-    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",

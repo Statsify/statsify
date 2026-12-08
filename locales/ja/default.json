@@ -164,9 +164,6 @@
       "title": "Statsifyクレジット",
       "translators": "翻訳者"
     },
-    "socials": {
-      "author": "Player Socials"
-    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",

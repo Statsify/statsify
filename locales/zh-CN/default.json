@@ -164,9 +164,6 @@
       "title": "Statsify贡献者",
       "translators": "翻译人员"
     },
-    "socials": {
-      "author": "Player Socials"
-    },
     "tags": {
       "deleted": {
         "description": "`{{tag}}` has been deleted!",
