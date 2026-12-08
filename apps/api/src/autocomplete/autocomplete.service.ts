@@ -201,10 +201,14 @@ export class AutocompleteService {
 
     if (!player?.guildId) return null;
 
-    return this.#guildModel
+    const guild = await this.#guildModel
       .findOne({ id: player.guildId })
-      .select({ name: true, "members.username": true })
+      .select({ name: true, "members.uuid": true, "members.username": true })
       .lean()
       .exec();
+
+    if (!guild?.members.some((member) => member.uuid === user.uuid)) return null;
+
+    return guild;
   }
 }
