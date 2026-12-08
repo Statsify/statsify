@@ -15,14 +15,12 @@ import {
   SeparatorBuilder,
   TextDisplayBuilder,
   ThumbnailBuilder,
+  linkButton,
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 import { UserLogo } from "@statsify/schemas";
 import { getLogoPath } from "@statsify/assets";
-import { linkButton } from "#constants";
 import { readFile } from "node:fs/promises";
-
-const TOPICS = ["games", "leaderboards", "session", "minecraft"] as const;
 
 @Command({ description: (t) => t("commands.help") })
 export class HelpCommand {
@@ -34,10 +32,14 @@ export class HelpCommand {
       ),
       new SeparatorBuilder(),
       new TextDisplayBuilder((t) =>
-        TOPICS.map(
-          (topic) =>
-            `**${t(`embeds.help.${topic}.title`)}**\n${t(`embeds.help.${topic}.description`)}`
-        ).join("\n\n")
+        [
+          [t("embeds.help.games.title"), t("embeds.help.games.description")],
+          [t("embeds.help.leaderboards.title"), t("embeds.help.leaderboards.description")],
+          [t("embeds.help.session.title"), t("embeds.help.session.description")],
+          [t("embeds.help.minecraft.title"), t("embeds.help.minecraft.description")],
+        ]
+          .map(([title, description]) => `**${title}**\n${description}`)
+          .join("\n\n")
       ),
       new ActionRowBuilder([linkButton("discord"), linkButton("invite"), linkButton("premium")]),
     ]).accentColor(STATUS_COLORS.info);
