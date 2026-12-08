@@ -5,11 +5,16 @@ use write_fonts::read::tables::glyf::CurvePoint;
 use write_fonts::tables::cmap::Cmap;
 use write_fonts::tables::gdef::Gdef;
 use write_fonts::tables::glyf::{self, Bbox, Contour, GlyfLocaBuilder, SimpleGlyph};
-use write_fonts::tables::gsub::{Gsub, SubstitutionLookupList};
+use write_fonts::tables::gsub::{
+  Gsub, Ligature, LigatureSet, LigatureSubst, SubstitutionLookup, SubstitutionLookupList,
+};
 use write_fonts::tables::head::{Flags, Head, MacStyle};
 use write_fonts::tables::hhea::Hhea;
 use write_fonts::tables::hmtx::{Hmtx, LongMetric};
-use write_fonts::tables::layout::{FeatureList, LangSys, Script, ScriptList, ScriptRecord};
+use write_fonts::tables::layout::{
+  Feature, FeatureList, FeatureRecord, LangSys, Lookup, LookupFlag, Script, ScriptList,
+  ScriptRecord,
+};
 use write_fonts::tables::maxp::Maxp;
 use write_fonts::tables::name::{Name, NameRecord};
 use write_fonts::tables::os2::{Os2, SelectionFlags};
@@ -35,6 +40,21 @@ const DESIGNER_URL: &str = "https://github.com/jacobk999";
 const BROTLI_QUALITY: usize = 11;
 const MARK_GLYPH_CLASS: u16 = 3;
 const DEFAULT_SCRIPT: Tag = Tag::new(b"DFLT");
+const DEVANAGARI_SCRIPTS: [Tag; 2] = [Tag::new(b"dev2"), Tag::new(b"deva")];
+const NUKTA_FORMS: Tag = Tag::new(b"nukt");
+const NUKTA: char = '\u{093C}';
+
+// Unicode excludes these from composition, so HarfBuzz splits them into consonant and nukta.
+const NUKTA_LETTERS: [(char, char); 8] = [
+  ('\u{0958}', '\u{0915}'),
+  ('\u{0959}', '\u{0916}'),
+  ('\u{095A}', '\u{0917}'),
+  ('\u{095B}', '\u{091C}'),
+  ('\u{095C}', '\u{0921}'),
+  ('\u{095D}', '\u{0922}'),
+  ('\u{095E}', '\u{092B}'),
+  ('\u{095F}', '\u{092F}'),
+];
 
 // 1970-01-01 in the font's 1904 epoch, fixed so unchanged inputs give byte-identical fonts.
 const TIMESTAMP: i64 = 2_082_844_800;
@@ -83,13 +103,44 @@ impl<'a> GlyphSet<'a> {
     self.glyphs.len() + 1
   }
 
-  fn find_ink_top(&self, character: char, bounds: &[Option<Bbox>]) -> i16 {
+  fn find_id(&self, character: char) -> Option<GlyphId> {
     self
       .cmap
       .iter()
       .find(|&&(mapped, _)| mapped == character)
-      .and_then(|&(_, id)| bounds[id.to_u32() as usize])
+      .map(|&(_, id)| id)
+  }
+
+  fn find_ink_top(&self, character: char, bounds: &[Option<Bbox>]) -> i16 {
+    self
+      .find_id(character)
+      .and_then(|id| bounds[id.to_u32() as usize])
       .map_or(0, |bounds| bounds.y_max)
+  }
+
+  fn nukta_ligatures(&self) -> Result<Option<LigatureSubst>> {
+    let Some(nukta) = self.find_id(NUKTA) else {
+      return Ok(None);
+    };
+    let nukta = GlyphId16::try_from(nukta)?;
+
+    let mut sets = BTreeMap::<GlyphId16, Vec<Ligature>>::new();
+    for (letter, consonant) in NUKTA_LETTERS {
+      if let (Some(letter), Some(consonant)) = (self.find_id(letter), self.find_id(consonant)) {
+        sets
+          .entry(consonant.try_into()?)
+          .or_default()
+          .push(Ligature::new(letter.try_into()?, vec![nukta]));
+      }
+    }
+
+    if sets.is_empty() {
+      return Ok(None);
+    }
+
+    let coverage = sets.keys().copied().collect();
+    let sets = sets.into_values().map(LigatureSet::new).collect();
+    Ok(Some(LigatureSubst::format_1(coverage, sets)))
   }
 }
 
@@ -322,14 +373,31 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     .map(|(_, id)| (GlyphId16::new(id), MARK_GLYPH_CLASS));
   let gdef = Gdef::new(Some(marks.collect()), None, None, None);
 
-  // With only DFLT, HarfBuzz draws Indic and USE scripts in order and inserts no dotted circles.
+  // HarfBuzz shapes a script missing from this list, like the Tai Tham icons, with its default
+  // shaper, which inserts no dotted circles.
+  let mut scripts = vec![ScriptRecord::new(
+    DEFAULT_SCRIPT,
+    Script::new(Some(LangSys::default()), Vec::new()),
+  )];
+  let mut features = Vec::new();
+  let mut lookups = Vec::new();
+
+  if let Some(nukta_ligatures) = set.nukta_ligatures()? {
+    scripts.extend(
+      DEVANAGARI_SCRIPTS
+        .map(|tag| ScriptRecord::new(tag, Script::new(Some(LangSys::new(vec![0])), Vec::new()))),
+    );
+    features.push(FeatureRecord::new(NUKTA_FORMS, Feature::new(None, vec![0])));
+    lookups.push(SubstitutionLookup::Ligature(Lookup::new(
+      LookupFlag::empty(),
+      vec![nukta_ligatures],
+    )));
+  }
+
   let gsub = Gsub::new(
-    ScriptList::new(vec![ScriptRecord::new(
-      DEFAULT_SCRIPT,
-      Script::new(Some(LangSys::default()), Vec::new()),
-    )]),
-    FeatureList::default(),
-    SubstitutionLookupList::default(),
+    ScriptList::new(scripts),
+    FeatureList::new(features),
+    SubstitutionLookupList::new(lookups),
   );
 
   let mut font = FontBuilder::new();
