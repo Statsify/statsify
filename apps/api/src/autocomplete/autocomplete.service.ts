@@ -17,6 +17,7 @@ import { getModelForClass } from "@typegoose/typegoose";
 const HISTORY_TTL = 14 * 86_400_000;
 const LOOKUP_HALF_LIFE = 3 * 86_400_000;
 const LOOKUPS_PER_NAME = 10;
+const PERSONAL_READ_TIMEOUT = 1000;
 
 interface HistoryEntry {
   name: string;
@@ -190,12 +191,19 @@ export class AutocompleteService {
   }
 
   async #getLinkedGuild(id: string) {
-    const user = await this.#userModel.findOne({ id }).select({ uuid: true }).lean().exec();
+    const user = await this.#userModel
+      .findOne({ id })
+      .select({ uuid: true })
+      .maxTimeMS(PERSONAL_READ_TIMEOUT)
+      .lean()
+      .exec();
+
     if (!user?.uuid) return null;
 
     const player = await this.#playerModel
       .findOne({ uuid: user.uuid })
       .select({ guildId: true })
+      .maxTimeMS(PERSONAL_READ_TIMEOUT)
       .lean()
       .exec();
 
@@ -204,6 +212,7 @@ export class AutocompleteService {
     const guild = await this.#guildModel
       .findOne({ id: player.guildId })
       .select({ name: true, "members.uuid": true, "members.username": true })
+      .maxTimeMS(PERSONAL_READ_TIMEOUT)
       .lean()
       .exec();
 
