@@ -7,10 +7,6 @@ pub enum Error {
   #[error("A model on a player bone needs a player")]
   MissingPlayer,
 
-  #[cfg(not(target_arch = "wasm32"))]
-  #[error("The scene is too small or too large to frame")]
-  SceneOutOfRange,
-
   #[error("Enchanted armor needs a glint texture")]
   MissingGlint,
 

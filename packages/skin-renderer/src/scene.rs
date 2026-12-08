@@ -403,8 +403,7 @@ fn draw_scene(
   let camera = OrbitalCamera::new(Point3::from_vec(middle), width as f32, height as f32)
     .with_theta(yaw as f32)
     .with_phi(FRAC_PI_2 - pitch as f32)
-    .framed(&points, &unframed, MARGIN * width.min(height) as f32)
-    .ok_or(Error::SceneOutOfRange)?;
+    .framed(&points, &unframed, MARGIN * width.min(height) as f32);
 
   let buffer = renderer
     .render_sized(&items, &Camera::Orbital(camera), width, height)
