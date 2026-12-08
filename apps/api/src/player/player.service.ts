@@ -86,7 +86,7 @@ export class PlayerService {
       mongoPlayer && tag.length > 16
         ? mongoPlayer.uuid
         : await this.#resolveUuid(tag).catch((error) => {
-            if (!mongoPlayer) throw error;
+            if (!mongoPlayer || !(error instanceof MojangUnavailableException)) throw error;
             return mongoPlayer.uuid;
           });
 
