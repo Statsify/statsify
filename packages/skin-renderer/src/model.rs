@@ -1,5 +1,6 @@
 use cgmath::{Deg, Matrix3, Matrix4, Quaternion, Rotation as _, Rotation3, Vector3};
 use image::DynamicImage;
+use strum::{EnumIter, IntoEnumIterator};
 
 use crate::armor::Armor;
 use crate::error::Result;
@@ -8,7 +9,7 @@ use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, Textu
 use crate::instance::InstanceRaw;
 use crate::material::Material;
 use crate::mesh::{DrawMesh, Mesh};
-use crate::skin_loader::{load_skull_from_memory, load_texture_from_memory};
+use crate::skin_loader::load_skin_from_memory;
 use crate::texture::Texture;
 
 pub enum ModelKind {
@@ -62,7 +63,7 @@ impl Placement {
 }
 
 // Right and left are the player's own, so the right limbs sit on the -x side
-#[derive(Clone, Copy, PartialEq)]
+#[derive(EnumIter, Clone, Copy, PartialEq)]
 pub enum Part {
   Head,
   Body,
@@ -73,15 +74,6 @@ pub enum Part {
 }
 
 impl Part {
-  const ALL: [Part; 6] = [
-    Part::Head,
-    Part::Body,
-    Part::RightArm,
-    Part::LeftArm,
-    Part::RightLeg,
-    Part::LeftLeg,
-  ];
-
   fn placement(self, arm_width: f32) -> Placement {
     let side = match self {
       Part::RightArm | Part::RightLeg => -1.0,
@@ -274,9 +266,8 @@ impl Model {
   ) -> Result<Self> {
     let arm_width = kind.arm_width();
 
-    let (inner_meshes, outer_meshes): (Vec<Mesh>, Vec<Mesh>) = Part::ALL
-      .iter()
-      .map(|&part| {
+    let (inner_meshes, outer_meshes): (Vec<Mesh>, Vec<Mesh>) = Part::iter()
+      .map(|part| {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
         BodyPart {
@@ -318,9 +309,9 @@ impl Model {
     for (piece, layer, parts) in armor.pieces() {
       let skull = piece.is_skull();
       let texture = if skull {
-        load_skull_from_memory(&piece.texture)?
+        load_skin_from_memory(&piece.texture)?
       } else {
-        load_texture_from_memory(&piece.texture)?
+        image::load_from_memory(&piece.texture)?
       };
       // Packs draw the 64 wide layout at any resolution, and skins are square where armor is 2:1
       let texture_size = (64, 64 * texture.height() / texture.width());
