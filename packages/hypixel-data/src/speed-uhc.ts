@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ItemStack } from "./item-stack.js";
+import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/speed-uhc.json" with { type: "json" };
-import { kitKey } from "./kits.js";
+import { kitKey } from "./kits.ts";
 
 // Built by scripts/import-dump.ts from the Speed UHC Shop and Gear Selector
 const KITS = dumped as Record<string, Record<string, (ItemStack | null)[]>>;

@@ -7,7 +7,7 @@
  */
 
 import data from "../data/minecraft-data.json" with { type: "json" };
-import { DYE_COLORS, type ItemStack, namespaced } from "./item-stack.js";
+import { DYE_COLORS, type ItemStack, namespaced } from "./item-stack.ts";
 
 const items: Record<string, string | undefined> = data.items;
 const durability: Record<string, number | undefined> = data.durability;

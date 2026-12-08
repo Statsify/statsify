@@ -7,10 +7,10 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ARMOR, SLOTS, hypixelItem, inRange, kitKey } from "./kits.js";
-import type { ItemStack } from "./item-stack.js";
-import { legacyMaterialId } from "./legacy-items.js";
-import { findArmor } from "./armor.js";
+import { ARMOR, SLOTS, hypixelItem, inRange, kitKey } from "./kits.ts";
+import type { ItemStack } from "./item-stack.ts";
+import { legacyMaterialId } from "./legacy-items.ts";
+import { findArmor } from "./armor.ts";
 import dumped from "../data/duels-modes.json" with { type: "json" };
 
 export interface KitItem {

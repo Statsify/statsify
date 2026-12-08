@@ -7,9 +7,9 @@
  */
 
 import type { APIData } from "@statsify/util";
-import type { ItemStack } from "./item-stack.js";
+import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/quake.json" with { type: "json" };
-import { kitKey } from "./kits.js";
+import { kitKey } from "./kits.ts";
 
 // The Quake stats keys call the gun's laser its sight
 const LOADOUT = [

@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ARMOR } from "./kits.js";
-import type { ItemStack } from "./item-stack.js";
-import { SKIN_HOST } from "./hypixel.js";
+import type { ARMOR } from "./kits.ts";
+import type { ItemStack } from "./item-stack.ts";
+import { SKIN_HOST } from "./hypixel.ts";
 
 type ArmorMaterial = "leather" | "chainmail" | "iron" | "gold" | "diamond";
 

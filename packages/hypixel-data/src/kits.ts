@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { legacyItem, legacyMaterialId } from "./legacy-items.js";
+import { legacyItem, legacyMaterialId } from "./legacy-items.ts";
 
 // Hotbar 0 to 8, main rows 9 to 35, then boots to helmet in 36 to 39
 export const HOTBAR = 9;

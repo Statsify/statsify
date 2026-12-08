@@ -6,17 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./arena.js";
-export * from "./armor.js";
-export * from "./bedwars.js";
-export * from "./duels.js";
-export * from "./hypixel.js";
-export * from "./item-stack.js";
-export * from "./kits.js";
-export * from "./legacy-items.js";
-export * from "./legacy-kits.js";
-export * from "./quake.js";
-export * from "./skywars.js";
-export * from "./speed-uhc.js";
-export * from "./tnt-games.js";
-export * from "./turbo-kart-racers.js";
+export * from "./arena.ts";
+export * from "./armor.ts";
+export * from "./bedwars.ts";
+export * from "./duels.ts";
+export * from "./hypixel.ts";
+export * from "./item-stack.ts";
+export * from "./kits.ts";
+export * from "./legacy-items.ts";
+export * from "./legacy-kits.ts";
+export * from "./quake.ts";
+export * from "./skywars.ts";
+export * from "./speed-uhc.ts";
+export * from "./tnt-games.ts";
+export * from "./turbo-kart-racers.ts";

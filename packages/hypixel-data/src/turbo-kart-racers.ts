@@ -7,7 +7,7 @@
  */
 
 import type { APIData } from "@statsify/util";
-import type { ItemStack } from "./item-stack.js";
+import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/turbo-kart-racers.json" with { type: "json" };
 
 export interface KartPart {

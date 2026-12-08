@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { DOWNLOAD_TIMEOUT, fetchMinecraftData, withoutNamespace } from "@statsify/hypixel-data";
+import { DOWNLOAD_TIMEOUT, fetchMinecraftData, withoutNamespace } from "../src/index.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import { unzipSync } from "fflate";
 
