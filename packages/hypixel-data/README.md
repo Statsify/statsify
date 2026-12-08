@@ -69,7 +69,7 @@ its classes come back undefined.
 `pnpm generate <26.3 jar or pack zip>`, which maps minecraft-data's 1.8 ids to 26.3 names, checks
 them against the 26.3 pack and lists the Bukkit materials and potion effects Hypixel stores.
 
-Every `data/*.json` comes from the game: open the layout editors, kit menus and shop menus with the
+Every other `data/*.json` comes from the game: open the layout editors, kit menus and shop menus with the
 StatsifyDump module running, then `node scripts/import-dump.ts <dump.json> …` with the last export
 of each dump session, and `pnpm fmt`. Open each kit's editor from its picker before moving anything:
 the picker shown next names the kit, and only an unsaved kit shows the default. Blitz's and Mega
