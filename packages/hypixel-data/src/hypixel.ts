@@ -6,12 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import nbt from "prismarine-nbt";
 import { ARMOR, HOTBAR, hypixelItem } from "./kits.ts";
-import { readNbt } from "./nbt.ts";
 import { legacyBannerPattern, legacyDye, legacyEffect } from "./legacy-items.ts";
 import { type ItemStack, namespaced } from "./item-stack.ts";
 import type { APIData } from "@statsify/util";
-import { gunzipSync } from "fflate";
+import { gunzipSync } from "node:zlib";
 
 const base64Bytes = (base64: string) =>
   Uint8Array.from(atob(base64), (char) => char.codePointAt(0)!);
@@ -69,11 +69,12 @@ function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
 }
 
 export function fromHypixelNBT(inventory: APIData): (ItemStack | undefined)[] {
-  const root = readNbt(gunzipSync(Uint8Array.from(inventory.data)));
-  const items = root.i;
+  const { i: items } = nbt.simplify(
+    nbt.parseUncompressed(gunzipSync(Buffer.from(inventory.data)), "big")
+  );
   if (!Array.isArray(items)) throw new TypeError("Hypixel's inventory NBT should have an i list");
 
-  return (items as APIData[]).map(itemStack);
+  return items.map(itemStack);
 }
 
 export const playerInventoryOrder = <T>(slots: T[]) => [
