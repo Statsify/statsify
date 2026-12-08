@@ -8,7 +8,6 @@
 
 import type { ArmorPieceInput } from "@statsify/contract";
 import type { SmashHeroesClass } from "@statsify/schemas";
-import { lookup } from "./kart-cosmetics.ts";
 
 export interface SmashHero {
   skinColor: number;
@@ -236,11 +235,10 @@ const SMASH_HEROES = {
   },
 } as const satisfies Record<keyof typeof SmashHeroesClass, SmashHero>;
 
-export function getSmashHero(hero: string, master: boolean): Omit<SmashHero, "master"> {
-  const { master: masterSkin, ...base }: SmashHero = lookup(
-    SMASH_HEROES,
-    hero,
-    `Unknown hero ${hero}`
-  );
+export function getSmashHero(
+  hero: keyof typeof SmashHeroesClass,
+  master: boolean
+): Omit<SmashHero, "master"> {
+  const { master: masterSkin, ...base }: SmashHero = SMASH_HEROES[hero];
   return master ? { ...base, ...masterSkin } : base;
 }

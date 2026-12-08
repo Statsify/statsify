@@ -7,7 +7,7 @@
  */
 
 import { PlayerInput, UuidInput } from "./inputs.ts";
-import { WARLORDS_CLASSES } from "@statsify/schemas";
+import { SmashHeroesClass, WARLORDS_CLASSES } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -167,7 +167,9 @@ const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
 export const SMASH_CAMERA = WARLORDS_CAMERA.player;
 
 const SmashRenderInput = sceneCamera(SMASH_CAMERA).extend({
-  hero: z.string().describe("The player's stored active_class, such as GENERAL_CLUCK"),
+  hero: z
+    .enum(Object.keys(SmashHeroesClass) as (keyof typeof SmashHeroesClass)[])
+    .describe("The player's stored active_class"),
   master: z
     .stringbool()
     .prefault("false")
