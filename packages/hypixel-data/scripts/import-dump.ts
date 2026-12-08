@@ -15,6 +15,8 @@ import {
   type Kit,
   type KitItem,
   type LegacyKit,
+  POTION,
+  SPLASH,
   type SkyWarsKit,
   type TntGamesMode,
   isUntypedEgg,
@@ -526,9 +528,6 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
 }
 
 const enchantmentIds = new Map(legacyEnchantments.map(({ id, displayName }) => [displayName, id]));
-
-const POTION = 373;
-const SPLASH = 0x40_00;
 
 // An enchanted book keeps its enchantments in StoredEnchantments
 const dumpedEnchantments = ({ nbt }: DumpItem) =>

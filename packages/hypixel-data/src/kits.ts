@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { legacyItem, legacyMaterialId } from "./legacy-items.ts";
+import { SPAWN_EGG, legacyItem, legacyMaterialId } from "./legacy-items.ts";
 
 // Hotbar 0 to 8, main rows 9 to 35, then boots to helmet in 36 to 39
 export const HOTBAR = 9;
@@ -23,8 +23,6 @@ export const ARMOR_SLOTS = [ARMOR.helmet, ARMOR.chestplate, ARMOR.leggings, ARMO
 export const inRange = (slot: number, length: number) => slot >= 0 && slot < length;
 
 export const kitKey = (name: string) => name.toLowerCase().replaceAll(/[^a-z]/g, "");
-
-const SPAWN_EGG = 383;
 
 export const isUntypedEgg = (id: number, damage: number) =>
   id === SPAWN_EGG && !legacyItem(id, damage);

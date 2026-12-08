@@ -7,6 +7,7 @@
  */
 
 import { DOWNLOAD_TIMEOUT, fetchMinecraftData } from "./minecraft-data.ts";
+import { POTION, SPAWN_EGG } from "../src/legacy-items.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import { withoutNamespace } from "../src/item-stack.ts";
 import { unzipSync } from "fflate";
@@ -122,9 +123,6 @@ const output = {
   effects: {} as Record<string, string>,
   materials: {} as Record<string, number>,
 };
-
-const SPAWN_EGG = 383;
-const POTION = 373;
 
 const mobs = new Map(
   entities.filter((entity) => entity.type === "mob").map((entity) => [entity.id, entity])

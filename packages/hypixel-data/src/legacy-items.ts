@@ -14,12 +14,13 @@ const durability: Record<string, number | undefined> = data.durability;
 const effects: Record<string, string | undefined> = data.effects;
 const materials: Record<string, number | undefined> = data.materials;
 
-const POTION = 373;
+export const POTION = 373;
+export const SPAWN_EGG = 383;
 
 // 1.8 potions keep their effect's id in the low four bits of Damage
 const POTION_EFFECTS = [0, 10, 1, 12, 19, 6, 16, 0, 18, 5, 2, 8, 7, 13, 14, 0];
 const LEVEL_II = 0x20;
-const SPLASH = 0x40_00;
+export const SPLASH = 0x40_00;
 
 const BANNER_PATTERNS: Record<string, string | undefined> = {
   b: "base",
