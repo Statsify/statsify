@@ -181,7 +181,7 @@ export class SkyWars {
     );
 
     this.mini = new SkyWarsMini(data);
-    this.mini.kitId = data.activeKit_MINI;
+    this.mini.kitId = data.activeKit_MINI_random ? "random" : data.activeKit_MINI;
     this.mini.kit = parseKit(this.mini.kitId);
 
     this.challenges = new ChallengesSkyWars(data);
