@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 
 use crate::canvas::{channel, paint, Rect};
 use crate::pack::{parse_json, without_namespace};
-use crate::text::{runs, DrawOptions, Font, WHITE};
+use crate::text::{color_name, runs, DrawOptions, Font, WHITE};
 use crate::{legacy_name, Error, ItemStack, PackStack, Result};
 
 pub(crate) type Names = HashMap<String, String>;
@@ -15,6 +15,9 @@ pub(crate) type Names = HashMap<String, String>;
 const NAMES: &str = "assets/minecraft/lang/en_us.json";
 
 const HIDE_UNBREAKABLE: u32 = 4;
+
+const COMMON: &str = "§f";
+const RARE: &str = "§b";
 
 const BACKGROUND: Rgba<u8> = Rgba([16, 0, 16, 240]);
 const BORDER_TOP: Rgba<u8> = Rgba([80, 0, 255, 80]);
@@ -68,35 +71,45 @@ fn prefixed(text: &Value, codes: &str, style: &[(&str, Value)]) -> Value {
   Value::Object(component)
 }
 
-fn plain_name(item: &ItemStack, names: &Names) -> Result<String> {
-  let enchanted = item.enchanted == Some(true);
+/// The color code of an item's rarity, which 1.8 puts before its name.
+fn rarity(item: &ItemStack) -> &'static str {
+  // Every 1.8 name starts with its rarity's color code
+  let base = legacy_name(&item.id).map_or(COMMON, |name| &name[..COMMON.len()]);
 
+  // 1.8 makes only common items rare when enchanted
+  if base == COMMON && item.enchanted == Some(true) {
+    RARE
+  } else {
+    base
+  }
+}
+
+fn plain_name<'a>(item: &ItemStack, names: &'a Names) -> Result<&'a str> {
   if let Some(legacy) = legacy_name(&item.id) {
-    // 1.8 makes only common items aqua when enchanted
-    return Ok(match legacy.strip_prefix("§f") {
-      Some(name) if enchanted => format!("§b{name}"),
-      _ => legacy.to_string(),
-    });
+    return Ok(&legacy[COMMON.len()..]);
   }
 
   let path = without_namespace(&item.id);
-  let name = names
+  names
     .get(&format!("item.minecraft.{path}"))
     .or_else(|| names.get(&format!("block.minecraft.{path}")))
-    .ok_or_else(|| Error::MissingName(item.id.clone()))?;
-
-  Ok(if enchanted {
-    format!("§b{name}")
-  } else {
-    name.clone()
-  })
+    .map(String::as_str)
+    .ok_or_else(|| Error::MissingName(item.id.clone()))
 }
 
 /// The lines of an item's tooltip. Renamed items start italic until a color code clears it.
 pub(crate) fn tooltip_lines(item: &ItemStack, names: &Names) -> Result<Vec<Value>> {
+  let rarity = rarity(item);
   let name = match &item.name {
-    Some(name) => prefixed(name, "§o", &[("italic", true.into())]),
-    None => Value::String(plain_name(item, names)?),
+    Some(name) => prefixed(
+      name,
+      &format!("{rarity}§o"),
+      &[
+        ("color", color_name(rarity).into()),
+        ("italic", true.into()),
+      ],
+    ),
+    None => Value::String(format!("{rarity}{}", plain_name(item, names)?)),
   };
 
   // 1.8 draws every line under the name gray unless it sets its own color

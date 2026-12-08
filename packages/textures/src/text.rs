@@ -31,6 +31,12 @@ const COLORS: [(&str, u32); 16] = [
   ("white", 0xff_ff_ff),
 ];
 
+/// The name of a `§` color code's color, such as `aqua` for `§b`.
+pub(crate) fn color_name(code: &str) -> Option<&'static str> {
+  let index = code.strip_prefix('§')?.chars().next()?.to_digit(16)?;
+  COLORS.get(index as usize).map(|&(name, _)| name)
+}
+
 pub(crate) const WHITE: u32 = 0xff_ff_ff;
 const GOLD: u32 = 0xff_aa_00;
 
