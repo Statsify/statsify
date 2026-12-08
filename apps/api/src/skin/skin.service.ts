@@ -541,7 +541,7 @@ interface WarlordsRenderOptions extends Pick<
 function renderWarlords(
   library: ModelLibrary,
   { models }: WarlordsScene,
-  { player, extruded = false, ...camera }: WarlordsRenderOptions
+  { player, extruded, ...camera }: WarlordsRenderOptions
 ): Promise<Buffer> {
   const defaults = player ? WARLORDS_CAMERA.player : WARLORDS_CAMERA.weapon;
 
