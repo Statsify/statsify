@@ -195,7 +195,6 @@ export class SkinService {
     return { texture: head, enchanted: false, skull: true };
   }
 
-  // Forgets a failed load, so a pack copied in after startup is picked up without a restart
   #getKartLibrary() {
     this.#kartLibrary ??= loadKartLibrary().catch((error) => {
       this.#kartLibrary = undefined;
@@ -319,7 +318,6 @@ async function resolveArmorPiece(
   return { texture: await canvas.toBuffer("png"), enchanted };
 }
 
-// Hypixel's pack listing doesn't carry the Turbo Kart Racers pack, so it's copied in by hand
 const KART_PACK = join(
   getAssetPath("resource-packs/turbo-kart-racers", "public"),
   "assets/minecraft"
@@ -344,7 +342,6 @@ async function readPackFiles<T>(
 }
 
 async function loadKartLibrary(): Promise<ModelLibrary> {
-  // Sentry skips 503s, so any failure but a missing pack has to stay a 500
   await access(KART_PACK).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
       throw new ORPCError("SERVICE_UNAVAILABLE", {

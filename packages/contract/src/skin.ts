@@ -50,10 +50,8 @@ const armor = z.object({
 
 const queryAngle = (limit: number, fallback?: number) => {
   const angle = z.coerce.number().min(-limit).max(limit);
-  // OpenAPI drops a default set on the transform, so it goes on the number
   const documented = fallback === undefined ? angle : angle.meta({ default: fallback });
 
-  // An empty value keeps the default, where z.coerce.number() reads "" as 0
   return z
     .literal("")
     .transform(() => undefined)
