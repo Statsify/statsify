@@ -1,5 +1,6 @@
 //! Item model definitions (`items/*.json`) resolved into the layers an item draws.
 
+use serde::Serialize;
 use serde_json::Value;
 use statsify_minecraft_models::{bake_quads, ModelQuads, Version};
 
@@ -24,6 +25,7 @@ pub(crate) struct Model {
 }
 
 /// A model 26.3 draws in code.
+#[derive(Serialize)]
 pub(crate) struct Special {
   pub kind: String,
   /// A head's mob.
@@ -33,6 +35,7 @@ pub(crate) struct Special {
   pub transformation: Transformation,
 }
 
+#[derive(Serialize)]
 pub(crate) struct Layer {
   pub model: Model,
   pub tints: Vec<TintSource>,
@@ -64,6 +67,13 @@ impl Layer {
   }
 }
 
+#[derive(Serialize)]
+pub(crate) struct Branches {
+  pub component: String,
+  pub on_true: Vec<Layer>,
+  pub on_false: Vec<Layer>,
+}
+
 /// The layers an item draws, bottom first.
 pub(crate) fn resolve(stack: &PackStack, item: &ItemStack) -> Result<Vec<Layer>> {
   let resolver = Resolver {
@@ -72,12 +82,41 @@ pub(crate) fn resolve(stack: &PackStack, item: &ItemStack) -> Result<Vec<Layer>>
     id: item.item_model.as_deref().unwrap_or(&item.id),
   };
 
-  let path = asset_path(&namespaced(resolver.id), "items", ".json");
-  let definition = stack
-    .json(&path)?
-    .ok_or_else(|| Error::MissingDefinition(path.clone()))?;
-
+  let definition = resolver.definition()?;
   resolver.layers(resolver.field(&definition, "model")?, None)
+}
+
+/// Both ways an item's definition can go when it starts with a `has_component` condition.
+pub(crate) fn branches(stack: &PackStack, id: &str) -> Result<Option<Branches>> {
+  let item = ItemStack {
+    id: id.to_string(),
+    ..ItemStack::default()
+  };
+  let resolver = Resolver {
+    stack,
+    item: &item,
+    id,
+  };
+
+  let definition = resolver.definition()?;
+  let model = resolver.field(&definition, "model")?;
+  if id_field(model, "type").as_deref() != Some("minecraft:condition")
+    || id_field(model, "property").as_deref() != Some("minecraft:has_component")
+  {
+    return Ok(None);
+  }
+
+  let Some(component) = id_field(model, "component") else {
+    return Ok(None);
+  };
+
+  let transformation = model.get("transformation");
+
+  Ok(Some(Branches {
+    component,
+    on_true: resolver.layers(resolver.field(model, "on_true")?, transformation)?,
+    on_false: resolver.layers(resolver.field(model, "on_false")?, transformation)?,
+  }))
 }
 
 fn id_field(value: &Value, key: &str) -> Option<String> {
@@ -92,6 +131,15 @@ struct Resolver<'a> {
 }
 
 impl Resolver<'_> {
+  fn definition(&self) -> Result<Value> {
+    let path = asset_path(&namespaced(self.id), "items", ".json");
+
+    self
+      .stack
+      .json(&path)?
+      .ok_or_else(|| Error::MissingDefinition(path))
+  }
+
   fn invalid(&self, reason: impl Into<String>) -> Error {
     Error::InvalidDefinition {
       item: self.id.to_string(),

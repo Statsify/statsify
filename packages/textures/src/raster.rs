@@ -5,6 +5,7 @@ use cgmath::{
   Deg, ElementWise, Euler, InnerSpace, Matrix3, Quaternion, Rad, SquareMatrix, Vector3,
 };
 use image::{Rgba, RgbaImage};
+use serde::Serialize;
 use statsify_minecraft_models::{GuiLight, ALPHA_CUTOFF};
 
 use crate::canvas::channel;
@@ -12,7 +13,7 @@ use crate::canvas::channel;
 pub(crate) type Vec3 = [f64; 3];
 
 /// A model's display transform: degrees about x, y and z, then translation in model units.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub(crate) struct Transform {
   pub rotation: Vec3,
   pub translation: Vec3,
@@ -40,7 +41,7 @@ impl From<statsify_minecraft_models::Transform> for Transform {
 }
 
 /// A special model's placement: rotations as quaternions around a scale, translation in blocks.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub(crate) struct Transformation {
   pub left_rotation: [f64; 4],
   pub right_rotation: [f64; 4],
