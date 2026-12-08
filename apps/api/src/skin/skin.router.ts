@@ -30,6 +30,10 @@ export const skinRouter = authed.skin.router({
     png(await context.skinService.getWarlordsRender(input))
   ),
 
+  smash: authed.skin.smash.handler(async ({ input, context }) =>
+    png(await context.skinService.getSmashRender(input))
+  ),
+
   textures: authed.skin.textures.handler(async ({ input: { player }, context }) => {
     const skin = await context.skinService.getSkin(player);
     return { success: !!skin, skin };
