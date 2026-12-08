@@ -9,12 +9,21 @@
 import {
   type APIUser,
   ApplicationCommandOptionType,
+  ButtonStyle,
   GatewayDispatchEvents,
   InteractionResponseType,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
-import { type IMessage, Message } from "#messages";
+import { STATSIFY_LINKS } from "#util/links";
+import {
+  ButtonBuilder,
+  type IMessage,
+  Message,
+  TextDisplayBuilder,
+  isComponentsV2,
+  translateField,
+} from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
 import { Logger } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
@@ -145,12 +154,19 @@ export abstract class AbstractCommandListener {
       if (typeof response !== "object") return;
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
+      const tipContent = tip?.content;
 
-      context.reply({
-        ...tip,
-        ...response,
-        content: response?.content ?? tip?.content,
-      });
+      context.reply(
+        tipContent !== undefined && isComponentsV2(response)
+          ? {
+              ...response,
+              components: [
+                ...response.components,
+                new TextDisplayBuilder((t) => `-# ${translateField(t, tipContent)}`),
+              ],
+            }
+          : { ...tip, ...response, content: response?.content ?? tipContent }
+      );
     } catch (err) {
       if (err instanceof Message) return context.reply(err);
 
@@ -205,24 +221,30 @@ export abstract class AbstractCommandListener {
 
       const hasPreview = Boolean(command.preview);
 
-      const tierError = new ErrorMessage(
+      const image = hasPreview
+        ? {
+            name: "preview.png",
+            data: readFileSync(getAssetPath(`previews/${command.preview}`)),
+            type: "image/png",
+          }
+        : undefined;
+
+      const buttons =
+        command.tier < UserTier.STAFF
+          ? [
+              new ButtonBuilder()
+                .label((t) => t("errors.premiumRequired.button"))
+                .emoji((t) => t(`emojis:logos.${tierName}`))
+                .style(ButtonStyle.Link)
+                .url(STATSIFY_LINKS.premium),
+            ]
+          : [];
+
+      throw new ErrorMessage(
         (t) => t(`errors.${tierName}Only.title`),
         (t) => t(`errors.${tierName}Only.${hasPreview ? "preview" : "description"}`),
-        { color, thumbnail }
+        { color, thumbnail, image, buttons }
       );
-
-      if (hasPreview) {
-        const preview = {
-          name: "preview.png",
-          data: readFileSync(getAssetPath(`previews/${command.preview}`)),
-          type: "image/png",
-        };
-
-        tierError.files?.push(preview);
-        tierError.embeds?.[0]?.image(`attachment://${preview.name}`);
-      }
-
-      throw tierError;
     }
   }
 

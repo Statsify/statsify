@@ -141,7 +141,7 @@ export class Interaction {
       await this.#request({
         method: "patch",
         path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
-        body: this.convertToApiData(data),
+        body: this.#convertToEditData(data),
       });
     } catch (error) {
       // Users can delete the reply before the bot edits it on its own
@@ -170,7 +170,7 @@ export class Interaction {
     await this.#request({
       method: "patch",
       path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/${messageId}`,
-      body: this.convertToApiData(data),
+      body: this.#convertToEditData(data),
     });
   }
 
@@ -184,6 +184,11 @@ export class Interaction {
   convertToApiData(m: Message | IMessage) {
     const message = m instanceof Message ? m : new Message(m);
     return message.toAPI(getLocalizeFunction(this.getLocale()));
+  }
+
+  // An edit's flags only accept SUPPRESS_EMBEDS and IS_COMPONENTS_V2
+  #convertToEditData(data: Message | IMessage) {
+    return this.convertToApiData({ ...data, ephemeral: undefined });
   }
 
   async #request(options: RestClient.RequestOptions) {
