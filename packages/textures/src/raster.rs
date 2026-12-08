@@ -1,15 +1,15 @@
 //! A small software rasterizer for items, drawn orthographically through their `gui` display
 //! with the GUI's lighting.
 
-use std::f64::consts::PI;
-
+use cgmath::{
+  Deg, ElementWise, Euler, InnerSpace, Matrix3, Quaternion, Rad, SquareMatrix, Vector3,
+};
 use image::{Rgba, RgbaImage};
 use statsify_minecraft_models::{GuiLight, ALPHA_CUTOFF};
 
 use crate::canvas::channel;
 
 pub(crate) type Vec3 = [f64; 3];
-type Mat3 = [f64; 9];
 
 /// A model's display transform: degrees about x, y and z, then translation in model units.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -69,80 +69,24 @@ pub(crate) struct Quad {
   pub shade: bool,
 }
 
-fn multiply(a: &Mat3, b: &Mat3) -> Mat3 {
-  std::array::from_fn(|i| {
-    let (row, column) = (i / 3, i % 3);
-    a[row * 3] * b[column] + a[row * 3 + 1] * b[3 + column] + a[row * 3 + 2] * b[6 + column]
-  })
-}
-
-fn apply(m: &Mat3, [x, y, z]: Vec3) -> Vec3 {
-  [
-    m[0] * x + m[1] * y + m[2] * z,
-    m[3] * x + m[4] * y + m[5] * z,
-    m[6] * x + m[7] * y + m[8] * z,
-  ]
-}
-
-fn rotation(axis: usize, degrees: f64) -> Mat3 {
-  let radians = degrees * PI / 180.0;
-  let (s, c) = (radians.sin(), radians.cos());
-
-  match axis {
-    0 => [1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c],
-    1 => [c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c],
-    _ => [c, -s, 0.0, s, c, 0.0, 0.0, 0.0, 1.0],
-  }
-}
-
 /// Rx · Ry · Rz.
-fn euler([x, y, z]: Vec3) -> Mat3 {
-  multiply(&multiply(&rotation(0, x), &rotation(1, y)), &rotation(2, z))
+fn euler([x, y, z]: Vec3) -> Matrix3<f64> {
+  Matrix3::from(Euler::new(Deg(x), Deg(y), Deg(z)))
 }
 
-fn quaternion([x, y, z, w]: [f64; 4]) -> Mat3 {
-  [
-    1.0 - 2.0 * (y * y + z * z),
-    2.0 * (x * y - z * w),
-    2.0 * (x * z + y * w),
-    2.0 * (x * y + z * w),
-    1.0 - 2.0 * (x * x + z * z),
-    2.0 * (y * z - x * w),
-    2.0 * (x * z - y * w),
-    2.0 * (y * z + x * w),
-    1.0 - 2.0 * (x * x + y * y),
-  ]
-}
-
-fn sub(a: Vec3, b: Vec3) -> Vec3 {
-  [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn dot(a: Vec3, b: Vec3) -> f64 {
-  a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn cross(a: Vec3, b: Vec3) -> Vec3 {
-  [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ]
+fn quaternion([x, y, z, w]: [f64; 4]) -> Matrix3<f64> {
+  Matrix3::from(Quaternion::new(w, x, y, z))
 }
 
 pub(crate) fn transform_quads(quads: &mut [Quad], transformation: &Transformation) {
-  let [sx, sy, sz] = transformation.scale;
-  let scale = [sx, 0.0, 0.0, 0.0, sy, 0.0, 0.0, 0.0, sz];
-  let matrix = multiply(
-    &multiply(&quaternion(transformation.left_rotation), &scale),
-    &quaternion(transformation.right_rotation),
-  );
-  let [tx, ty, tz] = transformation.translation;
+  let matrix = quaternion(transformation.left_rotation)
+    * Matrix3::from_diagonal(Vector3::from(transformation.scale))
+    * quaternion(transformation.right_rotation);
+  let translation = Vector3::from(transformation.translation) * 16.0;
 
   for quad in quads {
     for corner in &mut quad.corners {
-      let [x, y, z] = apply(&matrix, *corner);
-      *corner = [x + tx * 16.0, y + ty * 16.0, z + tz * 16.0];
+      *corner = (matrix * Vector3::from(*corner) + translation).into();
     }
   }
 }
@@ -202,43 +146,45 @@ pub(crate) fn box_quads(
 }
 
 // The game's two GUI item lights, moved into model space after the y flip
-const LIGHTS: [Vec3; 2] = [[-0.9334, 0.2627, -0.2443], [-0.1036, 0.9766, 0.1884]];
+const LIGHTS: [Vector3<f64>; 2] = [
+  Vector3::new(-0.9334, 0.2627, -0.2443),
+  Vector3::new(-0.1036, 0.9766, 0.1884),
+];
 
-fn brightness(normal: Vec3) -> f64 {
-  let [first, second] = LIGHTS.map(|light| dot(normal, light).max(0.0));
+fn brightness(normal: Vector3<f64>) -> f64 {
+  let [first, second] = LIGHTS.map(|light| normal.dot(light).max(0.0));
   (0.4 + 0.6 * (first + second)).min(1.0)
-}
-
-fn degrees(radians: f64) -> f64 {
-  radians * 180.0 / PI
 }
 
 /// One display transform applied inside another. The outer one's scale must be uniform.
 pub(crate) fn compose(outer: &Transform, inner: &Transform) -> Transform {
   let outer_matrix = euler(outer.rotation);
-  let matrix = multiply(&outer_matrix, &euler(inner.rotation));
+  let matrix = outer_matrix * euler(inner.rotation);
   let scale = outer.scale[0];
-  let [tx, ty, tz] = apply(&outer_matrix, inner.translation.map(|t| t * scale));
-  let [ox, oy, oz] = outer.translation;
+  let translation =
+    Vector3::from(outer.translation) + outer_matrix * (Vector3::from(inner.translation) * scale);
 
   // Back to x, y and z angles for Rx · Ry · Rz
-  let y = matrix[2].clamp(-1.0, 1.0).asin();
-  let (x, z) = if matrix[2].abs() < 0.999_999 {
-    ((-matrix[5]).atan2(matrix[8]), (-matrix[1]).atan2(matrix[0]))
+  let y = matrix.z.x.clamp(-1.0, 1.0).asin();
+  let (x, z) = if matrix.z.x.abs() < 0.999_999 {
+    (
+      (-matrix.z.y).atan2(matrix.z.z),
+      (-matrix.y.x).atan2(matrix.x.x),
+    )
   } else {
-    (matrix[7].atan2(matrix[4]), 0.0)
+    (matrix.y.z.atan2(matrix.y.y), 0.0)
   };
 
   Transform {
-    rotation: [degrees(x), degrees(y), degrees(z)],
-    translation: [ox + tx, oy + ty, oz + tz],
+    rotation: [x, y, z].map(|radians| Deg::from(Rad(radians)).0),
+    translation: translation.into(),
     scale: inner.scale.map(|s| s * scale),
   }
 }
 
 struct Face<'a> {
   quad: &'a Quad,
-  normal: Vec3,
+  normal: Vector3<f64>,
   screen: [Vec3; 4],
   depth: f64,
 }
@@ -259,35 +205,27 @@ pub(crate) fn rasterize(
 
   let display = display.copied().unwrap_or_default();
   let matrix = euler(display.rotation);
-  let [sx, sy, sz] = display.scale;
-  let [tx, ty, tz] = display.translation;
+  let center = Vector3::new(8.0, 8.0, 8.0);
+  let stretch = Vector3::from(display.scale);
+  let translation = Vector3::from(display.translation);
 
   let mut faces: Vec<Face> = quads
     .iter()
     .map(|quad| {
       let points = quad.corners.map(|corner| {
-        let [x, y, z] = apply(
-          &matrix,
-          [
-            (corner[0] - 8.0) * sx,
-            (corner[1] - 8.0) * sy,
-            (corner[2] - 8.0) * sz,
-          ],
-        );
-        [x + tx, y + ty, z + tz]
+        matrix * (Vector3::from(corner) - center).mul_element_wise(stretch) + translation
       });
 
-      let normal = cross(sub(points[1], points[0]), sub(points[3], points[0]));
-      let length = dot(normal, normal).sqrt();
+      let normal = (points[1] - points[0]).cross(points[3] - points[0]);
 
       Face {
         quad,
-        normal: normal.map(|value| value / length),
-        screen: points.map(|[x, y, z]| [(8.0 + x) * scale, (8.0 - y) * scale, z]),
-        depth: points.iter().fold(0.0, |total, point| total + point[2]) / 4.0,
+        normal: normal / normal.magnitude(),
+        screen: points.map(|point| [(8.0 + point.x) * scale, (8.0 - point.y) * scale, point.z]),
+        depth: points.iter().fold(0.0, |total, point| total + point.z) / 4.0,
       }
     })
-    .filter(|face| face.normal[2] > 1e-6)
+    .filter(|face| face.normal.z > 1e-6)
     .collect();
 
   faces.sort_by(|a, b| a.depth.total_cmp(&b.depth));
@@ -426,18 +364,18 @@ mod tests {
     };
 
     let composed = compose(&turn, &inner);
-    let point = [3.0, -1.0, 2.0];
+    let point = Vector3::new(3.0, -1.0, 2.0);
 
     // Turning by the composed angles matches turning by the inner ones and then the outer ones
     assert_close(
-      apply(&euler(composed.rotation), point),
-      apply(&euler(turn.rotation), apply(&euler(inner.rotation), point)),
+      (euler(composed.rotation) * point).into(),
+      (euler(turn.rotation) * (euler(inner.rotation) * point)).into(),
     );
 
     assert_close(composed.scale, [1.25, 0.625, 0.625]);
     assert_close(
       composed.translation,
-      apply(&euler(turn.rotation), [0.625, 1.25, 0.0]),
+      (euler(turn.rotation) * Vector3::new(0.625, 1.25, 0.0)).into(),
     );
     assert_eq!(compose(&turn, &Transform::default()).scale, turn.scale);
   }
