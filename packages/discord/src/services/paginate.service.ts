@@ -147,7 +147,7 @@ export async function paginate(
       currentSubIndex = subIndex;
     }
 
-    return editor.showPick(getMessageOrError(index, subIndex), getActionRows);
+    return editor.showPick(getMessageOrError(index, subIndex), getActionRows());
   }
 
   function onTimeout() {
@@ -230,7 +230,7 @@ export async function scrollingPagination(
 
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        return editor.showPick(message, () => [new ActionRowBuilder(controller)]);
+        return editor.showPick(message, [new ActionRowBuilder(controller)]);
       }
 
       return interaction.sendFollowup({
@@ -258,42 +258,30 @@ export async function scrollingPagination(
 }
 
 async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
+  if (content instanceof Message) return content;
   if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
+  if (content instanceof Canvas)
+    return new Message({
+      files: [
+        {
+          name: "image.png",
+          data: await content.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+      attachments: [],
+    });
 
-  const message =
-    content instanceof Canvas
-      ? new Message({
-          files: [
-            {
-              name: "image.png",
-              data: await content.toBuffer("png"),
-              type: "image/png",
-            },
-          ],
-          attachments: [],
-        })
-      : new Message(content);
-
-  // An edit keeps every field it leaves out, such as an error's embed.
-  if (message.files) {
-    message.content ??= "";
-    message.embeds ??= [];
-  }
-
-  return message;
+  return new Message(content);
 }
 
 function errorToMessage(error: unknown) {
   if (!(error instanceof Message)) throw error;
-  return new Message({
-    ...error,
-    content: error.content ?? "",
-    attachments: [],
-  });
+  return error;
 }
 
 class ReplyEditor {
-  #picks = 0;
+  #latestPick = 0;
   #timedOut = false;
   #lastEdit: Promise<unknown> = Promise.resolve();
 
@@ -303,14 +291,17 @@ class ReplyEditor {
     this.#context = context;
   }
 
-  async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
-    const pick = ++this.#picks;
+  async showPick(message: Promise<Message>, actionRows: ActionRowBuilder[]) {
+    const pick = ++this.#latestPick;
     const picked = await message;
 
     return this.#queueEdit(() => {
-      if (pick !== this.#picks) return;
+      if (pick !== this.#latestPick) return;
 
-      picked.components = this.#timedOut ? [] : getActionRows();
+      picked.content ??= "";
+      picked.attachments ??= [];
+      picked.embeds ??= [];
+      picked.components = this.#timedOut ? [] : actionRows;
 
       return this.#context.reply(picked);
     });
@@ -321,7 +312,6 @@ class ReplyEditor {
     return this.#queueEdit(() => this.#context.reply({ components: [] }));
   }
 
-  // Discord keeps whichever edit lands last, even one that was sent first.
   #queueEdit(edit: () => Promise<void> | undefined) {
     const sent = this.#lastEdit.then(edit);
     this.#lastEdit = sent.catch(() => null);
