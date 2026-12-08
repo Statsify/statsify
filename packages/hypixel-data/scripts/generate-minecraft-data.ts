@@ -6,8 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { DOWNLOAD_TIMEOUT, fetchMinecraftData, withoutNamespace } from "../src/index.ts";
+import { DOWNLOAD_TIMEOUT, fetchMinecraftData } from "./minecraft-data.ts";
 import { readFile, writeFile } from "node:fs/promises";
+import { withoutNamespace } from "../src/item-stack.ts";
 import { unzipSync } from "fflate";
 
 // Hypixel's kit layouts name items by Bukkit's 1.8 Material enum

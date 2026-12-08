@@ -14,20 +14,6 @@ const durability: Record<string, number | undefined> = data.durability;
 const effects: Record<string, string | undefined> = data.effects;
 const materials: Record<string, number | undefined> = data.materials;
 
-export const DOWNLOAD_TIMEOUT = 60_000;
-
-const MINECRAFT_DATA =
-  "https://raw.githubusercontent.com/PrismarineJS/minecraft-data/3.117.0/data/pc";
-
-// Paths are inside the pinned release, like "1.8/items.json"
-export async function fetchMinecraftData<T>(path: string): Promise<T> {
-  const response = await fetch(`${MINECRAFT_DATA}/${path}`, {
-    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT),
-  });
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json() as Promise<T>;
-}
-
 const POTION = 373;
 
 // 1.8 potions keep their effect's id in the low four bits of Damage
