@@ -12,6 +12,10 @@ pub enum Error {
   #[error("Failed to render skin")]
   RenderFailure,
 
+  #[cfg(not(target_arch = "wasm32"))]
+  #[error("Failed to render: {0}")]
+  RenderPanicked(String),
+
   #[error(transparent)]
   RequestDevice(#[from] wgpu::RequestDeviceError),
 

@@ -6,7 +6,7 @@ use crate::armor::Armor;
 use crate::model::{ModelKind, ModelOuterLayer};
 use crate::pose::Pose;
 use crate::renderer::native::NativeBackend;
-use crate::renderer::SkinRenderer;
+use crate::renderer::{PngBytes, SkinRenderer};
 
 static SKIN_RENDERER: OnceCell<SkinRenderer<NativeBackend>> = OnceCell::const_new();
 
@@ -26,7 +26,7 @@ pub struct RenderOptions {
 
 #[napi]
 pub async fn render_skin(
-  skin: &[u8],
+  skin: Uint8Array,
   slim: bool,
   extruded: bool,
   options: Option<RenderOptions>,
@@ -34,7 +34,22 @@ pub async fn render_skin(
   let renderer = SKIN_RENDERER
     .get_or_try_init(|| SkinRenderer::new(460, 800))
     .await?;
+  let options = options.unwrap_or_default();
 
+  let png = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
+    .await
+    .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
+
+  Ok(png.into())
+}
+
+fn draw_skin(
+  renderer: &SkinRenderer<NativeBackend>,
+  skin: &[u8],
+  slim: bool,
+  extruded: bool,
+  options: RenderOptions,
+) -> Result<PngBytes> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -47,7 +62,6 @@ pub async fn render_skin(
     ModelOuterLayer::D2
   };
 
-  let options = options.unwrap_or_default();
   let armor = options.armor.unwrap_or_default();
   let yaw = options.yaw.map(|yaw| yaw as f32);
 
@@ -60,7 +74,6 @@ pub async fn render_skin(
     options.cape.as_deref(),
     options.pose.unwrap_or_default(),
   )?;
-  let png = renderer.render(&model, yaw).await?;
 
-  Ok(png.into())
+  Ok(renderer.render(&model, yaw)?)
 }

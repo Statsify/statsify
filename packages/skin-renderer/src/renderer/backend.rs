@@ -37,7 +37,7 @@ pub trait Backend {
   fn create_view(output_texture: &OutputTexture) -> wgpu::TextureView;
 
   #[cfg(not(target_arch = "wasm32"))]
-  async fn handle_encoder_after_render(
+  fn handle_encoder_after_render(
     &self,
     encoder: wgpu::CommandEncoder,
   ) -> SkinRendererResult<PngBytes>;

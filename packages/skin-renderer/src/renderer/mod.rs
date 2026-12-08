@@ -519,7 +519,7 @@ impl SkinRenderer<native::NativeBackend> {
   }
 
   // Concurrent renders can't share the camera and light buffers
-  pub async fn render(&self, model: &Model, yaw: Option<f32>) -> Result<PngBytes> {
+  pub fn render(&self, model: &Model, yaw: Option<f32>) -> Result<PngBytes> {
     let camera = OrbitalCamera::new(
       (0.0, 0.0, 0.0).into(),
       self.config.width as f32,
@@ -543,7 +543,7 @@ impl SkinRenderer<native::NativeBackend> {
     );
 
     let (encoder, _) = self.render_sync(model, &camera_bind_group, &light_bind_group);
-    self.backend.handle_encoder_after_render(encoder).await
+    self.backend.handle_encoder_after_render(encoder)
   }
 
   fn uniform_bind_group(&self, layout: &wgpu::BindGroupLayout, contents: &[u8]) -> wgpu::BindGroup {
