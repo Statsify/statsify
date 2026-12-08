@@ -1,4 +1,4 @@
-use cgmath::{Deg, EuclideanSpace, InnerSpace, Matrix4, Point3, Rad, Vector3};
+use cgmath::{frustum, Deg, EuclideanSpace, InnerSpace, Matrix4, Point3, Rad, Vector3};
 
 use super::CameraBehavior;
 use crate::geometry::coordinate::Coordinate;
@@ -136,17 +136,9 @@ impl CameraBehavior for OrbitalCamera {
     let eye = self.eye();
     let view = Matrix4::look_at_rh(eye, self.target, Vector3::unit_y());
 
-    // cgmath's perspective, with the tangent from geometry::tan
-    let f = tan(Deg(self.fovy / 2.0)).recip();
-    let (near, far) = (self.znear, self.zfar);
-
-    #[rustfmt::skip]
-    let proj = Matrix4::new(
-      f / (self.width / self.height), 0.0, 0.0, 0.0,
-      0.0, f, 0.0, 0.0,
-      0.0, 0.0, (far + near) / (near - far), -1.0,
-      0.0, 0.0, (2.0 * far * near) / (near - far), 0.0,
-    );
+    let top = self.znear * tan(Deg(self.fovy / 2.0));
+    let right = top * self.width / self.height;
+    let proj = frustum(-right, right, -top, top, self.znear, self.zfar);
 
     proj * view
   }
