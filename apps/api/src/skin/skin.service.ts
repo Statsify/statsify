@@ -583,7 +583,7 @@ interface SmashScene extends Pick<SmashHero, "skinColor" | "chestplate" | "leggi
   models: ModelInstance[];
 }
 
-function resolveSmash(hero: string, master = false): SmashScene {
+function resolveSmash(hero: string, master: boolean): SmashScene {
   const { head, held, framesHeld, ...worn } = getSmashHero(hero, master);
 
   return {
