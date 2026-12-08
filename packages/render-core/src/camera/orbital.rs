@@ -87,13 +87,10 @@ impl OrbitalCamera {
 
   pub fn fitted(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
     let (back, right, up) = self.axes();
-    let tan = tan(Deg(self.fovy / 2.0));
+    let (snug, margined) = (self.half_tangents(1.0), self.half_tangents(4.0));
 
-    // The radius at which the farthest-out point sits `margin` pixels inside the frame
-    let radius_for = |target: Vector3<f32>, margin: f32| {
-      let half_height = tan * (1.0 - 2.0 * margin / self.height);
-      let half_width = tan * self.width / self.height * (1.0 - 2.0 * margin / self.width);
-
+    // The radius at which the farthest-out point sits inside the frame's half tangents
+    let radius_for = |target: Vector3<f32>, (half_width, half_height): (f32, f32)| {
       points
         .iter()
         .map(|point| {
@@ -125,8 +122,8 @@ impl OrbitalCamera {
 
       let target = self.target.to_vec();
 
-      self.radius = if radius_for(target, 1.0) > radius {
-        radius_for(target, 4.0)
+      self.radius = if radius_for(target, snug) > radius {
+        radius_for(target, margined)
       } else {
         radius
       };
