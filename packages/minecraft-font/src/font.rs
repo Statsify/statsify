@@ -3,16 +3,19 @@ use std::collections::{BTreeMap, HashMap};
 
 use write_fonts::read::tables::glyf::CurvePoint;
 use write_fonts::tables::cmap::Cmap;
+use write_fonts::tables::gdef::Gdef;
 use write_fonts::tables::glyf::{self, Bbox, Contour, GlyfLocaBuilder, SimpleGlyph};
+use write_fonts::tables::gsub::{Gsub, SubstitutionLookupList};
 use write_fonts::tables::head::{Flags, Head, MacStyle};
 use write_fonts::tables::hhea::Hhea;
 use write_fonts::tables::hmtx::{Hmtx, LongMetric};
+use write_fonts::tables::layout::{FeatureList, LangSys, Script, ScriptList, ScriptRecord};
 use write_fonts::tables::maxp::Maxp;
 use write_fonts::tables::name::{Name, NameRecord};
 use write_fonts::tables::os2::{Os2, SelectionFlags};
 use write_fonts::tables::post::Post;
 use write_fonts::types::{
-  FWord, Fixed, GlyphId, LongDateTime, NameId, Tag, UfWord, Version16Dot16,
+  FWord, Fixed, GlyphId, GlyphId16, LongDateTime, NameId, Tag, UfWord, Version16Dot16,
 };
 use write_fonts::{FontBuilder, OffsetMarker};
 
@@ -30,6 +33,8 @@ const VERSION: &str = "Version 1.000";
 const DESIGNER: &str = "Jacob Koshy";
 const DESIGNER_URL: &str = "https://github.com/jacobk999";
 const BROTLI_QUALITY: usize = 11;
+const MARK_GLYPH_CLASS: u16 = 3;
+const DEFAULT_SCRIPT: Tag = Tag::new(b"DFLT");
 
 // 1970-01-01 in the font's 1904 epoch, fixed so unchanged inputs give byte-identical fonts.
 const TIMESTAMP: i64 = 2_082_844_800;
@@ -309,6 +314,24 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
 
   let cmap = Cmap::from_mappings(set.cmap.iter().copied())?;
 
+  let marks = set
+    .glyphs
+    .iter()
+    .zip(1..)
+    .filter(|(glyph, _)| glyph.hang.is_some())
+    .map(|(_, id)| (GlyphId16::new(id), MARK_GLYPH_CLASS));
+  let gdef = Gdef::new(Some(marks.collect()), None, None, None);
+
+  // With only DFLT, HarfBuzz draws Indic and USE scripts in order and inserts no dotted circles.
+  let gsub = Gsub::new(
+    ScriptList::new(vec![ScriptRecord::new(
+      DEFAULT_SCRIPT,
+      Script::new(Some(LangSys::default()), Vec::new()),
+    )]),
+    FeatureList::default(),
+    SubstitutionLookupList::default(),
+  );
+
   let mut font = FontBuilder::new();
   font
     .add_table(&head)?
@@ -317,6 +340,8 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     .add_table(&os2)?
     .add_table(&Hmtx::new(metrics, Vec::new()))?
     .add_table(&cmap)?
+    .add_table(&gdef)?
+    .add_table(&gsub)?
     .add_table(&loca)?
     .add_table(&glyf)?
     .add_table(&name)?

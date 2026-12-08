@@ -54,6 +54,8 @@ pub struct Glyph {
   pub advance: i32,
   /// How far bold's second copy and the shadow move right.
   pub bold_offset: i32,
+  /// How far left of the pen a non-spacing mark starts, to draw over the previous glyph.
+  pub hang: Option<i32>,
 }
 
 pub fn units_per_texel(cell_height: u32, text_height: u32) -> Result<i32> {

@@ -61,6 +61,7 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
   });
 
   let shear = i32::from(style.is_italic());
+  let left = -glyph.hang.unwrap_or(0);
 
   let contours = trace(&styled)
     .into_iter()
@@ -70,7 +71,7 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
         .map(|(x, y)| {
           let y = glyph.top - y * texel;
           (
-            x * texel + shear * (y - SHEAR_ORIGIN) / SHEAR_RUN_PER_RISE,
+            left + x * texel + shear * (y - SHEAR_ORIGIN) / SHEAR_RUN_PER_RISE,
             y,
           )
         })
@@ -80,7 +81,7 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
 
   Outline {
     contours,
-    advance: glyph.advance + bold,
+    advance: glyph.advance + if glyph.hang.is_some() { 0 } else { bold },
   }
 }
 
@@ -242,6 +243,7 @@ mod tests {
       top: CELL_TOP,
       advance: 2 * UNITS_PER_PIXEL,
       bold_offset: UNITS_PER_PIXEL,
+      hang: None,
     }
   }
 
