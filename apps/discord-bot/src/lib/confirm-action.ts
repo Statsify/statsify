@@ -20,6 +20,8 @@ import { Logger } from "@statsify/logger";
 
 const logger = new Logger("ConfirmAction");
 
+const CONFIRM_TIMEOUT = 300_000;
+
 interface ConfirmActionOptions {
   prompt: IMessage;
   confirmLabel: LocalizationString;
@@ -52,7 +54,7 @@ export function confirmAction(
       attachments: [],
       components: [],
     });
-  }, 300_000);
+  }, CONFIRM_TIMEOUT);
 
   function removeHooks() {
     listener.removeHook(confirmButton.getCustomId());
