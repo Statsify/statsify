@@ -177,7 +177,7 @@ export class SkyBlockService {
     const reads = {
       items: needs.has("items") ? this.#pricesService.getItems() : undefined,
     };
-    const [{ profiles, fetchedAt, stale }, prices, items] = await Promise.all([
+    const [{ profiles, fetchedAt, stale, fullRank }, prices, items] = await Promise.all([
       this.#getPlayerProfiles(player, cache),
       needs.has("prices") ? this.#pricesService.getPriceMap(reads) : undefined,
       reads.items,
@@ -196,9 +196,10 @@ export class SkyBlockService {
       needs.has("museum") && hasMuseum(getGameMode(profile))
         ? this.#getStoredCopy("museum", profile.profile_id, cache).then((museum) => {
             if (museum?.newlyStored && !stale) {
-              void this.#rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id).catch(
-                (error) => this.#logger.error(error)
-              );
+              // The full rank writes the same row without the museum, so this one goes after it.
+              void Promise.resolve(fullRank)
+                .then(() => this.#rankMembers(player.uuid, profiles, fetchedAt, profile.profile_id))
+                .catch((error) => this.#logger.error(error));
             }
 
             return museum;
@@ -272,10 +273,10 @@ export class SkyBlockService {
   }
 
   async #getPlayerProfiles(player: PlayerRef, cache: CacheLevel) {
-    const { profiles, fetchedAt, stale } = await this.#getStoredProfiles(player.uuid, cache);
+    const { profiles, ...stored } = await this.#getStoredProfiles(player.uuid, cache);
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
-    return { profiles, fetchedAt, stale };
+    return { profiles, ...stored };
   }
 
   async #getPlayer(tag: string): Promise<PlayerRef> {
@@ -289,7 +290,15 @@ export class SkyBlockService {
     return { uuid, displayName };
   }
 
-  async #getStoredProfiles(uuid: string, cache: CacheLevel) {
+  async #getStoredProfiles(
+    uuid: string,
+    cache: CacheLevel
+  ): Promise<{
+    profiles: APIData[] | null;
+    fetchedAt: number;
+    stale: boolean;
+    fullRank?: Promise<void>;
+  }> {
     const key = `profiles:${uuid}`;
     const stored = await this.#profilesModel.findOne({ uuid }).exec();
 
@@ -310,14 +319,15 @@ export class SkyBlockService {
       const fetchedAt = Date.now();
 
       const data = await this.#compress(profiles, uuid);
+      let fullRank: Promise<void> | undefined;
       if (data) {
         await this.#profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
-        void this.#rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
+        fullRank = this.#rankMembers(uuid, profiles ?? [], fetchedAt).catch((error) =>
           this.#logger.error(error)
         );
       }
 
-      return { profiles, fetchedAt, stale: false };
+      return { profiles, fetchedAt, stale: false, fullRank };
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
