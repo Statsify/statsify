@@ -28,7 +28,6 @@ export const SkyBlockLevelProfile = ({ profile, t, icons, ...card }: SkyBlockPro
   const sidebar: SidebarItem[] = [[t("skyblock.xp"), t(level.xp), "§3"]];
 
   const sources = getTopSources(profile.member);
-  // A price or the outside-bag note would widen the card beside the name.
   const stacked = market || sources.some(({ outsideBag }) => outsideBag);
 
   const cheapest = sources.map(({ name, xp, outsideBag, cost, coinsPerXp, texture }) => {

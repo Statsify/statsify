@@ -10,8 +10,23 @@ import { Empty } from "./Empty.js";
 import type { ApiSettings } from "@statsify/skyblock";
 import type { LocalizeFunction } from "@statsify/discord";
 
+// The museum response leaves out members who donated nothing.
+export type CardSetting = Exclude<keyof ApiSettings, "museum">;
+
+export function getApiSettingName(t: LocalizeFunction, setting: CardSetting) {
+  const names: Record<CardSetting, string> = {
+    banking: t("skyblock.apiSettings.banking"),
+    collections: t("skyblock.apiSettings.collections"),
+    inventory: t("skyblock.apiSettings.inventory"),
+    personalVault: t("skyblock.apiSettings.personalVault"),
+    skills: t("skyblock.apiSettings.skills"),
+  };
+
+  return names[setting];
+}
+
 export interface EmptySectionProps {
-  setting: keyof ApiSettings;
+  setting: CardSetting;
   newProfile: boolean;
   empty: string;
   t: LocalizeFunction;
@@ -21,10 +36,5 @@ export const EmptySection = ({ setting, newProfile, empty, t }: EmptySectionProp
   newProfile ? (
     <Empty text={empty} />
   ) : (
-    <Empty
-      text={t("skyblock.apiOffCard", {
-        setting: t(`skyblock.apiSettings.${setting}`),
-      })}
-      color="§c"
-    />
+    <Empty text={t("skyblock.apiOffCard", { setting: getApiSettingName(t, setting) })} color="§c" />
   );

@@ -35,19 +35,25 @@ type PlayerTag = "username" | "uuid" | "discordId" | "none";
 const getCacheLevel = (user: User | null) =>
   User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE;
 
-const SKYBLOCK_NOT_FOUND: Record<string, string | undefined> = {
-  skyblock: "errors.skyblockNoProfiles",
-  profile: "errors.skyblockProfileNotFound",
-  item: "errors.skyblockItemNotFound",
-  price: "errors.skyblockNoPrice",
-};
-
-function skyBlockNotFound(message: string, tag: string) {
-  const key = SKYBLOCK_NOT_FOUND[message];
-  return new ErrorMessage(
-    (t) => t(`${key}.title`),
-    (t) => t(`${key}.description`, { tag })
-  );
+function getSkyBlockNotFound(message: string, tag: string) {
+  switch (message) {
+    case "skyblock":
+      return new ErrorMessage("errors.skyblockNoProfiles");
+    case "profile":
+      return new ErrorMessage("errors.skyblockProfileNotFound");
+    case "item":
+      return new ErrorMessage(
+        (t) => t("errors.skyblockItemNotFound.title"),
+        (t) => t("errors.skyblockItemNotFound.description", { tag })
+      );
+    case "price":
+      return new ErrorMessage(
+        (t) => t("errors.skyblockNoPrice.title"),
+        (t) => t("errors.skyblockNoPrice.description", { tag })
+      );
+    default:
+      return undefined;
+  }
 }
 
 const apiClientRoute = await config("apiClient.route");
@@ -276,7 +282,7 @@ export class ApiService extends StatsifyApiService {
       throw this.#skyBlockError(err);
     });
 
-    if (!match) throw skyBlockNotFound("item", item);
+    if (!match) throw getSkyBlockNotFound("item", item);
 
     return super.getSkyBlockPrice(match.id).catch((err) => {
       throw this.#skyBlockError(err, undefined, match.name);
@@ -392,12 +398,8 @@ export class ApiService extends StatsifyApiService {
     }
 
     if (error.message === "player" && type) return this.missingPlayer(type, tag);
-    if (typeof error.message === "string" && SKYBLOCK_NOT_FOUND[error.message]) {
-      const { itemName } = error as ErrorResponse<SkyBlockNotFoundException["data"]>;
-      return skyBlockNotFound(error.message, itemName ?? tag);
-    }
-
-    return this.unknownError();
+    const { itemName } = error as ErrorResponse<SkyBlockNotFoundException["data"]>;
+    return getSkyBlockNotFound(String(error.message), itemName ?? tag) ?? this.unknownError();
   }
 
   #isDiscordId(tag: string) {

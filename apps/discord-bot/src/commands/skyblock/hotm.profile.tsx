@@ -30,6 +30,12 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
   if (loadout.total > 1)
     sidebar.unshift([t("skyblock.loadout"), t("skyblock.loadoutOf", loadout), "§b"]);
 
+  const powderNames: Record<Powder, string> = {
+    mithril: t("skyblock.powders.mithril"),
+    gemstone: t("skyblock.powders.gemstone"),
+    glacite: t("skyblock.powders.glacite"),
+  };
+
   const powders = POWDERS.map((type) => {
     const color = POWDER_COLORS[type];
     const { total, spent } = powder[type];
@@ -38,7 +44,7 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
       <box direction="column" location="center" width="100%">
         <text
           margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
-        >{`${color}${t(`skyblock.powders.${type}`)}`}</text>
+        >{`${color}${powderNames[type]}`}</text>
         <text margin={{ top: 0, bottom: 4, left: 10, right: 10 }}>{`§^3^${color}${t(total)}`}</text>
         <text
           margin={{ top: 0, bottom: 8, left: 10, right: 10 }}

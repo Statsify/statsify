@@ -15,7 +15,7 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const PETS_SHOWN = 18;
 
-// The section sorts the active pet first, then by rarity and XP
+// The section sorts the active pet first, then by rarity and XP.
 const getTopPets = ({ pets }: MemberView) => pets!.pets.slice(0, PETS_SHOWN);
 
 export const getPetIcons = (member: MemberView) => getTopPets(member).map(({ texture }) => texture);

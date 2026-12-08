@@ -274,7 +274,7 @@ async function contentToMessage(content: PaginateInteractionContent): Promise<Me
         })
       : new Message(content);
 
-  // An edit keeps every field it leaves out, such as an error's embed
+  // An edit keeps every field it leaves out, such as an error's embed.
   if (message.files) {
     message.content ??= "";
     message.embeds ??= [];
@@ -308,10 +308,8 @@ class ReplyEditor {
     const picked = await message;
 
     return this.#queueEdit(() => {
-      // A late edit for an earlier pick mustn't replace the newer pick's page
       if (pick !== this.#picks) return;
 
-      // Buttons sent after the timeout would no longer respond
       picked.components = this.#timedOut ? [] : getActionRows();
 
       return this.#context.reply(picked);
@@ -323,7 +321,7 @@ class ReplyEditor {
     return this.#queueEdit(() => this.#context.reply({ components: [] }));
   }
 
-  // Discord keeps whichever edit lands last, even one that was sent first
+  // Discord keeps whichever edit lands last, even one that was sent first.
   #queueEdit(edit: () => Promise<void> | undefined) {
     const sent = this.#lastEdit.then(edit);
     this.#lastEdit = sent.catch(() => null);

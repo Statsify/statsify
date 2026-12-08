@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// The 1.8 font lacks the pack's stat glyphs, so each maps to its old symbol.
+// The 1.8 font lacks the stat glyphs from Hypixel's pack.
 const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
   attackSpeed: ["\uE001", "⚔"],
   abilityDamage: ["\uE002", "๑"],
@@ -59,7 +59,7 @@ const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
 
 const SYMBOLS = new Map(Object.values(STAT_GLYPHS));
 
-// Obfuscated text runs until a color code or §r
+// Obfuscated text runs until a color code or §r.
 const OBFUSCATED = /§k(?:[^§]|§[k-o])*/gi;
 
 // Our renderer needs a §r where 1.8 clears formatting at a color code.
@@ -73,7 +73,7 @@ const NEEDS_NORMALIZING = /§[k-o]|\p{Co}/iu;
 export function normalizeItemText(text: string) {
   if (!NEEDS_NORMALIZING.test(text)) return text;
 
-  // The added §r also clears an inline §^n^ size, so cards use <text size>.
+  // The added §r also clears an inline §^n^ size.
   return text
     .replaceAll(OBFUSCATED, "")
     .replaceAll(FORMATTING_BEFORE_COLOR, "$&§r")

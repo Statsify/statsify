@@ -29,6 +29,7 @@ import {
   getSkyBlockTitle,
 } from "./cards.js";
 import { ItemArgument } from "./item.argument.js";
+import { getApiSettingName } from "./components/EmptySection.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
 import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
@@ -66,7 +67,7 @@ function getNotes(t: LocalizeFunction, view: SkyBlockProfileView, card: SkyBlock
   const apiOff = off.filter((setting) => setting !== "banking");
 
   if (apiOff.length > 0) {
-    const settings = apiOff.map((setting) => t(`skyblock.apiSettings.${setting}`)).join(", ");
+    const settings = apiOff.map((setting) => getApiSettingName(t, setting)).join(", ");
     notes.push(t("skyblock.apiOffNote", { settings }));
   }
 
@@ -205,13 +206,14 @@ export class SkyBlockCommand {
 
     const views = new Map<string, Promise<SkyBlockProfileView>>();
     const getView = (id: string) => {
-      if (!views.has(id)) {
-        const view = this.#apiService.getSkyBlockProfile(player.uuid, card.sections, user, id);
+      let view = views.get(id);
+      if (!view) {
+        view = this.#apiService.getSkyBlockProfile(player.uuid, card.sections, user, id);
         view.catch(() => views.delete(id));
         views.set(id, view);
       }
 
-      return views.get(id)!;
+      return view;
     };
 
     const [logo, skin, badge, background] = await Promise.all([
@@ -225,7 +227,7 @@ export class SkyBlockCommand {
     const generator = (id: string, Profile: SkyBlockProfile) => async (t: LocalizeFunction) => {
       const view = await getView(id);
       const icons = await loadItemIcons(card.icons?.(view.member) ?? []);
-      const title = getSkyBlockTitle(t, view, name);
+      const title = getSkyBlockTitle(t, view, card);
 
       const canvas = render(
         <Profile

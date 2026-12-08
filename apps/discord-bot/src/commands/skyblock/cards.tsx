@@ -18,7 +18,6 @@ import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
 import { getBackground } from "@statsify/assets";
 import type {
-  ApiSettings,
   GameMode,
   ItemTexture,
   MemberView,
@@ -26,6 +25,7 @@ import type {
   SkyBlockSection,
 } from "@statsify/skyblock";
 import type { LocalizationString, LocalizeFunction } from "@statsify/discord";
+import type { CardSetting } from "./components/EmptySection.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const GAME_MODES: Record<GameMode, { emoji: string | false; badge: string }> = {
@@ -62,47 +62,54 @@ const FORMATTED_PROFILES: Record<string, string | undefined> = {
 export type SkyBlockProfile = (props: SkyBlockProfileProps) => JSX.Element;
 
 export interface SkyBlockCard {
+  title: (t: LocalizeFunction) => string;
   sections: SkyBlockSection[];
-  // Never museum, since its response leaves out members who donated nothing.
-  settings: Exclude<keyof ApiSettings, "museum">[];
+  settings: CardSetting[];
   icons?: (member: MemberView) => ItemTexture[];
   profile: SkyBlockProfile | { label: LocalizationString; profile: SkyBlockProfile }[];
 }
 
 export const SKYBLOCK_CARDS = {
   profile: {
+    title: (t) => t("skyblock.titles.profile"),
     sections: ["skills", "dungeons", "slayers", "accessories", "networth"],
     settings: ["skills", "inventory", "personalVault", "banking"],
     profile: SkyBlockSummaryProfile,
   },
   networth: {
+    title: (t) => t("skyblock.titles.networth"),
     sections: ["networth"],
     settings: ["inventory", "personalVault", "banking"],
     icons: getNetworthIcons,
     profile: SkyBlockNetworthProfile,
   },
   skills: {
+    title: (t) => t("skyblock.titles.skills"),
     sections: ["skills"],
     settings: ["skills"],
     profile: SkyBlockSkillsProfile,
   },
   pets: {
+    title: (t) => t("skyblock.titles.pets"),
     sections: ["pets"],
     settings: [],
     icons: getPetIcons,
     profile: SkyBlockPetsProfile,
   },
   hotm: {
+    title: (t) => t("skyblock.titles.hotm"),
     sections: ["hotm"],
     settings: [],
     profile: SkyBlockHotmProfile,
   },
   slayers: {
+    title: (t) => t("skyblock.titles.slayers"),
     sections: ["slayers"],
     settings: [],
     profile: SkyBlockSlayersProfile,
   },
   dungeons: {
+    title: (t) => t("skyblock.titles.dungeons"),
     sections: ["dungeons"],
     settings: [],
     profile: [
@@ -117,12 +124,14 @@ export const SKYBLOCK_CARDS = {
     ],
   },
   accessories: {
+    title: (t) => t("skyblock.titles.accessories"),
     sections: ["accessories"],
     settings: ["inventory"],
     icons: getAccessoryIcons,
     profile: SkyBlockAccessoriesProfile,
   },
   level: {
+    title: (t) => t("skyblock.titles.level"),
     sections: ["level"],
     settings: ["inventory"],
     icons: getLevelIcons,
@@ -135,11 +144,11 @@ export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 export function getSkyBlockTitle(
   t: LocalizeFunction,
   profile: SkyBlockProfileView,
-  name: SkyBlockCardName
+  card: SkyBlockCard
 ) {
   const cuteName = FORMATTED_PROFILES[profile.cuteName] ?? profile.cuteName;
   const { badge } = GAME_MODES[profile.gameMode];
-  return `§l${FormattedGame.SKYBLOCK} §f${t(`skyblock.titles.${name}`)} §r(${cuteName}${badge}§r)`;
+  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${cuteName}${badge}§r)`;
 }
 
 export function getSkyBlockBackground() {

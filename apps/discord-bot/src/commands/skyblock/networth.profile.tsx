@@ -73,7 +73,6 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
-        {/* Three long names like Carnival Mask Inventory widen a row. */}
         {arrayGroup(cells, 2).map((row) => (
           <Table.tr>{row}</Table.tr>
         ))}

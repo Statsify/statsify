@@ -10,7 +10,7 @@ import { getItemIcon } from "@statsify/skyblock/icons";
 import type { Canvas } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
-// Keyed by the texture object, since render() can't wait on getItemIcon.
+// Icons load before render(), which can't wait on getItemIcon.
 export type ItemIcons = Map<ItemTexture, Canvas>;
 
 const ICON_SIZE = 32;
@@ -32,6 +32,5 @@ export interface ItemSlotProps {
   size?: number;
 }
 
-// A texture the 1.8 pack doesn't have, like a barrier, leaves the slot empty.
 export const ItemSlot = ({ icon, size = ICON_SIZE }: ItemSlotProps) =>
   icon ? <img image={icon} width={size} height={size} /> : <div width={size} height={size} />;

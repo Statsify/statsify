@@ -31,7 +31,7 @@ export const formatPriceAge = (t: LocalizeFunction, asOf: number) =>
     time: formatTime(Date.now() - asOf, { entries: 1 }),
   });
 
-// Table.tr splits its width by cell, so a short last row gets padding.
+// Table.tr splits its width by cell.
 const getGridRows = (cells: JSX.Element[], columns: number) =>
   arrayGroup(cells, columns).map((row) => (
     <Table.tr>{[...row, ...Array.from({ length: columns - row.length }, () => <div />)]}</Table.tr>
@@ -47,7 +47,6 @@ export interface ItemGridProps {
   items: ItemGridEntry[];
   icons: ItemIcons;
   columns?: number;
-  // A long value goes under the name, so it doesn't widen the card.
   stacked?: boolean;
 }
 
@@ -57,7 +56,6 @@ export const ItemGrid = ({ items, icons, columns = 2, stacked = false }: ItemGri
       <ItemSlot icon={texture && icons.get(texture)} />
       {stacked ? (
         <>
-          {/* Left-aligned, so a wide card's cells line up down a column. */}
           <div direction="column" margin={{ left: 8, right: 4 }}>
             <text align="left" margin={{ top: 0, bottom: 2 }}>
               {name}
