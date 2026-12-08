@@ -52,7 +52,6 @@ impl Pose {
       (Pose::Jump, Part::RightLeg) => part_pose([48.0, 0.0, 0.0], [0.0; 3]),
       (Pose::Jump, Part::LeftLeg) => part_pose([-48.0, 0.0, 0.0], [0.0; 3]),
 
-      // Lying face down, so the head tips back to look ahead
       (Pose::Swim | Pose::Fly, Part::Head) => part_pose([-75.0, 0.0, 0.0], [0.0; 3]),
       (Pose::Swim, Part::RightArm) => part_pose([180.0, 0.0, 14.0], [0.0; 3]),
       (Pose::Swim, Part::LeftArm) => part_pose([180.0, 0.0, -14.0], [0.0; 3]),

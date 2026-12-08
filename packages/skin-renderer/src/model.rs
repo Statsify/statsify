@@ -110,8 +110,7 @@ impl Part {
       ),
     };
 
-    let part_pose = pose.part(self);
-    let quaternion = match part_pose {
+    let quaternion = match pose.part(self) {
       None if self == Part::Body => None,
       None => Some(axis_angle(Vector3::unit_z(), Deg(rest_angle))),
       Some(PartPose { rotation, offset }) => {
@@ -285,7 +284,7 @@ fn mesh_with_points(
 }
 
 impl Model {
-  // Armor and the pose shape the body's own meshes, so neither can be attached later
+  // Armor and the pose shape the body's own meshes and can't be attached later
   #[allow(clippy::too_many_arguments)]
   pub fn new(
     device: &wgpu::Device,

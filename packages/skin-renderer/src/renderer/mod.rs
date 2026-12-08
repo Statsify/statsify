@@ -362,7 +362,7 @@ impl<T: Backend> SkinRenderer<T> {
     (encoder, output_texture)
   }
 
-  // The wasm renderer has no RenderOptions, so each option is its own argument
+  // Options are separate arguments because the wasm renderer has no RenderOptions
   #[allow(clippy::too_many_arguments)]
   pub fn load_skin(
     &self,
