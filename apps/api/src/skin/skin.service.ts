@@ -23,6 +23,7 @@ import type { RedisClient } from "#redis";
 import { readFile } from "node:fs/promises";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
+
 const HEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 export class SkinService {
