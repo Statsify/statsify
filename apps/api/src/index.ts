@@ -7,17 +7,21 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { AppModule } from "./app.module.js";
-import { BadRequestException } from "@nestjs/common";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
+import mongoose from "mongoose";
+import { AuthService } from "#auth";
+import { CommandsService } from "#commands";
+import { GuildLeaderboardService, GuildService } from "#guild";
+import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
-import { NestFactory } from "@nestjs/core";
-import { SentryInterceptor } from "./sentry/index.js";
+import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
+import { SessionService } from "#session";
+import { SkinService } from "#skin";
+import { UserService } from "#user";
 import { config } from "@statsify/config";
-import { createZodValidationPipe } from "nestjs-zod";
+import { createApp } from "./app.ts";
+import { createRedisConnection } from "#redis";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
-import type { ZodError } from "zod";
 
 const logger = new Logger("api");
 const handleError = logger.error.bind(logger);
@@ -41,32 +45,45 @@ const mediaRoot = await config("api.mediaRoot");
 
 await mkdir(join(mediaRoot, "badges"), { recursive: true });
 
-const adapter = new FastifyAdapter({ bodyLimit: 5e6 });
-
-// This parses the content for when PNGs are sent to the API
-adapter
-  .getInstance()
-  .addContentTypeParser("image/png", { parseAs: "buffer" }, (_, body, done) => done(null, body));
-
-const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
-  logger: new Logger(),
+const { connection: mongo } = await mongoose.connect(await config("database.mongoUri"), {
+  maxPoolSize: 200,
+  minPoolSize: 20,
 });
+const redis = await createRedisConnection(await config("database.redisUrl"));
 
-const ZodValidationPipe = createZodValidationPipe({
-  createValidationException: (error) =>
-    new BadRequestException(
-      (error as ZodError).issues.map(({ path, message }) =>
-        path.length > 0 ? `${path.join(".")}: ${message}` : message
-      )
-    ),
+const hypixelService = new HypixelService();
+const playerSearchService = new PlayerSearchService(redis);
+const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
+const playerService = new PlayerService(
+  hypixelService,
+  playerLeaderboardService,
+  playerSearchService
+);
+const guildLeaderboardService = new GuildLeaderboardService(redis);
+
+const app = createApp(
+  {
+    authService: new AuthService(redis),
+    commandsService: new CommandsService(),
+    guildService: new GuildService(hypixelService, playerService, guildLeaderboardService),
+    guildLeaderboardService,
+    hypixelService,
+    playerService,
+    playerLeaderboardService,
+    playerSearchService,
+    sessionService: new SessionService(playerService),
+    skinService: new SkinService(),
+    userService: new UserService(),
+  },
+  { mongo, redis }
+);
+
+const host = "127.0.0.1";
+const port = await config("api.port");
+
+app.listen({ host, port }, () => {
+  logger.log(`Listening on http://${host}:${port}`);
 });
-
-app.useGlobalPipes(new ZodValidationPipe());
-
-// Sentry
-app.useGlobalInterceptors(new SentryInterceptor());
-
-await app.listen(await config("api.port"));
 
 process.on("uncaughtException", handleError);
 process.on("unhandledRejection", handleError);

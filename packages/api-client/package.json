@@ -2,20 +2,11 @@
   "name": "@statsify/api-client",
   "version": "0.0.0",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
+  "main": "src/index.ts",
   "imports": {
-    "#exceptions": {
-      "types": "./src/exceptions/index.ts",
-      "default": "./dist/exceptions/index.js"
-    },
-    "#responses": {
-      "types": "./src/responses/index.ts",
-      "default": "./dist/responses/index.js"
-    }
+    "#responses": "./src/responses/index.ts"
   },
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -23,12 +14,12 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
-    "@nestjs/common": "catalog:",
+    "@orpc/client": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
-    "@swc/helpers": "catalog:",
+    "@statsify/util": "workspace:^",
     "undici": "catalog:"
   }
 }

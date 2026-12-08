@@ -7,7 +7,7 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { CacheLevel, GuildQuery, LeaderboardQuery } from "./constants.js";
+import { type CacheLevel, type GuildQuery, LeaderboardQuery } from "./constants.ts";
 import {
   DeletePlayerResponse,
   GetCommandUsageResponse,
@@ -26,7 +26,7 @@ import {
   PutUserBadgeResponse,
   SuccessResponse,
 } from "#responses";
-import { type User, UserFooter, UserTheme, hasExtrudedSkins } from "@statsify/schemas";
+import { type User, type UserFooter, type UserTheme, hasExtrudedSkins } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
 import { loadImage } from "@statsify/rendering";

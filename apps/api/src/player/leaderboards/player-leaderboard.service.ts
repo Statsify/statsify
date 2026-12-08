@@ -6,34 +6,30 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { InjectModel, type MongoModel } from "#mongo";
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
-import { Inject, Injectable, forwardRef } from "@nestjs/common";
-import { InjectRedis, type RedisClient } from "#redis";
-import { LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
+import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { PlayerSchema } from "@statsify/schemas";
-import { PlayerService } from "#player";
+import { flatten } from "@statsify/util";
+import { getModel } from "@statsify/schemas/mongoose";
+import type { PlayerService } from "#player";
+import type { RedisClient } from "#redis";
 
-@Injectable()
 export class PlayerLeaderboardService extends LeaderboardService {
-  private readonly playerService: Circular<PlayerService>;
-  private readonly playerModel: MongoModel<typeof PlayerSchema>;
+  readonly #getPlayerService: () => PlayerService;
+  readonly #playerModel = getModel(PlayerSchema);
 
-  constructor(
-    @Inject(forwardRef(() => PlayerService))
-    playerService: Circular<PlayerService>,
-    @InjectModel(PlayerSchema) playerModel: MongoModel<typeof PlayerSchema>,
-    @InjectRedis() redis: RedisClient
-  ) {
+  constructor(getPlayerService: () => PlayerService, redis: RedisClient) {
     super(redis);
-    this.playerService = playerService;
-    this.playerModel = playerModel;
+    this.#getPlayerService = getPlayerService;
+  }
+
+  get #playerService() {
+    return this.#getPlayerService();
   }
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (input.length <= 16) {
-      const player = await this.playerService.get(input, CacheLevel.CACHE_ONLY, {
+      const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
         uuid: true,
       });
 
@@ -63,7 +59,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.displayName = true;
     selector.uuid = true;
 
-    const players = await this.playerModel
+    const players = await this.#playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
       .lean()

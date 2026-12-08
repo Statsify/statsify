@@ -6,14 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { InjectModel, type MongoModel } from "#mongo";
 import {
   CacheLevel,
   PlayerNotFoundException,
   SessionNotFoundException,
 } from "@statsify/api-client";
-import { type Circular, flatten } from "@statsify/util";
-import { Inject, Injectable, UnauthorizedException, forwardRef } from "@nestjs/common";
+import { ORPCError } from "@orpc/server";
 import {
   type Player,
   PlayerSchema,
@@ -23,29 +21,20 @@ import {
   serialize,
 } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { Session } from "./session.model.js";
+import { flatten } from "@statsify/util";
+import { getModel } from "@statsify/schemas/mongoose";
 
-type PlayerModel = MongoModel<typeof PlayerSchema>;
-
-@Injectable()
 export class SessionService {
-  private readonly playerService: Circular<PlayerService>;
-  private readonly sessionModel: PlayerModel;
-  private readonly userModel: MongoModel<typeof UserSchema>;
+  readonly #playerService: PlayerService;
+  readonly #sessionModel = getModel(PlayerSchema, { name: "Session", collection: "session" });
+  readonly #userModel = getModel(UserSchema);
 
-  constructor(
-    @Inject(forwardRef(() => PlayerService))
-    playerService: Circular<PlayerService>,
-    @InjectModel(Session) sessionModel: PlayerModel,
-    @InjectModel(UserSchema) userModel: MongoModel<typeof UserSchema>
-  ) {
-    this.playerService = playerService;
-    this.sessionModel = sessionModel;
-    this.userModel = userModel;
+  constructor(playerService: PlayerService) {
+    this.#playerService = playerService;
   }
 
   async getAndReset(tag: string) {
-    const player = await this.playerService.get(tag, CacheLevel.LIVE);
+    const player = await this.#playerService.get(tag, CacheLevel.LIVE);
     if (!player) throw new PlayerNotFoundException();
     return this.resetPlayer(player);
   }
@@ -61,20 +50,20 @@ export class SessionService {
 
     const doc = serialize(PlayerSchema, flatPlayer);
 
-    await this.sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
+    await this.#sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
 
     return deserialize(PlayerSchema, flatPlayer);
   }
 
   async get(tag: string, userUuid?: string): Promise<Player | null> {
-    const player = await this.playerService.get(tag, CacheLevel.CACHE_ONLY, {
+    const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
       uuid: true,
       displayName: true,
     });
 
     if (!player) throw new PlayerNotFoundException();
 
-    let oldPlayer = (await this.sessionModel
+    let oldPlayer = (await this.#sessionModel
       .findOne({ uuid: player.uuid })
       .lean()
       .exec()) as Player;
@@ -84,7 +73,7 @@ export class SessionService {
     if (!oldPlayer && userUuid !== player.uuid)
       throw new SessionNotFoundException(player.uuid, player.displayName);
 
-    const newPlayer = await this.playerService.get(player.uuid, CacheLevel.LIVE);
+    const newPlayer = await this.#playerService.get(player.uuid, CacheLevel.LIVE);
 
     if (!newPlayer) throw new PlayerNotFoundException();
 
@@ -104,10 +93,10 @@ export class SessionService {
   }
 
   async delete(discordId: string) {
-    const user = await this.userModel.findOne().where("id").equals(discordId).lean().exec();
+    const user = await this.#userModel.findOne().where("id").equals(discordId).lean().exec();
 
-    if (!user || !user.uuid) throw new UnauthorizedException();
+    if (!user || !user.uuid) throw new ORPCError("UNAUTHORIZED");
 
-    await this.sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
+    await this.#sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }
 }

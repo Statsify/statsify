@@ -6,18 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Redis } from "ioredis";
+import { createRedisConnection } from "#redis";
 import { GuildSchema, PlayerSchema, getFields } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 import { config } from "@statsify/config";
 
 const logger = new Logger("Redis Limiter");
-const redis = new Redis(await config("database.redisUrl"));
+const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const limit = async () => {
   for (const schema of [PlayerSchema, GuildSchema]) {
-    const oldLeaderboardPipeline = redis.pipeline();
-    const limitLeaderboardPipeline = redis.pipeline();
+    const oldLeaderboardPipeline = redis.multi();
+    const limitLeaderboardPipeline = redis.multi();
 
     const name = schema.name.toLowerCase();
     const fields = getFields(schema);
@@ -27,7 +27,7 @@ const limit = async () => {
     }
 
     // oxlint-disable-next-line no-await-in-loop
-    await oldLeaderboardPipeline.exec();
+    await oldLeaderboardPipeline.execAsPipeline();
 
     const leaderboards = fields.filter(({ leaderboard }) => leaderboard.enabled);
 
@@ -44,14 +44,14 @@ const limit = async () => {
 
       // Rank ranges are inclusive, so both keep exactly `limit` members
       if (sort === "DESC") {
-        limitLeaderboardPipeline.zremrangebyrank(path, 0, -(limit + 1));
+        limitLeaderboardPipeline.zRemRangeByRank(path, 0, -(limit + 1));
       } else {
-        limitLeaderboardPipeline.zremrangebyrank(path, limit, -1);
+        limitLeaderboardPipeline.zRemRangeByRank(path, limit, -1);
       }
     }
 
     // oxlint-disable-next-line no-await-in-loop
-    await limitLeaderboardPipeline.exec();
+    await limitLeaderboardPipeline.execAsPipeline();
 
     logger.log(`Limited ${leaderboards.length} ${name} leaderboards`);
     logger.log(
@@ -61,4 +61,4 @@ const limit = async () => {
 };
 
 await limit();
-await redis.quit();
+await redis.close();

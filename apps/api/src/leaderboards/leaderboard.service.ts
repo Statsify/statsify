@@ -8,8 +8,6 @@
 
 import * as Sentry from "@sentry/node";
 import type { Flatten } from "@statsify/util";
-import { InjectRedis, type RedisClient } from "#redis";
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import {
   type EnabledLeaderboard,
   HYPIXEL_TIME_ZONE,
@@ -19,6 +17,8 @@ import {
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
+import { ORPCError } from "@orpc/server";
+import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
@@ -39,13 +39,12 @@ const getEnabledLeaderboard = (schema: ModelSchema, path: string) => {
   return leaderboard;
 };
 
-@Injectable()
 export abstract class LeaderboardService {
-  private readonly logger = new Logger("LeaderboardService");
+  readonly #logger = new Logger("LeaderboardService");
 
   protected readonly redis: RedisClient;
 
-  constructor(@InjectRedis() redis: RedisClient) {
+  constructor(redis: RedisClient) {
     this.redis = redis;
   }
 
@@ -63,7 +62,7 @@ export abstract class LeaderboardService {
       description: `add ${schema.name} leaderboards`,
     });
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.redis.multi();
     const name = schema.name.toLowerCase();
 
     const id = instance[idField] as unknown as string;
@@ -73,19 +72,19 @@ export abstract class LeaderboardService {
       const key = `${name}.${path}`;
 
       if (remove || value === 0 || Number.isNaN(value) || typeof value !== "number") {
-        pipeline.zrem(key, id);
+        pipeline.zRem(key, id);
         continue;
       }
 
-      pipeline.zadd(key, value, id);
+      pipeline.zAdd(key, { score: value, value: id });
 
       if (leaderboard.resetEvery) {
-        const time = this.getLeaderboardExpiryTime(leaderboard);
-        pipeline.expireat(key, time);
+        const time = this.#getLeaderboardExpiryTime(leaderboard);
+        pipeline.expireAt(key, time);
       }
     }
 
-    await pipeline.exec();
+    await pipeline.execAsPipeline();
 
     child?.finish();
   }
@@ -180,7 +179,7 @@ export abstract class LeaderboardService {
     const missing = leaderboard.length - data.length;
 
     if (missing > 0) {
-      this.logger.warn(
+      this.#logger.warn(
         `${missing} of ${leaderboard.length} rows on ${schema.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
@@ -205,7 +204,7 @@ export abstract class LeaderboardService {
       description: `get ${schema.name} rankings`,
     });
 
-    const pipeline = this.redis.pipeline();
+    const pipeline = this.redis.multi();
     const schemaName = schema.name.toLowerCase();
 
     const leaderboardFields: EnabledLeaderboard[] = [];
@@ -216,26 +215,26 @@ export abstract class LeaderboardService {
 
       const key = `${schemaName}.${field}`;
 
-      pipeline.zscore(key, id);
+      pipeline.zScore(key, id);
 
       if (metadata.sort === "ASC") {
-        pipeline.zrank(key, id);
+        pipeline.zRank(key, id);
       } else {
-        pipeline.zrevrank(key, id);
+        pipeline.zRevRank(key, id);
       }
     }
 
-    const responses = await pipeline.exec();
+    const responses = await pipeline.execAsPipeline();
 
     child?.finish();
 
-    if (!responses) throw new InternalServerErrorException();
+    if (!responses) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const rankings = [];
 
     for (let i = 0; i < responses.length; i += 2) {
-      const rank = responses[i + 1][1];
-      const value = responses[i][1];
+      const value = responses[i];
+      const rank = responses[i + 1];
 
       if (rank === undefined || rank === null || value === undefined || value === null) continue;
 
@@ -285,16 +284,19 @@ export abstract class LeaderboardService {
     const name = schema.name.toLowerCase();
     field = `${name}.${field}`;
 
-    const scores = await (sort === "ASC"
-      ? this.redis.zrange(field, top, bottom, "WITHSCORES")
-      : this.redis.zrevrange(field, top, bottom, "WITHSCORES"));
+    const scores = await this.redis.zRangeWithScores(
+      field,
+      top,
+      bottom,
+      sort === "ASC" ? undefined : { REV: true }
+    );
 
     child?.finish();
 
-    return scores.map(([id, score], i) => ({ id, score, index: i + top }));
+    return scores.map(({ value, score }, i) => ({ id: value, score, index: i + top }));
   }
 
-  private getLeaderboardExpiryTime(leaderboard: EnabledLeaderboard): number {
+  #getLeaderboardExpiryTime(leaderboard: EnabledLeaderboard): number {
     if (!leaderboard.resetEvery)
       throw new Error("To get a leaderboard expiry time, `resetEvery` must be specified");
 

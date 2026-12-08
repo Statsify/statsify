@@ -7,7 +7,7 @@
  */
 
 import type { Guild } from "@statsify/schemas";
-import { SuccessResponse } from "./success.response.js";
+import { SuccessResponse } from "./success.response.ts";
 
 export class GetGuildResponse extends SuccessResponse {
   guild: Guild;

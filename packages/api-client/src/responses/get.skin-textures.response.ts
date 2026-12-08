@@ -7,7 +7,7 @@
  */
 
 import type { Skin } from "@statsify/schemas";
-import { SuccessResponse } from "./success.response.js";
+import { SuccessResponse } from "./success.response.ts";
 
 export class GetSkinTexturesResponse extends SuccessResponse {
   skin: Skin;

@@ -8,6 +8,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
-  "routes": [{ "pattern": "statsify.net", "custom_domain": true }],
+  "routes": [
+    { "pattern": "statsify.net", "custom_domain": true },
+    { "pattern": "www.statsify.net", "custom_domain": true },
+  ],
   "observability": { "enabled": true },
 }

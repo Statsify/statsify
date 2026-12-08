@@ -7,7 +7,7 @@
  */
 
 import type { GameCounts } from "@statsify/schemas";
-import { SuccessResponse } from "./success.response.js";
+import { SuccessResponse } from "./success.response.ts";
 
 export class GetGamecountsResponse extends SuccessResponse {
   gamecounts: GameCounts;

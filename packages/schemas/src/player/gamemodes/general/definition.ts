@@ -68,6 +68,7 @@ const EventsSchema = s.object({
   easter2026: EasterSchema.leaderboard({ name: "Easter 2026" }),
   summer2026: SummerSchema.leaderboard({ name: "Summer 2026" }),
   halloween2026: HalloweenSchema.leaderboard({ name: "Halloween 2026" }),
+  christmas2026: ChristmasSchema.leaderboard({ name: "Christmas 2026" }),
   silver: s.number().color("§7"),
 });
 
@@ -82,6 +83,7 @@ export type EventType = {
 export type EventPeriod = "summer" | "halloween" | "christmas" | "easter";
 
 export const EVENT_TYPES: EventType[] = [
+  { period: "christmas", year: 2026, key: "christmas2026" },
   { period: "halloween", year: 2026, key: "halloween2026" },
   { period: "summer", year: 2026, key: "summer2026" },
   { period: "easter", year: 2026, key: "easter2026" },
@@ -311,6 +313,7 @@ function events(data: APIData = {}): s.input<typeof EventsSchema> {
     easter2026: event(data.easter?.["2026"]),
     summer2026: event(data.summer?.["2026"]),
     halloween2026: event(data.halloween?.["2026"]),
+    christmas2026: event(data.christmas?.["2026"]),
     silver: data.silver,
   };
 }

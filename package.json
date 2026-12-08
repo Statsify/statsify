@@ -1,20 +1,19 @@
 {
   "name": "statsify",
+  "description": "",
   "version": "0.0.0",
   "private": true,
-  "description": "",
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Statsify/statsify.git"
   },
-  "type": "module",
   "scripts": {
     "build": "turbo run build --filter=!site",
     "build:watch": "turbo watch build --filter=!site",
     "typecheck": "turbo run typecheck",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest run --coverage",
     "lint": "turbo run lint",
     "lint:ci": "turbo run lint:ci",
     "fmt": "turbo run fmt",
@@ -25,22 +24,7 @@
     "site": "pnpm --filter site",
     "verify-server": "pnpm --filter verify-server"
   },
-  "devDependencies": {
-    "@napi-rs/cli": "^3.7.0",
-    "@rollup/pluginutils": "^5.1.0",
-    "@swc/cli": "^0.8.1",
-    "@swc/core": "1.15.40",
-    "@types/node": "catalog:",
-    "@vitest/coverage-v8": "^5.0.1",
-    "@vitest/ui": "^5.0.1",
-    "eslint-plugin-license-header": "^0.9.0",
-    "oxfmt": "^0.53.0",
-    "oxlint": "^1.68.0",
-    "turbo": "catalog:",
-    "typescript": "catalog:",
-    "unplugin": "^3.0.0",
-    "vitest": "^5.0.1"
-  },
+  "packageManager": "pnpm@12.26.0",
   "devEngines": {
     "runtime": {
       "name": "node",
@@ -48,5 +32,19 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.16.1"
+  "devDependencies": {
+    "@napi-rs/cli": "^3.7.0",
+    "@rollup/pluginutils": "^5.1.0",
+    "@swc/cli": "^0.8.1",
+    "@swc/core": "1.15.40",
+    "@types/node": "catalog:",
+    "@vitest/ui": "^5.0.1",
+    "eslint-plugin-license-header": "^0.9.0",
+    "oxfmt": "0.53.0",
+    "oxlint": "1.95.0",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "unplugin": "^3.0.0",
+    "vitest": "^5.0.1"
+  }
 }

@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Schema, type SchemaDefinition } from "mongoose";
+import mongoose, { type Model, Schema, type SchemaDefinition } from "mongoose";
 import { isStored } from "./fields.js";
-import type { AnySchema, ObjectSchema } from "./s.js";
+import type { AnySchema, ModelSchema, ObjectSchema, s } from "./s.js";
 
 const getType = (field: AnySchema): unknown => {
   switch (field.kind) {
@@ -49,4 +49,12 @@ export function toMongoose(schema: ObjectSchema, { id = false } = {}): Schema {
 
   // Nested objects have never had an `_id`, and documents written with replaceOne get theirs from Mongo
   return new Schema(definition, { _id: id });
+}
+
+export function getModel<S extends ModelSchema>(
+  schema: S,
+  { name = schema.name, collection }: { name?: string; collection?: string } = {}
+): Model<s.infer<S>> {
+  // Several services share a model, and compiling a name twice throws OverwriteModelError
+  return mongoose.models[name] ?? mongoose.model(name, toMongoose(schema), collection);
 }
