@@ -187,17 +187,15 @@ export class ApiService extends StatsifyApiService {
   }
 
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
-    return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if (err.response?.status === 404) return null;
-      throw new ErrorMessage("errors.leaderboardNotFound");
-    });
+    return super
+      .getPlayerLeaderboard(field, input, type)
+      .catch((err: ApiRequestError) => this.#handleLeaderboardError(err));
   }
 
   override getGuildLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
-    return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if (err.response?.status === 404) return null;
-      throw new ErrorMessage("errors.leaderboardNotFound");
-    });
+    return super
+      .getGuildLeaderboard(field, input, type)
+      .catch((err: ApiRequestError) => this.#handleLeaderboardError(err));
   }
 
   /**
@@ -306,6 +304,12 @@ export class ApiService extends StatsifyApiService {
 
   unknownError() {
     return new ErrorMessage("errors.unknown");
+  }
+
+  #handleLeaderboardError(err: ApiRequestError) {
+    if (err.response?.status === 404) return null;
+    if (err.response?.status === 400) throw new ErrorMessage("errors.leaderboardNotFound");
+    throw this.unknownError();
   }
 
   #isDiscordId(tag: string) {
