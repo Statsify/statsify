@@ -389,9 +389,6 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
-      '@statsify/textures':
-        specifier: workspace:^
-        version: link:../../packages/textures
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
