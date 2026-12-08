@@ -80,14 +80,6 @@ export interface Level {
 
 export type DungeonGrade = "S+" | "S" | "A" | "B" | "C" | "D";
 
-export interface Essence {
-  type: string;
-  // Hypixel sends no balance for some shops.
-  amount?: number;
-  perks: number;
-  maxPerks: number;
-}
-
 // Prices are per unit.
 export type PriceEntry =
   | { coins: number; source: "bin"; listings: number }
@@ -119,9 +111,6 @@ export interface PowerStat {
   color: string;
   value: number;
 }
-
-export type InactiveAccessory = ItemView &
-  ({ reason: "duplicate" } | { reason: "replaced"; replacedBy: { id: string; name: string } });
 
 export interface ItemView {
   id: string;

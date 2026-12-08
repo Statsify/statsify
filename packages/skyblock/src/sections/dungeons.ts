@@ -9,7 +9,7 @@
 import { ESSENCE_SHOPS, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
-import type { DungeonGrade, Essence, Level } from "#types";
+import type { DungeonGrade, Level } from "#types";
 import type { APIData } from "@statsify/util";
 
 export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
@@ -37,6 +37,13 @@ export interface DungeonsSection {
   mostDamage: Record<"normal" | "master", Record<DungeonClass, number>>;
   watcherKills: number;
   essence: Essence[];
+}
+
+interface Essence {
+  type: string;
+  amount?: number;
+  perks: number;
+  maxPerks: number;
 }
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;

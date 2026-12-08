@@ -15,7 +15,6 @@ import { getSlayerLevel } from "./slayers.ts";
 import { resourceTexture } from "#textures";
 import { toItemView } from "#items";
 import type {
-  InactiveAccessory,
   ItemCost,
   ItemTexture,
   ItemView,
@@ -29,7 +28,6 @@ import type { APIData } from "@statsify/util";
 export interface AccessoriesSection {
   accessoryPower: number;
   selectedPower?: string;
-  // Only a Power learned from a stone has these.
   powerStats?: PowerStat[];
   tuningPoints: number;
   enrichments: number;
@@ -39,6 +37,9 @@ export interface AccessoriesSection {
   inactive: InactiveAccessory[];
   missing: MissingAccessory[];
 }
+
+export type InactiveAccessory = ItemView &
+  ({ reason: "duplicate" } | { reason: "replaced"; replacedBy: { id: string; name: string } });
 
 interface MissingAccessory {
   id: string;
