@@ -9,7 +9,22 @@
 import * as Sentry from "@sentry/node";
 import { Agent, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
-import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
+import {
+  GameCountsSchema,
+  GuildSchema,
+  PlayerSchema,
+  type RecentGame,
+  RecentGameSchema,
+  StatusSchema,
+  WatchdogSchema,
+  compute,
+  gameCounts,
+  guild,
+  player,
+  recentGame,
+  status,
+  watchdog,
+} from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
@@ -31,7 +46,7 @@ export class HypixelService {
   getPlayer(tag: string) {
     return this.#request<APIData>("/player", { [tag.length > 16 ? "uuid" : "name"]: tag })
       .then((data) => {
-        if (data.player) return new Player(data.player);
+        if (data.player) return compute(PlayerSchema, player(data.player));
         return null;
       })
       .catch((err) => {
@@ -43,7 +58,7 @@ export class HypixelService {
   getGuild(tag: string, type: "name" | "id" | "player") {
     return this.#request<APIData>("/guild", { [type]: tag })
       .then((data) => {
-        if (data.guild) return new Guild(data.guild);
+        if (data.guild) return compute(GuildSchema, guild(data.guild));
         return null;
       })
       .catch((err) => {
@@ -55,7 +70,8 @@ export class HypixelService {
   getRecentGames(uuid: string): Promise<RecentGame[]> {
     return this.#request<APIData>("/recentgames", { uuid })
       .then((data) => {
-        if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
+        if (data.games)
+          return data.games.map((game: APIData) => compute(RecentGameSchema, recentGame(game)));
         return [];
       })
       .catch((err) => {
@@ -67,7 +83,7 @@ export class HypixelService {
   getStatus(uuid: string) {
     return this.#request<APIData>("/status", { uuid })
       .then((data) => {
-        if (data.session) return new Status(data.session);
+        if (data.session) return compute(StatusSchema, status(data.session));
         return null;
       })
       .catch((err) => {
@@ -78,7 +94,7 @@ export class HypixelService {
 
   getWatchdog() {
     return this.#request<APIData>("/watchdogstats")
-      .then((data) => new Watchdog(data))
+      .then((data) => compute(WatchdogSchema, watchdog(data)))
       .catch((err) => {
         this.#logger.error(err);
         return null;
@@ -88,7 +104,7 @@ export class HypixelService {
   getGameCounts() {
     return this.#request<APIData>("/gamecounts")
       .then((data) => {
-        if (data.games) return new GameCounts(data.games);
+        if (data.games) return compute(GameCountsSchema, gameCounts(data.games));
         return null;
       })
       .catch((err) => {

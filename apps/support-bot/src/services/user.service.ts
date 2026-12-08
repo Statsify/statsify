@@ -7,14 +7,14 @@
  */
 
 import { Inject, Service } from "typedi";
-import { User, UserTier } from "@statsify/schemas";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import { type User, UserSchema, UserTier } from "@statsify/schemas";
+import type { Model } from "mongoose";
 
 @Service()
 export class UserService {
-  readonly #userModel: ReturnModelType<typeof User>;
+  readonly #userModel: Model<User>;
 
-  constructor(@Inject(() => User) userModel: ReturnModelType<typeof User>) {
+  constructor(@Inject(UserSchema.name) userModel: Model<User>) {
     this.#userModel = userModel;
   }
 

@@ -15,7 +15,6 @@ import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SessionService } from "#session";
-import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
 import { UserService } from "#user";
 import { config } from "@statsify/config";
@@ -45,12 +44,6 @@ if (sentryDsn) {
 const mediaRoot = await config("api.mediaRoot");
 
 await mkdir(join(mediaRoot, "badges"), { recursive: true });
-
-// Removes the _id fields created from sub classes of documents
-setGlobalOptions({
-  options: { allowMixed: Severity.ALLOW },
-  schemaOptions: { _id: false },
-});
 
 const { connection: mongo } = await mongoose.connect(await config("database.mongoUri"), {
   maxPoolSize: 200,

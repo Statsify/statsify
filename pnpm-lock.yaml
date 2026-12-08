@@ -201,9 +201,6 @@ catalogs:
     '@swc/helpers':
       specifier: ^0.5.23
       version: 0.5.24
-    '@typegoose/typegoose':
-      specifier: ^12.6.0
-      version: 12.22.0
     '@types/node':
       specifier: ^26.6.11
       version: 26.6.11
@@ -332,9 +329,6 @@ importers:
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
       chalk:
         specifier: 'catalog:'
         version: 6.0.1
@@ -526,9 +520,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
       discord-api-types:
         specifier: 'catalog:'
         version: 0.38.62
@@ -568,9 +559,6 @@ importers:
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
       minecraft-protocol:
         specifier: 1.68.0
         version: 1.68.0(supports-color@10.2.2)
@@ -736,12 +724,12 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@typegoose/typegoose':
-        specifier: 'catalog:'
-        version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
+      mongoose:
+        specifier: 'catalog:'
+        version: 8.24.12(supports-color@10.2.2)
 
   packages/skin-renderer: {}
 
@@ -3686,12 +3674,6 @@ packages:
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
-  '@typegoose/typegoose@12.22.0':
-    resolution: {integrity: sha512-ZTjDVF3bt1B3bCRY+gpG3D1mYPTmrg8vPa8RgX14Z5Dlgm13Cnmdj/+Rmg7FJU2qVZ9eu6kb8lTD1maPgluJcw==}
-    engines: {node: '>=16.20.1'}
-    peerDependencies:
-      mongoose: ~8.24.11
-
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -4983,13 +4965,6 @@ packages:
 
   lodash.reduce@4.6.0:
     resolution: {integrity: sha512-6raRe2vxCYBhpBu+B+TtNGUzah+hQjVdu3E17wfusjyrXBka2nBS8OH/gjVZ5PvHOhWmIZTYri09Z6n/QfnNMw==}
-
-  lodash@4.18.1:
-    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
-
-  loglevel@1.9.2:
-    resolution: {integrity: sha512-HgMmCqIJSAKqo68l0rS2AanEWfkxaZ5wNiEFb5ggm08lDs9Xl2KxBlX3PTcaD2chBM1gXAYf491/M2Rv8Jwayg==}
-    engines: {node: '>= 0.6.0'}
 
   lowercase-keys@3.0.0:
     resolution: {integrity: sha512-ozCC6gdQ+glXOQsveKD0YsDy8DSQFjDTz4zyzEHNV5+JP5D62LmfDZ6o1cycFx9ouG940M5dE8C8CTewdj2YWQ==}
@@ -8987,15 +8962,6 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@typegoose/typegoose@12.22.0(mongoose@8.24.12(supports-color@10.2.2))':
-    dependencies:
-      lodash: 4.18.1
-      loglevel: 1.9.2
-      mongoose: 8.24.12(supports-color@10.2.2)
-      reflect-metadata: 0.2.2
-      semver: 7.8.6
-      tslib: 2.9.1
-
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -10233,10 +10199,6 @@ snapshots:
   lodash.once@4.1.1: {}
 
   lodash.reduce@4.6.0: {}
-
-  lodash@4.18.1: {}
-
-  loglevel@1.9.2: {}
 
   lowercase-keys@3.0.0: {}
 

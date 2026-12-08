@@ -41,7 +41,6 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/skin-renderer": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
     "date-fns": "catalog:",
     "inquirer": "^14.3.0",

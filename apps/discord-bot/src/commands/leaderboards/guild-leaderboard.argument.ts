@@ -12,11 +12,11 @@ import {
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
 import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/discord";
-import { Guild, getLeaderboardFields } from "@statsify/schemas";
+import { GuildSchema, getLeaderboardFields } from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
 
-const list = getLeaderboardFields(Guild).map(([key, { leaderboard }]) => ({
-  value: key,
+const list = getLeaderboardFields(GuildSchema).map(({ path, leaderboard }) => ({
+  value: path,
   name: removeFormatting(leaderboard.name),
 }));
 

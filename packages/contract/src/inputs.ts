@@ -7,9 +7,8 @@
  */
 
 import { CacheLevel } from "@statsify/api-client";
-import { getLeaderboardFields } from "@statsify/schemas";
+import { type ObjectSchema, getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
-import type { Constructor } from "@statsify/util";
 
 export const PlayerInput = z.object({
   player: z.string().min(1).max(36).meta({
@@ -27,9 +26,9 @@ export const CacheInput = z.object({
   }),
 });
 
-export const leaderboardField = (constructor: Constructor<unknown>) =>
+export const leaderboardField = (schema: ObjectSchema) =>
   z.enum(
-    getLeaderboardFields(constructor).map(([key]) => key),
+    getLeaderboardFields(schema).map(({ path }) => path),
     {
       error: (issue) =>
         issue.input === undefined
@@ -38,7 +37,7 @@ export const leaderboardField = (constructor: Constructor<unknown>) =>
     }
   );
 
-export const leaderboardFields = (constructor: Constructor<unknown>) =>
+export const leaderboardFields = (schema: ObjectSchema) =>
   z
-    .array(leaderboardField(constructor))
+    .array(leaderboardField(schema))
     .refine((fields) => new Set(fields).size === fields.length, "duplicate leaderboard field");
