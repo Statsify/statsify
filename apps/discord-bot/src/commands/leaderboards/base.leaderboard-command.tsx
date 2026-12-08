@@ -110,8 +110,7 @@ export class BaseLeaderboardCommand {
 
       if (interaction.getUserId() === userId && !message.ephemeral) {
         up.disable(page === 0);
-        // oxlint-disable-next-line prefer-nullish-coalescing
-        currentPage = page || currentPage;
+        currentPage = page ?? currentPage;
         const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
 
         await context.reply({
