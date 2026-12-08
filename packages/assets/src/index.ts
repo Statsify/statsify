@@ -27,6 +27,19 @@ export const getMinecraftTexturePath = (texturePath: string, pack = "default") =
   return join(getAssetPath(`minecraft-textures/${effectivePack}/assets/minecraft/`), texturePath);
 };
 
+// Before 1.19.3, Minecraft gave Alex to a UUID with an odd Java hashCode
+export const getDefaultSkin = (uuid: string) => {
+  const hex = uuid.replaceAll("-", "");
+
+  const lowDigits = [7, 15, 23, 31].map((index) => Number.parseInt(hex[index], 16));
+  const alex = lowDigits.reduce((a, b) => a ^ b) % 2 === 1;
+
+  return {
+    slim: alex,
+    texture: getMinecraftTexturePath(`textures/entity/${alex ? "alex" : "steve"}.png`),
+  };
+};
+
 export const getAllGameIcons = async () => {
   const gameIconPaths = readdirSync(getAssetPath("games"));
 
