@@ -170,18 +170,28 @@ export const parseNumber = (input: string) => {
   return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
 };
 
-const TIME_UNITS: Record<string, number> = {
-  ms: 1,
-  s: MS,
-  m: MS * SECONDS,
-  h: MS * SECONDS * MINUTES,
-  d: MS * SECONDS * MINUTES * HOURS,
-  mo: MS * SECONDS * MINUTES * HOURS * MONTHS,
-  y: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
-};
+const TIME_UNITS = [
+  { size: 1, names: ["ms", "millisecond", "milliseconds"] },
+  { size: MS, names: ["s", "sec", "secs", "second", "seconds"] },
+  { size: MS * SECONDS, names: ["m", "min", "mins", "minute", "minutes"] },
+  { size: MS * SECONDS * MINUTES, names: ["h", "hr", "hrs", "hour", "hours"] },
+  { size: MS * SECONDS * MINUTES * HOURS, names: ["d", "day", "days"] },
+  { size: MS * SECONDS * MINUTES * HOURS * MONTHS, names: ["mo", "month", "months"] },
+  {
+    size: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
+    names: ["y", "yr", "yrs", "year", "years"],
+  },
+] as const;
+
+const TIME_UNIT_SIZES: Record<string, number> = Object.fromEntries(
+  TIME_UNITS.flatMap(({ size, names }) => names.map((name) => [name, size] as const))
+);
 
 const CLOCK_TIME_REGEX = /^(?:\d+:)*\d*[.,]?\d+$/;
-const TIME_PART_REGEX = /(\.?(?:\d+[.,])*\d+)\s*(mo|ms|[ydhms])/g;
+const TIME_PART_REGEX = new RegExp(
+  String.raw`(\.?(?:\d+[.,])*\d+)\s*(${Object.keys(TIME_UNIT_SIZES).join("|")})(?![a-z])`,
+  "g"
+);
 const TIME_PART_SEPARATOR_REGEX = /^[\s,]*$/;
 const DOT_DECIMAL_REGEX = /^\d*\.\d+$/;
 
@@ -201,7 +211,7 @@ export const parseTime = (input: string) => {
 
   const time = parts.reduce((total, [, number, unit]) => {
     const decimal = DOT_DECIMAL_REGEX.test(number) ? number : normalizeNumber(number);
-    return total + Number(decimal) * TIME_UNITS[unit];
+    return total + Number(decimal) * TIME_UNIT_SIZES[unit];
   }, 0);
 
   return Math.round(time);

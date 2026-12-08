@@ -39,6 +39,17 @@ if (import.meta.vitest) {
     expect(parseLeaderboardValue(Player, "stats.skywars.exp", "20000")).toBeNaN();
   });
 
+  it("reads time units by name", () => {
+    const playtime = "stats.pit.playtime";
+
+    expect(parseLeaderboardValue(Player, playtime, "2 hours")).toBe(7_200_000);
+    expect(parseLeaderboardValue(Player, playtime, "5min")).toBe(300_000);
+    expect(parseLeaderboardValue(Player, playtime, "100 milliseconds")).toBe(100);
+    expect(parseLeaderboardValue(Player, playtime, "1 Hour 30 Minutes")).toBe(5_400_000);
+    expect(parseLeaderboardValue(Player, playtime, "1hr")).toBe(3_600_000);
+    expect(parseLeaderboardValue(Player, playtime, "5 parsecs")).toBeNaN();
+  });
+
   it("reads numbers the way every locale prints them", () => {
     const wins = "stats.bedwars.overall.wins";
     const fkdr = "stats.bedwars.overall.fkdr";
