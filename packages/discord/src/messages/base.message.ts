@@ -22,6 +22,10 @@ export type IMessage = RemoveMethods<Message>;
 
 export type MessageComponent = ContainerBuilder | ContainerComponent;
 
+export interface MessageAPIOptions {
+  edit?: boolean;
+}
+
 export const isComponentsV2 = (
   message: IMessage
 ): message is IMessage & { components: MessageComponent[] } =>
@@ -54,13 +58,14 @@ export class Message {
     };
   }
 
-  toAPI(locale: LocalizeFunction) {
+  toAPI(locale: LocalizeFunction, { edit = false }: MessageAPIOptions = {}) {
     const data = this.build(locale);
 
     const v2 = isComponentsV2(this);
 
     let flags = 0;
-    if (data.ephemeral) flags |= MessageFlags.Ephemeral;
+    // An edit's flags only accept SUPPRESS_EMBEDS and IS_COMPONENTS_V2
+    if (data.ephemeral && !edit) flags |= MessageFlags.Ephemeral;
     if (v2) flags |= MessageFlags.IsComponentsV2;
 
     let { content, components } = data;
@@ -71,13 +76,16 @@ export class Message {
       content = undefined;
     }
 
+    // Discord rejects an edit to components v2 that doesn't reset `content` and `embeds`
+    const v2Edit = v2 && edit;
+
     const res = {
-      content,
+      content: v2Edit ? null : content,
       tts: data.tts,
       flags: flags === 0 ? undefined : flags,
       // Unlike embeds, text displays ping what they mention
       allowed_mentions: data.mentions ?? (v2 ? { parse: [] } : undefined),
-      embeds: data.embeds,
+      embeds: v2Edit ? [] : data.embeds,
       attachments: data.attachments,
       components,
     };
