@@ -82,7 +82,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
   let currentIndex = 0;
   let currentSubIndex = 0;
-  let shown: Message | undefined;
+  let currentMessage: Message;
 
   const mainController = new PageController(pages, currentIndex);
 
@@ -126,8 +126,8 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       currentSubIndex = subIndex;
     }
 
-    shown = await getMessage(index, subIndex);
-    return context.reply(withControls(shown, getActionRows()));
+    currentMessage = await getMessage(index, subIndex);
+    return context.reply(withControls(currentMessage, getActionRows()));
   }
 
   function getActionRows() {
@@ -140,13 +140,13 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
     mainController.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    if (shown) context.reply(withoutControls(shown));
+    return context.reply(withoutControls(currentMessage));
   }
 
   setTimeout(onTimeout, timeout);
 
-  shown = await getMessage(currentIndex, currentSubIndex);
-  return withControls(shown, getActionRows());
+  currentMessage = await getMessage(currentIndex, currentSubIndex);
+  return withControls(currentMessage, getActionRows());
 }
 
 /**
@@ -169,7 +169,7 @@ export async function scrollingPagination(
   timeout = 300_000
 ) {
   let currentIndex = startingIndex;
-  let shown: Message | undefined;
+  let currentMessage: Message;
   const cache = new Map<number, Message>();
   const t = context.t();
 
@@ -214,7 +214,7 @@ export async function scrollingPagination(
 
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        shown = message;
+        currentMessage = message;
         return context.reply(withControls(message, [new ActionRowBuilder(controller)]));
       }
 
@@ -226,14 +226,14 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
+    context.reply(withoutControls(currentMessage));
     cache.clear();
-    if (shown) context.reply(withoutControls(shown));
   }
 
   setTimeout(onTimeout, timeout);
 
-  shown = await getMessage(currentIndex);
-  return withControls(shown, [new ActionRowBuilder(controller)]);
+  currentMessage = await getMessage(currentIndex);
+  return withControls(currentMessage, [new ActionRowBuilder(controller)]);
 }
 
 function withControls(message: Message, rows: ActionRowBuilder[]) {
