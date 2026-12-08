@@ -343,12 +343,10 @@ impl Model {
   }
 
   pub fn camera_radius(&self) -> f32 {
-    let radius = self.pose.camera_radius();
-
     if self.wears_armor {
-      radius + 3.0
+      53.0
     } else {
-      radius
+      50.0
     }
   }
 

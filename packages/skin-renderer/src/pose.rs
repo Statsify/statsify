@@ -73,13 +73,6 @@ impl Pose {
     }
   }
 
-  pub fn camera_radius(self) -> f32 {
-    match self {
-      Pose::Swim | Pose::Fly => 100.0,
-      _ => 50.0,
-    }
-  }
-
   // Moves and turns the whole model, after each part is in place
   pub fn place(self, geometry: &mut Geometry) {
     match self {
