@@ -77,6 +77,19 @@ COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
+# build the bots' Minecraft fonts
+FROM rust:${RUST_VERSION}-slim-bookworm AS fonts
+RUN apt-get update && apt-get install -y --no-install-recommends g++ && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /app/packages/minecraft-font
+COPY packages/minecraft-font .
+COPY packages/rendering/positions.json ../rendering/
+RUN --mount=type=bind,source=assets,target=/app/assets \
+    --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=minecraft-font-target,target=/app/packages/minecraft-font/target \
+    sh generate-bot.sh
+
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
 ARG SUPERCRONIC_AMD64_SHA256
@@ -117,6 +130,7 @@ CMD ["node", "."]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
+COPY --from=fonts /app/packages/rendering/fonts packages/rendering/fonts
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
@@ -124,6 +138,7 @@ CMD ["node", "--enable-source-maps", "."]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
+COPY --from=fonts /app/packages/rendering/fonts/default packages/rendering/fonts/default
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify

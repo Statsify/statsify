@@ -13,6 +13,8 @@
 /data
 /media
 /target
+/packages/minecraft-font/target
+/packages/rendering/fonts
 assets/*/out
 packages/skin-renderer/pkg
 **/*.node

@@ -19,6 +19,20 @@ export type DyeColor =
   | "red"
   | "black";
 
+export type TextComponent =
+  | string
+  | TextComponent[]
+  | {
+      text?: string;
+      color?: string;
+      bold?: boolean;
+      italic?: boolean;
+      underlined?: boolean;
+      strikethrough?: boolean;
+      obfuscated?: boolean;
+      extra?: TextComponent[];
+    };
+
 /**
  * Which binding artifact the generated loader actually loaded: `'native'` for
  * a native addon, otherwise the `platformArchABI` of the WASI flavor. Every
@@ -27,7 +41,7 @@ export type DyeColor =
  */
 export declare const __napiBindingTarget: 'native' | 'wasm32-wasi' | 'wasm32-wasip1'
 
-/** Draws items from a stack of resource packs. */
+/** Draws items, inventories and tooltips from a stack of resource packs. */
 export declare class Textures {
   /**
    * Loads packs from folders or zip and jar files, lowest priority first. One must be a 26.3
@@ -39,6 +53,15 @@ export declare class Textures {
    * head with a `skin` URL needs that skin's PNG in `skins`.
    */
   renderItem(item: ItemStack, scale: number, tick?: number | undefined | null, skins?: Record<string, Uint8Array> | undefined | null): Promise<Buffer>
+  /**
+   * Draws slots in a chest screen as a PNG, row by row, leaving out those past the last row.
+   * `size.scale` pixels make a GUI pixel. Player heads take their skins as `renderItem`'s do.
+   */
+  renderInventory(slots: Array<ItemStack | undefined | null>, size: InventorySize, tick?: number | undefined | null, skins?: Record<string, Uint8Array> | undefined | null): Promise<Buffer>
+  /** Draws an item's tooltip as a PNG, `scale` pixels to a GUI pixel. */
+  renderTooltip(item: ItemStack, scale: number, tick?: number | undefined | null): Promise<Buffer>
+  /** An item's tooltip as text components, its name first. */
+  tooltipLines(item: ItemStack): TextComponent[]
   /** Whether the item looks different from tick to tick, from its glint or animated textures. */
   animates(item: ItemStack): boolean
 }
@@ -46,6 +69,17 @@ export declare class Textures {
 export interface BannerLayer {
   pattern: string
   color: DyeColor
+}
+
+/**
+ * An inventory's slots and title, and how many pixels make a GUI pixel. Its geometry is in GUI
+ * pixels.
+ */
+export interface InventorySize {
+  rows: number
+  cols: number
+  scale: number
+  title?: string
 }
 
 /** An item in 26.3's terms. */
@@ -66,7 +100,11 @@ export interface ItemStack {
   patterns?: Array<BannerLayer>
   /** Banners take their base color from their id. */
   baseColor?: DyeColor
+  name?: TextComponent
+  lore?: TextComponent[]
+  tooltip?: TextComponent[]
   unbreakable?: boolean
+  hideFlags?: number
 }
 
 export interface PotionEffect {
