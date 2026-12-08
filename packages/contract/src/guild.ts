@@ -7,6 +7,7 @@
  */
 
 import { CacheInput, leaderboardField, leaderboardFields } from "./inputs.ts";
+import { PlayerLeaderboardInput } from "./player.ts";
 import { Guild } from "@statsify/schemas";
 import type { LeaderboardResponse } from "./responses.ts";
 import { GuildQuery, MAX_GUILD_NAME_LENGTH } from "@statsify/api-client";
@@ -47,6 +48,12 @@ export const guild = {
         guild: z.string().min(3).max(MAX_GUILD_NAME_LENGTH).nullish(),
       })
     )
+    .output(type<LeaderboardResponse>()),
+
+  memberLeaderboard: oc
+    .meta(openapi({ method: "POST", path: "/guild/leaderboards/members", successStatus: 201 }))
+    .meta(authMeta({ weight: 3 }))
+    .input(PlayerLeaderboardInput.extend({ guild: z.string().min(3).max(MAX_GUILD_NAME_LENGTH) }))
     .output(type<LeaderboardResponse>()),
 
   rankings: oc

@@ -31,18 +31,19 @@ import {
   TNT_GAMES_MODES,
   TURBO_KART_RACERS_MODES,
   UHC_MODES,
+  User,
   VAMPIREZ_MODES,
   WALLS_MODES,
   WARLORDS_MODES,
   WOOLGAMES_MODES,
 } from "@statsify/schemas";
-import { ApiService, Command, CommandContext, SubCommand } from "@statsify/discord";
+import { ApiService, Command, CommandContext, ErrorMessage, SubCommand } from "@statsify/discord";
 import { BaseLeaderboardCommand } from "./base.leaderboard-command.js";
 import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { GuildLeaderboardArgument } from "./guild-leaderboard.argument.js";
 import { GuildLeaderboardSubCommand } from "./guild-leaderboard.subcommand.js";
-import { PlayerLeaderboardArgument } from "./player-leaderboard.argument.js";
+import { createPlayerLeaderboardArguments } from "./player-leaderboard.argument.js";
 import { getBackground } from "@statsify/assets";
 
 @Command({
@@ -59,7 +60,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-arcade"),
-    args: [new PlayerLeaderboardArgument("arcade")],
+    args: createPlayerLeaderboardArguments("arcade"),
   })
   arcade(context: CommandContext) {
     return this.#run(context, "arcade", ARCADE_MODES);
@@ -67,7 +68,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-arenabrawl"),
-    args: [new PlayerLeaderboardArgument("arenabrawl")],
+    args: createPlayerLeaderboardArguments("arenabrawl"),
     group: "classic",
   })
   arenabrawl(context: CommandContext) {
@@ -76,7 +77,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-bedwars"),
-    args: [new PlayerLeaderboardArgument("bedwars")],
+    args: createPlayerLeaderboardArguments("bedwars"),
   })
   bedwars(context: CommandContext) {
     return this.#run(context, "bedwars", BEDWARS_MODES);
@@ -84,7 +85,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-blitzsg"),
-    args: [new PlayerLeaderboardArgument("blitzsg")],
+    args: createPlayerLeaderboardArguments("blitzsg"),
   })
   blitzsg(context: CommandContext) {
     return this.#run(context, "blitzsg", BLITZSG_MODES);
@@ -92,7 +93,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-buildbattle"),
-    args: [new PlayerLeaderboardArgument("buildbattle")],
+    args: createPlayerLeaderboardArguments("buildbattle"),
   })
   buildbattle(context: CommandContext) {
     return this.#run(context, "buildbattle", BUILD_BATTLE_MODES);
@@ -100,7 +101,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-challenges"),
-    args: [new PlayerLeaderboardArgument("challenges")],
+    args: createPlayerLeaderboardArguments("challenges"),
   })
   challenges(context: CommandContext) {
     return this.#run(context, "challenges", CHALLENGE_MODES);
@@ -108,7 +109,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-copsandcrims"),
-    args: [new PlayerLeaderboardArgument("copsandcrims")],
+    args: createPlayerLeaderboardArguments("copsandcrims"),
   })
   copsandcrims(context: CommandContext) {
     return this.#run(context, "copsandcrims", COPS_AND_CRIMS_MODES);
@@ -116,7 +117,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-duels"),
-    args: [new PlayerLeaderboardArgument("duels")],
+    args: createPlayerLeaderboardArguments("duels"),
   })
   duels(context: CommandContext) {
     return this.#run(context, "duels", DUELS_MODES);
@@ -124,7 +125,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-general"),
-    args: [new PlayerLeaderboardArgument("general")],
+    args: createPlayerLeaderboardArguments("general"),
   })
   general(context: CommandContext) {
     return this.#run(context, "general", GENERAL_MODES);
@@ -132,7 +133,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-megawalls"),
-    args: [new PlayerLeaderboardArgument("megawalls")],
+    args: createPlayerLeaderboardArguments("megawalls"),
   })
   megawalls(context: CommandContext) {
     return this.#run(context, "megawalls", MEGAWALLS_MODES);
@@ -140,7 +141,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-murdermystery"),
-    args: [new PlayerLeaderboardArgument("murdermystery")],
+    args: createPlayerLeaderboardArguments("murdermystery"),
   })
   murdermystery(context: CommandContext) {
     return this.#run(context, "murdermystery", MURDER_MYSTERY_MODES);
@@ -148,7 +149,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-paintball"),
-    args: [new PlayerLeaderboardArgument("paintball")],
+    args: createPlayerLeaderboardArguments("paintball"),
     group: "classic",
   })
   paintball(context: CommandContext) {
@@ -157,7 +158,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-parkour"),
-    args: [new PlayerLeaderboardArgument("parkour")],
+    args: createPlayerLeaderboardArguments("parkour"),
   })
   parkour(context: CommandContext) {
     return this.#run(context, "parkour", PARKOUR_MODES);
@@ -165,7 +166,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-pit"),
-    args: [new PlayerLeaderboardArgument("pit")],
+    args: createPlayerLeaderboardArguments("pit"),
   })
   pit(context: CommandContext) {
     return this.#run(context, "pit", PIT_MODES);
@@ -173,7 +174,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-quake"),
-    args: [new PlayerLeaderboardArgument("quake")],
+    args: createPlayerLeaderboardArguments("quake"),
     group: "classic",
   })
   quake(context: CommandContext) {
@@ -182,7 +183,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-quests"),
-    args: [new PlayerLeaderboardArgument("quests")],
+    args: createPlayerLeaderboardArguments("quests"),
   })
   quests(context: CommandContext) {
     return this.#run(context, "quests", QUEST_MODES);
@@ -190,7 +191,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-skywars"),
-    args: [new PlayerLeaderboardArgument("skywars")],
+    args: createPlayerLeaderboardArguments("skywars"),
   })
   skywars(context: CommandContext) {
     return this.#run(context, "skywars", SKYWARS_MODES);
@@ -198,7 +199,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-smashheroes"),
-    args: [new PlayerLeaderboardArgument("smashheroes")],
+    args: createPlayerLeaderboardArguments("smashheroes"),
   })
   smashheroes(context: CommandContext) {
     return this.#run(context, "smashheroes", SMASH_HEROES_MODES);
@@ -206,7 +207,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-speeduhc"),
-    args: [new PlayerLeaderboardArgument("speeduhc")],
+    args: createPlayerLeaderboardArguments("speeduhc"),
   })
   speeduhc(context: CommandContext) {
     return this.#run(context, "speeduhc", SPEED_UHC_MODES);
@@ -214,7 +215,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-tntgames"),
-    args: [new PlayerLeaderboardArgument("tntgames")],
+    args: createPlayerLeaderboardArguments("tntgames"),
   })
   tntgames(context: CommandContext) {
     return this.#run(context, "tntgames", TNT_GAMES_MODES);
@@ -222,7 +223,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-turbokartracers"),
-    args: [new PlayerLeaderboardArgument("turbokartracers")],
+    args: createPlayerLeaderboardArguments("turbokartracers"),
     group: "classic",
   })
   turbokartracers(context: CommandContext) {
@@ -231,7 +232,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-uhc"),
-    args: [new PlayerLeaderboardArgument("uhc")],
+    args: createPlayerLeaderboardArguments("uhc"),
   })
   uhc(context: CommandContext) {
     return this.#run(context, "uhc", UHC_MODES);
@@ -239,7 +240,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-vampirez"),
-    args: [new PlayerLeaderboardArgument("vampirez")],
+    args: createPlayerLeaderboardArguments("vampirez"),
     group: "classic",
   })
   vampirez(context: CommandContext) {
@@ -248,7 +249,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-walls"),
-    args: [new PlayerLeaderboardArgument("walls")],
+    args: createPlayerLeaderboardArguments("walls"),
     group: "classic",
   })
   walls(context: CommandContext) {
@@ -257,7 +258,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-warlords"),
-    args: [new PlayerLeaderboardArgument("warlords")],
+    args: createPlayerLeaderboardArguments("warlords"),
   })
   warlords(context: CommandContext) {
     return this.#run(context, "warlords", WARLORDS_MODES);
@@ -265,7 +266,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
 
   @SubCommand({
     description: (t) => t("commands.leaderboard-woolgames"),
-    args: [new PlayerLeaderboardArgument("woolgames")],
+    args: createPlayerLeaderboardArguments("woolgames"),
   })
   woolgames(context: CommandContext) {
     return this.#run(context, "woolgames", WOOLGAMES_MODES);
@@ -285,18 +286,22 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
     modes: GameModes<T>
   ) {
     const leaderboard = context.option<string>("leaderboard");
+    const guild = context.option<string | undefined>("guild");
+
+    if (guild && !User.isDiamond(context.getUser())) {
+      throw new ErrorMessage("errors.diamondOnly");
+    }
 
     const field = `stats.${prefix}.${leaderboard.replaceAll(" ", ".")}`;
 
     const background = await getBackground(...mapBackground(modes, modes.getApiModes()[0]));
 
-    const getLeaderboard = this.#apiService.getPlayerLeaderboard.bind(this.#apiService);
-
     return this.createLeaderboard({
       context,
       background,
       field,
-      getLeaderboard,
+      getLeaderboard: (field, input, type) =>
+        this.#apiService.getPlayerLeaderboard(field, input, type, guild),
       type: "player",
       getLeaderboardDataIcon: (id) => this.#apiService.getPlayerHead(id, 24),
     });

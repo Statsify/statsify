@@ -7,6 +7,7 @@
  */
 
 export * from "./abstract.argument.js";
+export * from "./autocomplete.js";
 export * from "./choice.argument.js";
 export * from "./file.argument.js";
 export * from "./guild.argument.js";

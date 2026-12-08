@@ -29,6 +29,13 @@ import type {
 import type { LeaderboardResponse } from "./responses.ts";
 import type { Flatten } from "@statsify/util";
 
+export const PlayerLeaderboardInput = z.object({
+  player: PlayerInput.shape.player.nullish(),
+  field: leaderboardField(Player),
+  page: z.coerce.number().int().min(0).default(0),
+  position: z.coerce.number().int().min(1).optional(),
+});
+
 export const player = {
   get: oc
     .meta(openapi({ method: "GET", path: "/player" }))
@@ -74,14 +81,7 @@ export const player = {
   leaderboard: oc
     .meta(openapi({ method: "POST", path: "/player/leaderboards", successStatus: 201 }))
     .meta(authMeta({ weight: 3 }))
-    .input(
-      z.object({
-        player: PlayerInput.shape.player.nullish(),
-        field: leaderboardField(Player),
-        page: z.coerce.number().int().min(0).default(0),
-        position: z.coerce.number().int().min(1).optional(),
-      })
-    )
+    .input(PlayerLeaderboardInput)
     .output(type<LeaderboardResponse>()),
 
   rankings: oc

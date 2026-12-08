@@ -6,9 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
+import { PlayerNotFoundException } from "@statsify/api-client";
 import { authed } from "../orpc.ts";
+import { toLeaderboardQuery } from "#leaderboards";
 
 export const playerRouter = authed.player.router({
   get: authed.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
@@ -56,19 +57,7 @@ export const playerRouter = authed.player.router({
 
   leaderboard: authed.player.leaderboard.handler(
     ({ input: { field, page, player, position }, context }) => {
-      let input: number | string;
-      let type: LeaderboardQuery;
-
-      if (player) {
-        input = player;
-        type = LeaderboardQuery.INPUT;
-      } else if (position) {
-        input = position;
-        type = LeaderboardQuery.POSITION;
-      } else {
-        input = page;
-        type = LeaderboardQuery.PAGE;
-      }
+      const { input, type } = toLeaderboardQuery(player, position, page);
 
       return context.playerLeaderboardService.getLeaderboard(Player, field, input, type);
     }
