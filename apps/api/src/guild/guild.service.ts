@@ -22,7 +22,7 @@ import { getModelForClass } from "@typegoose/typegoose";
 
 type MemberName = Pick<Player, "username" | "displayName" | "guildId">;
 
-const isNameCached = (cachedMember?: GuildMember): cachedMember is GuildMember =>
+const isNameCached = (cachedMember?: GuildMember) =>
   !!cachedMember && Date.now() < cachedMember.expiresAt;
 
 const byDayDescending = ([a]: [string, number], [b]: [string, number]) => (a < b ? 1 : -1);
@@ -236,7 +236,7 @@ export class GuildService {
   }
 
   async #getMemberName(member: GuildMember, cachedMember?: GuildMember, memberName?: MemberName) {
-    if (isNameCached(cachedMember)) {
+    if (cachedMember && isNameCached(cachedMember)) {
       member.displayName = cachedMember.displayName;
       member.username = cachedMember.username;
       member.expiresAt = cachedMember.expiresAt;
@@ -265,15 +265,13 @@ export class GuildService {
       return;
     }
 
-    if (!member.username) {
-      this.#logger.error(`Could not get username data for: ${member.uuid}`);
+    this.#logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
-      member.displayName = member.username;
+    member.username = cachedMember?.username ?? `ERROR ${member.uuid}`;
+    member.displayName = cachedMember?.displayName ?? member.username;
 
-      // Try again in 10 minutes
-      member.expiresAt = Date.now() + 600_000;
-    }
+    // Try again in 10 minutes
+    member.expiresAt = Date.now() + 600_000;
   }
 
   #scaleGexp(exp: number) {
