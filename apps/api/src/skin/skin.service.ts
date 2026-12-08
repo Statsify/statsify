@@ -9,6 +9,7 @@
 import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
+import { Logger } from "@statsify/logger";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, loadImage, renderHead } from "@statsify/rendering";
@@ -21,6 +22,7 @@ import { renderSkin } from "@statsify/skin-renderer";
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 export class SkinService {
+  readonly #logger = new Logger("SkinService");
   readonly #skinModel = getModelForClass(Skin);
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
@@ -66,22 +68,14 @@ export class SkinService {
   }
 
   async #getSkinImage(uuid: string): Promise<{ skin: Image; slim: boolean }> {
-    const skin = await this.getSkin(uuid).catch((error) => {
-      if (error instanceof PlayerNotFoundException) return;
-      if (error instanceof ORPCError && error.code === "INTERNAL_SERVER_ERROR") return;
-      if (error instanceof DOMException && error.name === "TimeoutError") return;
-      throw error;
-    });
-
-    if (skin?.skinUrl) {
-      const image = await this.#requestTexture(skin.skinUrl)
-        .then((texture) => loadImage(texture))
-        .catch(() => undefined);
-      if (image) return { skin: image, slim: skin.slim ?? false };
+    try {
+      const { skinUrl, slim } = await this.getSkin(uuid);
+      return { skin: await loadImage(await this.#requestTexture(skinUrl)), slim: slim ?? false };
+    } catch (error) {
+      if (!(error instanceof PlayerNotFoundException)) this.#logger.error(error);
+      const { texture, slim } = getDefaultSkin(uuid);
+      return { skin: await loadImage(texture), slim };
     }
-
-    const { texture, slim } = getDefaultSkin(uuid);
-    return { skin: await loadImage(texture), slim };
   }
 
   async #requestTexture(url: string) {
