@@ -253,24 +253,26 @@ impl ItemRenderer {
     };
 
     let mut ids = BTreeSet::from([CHEST_SCREEN, DEFAULT_SKIN, glint].map(namespaced));
+    let mut folders = BTreeSet::new();
 
     for layer in layers.values().flat_map(ItemLayers::all) {
-      let Some(special) = &layer.special else {
-        ids.extend(layer.texture_ids().into_iter().map(namespaced));
-        continue;
-      };
-
-      if let Some(folder) = pattern_folder(&special.kind) {
-        let patterns = stack
-          .packs()
-          .iter()
-          .flat_map(Pack::paths)
-          .filter_map(|path| resource_id(path, "textures", ".png"))
-          .filter(|id| without_namespace(id).starts_with(folder));
-
-        ids.extend(patterns);
+      match &layer.special {
+        Some(special) => folders.extend(pattern_folder(&special.kind)),
+        None => ids.extend(layer.texture_ids().into_iter().map(namespaced)),
       }
     }
+
+    let patterns = stack
+      .packs()
+      .iter()
+      .flat_map(Pack::paths)
+      .filter_map(|path| resource_id(path, "textures", ".png"))
+      .filter(|id| {
+        let path = without_namespace(id);
+        folders.iter().any(|folder| path.starts_with(folder))
+      });
+
+    ids.extend(patterns);
 
     ids
       .into_iter()
