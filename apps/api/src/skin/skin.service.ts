@@ -75,6 +75,8 @@ export class SkinService {
       return cachedSkin;
     }
 
+    if (isUsername) return this.getSkin(uuid);
+
     const skin = await this.#requestSkin(uuid);
 
     return this.#save(skin);
