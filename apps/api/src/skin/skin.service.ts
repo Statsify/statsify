@@ -23,8 +23,6 @@ import type { RedisClient } from "#redis";
 import { readFile } from "node:fs/promises";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
-
-// The hash pins the image; this expiry only bounds how many heads Redis keeps
 const HEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 export class SkinService {
@@ -138,7 +136,6 @@ export class SkinService {
     if (!helmet) return;
     if (helmet.head !== undefined) return this.#resolveHead(helmet.head);
 
-    // 1.8 draws no glint on a worn skull or player head
     if (helmet.skull !== undefined) {
       return { texture: SKULL_TEXTURES[helmet.skull], enchanted: false, skull: true };
     }
@@ -225,8 +222,6 @@ const SKULL_TEXTURES: Record<Skull, Buffer> = {
 };
 
 const UNDYED_LEATHER = 0xa0_65_40;
-
-// 1.8 has no copper or netherite armor, and the latest client draws it in 1.8's layout
 const MODERN_ARMOR: ArmorPieceInput["material"][] = ["copper", "netherite"];
 
 const getArmorTexturePath = (material: ArmorPieceInput["material"], layer: 1 | 2) => {
@@ -245,7 +240,6 @@ async function resolveArmorPiece(
   const path = getArmorTexturePath(material, layer);
   if (material !== "leather") return { texture: await readFile(`${path}.png`), enchanted };
 
-  // The dye tints the base, then the overlay adds the undyed details
   const [base, overlay] = await Promise.all([
     loadImage(`${path}.png`),
     loadImage(`${path}_overlay.png`),

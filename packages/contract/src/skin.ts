@@ -35,10 +35,8 @@ const armorPiece = z.object({
   enchanted: z.boolean().optional(),
 });
 
-// z.undefined() would make the key required
 const unset = z.never().optional();
 
-// A helmet is exactly one of a material, a head or a skull
 const helmet = z.union([
   armorPiece.extend({ head: unset, skull: unset }),
   z.object({
@@ -57,7 +55,6 @@ const armor = z.object({
 });
 
 const SkinRenderInput = UuidInput.extend({
-  // z.coerce.number() would read an empty ?yaw= as 0, the front
   yaw: z
     .literal("")
     .transform(() => undefined)
@@ -75,7 +72,6 @@ const SkinRenderInput = UuidInput.extend({
     .transform((value) => value === "true")
     .optional()
     .describe("Draw the player's cape, if they have one"),
-  // Bad JSON is an issue so it answers 400, where a throw here would be a 500
   armor: z
     .string()
     .transform((value, ctx) => {
