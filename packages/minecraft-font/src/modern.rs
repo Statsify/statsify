@@ -72,18 +72,17 @@ pub fn load(
   })
 }
 
-// `chain` holds only the fonts being expanded, so two branches can still share a font.
 fn add_font(
   resources: &dyn Resources,
   id: &str,
   include: &dyn Fn(char) -> bool,
-  chain: &mut Vec<String>,
+  stack: &mut Vec<String>,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
   let path = resource_path(id, "font/", ".json");
 
-  if chain.contains(&path) {
-    return Err(format!("{path} references itself through {}", chain.join(" -> ")).into());
+  if stack.contains(&path) {
+    return Err(format!("{path} references itself through {}", stack.join(" -> ")).into());
   }
 
   let files = resources.read_all(&path)?;
@@ -92,7 +91,7 @@ fn add_font(
     return Err(format!("no pack has {path}").into());
   }
 
-  chain.push(path.clone());
+  stack.push(path.clone());
 
   for file in files {
     let definition: Definition =
@@ -106,7 +105,7 @@ fn add_font(
 
     for provider in providers {
       match provider.kind {
-        Kind::Reference { id } => add_font(resources, &id, include, chain, glyphs)?,
+        Kind::Reference { id } => add_font(resources, &id, include, stack, glyphs)?,
         Kind::Space { advances } => add_spaces(advances, include, glyphs)?,
         Kind::Bitmap {
           file,
@@ -122,7 +121,7 @@ fn add_font(
     }
   }
 
-  chain.pop();
+  stack.pop();
 
   Ok(())
 }
