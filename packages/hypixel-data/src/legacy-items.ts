@@ -98,3 +98,25 @@ export function legacyItem(id: number, damage = 0): ItemStack | undefined {
 }
 
 export const legacyMaterialId = (name: string) => materials[name];
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("legacyItem", () => {
+    it("should decode a potion's effect, level and splash from its Damage", () => {
+      expect(legacyItem(POTION, 0)).toEqual({ id: "minecraft:potion", effects: [] });
+      expect(legacyItem(POTION, 8194)).toEqual({
+        id: "minecraft:potion",
+        effects: [{ id: "minecraft:speed", amplifier: 0 }],
+      });
+      expect(legacyItem(POTION, 8226)).toEqual({
+        id: "minecraft:potion",
+        effects: [{ id: "minecraft:speed", amplifier: 1 }],
+      });
+      expect(legacyItem(POTION, 16_418)).toEqual({
+        id: "minecraft:splash_potion",
+        effects: [{ id: "minecraft:speed", amplifier: 1 }],
+      });
+    });
+  });
+}
