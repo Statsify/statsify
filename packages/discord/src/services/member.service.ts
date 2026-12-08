@@ -6,39 +6,26 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { RestClient } from "tiny-discord";
+import { API } from "@discordjs/core/http-only";
 import { Service } from "typedi";
-import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class MemberService {
-  readonly #rest: RestClient;
+  readonly #api: API;
 
-  constructor(rest: RestClient) {
-    this.#rest = rest;
+  constructor(api: API) {
+    this.#api = api;
   }
 
   async addRole(guildId: string, userId: string, roleId: string) {
-    const response = await this.#rest.put(
-      `/guilds/${guildId}/members/${userId}/roles/${roleId}`,
-      {}
-    );
-    return parseDiscordResponse(response);
+    return this.#api.guilds.addRoleToMember(guildId, userId, roleId);
   }
 
   async removeRole(guildId: string, userId: string, roleId: string) {
-    const response = await this.#rest.delete(
-      `/guilds/${guildId}/members/${userId}/roles/${roleId}`
-    );
-
-    return parseDiscordResponse(response);
+    return this.#api.guilds.removeRoleFromMember(guildId, userId, roleId);
   }
 
   async changeNickname(guildId: string, userId: string, nick: string) {
-    const response = await this.#rest.patch(`/guilds/${guildId}/members/${userId}`, {
-      nick,
-    });
-
-    return parseDiscordResponse(response);
+    return this.#api.guilds.editMember(guildId, userId, { nick });
   }
 }

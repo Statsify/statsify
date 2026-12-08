@@ -43,6 +43,9 @@
     "fmt:ci": "oxfmt --check"
   },
   "dependencies": {
+    "@discordjs/core": "catalog:",
+    "@discordjs/rest": "^2.6.3",
+    "@discordjs/ws": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
@@ -56,7 +59,7 @@
     "i18next-fs-backend": "^2.3.2",
     "reflect-metadata": "catalog:",
     "skia-canvas": "catalog:",
-    "tiny-discord": "catalog:",
-    "typedi": "catalog:"
+    "typedi": "catalog:",
+    "undici": "^6.29.1"
   }
 }
