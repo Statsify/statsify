@@ -24,7 +24,7 @@ type Skull = "skeleton" | "wither_skeleton" | "zombie" | "creeper";
 
 type ArmorPiece =
   | { material: ArmorMaterial; color?: number; enchanted?: boolean }
-  | { head: string; enchanted?: boolean }
+  | { head: string }
   | { skull: Skull };
 
 export type Armor = Partial<Record<keyof typeof ARMOR, ArmorPiece>>;
@@ -49,7 +49,7 @@ export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
 
     if (item.id === "minecraft:player_head") {
       const head = item.skin && SKIN_HASH.exec(item.skin)?.[1];
-      if (head) armor.helmet ??= { head, enchanted: item.enchanted };
+      if (head) armor.helmet ??= { head };
       continue;
     }
 
@@ -127,7 +127,7 @@ if (import.meta.vitest) {
       ).toEqual({
         boots: { material: "leather", color: 0 },
         chestplate: { material: "gold", enchanted: true },
-        helmet: { head, enchanted: true },
+        helmet: { head },
       });
       expect(
         findArmor([{ id: "minecraft:carved_pumpkin" }, { id: "minecraft:wither_skeleton_skull" }])
