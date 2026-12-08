@@ -181,7 +181,7 @@ for (const { metadata } of eggs) {
 const mapped = new Set(Object.values(output.items));
 
 for (const item of modernItems) {
-  if (item.maxDurability && mapped.has(item.name)) {
+  if (item.maxDurability !== undefined && item.maxDurability > 0 && mapped.has(item.name)) {
     output.durability[item.name] = item.maxDurability;
   }
 }
