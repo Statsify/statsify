@@ -159,7 +159,6 @@ pub(crate) fn frame(stack: &PackStack, id: &str, tick: f64) -> Result<Option<Fra
     .ok_or_else(|| invalid(&path, "it has no frames"))
 }
 
-/// A texture's pixels at a tick, blended toward its next frame when it interpolates.
 pub(crate) fn texture(stack: &PackStack, id: &str, tick: f64) -> Result<RgbaImage> {
   let path = asset_path(id, "textures", ".png");
   let file = stack

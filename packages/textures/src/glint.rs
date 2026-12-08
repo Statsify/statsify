@@ -62,7 +62,6 @@ fn squared(texture: &RgbaImage, tint: [f64; 3]) -> RgbaImage {
   })
 }
 
-/// Adds the glint to every pixel of the icon that isn't fully transparent.
 pub(crate) fn draw(icon: &mut RgbaImage, texture: &RgbaImage, legacy_glint: bool, tick: f64) {
   let (passes, tint) = if legacy_glint {
     legacy(tick)

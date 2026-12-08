@@ -7,7 +7,7 @@ pub(crate) fn channel(value: f64) -> u8 {
   value.clamp(0.0, 255.0).round_ties_even() as u8
 }
 
-/// Decodes a PNG as a canvas holds it, premultiplied in 8 bits, so faint texels lose their color.
+/// Decodes a PNG as a canvas holds it, premultiplied in 8 bits.
 pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
   let mut image = image::load_from_memory_with_format(file, ImageFormat::Png)?.into_rgba8();
 
@@ -27,7 +27,6 @@ pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
   Ok(image)
 }
 
-/// The part of an image inside a rectangle, transparent where the rectangle leaves the image.
 pub(crate) fn crop(image: &RgbaImage, x: i64, y: i64, width: u32, height: u32) -> RgbaImage {
   RgbaImage::from_fn(width, height, |column, row| {
     let source = (x + i64::from(column), y + i64::from(row));
@@ -53,7 +52,6 @@ pub(crate) fn tinted(image: &RgbaImage, color: u32) -> RgbaImage {
   out
 }
 
-/// Blends one image toward another, every channel alike.
 pub(crate) fn mix(from: &mut RgbaImage, to: &RgbaImage, amount: f64) {
   for (value, next) in from.iter_mut().zip(to.iter()) {
     *value = channel(f64::from(*value) * (1.0 - amount) + f64::from(*next) * amount);

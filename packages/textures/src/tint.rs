@@ -58,7 +58,6 @@ pub(crate) fn dye_color(dye: &str) -> Result<u32> {
     .ok_or_else(|| Error::UnknownColor(format!("the dye {dye}")))
 }
 
-/// Where a layer of an item model takes its color from.
 #[derive(Clone, Debug)]
 pub(crate) enum TintSource {
   Constant(u32),
@@ -132,18 +131,13 @@ impl TintSource {
   }
 }
 
-// JavaScript's Math.round
-fn round(value: f64) -> f64 {
-  (value + 0.5).floor()
-}
-
 /// A tint color: a number, whose bits past RGB are dropped, or red, green and blue from 0 to 1.
 fn rgb(color: &Value) -> Option<u32> {
   match color {
     Value::Array(channels) => {
       let [red, green, blue] = [0, 1, 2].map(|channel| {
         let value = channels.get(channel).and_then(Value::as_f64)?;
-        Some(round(value * 255.0) as i64 as u32)
+        Some((value * 255.0).round() as i64 as u32)
       });
 
       Some(red? << 16 | green? << 8 | blue?)
@@ -172,7 +166,7 @@ fn potion_color(effects: &[PotionEffect]) -> Result<u32> {
     total += weight;
   }
 
-  let [red, green, blue] = sums.map(|sum| round(sum / total) as u32);
+  let [red, green, blue] = sums.map(|sum| (sum / total).round() as u32);
   Ok(red << 16 | green << 8 | blue)
 }
 

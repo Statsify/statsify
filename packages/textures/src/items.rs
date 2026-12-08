@@ -156,17 +156,17 @@ impl Resolver<'_> {
         self.layers(self.field(model, branch)?, transformation)
       }
 
-      // Hypixel's items have no other select property, so their selects take the fallback
+      // Hypixel's items set no select property but the display context
       Some("minecraft:select") => {
         let property = id_field(model, "property");
         let value = (property.as_deref() == Some("minecraft:display_context")).then_some("gui");
 
-        let matches = |case: &&Value| match case.get("when") {
-          Some(Value::Array(values)) => values
-            .iter()
-            .any(|when| when.as_str() == Some(value.unwrap_or_default())),
-          Some(when) => value.is_some_and(|value| when.as_str() == Some(value)),
-          None => false,
+        let matches = |case: &&Value| match (value, case.get("when")) {
+          (Some(value), Some(Value::Array(values))) => {
+            values.iter().any(|when| when.as_str() == Some(value))
+          }
+          (Some(value), Some(when)) => when.as_str() == Some(value),
+          _ => false,
         };
 
         let cases = model.get("cases").and_then(Value::as_array);
@@ -315,21 +315,17 @@ impl Resolver<'_> {
   fn model(&self, id: &str) -> Result<Model> {
     let quads = bake_quads(self.stack, without_namespace(id), Version::Modern)?;
 
-    let legacy: Vec<bool> = quads
-      .chain
-      .iter()
-      .map(|name| {
-        let pack = self.stack.pack_of(&asset_path(name, "models", ".json"));
-        pack.is_some_and(|pack| pack.layout() == Layout::Legacy)
-      })
-      .collect();
-
-    let mut gui = quads.display.gui.map(Transform::from);
+    let legacy = |name: &String| {
+      let pack = self.stack.pack_of(&asset_path(name, "models", ".json"));
+      pack.is_some_and(|pack| pack.layout() == Layout::Legacy)
+    };
 
     let turned = match quads.gui_from {
-      Some(index) => legacy[index],
-      None => legacy.contains(&true),
+      Some(index) => legacy(&quads.chain[index]),
+      None => quads.chain.iter().any(legacy),
     };
+
+    let mut gui = quads.display.gui.map(Transform::from);
 
     if turned && !quads.generated {
       gui = Some(compose(&LEGACY_TURN, &gui.unwrap_or_default()));

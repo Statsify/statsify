@@ -108,7 +108,7 @@ pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
     let submesh = &mut submeshes[index];
     let base = submesh.vertices.len() as u32;
 
-    // 1.8's quads hold f32 values, so these narrow exactly
+    // 1.8's quads hold f32 values
     for (corner, uv) in quad.corners.into_iter().zip(quad.uvs) {
       let corner = Vector3::from(corner.map(|c| c as f32));
       let position = corner / UNITS_PER_BLOCK - Vector3::new(0.5, 0.5, 0.5);
@@ -331,8 +331,7 @@ impl Placement<f64> {
   }
 }
 
-/// 1.8 places elements in f32. The modern rules work in f64, so faces seen edge-on in the GUI
-/// cull the same way every time.
+/// 1.8 places elements in f32, the modern rules in f64.
 enum BakedRotation {
   Legacy(Placement<f32>),
   Modern(Placement<f64>),

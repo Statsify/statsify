@@ -12,7 +12,7 @@ use crate::textures::texture;
 use crate::tint::dye_color;
 use crate::{namespaced, Error, ItemStack, PackStack, Result};
 
-/// Quads drawn together, with the textures they index. Each pass gets its own depth buffer.
+/// Quads drawn together over their own depth buffer, with the textures they index.
 pub(crate) struct Pass {
   pub textures: Vec<RgbaImage>,
   pub quads: Vec<Quad>,

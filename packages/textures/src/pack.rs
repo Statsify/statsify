@@ -130,8 +130,7 @@ impl Pack {
       .chain(overlays.map(|directory| format!("{directory}/")))
       .collect();
 
-    // Later overlays replace files from earlier ones and from the pack itself, but keep their
-    // place in the order
+    // Later overlays replace files from earlier ones but keep their place in the order
     let mut order: Vec<String> = Vec::new();
     let mut sources: HashMap<String, usize> = HashMap::new();
 
@@ -142,10 +141,6 @@ impl Pack {
         let Some(rest) = path.strip_prefix(&prefix) else {
           continue;
         };
-
-        if path.ends_with('/') {
-          continue;
-        }
 
         let target = format!("assets/{rest}");
 
@@ -200,7 +195,6 @@ impl Pack {
   }
 }
 
-// `assets/` at the root or one folder down
 fn holds_assets(path: &str) -> bool {
   let below = path
     .split_once('/')
@@ -291,7 +285,6 @@ pub struct PackStack {
 
 impl PackStack {
   pub fn new(packs: Vec<Pack>) -> Result<Self> {
-    // Only 26.3 packs have item model definitions, so older ones only retexture
     if !packs.iter().any(|pack| pack.layout == Layout::Modern) {
       let names: Vec<_> = packs.iter().map(Pack::name).collect();
       return Err(Error::NoModernPack(names.join(", ")));

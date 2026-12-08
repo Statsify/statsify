@@ -4,7 +4,7 @@
 use std::f64::consts::PI;
 
 use image::{Rgba, RgbaImage};
-use statsify_minecraft_models::GuiLight;
+use statsify_minecraft_models::{GuiLight, ALPHA_CUTOFF};
 
 use crate::canvas::channel;
 
@@ -130,28 +130,6 @@ fn cross(a: Vec3, b: Vec3) -> Vec3 {
   ]
 }
 
-// JavaScript's Math.hypot, which scales and compensates its sum to the last bit
-fn hypot(values: Vec3) -> f64 {
-  let values = values.map(f64::abs);
-  let max = values.into_iter().fold(0.0, f64::max);
-
-  if max == 0.0 || max.is_infinite() {
-    return max;
-  }
-
-  let (mut sum, mut compensation) = (0.0, 0.0);
-
-  for value in values {
-    let scaled = value / max;
-    let summand = scaled * scaled - compensation;
-    let preliminary = sum + summand;
-    compensation = (preliminary - sum) - summand;
-    sum = preliminary;
-  }
-
-  sum.sqrt() * max
-}
-
 pub(crate) fn transform_quads(quads: &mut [Quad], transformation: &Transformation) {
   let [sx, sy, sz] = transformation.scale;
   let scale = [sx, 0.0, 0.0, 0.0, sy, 0.0, 0.0, 0.0, sz];
@@ -266,7 +244,7 @@ struct Face<'a> {
 }
 
 /// Draws quads into a 16-unit square at `scale` pixels per unit: depth sorted back to front over
-/// a z-buffer, back faces culled, texels under alpha 26 cut and the rest blended.
+/// a z-buffer, back faces culled, texels at or under `ALPHA_CUTOFF` cut and the rest blended.
 pub(crate) fn rasterize(
   quads: &[Quad],
   textures: &[RgbaImage],
@@ -300,7 +278,7 @@ pub(crate) fn rasterize(
       });
 
       let normal = cross(sub(points[1], points[0]), sub(points[3], points[0]));
-      let length = hypot(normal);
+      let length = dot(normal, normal).sqrt();
 
       Face {
         quad,
@@ -386,7 +364,7 @@ pub(crate) fn rasterize(
         let Rgba([r, g, b, alpha]) =
           *texture.get_pixel(texel(u, texture_width), texel(v, texture_height));
 
-        if alpha < 26 {
+        if alpha <= ALPHA_CUTOFF {
           continue;
         }
 
