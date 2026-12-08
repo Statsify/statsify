@@ -50,7 +50,7 @@ const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 const FLOOR_COUNT = 8;
 
 // Hypixel sends no balance for these shops' essence.
-const UNSENT_ESSENCE = new Set(["FOREST", "FOSSIL", "SUN_GECKO"]);
+const UNSENT_ESSENCE = ["FOREST", "FOSSIL", "SUN_GECKO"];
 
 const GRADES: [DungeonGrade, number][] = [
   ["S+", 300],
@@ -105,7 +105,7 @@ function getEssence(member: APIData): Essence[] {
 
   return Object.entries(ESSENCE_SHOPS).map(([type, shop]) => ({
     type,
-    amount: UNSENT_ESSENCE.has(type)
+    amount: UNSENT_ESSENCE.includes(type)
       ? undefined
       : (member.currencies?.essence?.[type]?.current ?? 0),
     perks: add(...Object.keys(shop).map((perk) => Number(perks?.[perk] ?? 0))),
