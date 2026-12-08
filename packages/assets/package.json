@@ -10,8 +10,8 @@
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
     "blur-backgrounds": "node src/blur-backgrounds.ts",
-    "packs": "node src/resource-packs.ts",
-    "packs:update": "node src/resource-packs.ts --update"
+    "packs": "node src/download-resource-packs.ts",
+    "packs:update": "node src/update-resource-packs.ts"
   },
   "dependencies": {
     "@statsify/schemas": "workspace:^",
