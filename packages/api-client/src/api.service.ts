@@ -180,18 +180,6 @@ export class ApiService {
     });
   }
 
-  getKartRender(
-    uuid: string | undefined,
-    user: User | null,
-    cosmetics: { kart: string; helmet?: string; jacket?: string; pants?: string; shoes?: string }
-  ) {
-    return this.#requestImage(isProduction ? "https://api.statsify.net/skin/kart" : "/skin/kart", {
-      uuid,
-      ...cosmetics,
-      extruded: User.hasExtrudedSkins(user),
-    });
-  }
-
   getPlayerSkinTextures(tag: string) {
     return this.#requestKey<GetSkinTexturesResponse, "skin">("/skin/textures", "skin", {
       player: tag,
