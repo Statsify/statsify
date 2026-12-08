@@ -19,6 +19,20 @@ export type DyeColor =
   | "red"
   | "black";
 
+export type TextComponent =
+  | string
+  | TextComponent[]
+  | {
+      text?: string;
+      color?: string;
+      bold?: boolean;
+      italic?: boolean;
+      underlined?: boolean;
+      strikethrough?: boolean;
+      obfuscated?: boolean;
+      extra?: TextComponent[];
+    };
+
 /**
  * Which binding artifact the generated loader actually loaded: `'native'` for
  * a native addon, otherwise the `platformArchABI` of the WASI flavor. Every
@@ -86,7 +100,11 @@ export interface ItemStack {
   patterns?: Array<BannerLayer>
   /** Banners take their base color from their id. */
   baseColor?: DyeColor
+  name?: TextComponent
+  lore?: TextComponent[]
+  tooltip?: TextComponent[]
   unbreakable?: boolean
+  hideFlags?: number
 }
 
 export interface PotionEffect {

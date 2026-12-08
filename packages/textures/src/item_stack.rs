@@ -39,5 +39,12 @@ pub struct ItemStack {
   /// Banners take their base color from their id.
   #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "DyeColor"))]
   pub base_color: Option<String>,
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "TextComponent"))]
+  pub name: Option<Value>,
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "TextComponent[]"))]
+  pub lore: Option<Vec<Value>>,
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "TextComponent[]"))]
+  pub tooltip: Option<Vec<Value>>,
   pub unbreakable: Option<bool>,
+  pub hide_flags: Option<u32>,
 }
