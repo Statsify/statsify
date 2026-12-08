@@ -860,7 +860,7 @@ export class GalaxyWars {
   @Field()
   rebelKills: number;
 
-  @Field()
+  @Field({ leaderboard: { enabled: false } })
   shotsFired: number;
 
   constructor(data: APIData) {

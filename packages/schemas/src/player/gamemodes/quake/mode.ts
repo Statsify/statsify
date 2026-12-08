@@ -29,7 +29,7 @@ export class QuakeMode {
   @Field()
   killstreaks: number;
 
-  @Field()
+  @Field({ leaderboard: { enabled: false } })
   shotsFired: number;
 
   @Field()
