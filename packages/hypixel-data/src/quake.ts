@@ -26,13 +26,12 @@ const LOADOUT = [
 
 type QuakePart = (typeof LOADOUT)[number];
 
-// Built by scripts/import-dump.ts from the Quakecraft Shop's menus
 const PARTS = dumped as Record<QuakePart, Record<string, ItemStack>>;
 
-// Keys are the menu's name less its last word, which stored ids may swap
+// Hypixel stores the Quakezodia set as exodia
 const QUAKEZODIA = { exodia: "quakezodia" };
 
-// By part, since the laser keeps GOLD where the muzzle's is the Golden Muzzle
+// The laser keeps GOLD, where the muzzle's GOLD is the Golden Muzzle
 const RENAMED: Partial<Record<QuakePart, Record<string, string | undefined>>> = {
   muzzle: { gold: "golden", none: "no", wood: "wooden" },
   hat: QUAKEZODIA,

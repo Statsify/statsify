@@ -26,7 +26,6 @@ export interface Kit {
   armor?: Record<string, ItemStack>;
 }
 
-// Built by scripts/import-dump.ts from the game's layout editors
 const MODES = dumped.modes as Record<string, Record<string, ItemStack>>;
 const DEFAULTS = dumped.defaults as Record<string, Record<string, string>>;
 const KITS = dumped.kits as Record<string, Record<string, Kit>>;
@@ -41,11 +40,9 @@ const SHARED = Object.fromEntries(
   })
 );
 
-// These modes have a layout per kit, like layout_mw_duel_herobrine
 const KIT_MODES = ["mw_duel", "blitz_duel", "sw_duel"] as const;
 const KIT_MODE_KEY = new RegExp(`^(${KIT_MODES.join("|")})_(.+)$`);
 
-// Their look depends on a Damage value the token doesn't carry
 const DAMAGE_DEPENDENT = ["potion", "monster_egg"];
 
 function duelsMode(key: string) {
@@ -89,7 +86,6 @@ const armorSlot = (material: string) =>
     ? ARMOR.helmet
     : Object.entries(ARMOR).find(([piece]) => material.endsWith(`_${piece}`))?.[1];
 
-// Kit tokens end in a Bukkit material and a number
 function endingMaterial(token: string) {
   const words = withoutCopy(token).split("_");
   return words
@@ -114,7 +110,6 @@ export function fromDuelsKit(
   const { mode, kit: name } = duelsMode(key);
   const kit = name ? duelsKit(mode, name) : undefined;
 
-  // The game puts on the kit's armor whatever the layout holds
   for (const [slot, item] of Object.entries(kit?.armor ?? {})) slots[Number(slot)] = item;
 
   if (!stored && kit) {
@@ -150,8 +145,7 @@ export function fromDuelsKit(
     let item: ItemStack | undefined = MODES[mode]?.[withoutCopy(token)];
 
     if (!item && kit) {
-      // A kit token's number follows its item's place in the picker's list,
-      // so items of one material match their tokens in order
+      // A kit token's number follows its item's place in the picker's list
       const isOwn = own(token) !== undefined;
       const same = kit.items.filter((candidate) => candidate.material === tokenMaterial);
       const pool = same.filter((candidate) => Boolean(candidate.shared) !== isOwn);

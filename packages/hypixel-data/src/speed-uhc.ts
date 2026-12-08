@@ -10,10 +10,8 @@ import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/speed-uhc.json" with { type: "json" };
 import { kitKey } from "./kits.ts";
 
-// Built by scripts/import-dump.ts from the Speed UHC Shop and Gear Selector
 const KITS = dumped as Record<string, Record<string, (ItemStack | null)[]>>;
 
-// An item named in Hypixel's words, like Pig Egg, leaves its slot empty
 export function fromSpeedUhcKit(id: string): (ItemStack | undefined)[] | undefined {
   const [, mode, name] = /^kit_basic_([a-z]+)_(.+)$/.exec(id) ?? [];
   if (!mode || !name) throw new Error(`${id} isn't a Speed UHC kit id`);

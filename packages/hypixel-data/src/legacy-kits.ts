@@ -23,7 +23,6 @@ export interface LegacyKit {
 
 type Game = "blitz" | "megawalls";
 
-// Built by scripts/import-dump.ts from the game's layout editors
 const KITS = dumped as Record<Game, Record<string, LegacyKit>>;
 
 const BLITZ_ARMOR = dumped.blitzArmor as Record<string, Record<string, ItemStack>[]>;

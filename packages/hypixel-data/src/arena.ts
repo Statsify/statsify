@@ -15,7 +15,6 @@ const LOADOUT = ["offensive", "utility", "support", "ultimate", "active_rune"] a
 
 type ArenaSlot = (typeof LOADOUT)[number];
 
-// Built by scripts/import-dump.ts from the Arena Shop's skill and rune menus
 const MENUS = dumped as Record<ArenaSlot, Record<string, ItemStack>>;
 
 // Hypixel stores some skills and runes by other names than the shop's

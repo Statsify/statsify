@@ -17,7 +17,6 @@ export interface TntGamesMode {
   default: Record<string, string>;
 }
 
-// Built by scripts/import-dump.ts from the game's layout editors
 const MODES = dumped as Record<string, TntGamesMode>;
 
 export const TNT_GAMES_LAYOUTS = Object.entries(MODES).map(([key, { name }]) => ({ key, name }));
@@ -29,7 +28,7 @@ export function fromTntGamesLayout(
   const mode = MODES[key];
   if (!mode) throw new Error(`No TNT Games layout ${key}`);
 
-  // No armor, so the slots end where it would start
+  // TNT Games kits have no armor slots
   const slots: (ItemStack | undefined)[] = Array.from({ length: ARMOR.boots });
 
   for (const [slot, token] of Object.entries(stored ?? mode.default)) {

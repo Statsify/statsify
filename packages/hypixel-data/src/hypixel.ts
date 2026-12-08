@@ -18,7 +18,6 @@ const base64Bytes = (base64: string) =>
 
 export const SKIN_HOST = "textures.minecraft.net";
 
-// A head's SkullOwner textures value is base64 JSON
 export function skinUrl(value: string) {
   const profile = JSON.parse(new TextDecoder().decode(base64Bytes(value)));
 
@@ -28,7 +27,6 @@ export function skinUrl(value: string) {
   const skin = new URL(url);
   if (skin.hostname !== SKIN_HOST) throw new Error(`${url} isn't on ${SKIN_HOST}`);
 
-  // An https page can't fetch the texture server's http URLs
   skin.protocol = "https:";
   return skin.href;
 }
@@ -61,7 +59,7 @@ function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
     name: tag?.display?.Name,
     lore: tag?.display?.Lore,
     color: tag?.display?.color,
-    // Hypixel adds an empty ench list for the glint, which 1.8 draws for any
+    // Hypixel adds an empty ench list for the glint
     enchanted: tag?.ench !== undefined || undefined,
     effects: effects !== undefined && effects.length > 0 ? effects : item.effects,
     unbreakable: tag?.Unbreakable === 1 || undefined,
@@ -78,7 +76,6 @@ export function fromHypixelNBT(inventory: APIData): (ItemStack | undefined)[] {
   return (items as APIData[]).map(itemStack);
 }
 
-// The game shows the three main rows above the hotbar
 export const playerInventoryOrder = <T>(slots: T[]) => [
   ...slots.slice(HOTBAR, ARMOR.boots),
   ...slots.slice(0, HOTBAR),
