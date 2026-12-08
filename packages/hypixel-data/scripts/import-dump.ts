@@ -6,8 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// node scripts/import-dump.ts <each dump session's last export>…
-
 import {
   ARMOR,
   type ItemStack,
@@ -139,17 +137,15 @@ const TNT_GAMES_EDITORS = {
   "TNT Tag": { mode: "tnttag", tokens: { tnt: 0, locate_compass: 1 } },
 } as const;
 
-// A per-kit editor's kit is the one the next picker shows as selected
 const KIT_EDITORS = {
   "Layout Editor - Blitz Duel": "blitz_duel",
   "Layout Editor - Mega Walls Duel": "mw_duel",
   "Layout Editor - SkyWars Duel": "sw_duel",
 } as const;
 
-// SkyWars Duel's Mini page is the one with Champion, a kit only Mini has
-const SKYWARS_MINI_KIT = "Champion";
+const MINI_ONLY_SKYWARS_KIT = "Champion";
 
-// Blitz and Mega Walls editors share titles, so Go Back's page tells them apart
+// Blitz's and Mega Walls' editors share titles
 const LEGACY_KIT_PAGES = { Upgrades: "blitz", Class: "megawalls" } as const;
 
 const SAVED_LAYOUTS = { blitz: ["Pigman"], megawalls: [] as string[] };
@@ -257,7 +253,7 @@ function editor(title: string) {
   const screen = screens.find(
     (shown) => removeFormatting(shown.title) === `Layout Editor - ${title}`
   );
-  // Wizards fills the main rows with blank panes, as its kit fits the hotbar
+  // Wizards fills the main rows with blank panes
   if (screen)
     return editorItems(screen).filter(({ item }) => removeFormatting(item.name).trim() !== "");
 
@@ -334,7 +330,6 @@ function singleKit(title: string, tokens: Readonly<Record<string, number>>) {
       .map(([token, item]) => [JSON.stringify(item), token])
   );
 
-  // Only a player who never saved this mode's layout sees the default
   const layout: Record<string, string> = {};
   for (const { slot, item } of shown) {
     const token =
@@ -432,7 +427,7 @@ const skyWarsPages = screens
       item.lore.some((line) => /Click to select/.test(removeFormatting(line)))
     );
     return {
-      mini: entries.some((item) => removeFormatting(item.name).startsWith(SKYWARS_MINI_KIT)),
+      mini: entries.some((item) => removeFormatting(item.name).startsWith(MINI_ONLY_SKYWARS_KIT)),
       entries,
     };
   });
@@ -466,7 +461,7 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
       .slice(index + 1)
       .map(selected)
       .find(Boolean);
-    // Only the next picker names an editor's kit, so a last editor is skipped
+    // Only the next picker names an editor's kit
     if (!kit) {
       unnamed.add(title);
       continue;
@@ -474,7 +469,7 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
 
     const group = mode === "sw_duel" ? skyWarsGroup(kit.name, kit.lore) : undefined;
     const key = group ? `${group.toLowerCase()}_${kitKey(kit.name)}` : kitKey(kit.name);
-    // The first screen is the default, since the player may move items later
+    // The first screen shows the default layout
     if (kits[key]) continue;
 
     const shown = editorItems(screen).toSorted((a, b) => a.slot - b.slot);
@@ -504,7 +499,7 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
     continue;
   }
 
-  // An item most kits show is shared, so its token has no kit prefix
+  // A shared item's token has no kit prefix
   const counts = new Map<string, number>();
   for (const { items: kitItems } of Object.values(kits)) {
     for (const key of new Set(kitItems.map(sameItemKey)))
@@ -715,8 +710,7 @@ for (const screen of screens) {
       dumped[left[0]] = pool.pop();
 
     const items: SkyWarsKit["items"] = [];
-    // A player who never saved a layout gets the list in order from slot 0,
-    // with the armor put on, as every Kit Customizer dumped shows
+    // An unsaved layout has the listed items in order from slot 0, with the armor on
     let next = 0;
     let known = true;
 
@@ -822,12 +816,10 @@ function legacyKitLevel(page: Screen, game: keyof typeof legacyKits, kit: string
 for (const [index, screen] of screens.entries()) {
   const kit = /^Edit (.+) Layout$/.exec(removeFormatting(screen.title))?.[1];
   const page = /^(.+) (Upgrades|Class)$/.exec(backTo(screen));
-  // A screen without its buttons was captured before it finished loading
   if (!kit || !page || page[1] !== kit) continue;
 
   const game = LEGACY_KIT_PAGES[page[2] as keyof typeof LEGACY_KIT_PAGES];
   const key = kitKey(kit);
-  // The first screen is the default, since the player may move items later
   if (legacyKits[game][key]) continue;
 
   const pageTitle = `${kit} ${page[2]}`;
@@ -862,7 +854,7 @@ for (const [index, screen] of screens.entries()) {
   };
 }
 
-// The Upgrades page names few dyes, so leather takes its editor's color
+// The Upgrades page names few dyes
 const blitzArmor: Record<string, Record<number, ItemStack>[]> = {};
 
 for (const screen of screens) {
@@ -934,7 +926,7 @@ const MENU_STATUS_LINES = [
 
 const MENU_STATUS = new RegExp(`^(${MENU_STATUS_LINES.join("|")})$`);
 
-// Only real enchantments glint, since the menu glints the selected item
+// The menu glints the selected item
 function menuItem(dumped: DumpItem, recolor: boolean): ItemStack {
   const item = kitItem(dumped);
   const tooltip: string[] = [];
@@ -1007,7 +999,7 @@ function quakeKey(part: (typeof QUAKE_MENUS)[number][0], item: DumpItem) {
 const quake: Record<string, Record<string, ItemStack>> = {};
 
 for (const [part, title, back] of QUAKE_MENUS) {
-  // The axe cases' ids aren't their Bukkit material, so they can't be matched
+  // The axe cases' ids aren't their Bukkit material
   const entries = menu(title, back)
     .filter((item) => part !== "case" || !item.id.endsWith("_axe"))
     .map((item): [string, ItemStack] => [quakeKey(part, item), menuItem(item, true)]);
@@ -1030,7 +1022,7 @@ for (const [slot, title] of Object.entries(ARENA_SKILLS)) {
   );
 }
 
-// Runes keep only their name, since the stored level may count differently
+// A stored rune's level may count differently from the menu's
 const runes: [string, ItemStack][] = [];
 
 for (const item of menu("Runes")) {
@@ -1052,7 +1044,7 @@ for (const [type, title] of Object.entries(KART_SELECTORS)) {
   const parts: KartPart[] = [];
   const suffix = title.replace(/^(\w+) Selector$/, " $1");
 
-  // A selector lists only the owned parts, so a later screen can show more
+  // A selector lists only the owned parts
   const shown = screens.filter((screen) => isMenu(screen, title)).flatMap(pickerEntries);
   for (const item of shown.filter((item) => removeFormatting(item.name).endsWith(suffix))) {
     const rarity = removeFormatting(item.name).split(" ").at(-2)!.toUpperCase();

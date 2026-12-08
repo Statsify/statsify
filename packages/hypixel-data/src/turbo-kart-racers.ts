@@ -16,7 +16,6 @@ export interface KartPart {
   item: ItemStack;
 }
 
-// Built by scripts/import-dump.ts from the Kart Customizer's part selectors
 const PARTS = dumped as Record<string, KartPart[]>;
 
 // In the Kart Customizer's order: engine, turbocharger, frame

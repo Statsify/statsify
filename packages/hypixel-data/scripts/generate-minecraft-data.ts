@@ -137,7 +137,7 @@ for (const { id, variations = [] } of [...items, ...blocks]) {
   );
 }
 
-// An id with only :0 is keyed by its id alone, so tool wear still finds it
+// legacyItem finds a worn tool by its bare id
 const variants = Map.groupBy(
   Object.entries({ ...legacy.items, ...LEGACY_ITEMS })
     .map(([key, name]) => {
@@ -151,7 +151,7 @@ const variants = Map.groupBy(
 for (const [id, entries] of variants) {
   if (id === 0) continue;
 
-  // Potions take their effects from Damage at runtime, see legacy-items.ts
+  // legacyItem reads a potion's effects from its Damage
   if (id === POTION) continue;
 
   // The table's only egg, 383:0, is an untyped egg 26.3 has no item for

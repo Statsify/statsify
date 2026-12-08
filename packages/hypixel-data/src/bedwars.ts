@@ -31,7 +31,6 @@ const BOTTOM_ROW = (SHOP_ROWS - 1) * SHOP_COLUMNS;
 // Older quick buys store Wood as wood
 const RENAMED: Record<string, string | undefined> = { wood: "oak_wood_planks" };
 
-// Quick buy is rows 3 to 5 of the shop, less their first and last columns
 const QUICK_BUY_SLOTS = [2, 3, 4].flatMap((row) =>
   Array.from({ length: SHOP_COLUMNS - 2 }, (_, column) => row * SHOP_COLUMNS + column + 1)
 );
@@ -60,7 +59,6 @@ export function fromBedwarsQuickBuy(
   });
 
   for (const [index, category] of SHOP_CATEGORIES.entries()) {
-    // Quick Buy is the open category, so it alone has no "Click to view!"
     slots[index] = {
       ...category,
       lore: index === 0 ? undefined : NOT_SELECTED_LORE,

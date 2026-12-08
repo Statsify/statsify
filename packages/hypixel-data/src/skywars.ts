@@ -17,7 +17,6 @@ export interface SkyWarsKit {
   items: { slot?: number; token: string; item: ItemStack }[];
 }
 
-// Built by scripts/import-dump.ts from the kit menus and Kit Customizers
 const KITS = dumped as Record<string, SkyWarsKit>;
 
 const hasDefault = ({ items }: SkyWarsKit) =>
@@ -40,7 +39,6 @@ const RENAMED: Record<string, string | undefined> = {
   mega_pyromaniac: "mega_pyro",
 };
 
-// Mythical kits have no mode, so they match no menu
 function skyWarsKit(kit: string) {
   if (KITS[kit]) return KITS[kit];
 
