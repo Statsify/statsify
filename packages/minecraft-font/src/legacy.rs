@@ -47,7 +47,7 @@ pub fn load(
     })
     .collect::<Result<Vec<_>>>()?;
 
-  // 1.8.9's pages draw most Unicode spaces as labeled boxes, so every space gets the 4px space.
+  // 1.8.9's unicode pages draw most spaces as labeled boxes.
   let spaces = ('\0'..=char::MAX)
     .filter(|character| character.is_whitespace())
     .map(|character| (character.to_string(), SPACE_WIDTH))

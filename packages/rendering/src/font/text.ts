@@ -93,7 +93,7 @@ function* runs(ctx: CanvasRenderingContext2D, nodes: TextNode[], family: string)
   }
 }
 
-// Spaces stay in the current run, so right-to-left sentences are shaped as one.
+// A right-to-left sentence has to reach the shaper as one run, spaces included.
 function splitByAscii(text: string) {
   const parts: { text: string; ascii: boolean }[] = [];
 
