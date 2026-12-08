@@ -57,7 +57,11 @@ export type ModeEmoji = LocalizationString | false | undefined;
 
 export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
   getPreProfileData?(player: Player): K | Promise<K>;
-  filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
+  filterModes?(
+    player: Player,
+    modes: GameModeWithSubModes<T>[],
+    context: CommandContext
+  ): GameModeWithSubModes<T>[];
   filterSubmodes?(
     player: Player,
     mode: GameModeWithSubModes<T>
@@ -99,7 +103,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     const data = (await this.getPreProfileData?.(player)) as K;
 
     const allModes = this.modes.getModes();
-    const filteredModes = this.filterModes?.(player, allModes) ?? allModes;
+    const filteredModes = this.filterModes?.(player, allModes, context) ?? allModes;
     const emojis = this.getModeEmojis?.(filteredModes) ?? [];
 
     const pages: Page[] = filteredModes.map((mode, index) => {
