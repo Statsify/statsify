@@ -103,6 +103,10 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
           .catch((error: ApiRequestError) => {
             if (hasArmor && error.response?.status === 404) return skinFor();
             throw error;
+          })
+          .catch((error: unknown) => {
+            skins.delete(key);
+            throw error;
           });
 
         skins.set(key, skin);
