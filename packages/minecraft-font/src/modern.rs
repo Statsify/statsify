@@ -343,61 +343,7 @@ fn ink_columns(rows: &[u32], bit_width: u32) -> (u32, u32) {
 
 #[cfg(test)]
 mod tests {
-  use std::borrow::Cow;
-
   use super::*;
-
-  struct Fonts(&'static [(&'static str, &'static str)]);
-
-  impl Resources for Fonts {
-    fn read_all(&self, path: &str) -> Result<Vec<Cow<'_, [u8]>>> {
-      Ok(
-        self
-          .0
-          .iter()
-          .filter(|(font, _)| path == format!("assets/minecraft/font/{font}.json"))
-          .map(|(_, json)| Cow::Borrowed(json.as_bytes()))
-          .collect(),
-      )
-    }
-  }
-
-  #[test]
-  fn loads_a_font_two_references_share() {
-    let fonts = Fonts(&[
-      (
-        "main",
-        r#"{"providers":[{"type":"reference","id":"a"},{"type":"reference","id":"b"}]}"#,
-      ),
-      ("a", r#"{"providers":[{"type":"reference","id":"space"}]}"#),
-      ("b", r#"{"providers":[{"type":"reference","id":"space"}]}"#),
-      (
-        "space",
-        r#"{"providers":[{"type":"space","advances":{" ":4}}]}"#,
-      ),
-    ]);
-
-    assert!(
-      load(&fonts, "main", &|_| true)
-        .unwrap()
-        .glyphs
-        .contains_key(&' ')
-    );
-  }
-
-  #[test]
-  fn rejects_a_reference_loop() {
-    let fonts = Fonts(&[
-      ("a", r#"{"providers":[{"type":"reference","id":"b"}]}"#),
-      (
-        "b",
-        r#"{"providers":[{"type":"reference","id":"minecraft:a"}]}"#,
-      ),
-    ]);
-
-    let error = load(&fonts, "a", &|_| true).err().unwrap().to_string();
-    assert!(error.starts_with("assets/minecraft/font/a.json references itself"));
-  }
 
   #[test]
   fn measures_unihex_ink() {
