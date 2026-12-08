@@ -33,7 +33,7 @@ fn invalid(path: &str, reason: &str) -> Error {
 }
 
 fn animation(stack: &PackStack, path: &str) -> Result<Option<Animation>> {
-  let Some(meta) = stack.json(&format!("{path}.mcmeta"))? else {
+  let Some(meta) = stack.mcmeta(path)? else {
     return Ok(None);
   };
 

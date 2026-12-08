@@ -312,6 +312,21 @@ impl PackStack {
       .map(|file| parse_json(file, path))
       .transpose()
   }
+
+  /// A file's `.mcmeta`, from the pack the file comes from or one above it, as the game reads it.
+  pub fn mcmeta(&self, path: &str) -> Result<Option<Value>> {
+    let Some(source) = self.packs.iter().rposition(|pack| pack.has(path)) else {
+      return Ok(None);
+    };
+
+    let meta = format!("{path}.mcmeta");
+    let file = self.packs[source..]
+      .iter()
+      .rev()
+      .find_map(|pack| pack.get(&meta));
+
+    file.map(|file| parse_json(file, &meta)).transpose()
+  }
 }
 
 impl ModelSource for PackStack {
