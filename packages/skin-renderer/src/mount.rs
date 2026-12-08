@@ -10,7 +10,7 @@ use statsify_render_core::mesh::Mesh;
 use statsify_render_core::renderer::{Backend, DrawItem, Pipeline, Renderer};
 
 use crate::attachment::{FEET, MODEL_HEIGHT, PLAYER_SCALE};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::geometry::{axis_angle, BoxGeometry, Geometry, Rotation, TextureRegion};
 
 #[napi(string_enum = "camelCase", skip_typescript)]
@@ -227,8 +227,8 @@ fn placement(scale: f32) -> Matrix4<f32> {
 
 // The game draws entities unblended, so a texel that passes its alpha test shows whole
 fn compose(layers: &[Uint8Array]) -> Result<RgbaImage> {
-  let (base, layers) = layers.split_first().ok_or(Error::MissingMountTexture)?;
-  let mut texture = image::load_from_memory(base)?.into_rgba8();
+  let (width, height) = HORSE_TEXTURE_SIZE;
+  let mut texture = RgbaImage::new(width, height);
 
   for layer in layers {
     imageops::overlay(
