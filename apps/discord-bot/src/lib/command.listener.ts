@@ -52,7 +52,7 @@ export class CommandListener extends AbstractCommandListener {
 
     if (!parentCommand) return;
 
-    const { id, username, discriminator } = interaction.getUser();
+    const id = interaction.getUserId();
     const locale = interaction.getLocale();
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
@@ -69,7 +69,6 @@ export class CommandListener extends AbstractCommandListener {
 
         Sentry.setUser({
           id,
-          username: `${username}#${discriminator}`,
           locale,
           uuid: user?.uuid ?? null,
           tier: user?.tier ?? UserTier.NONE,

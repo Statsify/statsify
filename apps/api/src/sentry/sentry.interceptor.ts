@@ -20,6 +20,9 @@ export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
   next,
 }) => {
   const url = new URL(`https://statsify.net${request.url}`);
+  const span = Sentry.getActiveSpan();
+
+  if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), `${request.method} ${url.pathname}`);
 
   Sentry.setContext("request", {
     url: url.pathname,

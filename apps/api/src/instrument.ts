@@ -21,4 +21,5 @@ Sentry.init({
     nodeProfilingIntegration(),
     Sentry.nodeRuntimeMetricsIntegration(),
   ],
+  strictTraceContinuation: true,
 });

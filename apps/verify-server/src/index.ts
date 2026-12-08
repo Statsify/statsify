@@ -97,7 +97,6 @@ server.on("login", async (client) => {
     const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
 
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
-    logger.verbose(`${client.username} has been assigned to the code ${verifyCode.code}`);
   } catch (error) {
     logger.error(error);
   }
