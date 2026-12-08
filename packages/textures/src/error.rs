@@ -42,6 +42,9 @@ pub enum Error {
   #[error("The packs' default font is invalid: {0}")]
   Font(String),
 
+  #[error("{0} isn't in the atlas")]
+  NotInAtlas(String),
+
   #[error(transparent)]
   Model(#[from] statsify_minecraft_models::Error),
 
@@ -75,6 +78,7 @@ impl Error {
       Self::MissingFile(_) => "MissingFile",
       Self::MissingName(_) => "MissingName",
       Self::Font(_) => "Font",
+      Self::NotInAtlas(_) => "NotInAtlas",
       Self::Model(_) => "Model",
       Self::Image(_) => "Image",
       Self::Zip(_) => "Zip",
