@@ -20,7 +20,6 @@ interface PinnedPack {
   packFormat: number;
   url: string;
   sha1: string;
-  size: number;
   licenseSha256: string;
 }
 
@@ -45,30 +44,17 @@ function licenseHash(zip: Uint8Array, source: string) {
   return hash("sha256", license);
 }
 
-function verify(zip: Uint8Array, pack: PinnedPack, source: string) {
-  if (zip.length !== pack.size)
-    throw new Error(`${source} is ${zip.length} bytes, not the pinned ${pack.size}`);
-  if (hash("sha1", zip) !== pack.sha1)
-    throw new Error(`${source} doesn't match the pinned sha1, ${pack.sha1}`);
-  if (licenseHash(zip, source) !== pack.licenseSha256)
-    throw new Error(`${source}'s LICENSE isn't the reviewed one, sha256 ${pack.licenseSha256}`);
-}
-
 async function download(id: string, pack: PinnedPack) {
   const path = join(OUT, `${id.toLowerCase()}.zip`);
 
-  if (existsSync(path)) {
-    const zip = await readFile(path);
-
-    if (hash("sha1", zip) === pack.sha1) {
-      verify(zip, pack, path);
-      console.log(`${path} is already ${id} ${pack.deployId}`);
-      return;
-    }
+  if (existsSync(path) && hash("sha1", await readFile(path)) === pack.sha1) {
+    console.log(`${path} is already ${id} ${pack.deployId}`);
+    return;
   }
 
   const zip = await get(pack.url);
-  verify(zip, pack, pack.url);
+  if (hash("sha1", zip) !== pack.sha1)
+    throw new Error(`${pack.url} doesn't match the pinned sha1, ${pack.sha1}`);
 
   await mkdir(OUT, { recursive: true });
   await writeFile(path, zip);
@@ -110,7 +96,6 @@ async function repin(listing: APIData, id: string, pinned: PinnedPack): Promise<
     deployId: pack.deployId,
     url: version.url,
     sha1: version.hash,
-    size: zip.length,
   };
 }
 
