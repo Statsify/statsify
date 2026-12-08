@@ -514,7 +514,7 @@ impl Renderer<native::NativeBackend> {
     )
   }
 
-  // Runs on blocking threads, several at once, so each render gets its own camera and light
+  // Several renders run at once, each with its own camera and light
   pub fn render(&self, items: &[DrawItem<'_>], camera: &Camera) -> Result<Vec<u8>> {
     let camera_bind_group = self.uniform_bind_group(
       &self.camera_bind_group_layout,

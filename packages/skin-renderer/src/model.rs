@@ -584,7 +584,7 @@ impl Model {
     });
   }
 
-  // Every pipeline blends and writes depth, so this order shows in the render
+  // Every pipeline blends and writes depth, which makes the draw order visible
   pub fn draw_items(&self) -> Vec<DrawItem<'_>> {
     let skin = self.meshes.iter().map(|mesh| DrawItem {
       mesh,

@@ -6,7 +6,7 @@ pub type OutputTexture<'a> = wgpu::SurfaceTexture;
 #[cfg(not(target_arch = "wasm32"))]
 pub type OutputTexture<'a> = &'a wgpu::Texture;
 
-// Send bounds can't be named here, and the compiler checks them on each concrete backend
+// The compiler checks Send on each concrete backend's futures where they're awaited
 #[allow(async_fn_in_trait)]
 pub trait Backend {
   fn device(&self) -> &wgpu::Device;
