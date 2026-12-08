@@ -1,0 +1,27 @@
+{
+  "name": "@statsify/skyblock",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "imports": {
+    "#types": "./src/types.ts",
+    "#data": "./src/data.ts",
+    "#leveling": "./src/leveling.ts",
+    "#items": "./src/items.ts",
+    "#nbt": "./src/nbt.ts",
+    "#textures": "./src/textures.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check",
+    "sync-data": "node scripts/sync-data.ts"
+  },
+  "dependencies": {
+    "@statsify/math": "workspace:^",
+    "@statsify/util": "workspace:^",
+    "prismarine-nbt": "2.8.0"
+  }
+}

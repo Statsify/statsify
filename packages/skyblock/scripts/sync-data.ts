@@ -1,0 +1,202 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { RARITIES } from "#types";
+import { removeFormatting, type APIData } from "@statsify/util";
+import { skinHash } from "#textures";
+import { tmpdir } from "node:os";
+import { toLevelCosts } from "#leveling";
+
+const REPO = "NotEnoughUpdates/NotEnoughUpdates-REPO";
+const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
+const SYNC_TIMEOUT = 60_000;
+
+const sha = process.argv[2] ?? "";
+if (!/^[\da-f]{40}$/.test(sha)) {
+  throw new Error("usage: node scripts/sync-data.ts <full commit sha>");
+}
+
+const out = new URL("../src/generated/", import.meta.url);
+const dir = await mkdtemp(join(tmpdir(), "neu-repo-"));
+
+async function fetchOk(url: string) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(SYNC_TIMEOUT) });
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return response;
+}
+
+const readJson = async (path: string): Promise<APIData> =>
+  JSON.parse(await readFile(join(dir, path), "utf8"));
+
+const sortKeys = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .toSorted(([a], [b]) => a.localeCompare(b))
+      .map(([key, child]) => [key, sortKeys(child)])
+  );
+};
+
+const skullHash = (nbt: string) => {
+  const value = /Value:"([\w+/=]+)"/.exec(nbt)?.[1];
+  return value && skinHash(value);
+};
+
+async function readLeveling(skills: APIData) {
+  const xpTable = (skill: string) =>
+    toLevelCosts(skills[skill].levels.map(({ totalExpRequired }: APIData) => totalExpRequired));
+
+  const leveling = await readJson("constants/leveling.json");
+  const { sblevel_colours } = await readJson("constants/sblevels.json");
+  const slayerXp = leveling.slayer_xp;
+  return {
+    catacombs: leveling.catacombs,
+    HOTM: leveling.HOTM,
+    leveling_caps: leveling.leveling_caps,
+    leveling_xp: xpTable("COMBAT"),
+    max_levels: Object.fromEntries(
+      Object.entries<APIData>(skills).map(([id, { maxLevel }]) => [id.toLowerCase(), maxLevel])
+    ),
+    runecrafting_xp: xpTable("RUNECRAFTING"),
+    sblevel_colours,
+    // NEU copies Revenant's 15 XP for Tarantula level 2, but the game asks 25.
+    slayer_xp: { ...slayerXp, spider: slayerXp.spider.with(1, 25) },
+    slayer_to_highest_tier: leveling.slayer_to_highest_tier,
+    social: xpTable("SOCIAL"),
+  };
+}
+
+async function readPets() {
+  const pets = await readJson("constants/pets.json");
+  const offsets = pets.pet_rarity_offset;
+  return {
+    custom_pet_leveling: Object.fromEntries(
+      Object.entries<APIData>(pets.custom_pet_leveling).map(
+        ([type, { pet_levels, max_level, rarity_offset }]) => [
+          type,
+          { pet_levels, max_level, rarity_offset },
+        ]
+      )
+    ),
+    id_to_display_name: pets.id_to_display_name,
+    pet_levels: pets.pet_levels,
+    // NEU levels SPECIAL pets on Epic's table, but the game uses Legendary's.
+    pet_rarity_offset: { ...offsets, SPECIAL: offsets.LEGENDARY },
+  };
+}
+
+function readPetTextures(items: APIData[]) {
+  const pets: Record<string, Record<string, string>> = {};
+  const skins: Record<string, string> = {};
+  for (const { internalname, nbttag } of items) {
+    // A pet's internal name is "<TYPE>;<index in RARITIES>".
+    const pet = nbttag.includes("petInfo") ? /^(.+);(\d)$/.exec(internalname) : null;
+    const hash = pet && skullHash(nbttag);
+    if (pet && hash) (pets[pet[1]] ??= {})[RARITIES[Number(pet[2])]] = hash;
+
+    const skin = internalname.startsWith("PET_SKIN_") && skullHash(nbttag);
+    if (skin) skins[internalname.slice("PET_SKIN_".length)] = skin;
+  }
+
+  return { pets, skins };
+}
+
+async function readAccessories(items: APIData[]) {
+  const ranks = new Map<string, number>();
+  // NEU gives each Abicase model and party hat color its own id.
+  const apiIds = new Map<string, string>();
+  for (const { internalname, lore, nbttag } of items) {
+    const kind = /^(.+?)(?: DUNGEON)? (?:ACCESSORY|HATCESSORY)$/.exec(
+      removeFormatting(lore?.at(-1) ?? "").trim()
+    );
+    if (!kind) continue;
+
+    ranks.set(
+      internalname,
+      RARITIES.findIndex((rarity) => rarity === kind[1].replaceAll(" ", "_"))
+    );
+    const variant = /(?:model|party_hat_color|party_hat_emoji):"([^"]+)"/.exec(nbttag)?.[1];
+    if (variant) apiIds.set(internalname, internalname.replace(`_${variant.toUpperCase()}`, ""));
+  }
+
+  const toApiId = (id: string) => apiIds.get(id) ?? id;
+  const upgrades = new Map<string, Set<string>>();
+  const supersede = (id: string, upgrade: string) => {
+    if (toApiId(id) === toApiId(upgrade)) return;
+    // NEU lists a few lower tiers as upgrades, like Powder of the Many.
+    if (ranks.get(upgrade)! < ranks.get(id)!) return;
+
+    const known = upgrades.get(toApiId(id)) ?? new Set();
+    upgrades.set(toApiId(id), known.add(toApiId(upgrade)));
+  };
+
+  const misc = await readJson("constants/misc.json");
+  for (const [id, list] of Object.entries<string[]>(misc.talisman_upgrades)) {
+    for (const upgrade of list) supersede(id, upgrade);
+  }
+
+  // talisman_upgrades misses some steps, like Pesthunter Artifact to Relic.
+  const parents = await readJson("constants/parents.json");
+  for (const [parent, children] of Object.entries<string[]>(parents)) {
+    const family = [parent, ...children].filter((id) => ranks.has(id));
+    for (const id of family) {
+      for (const upgrade of family) {
+        if (ranks.get(upgrade)! > ranks.get(id)!) supersede(id, upgrade);
+      }
+    }
+  }
+
+  return {
+    upgrades: Object.fromEntries([...upgrades].map(([id, ids]) => [id, [...ids].toSorted()])),
+  };
+}
+
+try {
+  const [archive, { skills, version: skillsVersion }] = await Promise.all([
+    fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
+    // NEU's Runecrafting table is wrong at five levels.
+    fetchOk(HYPIXEL_SKILLS).then((response) => response.json()),
+  ]);
+  await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await archive.arrayBuffer()));
+  execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], { cwd: dir });
+
+  const files = (await readdir(join(dir, "items"))).filter((file) => file.endsWith(".json"));
+  const items = await Promise.all(files.map((file) => readJson(join("items", file))));
+
+  const generated: Record<string, unknown> = {
+    "leveling.json": await readLeveling(skills),
+    "pets.json": await readPets(),
+    "pet-textures.json": readPetTextures(items),
+    "accessories.json": await readAccessories(items),
+    "source.json": {
+      repo: `https://github.com/${REPO}`,
+      sha,
+      skills: { url: HYPIXEL_SKILLS, version: skillsVersion },
+      syncedAt: new Date().toISOString(),
+    },
+  };
+
+  const license = await readFile(join(dir, "LICENSE"), "utf8");
+  await Promise.all([
+    ...Object.entries(generated).map(([file, data]) =>
+      writeFile(new URL(file, out), `${JSON.stringify(sortKeys(data), null, 2)}\n`)
+    ),
+    writeFile(
+      new URL("NOTICE.md", out),
+      `The skill XP tables in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+    ),
+  ]);
+
+  console.log(`synced ${sha}: ${Object.keys(generated).join(", ")}`);
+} finally {
+  await rm(dir, { recursive: true, force: true });
+}

@@ -1,0 +1,71 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { LEVELING } from "#data";
+import { add } from "@statsify/math";
+import { getLevel } from "#leveling";
+import type { Level } from "#types";
+import type { APIData } from "@statsify/util";
+
+export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
+
+type Powder = (typeof POWDERS)[number];
+
+export interface HotmSection {
+  level: Level;
+  loadout: { selected: number; total: number };
+  tokens: { spent: number; total: number };
+  ability?: string;
+  powder: Record<Powder, { total: number; spent: number }>;
+}
+
+const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
+const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
+
+export function getHotm(member: APIData): HotmSection {
+  const tree = member.skill_tree;
+  // Members from before loadouts keep their tree in mining_core.
+  const core = member.mining_core ?? {};
+  const slot = tree?.selected_skill_tree_slot?.mining ?? 1;
+  const suffix = slot === 1 ? "" : `_${slot}`;
+  const nodes = tree?.nodes?.[`mining${suffix}`] ?? core.nodes ?? {};
+
+  const level = getLevel(
+    tree?.experience?.mining ?? core.experience ?? 0,
+    LEVELING.HOTM,
+    LEVELING.leveling_caps.HOTM
+  );
+  // The old mining_core tree calls it special_0.
+  const coreLevel = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? 0);
+  const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
+    /^mountain(_\d+)?$/.test(key)
+  ).length;
+
+  return {
+    level,
+    loadout: { selected: slot, total: Math.max(slot, loadouts) },
+    tokens: {
+      spent: tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
+      total: add(TOKENS_PER_CORE_LEVEL[coreLevel], ...TOKENS_PER_TIER.slice(0, level.level)),
+    },
+    ability: tree?.selected_ability?.[`mining${suffix}`] ?? core.selected_pickaxe_ability,
+    // Resets keep the powder spent on Core of the Mountain, and Hypixel stores it apart.
+    powder: Object.fromEntries(
+      POWDERS.map((type) => [
+        type,
+        {
+          total: core[`powder_${type}`] ?? 0,
+          spent: add(
+            core[`powder_spent_${type}${suffix}`] ?? 0,
+            core[`powder_spent_non_refundable_${type}${suffix}`] ?? 0
+          ),
+        },
+      ])
+    ) as HotmSection["powder"],
+  };
+}

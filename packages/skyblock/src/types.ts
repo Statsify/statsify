@@ -1,0 +1,87 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import type { SlayerBoss } from "./sections/slayers.ts";
+
+export const RARITIES = [
+  "COMMON",
+  "UNCOMMON",
+  "RARE",
+  "EPIC",
+  "LEGENDARY",
+  "MYTHIC",
+  "DIVINE",
+  "SPECIAL",
+  "VERY_SPECIAL",
+  "ULTIMATE",
+  "ADMIN",
+] as const;
+
+export type Rarity = (typeof RARITIES)[number];
+export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
+
+export interface ProfileSummary {
+  id: string;
+  cuteName: string;
+  gameMode: GameMode;
+  selected: boolean;
+  level: number;
+  levelColor: string;
+  xp: number;
+  newProfile: boolean;
+  purse: number;
+  bank?: number;
+  personalBank?: number;
+}
+
+export interface ApiSettings {
+  skills: boolean;
+  inventory: boolean;
+  personalVault: boolean;
+  collections: boolean;
+  banking: boolean;
+}
+
+export interface Level {
+  level: number;
+  maxLevel: number;
+  xp: number;
+  xpCurrent: number;
+  xpForNext?: number;
+  progress: number;
+}
+
+export interface ItemView {
+  id: string;
+  rarity?: Rarity;
+}
+
+export type ItemTexture =
+  | { kind: "item"; id: number; damage: number; color?: number }
+  | { kind: "head"; skin: string };
+
+export type ItemRequirement =
+  | { type: "SLAYER"; boss: SlayerBoss; level: number }
+  | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
+
+export interface ItemsResource {
+  items: Record<
+    string,
+    {
+      name: string;
+      tier?: Rarity;
+      material: string;
+      durability?: number;
+      skin?: string;
+      color?: string;
+      category?: string;
+      requirements?: ItemRequirement[];
+      riftOnly?: boolean;
+    }
+  >;
+}
