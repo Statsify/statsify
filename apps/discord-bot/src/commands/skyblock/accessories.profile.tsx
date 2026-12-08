@@ -18,7 +18,6 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const MISSING_SHOWN = 12;
 const INACTIVE_SHOWN = 12;
-// More power stats on a line would make the card wider.
 const MAX_POWER_STATS_PER_LINE = 3;
 
 const getTopMissing = ({ accessories }: MemberView) =>
@@ -31,7 +30,7 @@ function getBaseName({ name, reforge }: InactiveAccessory) {
   return plain;
 }
 
-// Abicase colors share an id, so copies show the name they have in common.
+// Abicase colors share an id.
 function getSharedName(id: string, copies: InactiveAccessory[]) {
   const [first] = copies;
   if (copies.every((view) => view.name === first.name)) return first.name;
@@ -42,7 +41,7 @@ function getSharedName(id: string, copies: InactiveAccessory[]) {
   return `${color}${name}`;
 }
 
-function topInactive({ accessories }: MemberView) {
+function getTopInactive({ accessories }: MemberView) {
   const copies = Map.groupBy(accessories?.inactive ?? [], (view) => view.id);
 
   return [...copies].slice(0, INACTIVE_SHOWN).map(([id, views]) => ({
@@ -56,11 +55,11 @@ interface SkyBlockAccessoriesProfileProps extends SkyBlockProfileProps {
   page: "missing" | "inactive";
 }
 
-export const getAccessoryIcons =
-  (page: SkyBlockAccessoriesProfileProps["page"]) => (member: MemberView) => {
-    const shown = page === "missing" ? getTopMissing(member) : topInactive(member);
-    return shown.map(({ texture }) => texture);
-  };
+export const getMissingIcons = (member: MemberView) =>
+  getTopMissing(member).map(({ texture }) => texture);
+
+export const getInactiveIcons = (member: MemberView) =>
+  getTopInactive(member).map(({ texture }) => texture);
 
 interface PowerStatsProps {
   power: string;
@@ -121,7 +120,7 @@ export const SkyBlockAccessoriesProfile = ({
   ];
 
   if (page === "inactive") {
-    const inactive = topInactive(profile.member).map((view) => {
+    const inactive = getTopInactive(profile.member).map((view) => {
       const reason =
         view.reason === "duplicate"
           ? t("skyblock.duplicate")
@@ -146,7 +145,6 @@ export const SkyBlockAccessoriesProfile = ({
   }
 
   const shown = getTopMissing(profile.member);
-  // A price or the outside-bag note would widen the card beside the name.
   const stacked = accessories.market || shown.some(({ outsideBag }) => outsideBag);
 
   const missing = shown.map(

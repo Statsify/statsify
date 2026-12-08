@@ -7,7 +7,11 @@
  */
 
 import { FormattedGame } from "@statsify/schemas";
-import { SkyBlockAccessoriesProfile, getAccessoryIcons } from "./accessories.profile.js";
+import {
+  SkyBlockAccessoriesProfile,
+  getInactiveIcons,
+  getMissingIcons,
+} from "./accessories.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
@@ -138,12 +142,12 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.accessories"),
         profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
-        icons: getAccessoryIcons("missing"),
+        icons: getMissingIcons,
       },
       {
         label: (t) => t("skyblock.inactive"),
         profile: (props) => <SkyBlockAccessoriesProfile {...props} page="inactive" />,
-        icons: getAccessoryIcons("inactive"),
+        icons: getInactiveIcons,
       },
     ],
   },

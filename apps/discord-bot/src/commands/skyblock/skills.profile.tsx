@@ -55,7 +55,6 @@ export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfilePr
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {skills ? (
-        // Four "XP past max" notes in one row set the card's width.
         <Table.table>{getLevelBarRows(bars, 3)}</Table.table>
       ) : (
         <EmptySection
