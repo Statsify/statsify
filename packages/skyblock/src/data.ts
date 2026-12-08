@@ -82,12 +82,10 @@ export const POWERS = powers as Record<
   { accessoryPower: number; stats: PowerStat[]; bonus: PowerStat[] }
 >;
 
-// Hoppity's rabbits by lowercase rarity.
 export const RABBITS = hoppity as Record<string, string[]>;
 
 export const KUUDRA_KEYS = kuudraKeys as Record<string, string>;
 
-// Trophy fish names by the API's id, uppercased.
 export const TROPHY_FISH = trophyFish as Record<string, string>;
 
 // Each bestiary id is one level the sea creature spawns at.

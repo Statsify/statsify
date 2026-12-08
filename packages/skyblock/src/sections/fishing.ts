@@ -19,7 +19,6 @@ export interface FishingSection {
   trophyFishCaught: number;
   itemsFished: Record<"total" | "normal" | "treasure" | "largeTreasure" | "outstanding", number>;
   seaCreatureKills: number;
-  // Sea creatures sort by the most kills first.
   seaCreatures: { name: string; kills: number }[];
 }
 

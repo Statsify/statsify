@@ -31,7 +31,6 @@ export interface ChocolateSection {
   chocolate: number;
   total: number;
   sincePrestige: number;
-  // Prestige VI has no next prestige.
   nextPrestige?: number;
   rabbits: { rarity: Rarity; found: number; total: number }[];
   employees: { employee: string; level: number }[];

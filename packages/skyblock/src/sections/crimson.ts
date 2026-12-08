@@ -47,7 +47,6 @@ export interface CrimsonSection {
 interface KuudraTier {
   tier: (typeof KUUDRA_TIERS)[number];
   completions: number;
-  // The texture is the tier's key.
   texture: ItemTexture;
 }
 

@@ -31,7 +31,6 @@ interface JacobCrop {
   id: string;
   name: string;
   texture?: ItemTexture;
-  // The bracket is the best one reached.
   bracket?: JacobBracket;
   personalBest?: number;
 }
