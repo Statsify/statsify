@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ArmorPieceInput, WarlordsTeam } from "@statsify/contract";
+import type { ArmorPieceInput, WarlordsMountId, WarlordsTeam } from "@statsify/contract";
 import type { WARLORDS_CLASSES } from "@statsify/schemas";
 import type { SceneMount } from "@statsify/skin-renderer";
 import { SUIT_DYES, lookup } from "./kart-cosmetics.ts";
@@ -120,13 +120,12 @@ const WARLORDS_MOUNTS = {
     textures: ["horse_black", "armor/horse_armor_gold"],
   },
   molly_the_donkey: { entity: "donkey", textures: ["donkey"] },
-} satisfies Record<string, WarlordsMount>;
+} satisfies Record<WarlordsMountId, WarlordsMount>;
 
 export const getWarlordsWeaponModel = (weapon: string) =>
   lookup(WARLORDS_WEAPONS, weapon, `Unknown weapon ${weapon}`);
 
-export const getWarlordsMount = (mount: string): WarlordsMount =>
-  lookup(WARLORDS_MOUNTS, mount, `Unknown mount ${mount}`);
+export const getWarlordsMount = (mount: WarlordsMountId): WarlordsMount => WARLORDS_MOUNTS[mount];
 
 export const getWarlordsHelmetModel = (
   playerClass: (typeof WARLORDS_CLASSES)[number],

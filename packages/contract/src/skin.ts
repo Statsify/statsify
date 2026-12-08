@@ -132,6 +132,15 @@ export const WARLORDS_CAMERA = {
 };
 
 const WARLORDS_TEAMS = ["blue", "red"] as const;
+const WARLORDS_MOUNTS = [
+  "noble_steed",
+  "undying_mare",
+  "corpse_mare",
+  "war_horse",
+  "battle_beast",
+  "raging_stallion",
+  "molly_the_donkey",
+] as const;
 
 const MAX_WARLORDS_HELMET = 3;
 const MAX_WARLORDS_ARMOR = 2;
@@ -169,10 +178,10 @@ const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
     .optional()
     .describe("The held weapon's stored weapon_inventory material, such as STONE_HOE"),
   mount: z
-    .string()
+    .enum(WARLORDS_MOUNTS)
     .optional()
     .describe(
-      "The player's stored selected_mount, such as noble_steed, which the player rides. Without a uuid, the mount is drawn alone"
+      "The player's stored selected_mount, which the player rides. Without a uuid, the mount is drawn alone"
     ),
   extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
 });
@@ -218,6 +227,7 @@ const SkinRenderInput = UuidInput.extend({
 
 export type Skull = (typeof SKULLS)[number];
 export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
+export type WarlordsMountId = (typeof WARLORDS_MOUNTS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
