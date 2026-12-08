@@ -74,7 +74,7 @@ export class Message {
     const res = {
       content,
       tts: data.tts,
-      flags: flags || undefined,
+      flags: flags === 0 ? undefined : flags,
       // Unlike embeds, text displays ping what they mention
       allowed_mentions: data.mentions ?? (v2 ? { parse: [] } : undefined),
       embeds: data.embeds,
