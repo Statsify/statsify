@@ -255,6 +255,10 @@
       "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
       "title": "Missing Verification"
     },
+    "mojangUnavailable": {
+      "description": "Minecraft's account servers are having trouble looking up usernames right now. Please try again in a few minutes!",
+      "title": "Minecraft Accounts Unavailable"
+    },
     "noCape": {
       "description": "**{{username}}** doesn't have any capes!",
       "title": "Missing Cape"

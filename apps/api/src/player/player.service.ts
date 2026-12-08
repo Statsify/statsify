@@ -10,6 +10,7 @@ import { type APIData, type Flatten, flatten } from "@statsify/util";
 import {
   CacheLevel,
   HypixelUnavailableException,
+  MojangUnavailableException,
   PLAYER_CACHE_DURATION,
   PlayerNotFoundException,
   StatusNotFoundException,
@@ -219,14 +220,14 @@ export class PlayerService {
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
     }).catch((error) => {
       this.#logger.error(error);
-      throw new HypixelUnavailableException();
+      throw new MojangUnavailableException();
     });
 
     if (response.status === 400 || response.status === 404) throw new PlayerNotFoundException();
 
     if (!response.ok) {
       this.#logger.error(`Fetching ${url} failed with status code ${response.status}`);
-      throw new HypixelUnavailableException();
+      throw new MojangUnavailableException();
     }
 
     const data = (await response.json()) as AccountProfile;

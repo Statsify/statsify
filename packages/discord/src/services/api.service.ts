@@ -57,6 +57,7 @@ export class ApiService extends StatsifyApiService {
 
         if (error.message === "player") throw this.missingPlayer(type, tag);
         if (error.message === "hypixel") throw this.hypixelUnavailable(error);
+        if (error.message === "mojang") throw this.mojangUnavailable();
 
         throw this.unknownError();
       });
@@ -72,6 +73,7 @@ export class ApiService extends StatsifyApiService {
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
       if (error.message === "hypixel") throw this.hypixelUnavailable(error);
+      if (error.message === "mojang") throw this.mojangUnavailable();
 
       if (error.message === "session") {
         const { displayName } = error as ErrorResponse<SessionNotFoundException["data"]>;
@@ -105,6 +107,7 @@ export class ApiService extends StatsifyApiService {
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
       if (error.message === "hypixel") throw this.hypixelUnavailable(error);
+      if (error.message === "mojang") throw this.mojangUnavailable();
 
       if (error.message === "status") {
         const { displayName } = error as ErrorResponse<StatusNotFoundException["data"]>;
@@ -178,6 +181,7 @@ export class ApiService extends StatsifyApiService {
 
       if (error.message === "player") throw this.missingPlayer(playerType, input);
       if (error.message === "hypixel") throw this.hypixelUnavailable(error);
+      if (error.message === "mojang") throw this.mojangUnavailable();
 
       throw this.unknownError();
     });
@@ -187,6 +191,7 @@ export class ApiService extends StatsifyApiService {
     return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       const error = err.response?.data as ErrorResponse | undefined;
       if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
+      if (error?.message === "mojang") throw this.mojangUnavailable();
       if (err.response?.status === 404) return null;
 
       throw new ErrorMessage("errors.leaderboardNotFound");
@@ -215,6 +220,7 @@ export class ApiService extends StatsifyApiService {
 
       const error = err.response.data as ErrorResponse;
       if (error.message === "player") throw this.missingPlayer(type, tag);
+      if (error.message === "mojang") throw this.mojangUnavailable();
 
       throw this.unknownError();
     });
@@ -224,6 +230,7 @@ export class ApiService extends StatsifyApiService {
     return super.resetPlayerSession(tag).catch((err: ApiRequestError) => {
       const error = err.response?.data as ErrorResponse | undefined;
       if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
+      if (error?.message === "mojang") throw this.mojangUnavailable();
 
       throw err;
     });
@@ -315,6 +322,10 @@ export class ApiService extends StatsifyApiService {
 
   unknownError() {
     return new ErrorMessage("errors.unknown");
+  }
+
+  mojangUnavailable() {
+    return new ErrorMessage("errors.mojangUnavailable");
   }
 
   hypixelUnavailable({ retryAfter }: ErrorResponse<HypixelUnavailableException["data"]>) {
