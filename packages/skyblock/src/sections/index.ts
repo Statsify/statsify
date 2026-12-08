@@ -7,28 +7,19 @@
  */
 
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
-import { getChocolate } from "./chocolate.ts";
-import { getCrimson } from "./crimson.ts";
+import { getChocolate, type ChocolateSection } from "./chocolate.ts";
+import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
-import { getFishing } from "./fishing.ts";
-import { getHotf } from "./hotf.ts";
+import { getFishing, type FishingSection } from "./fishing.ts";
+import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
-import { getJacob } from "./jacob.ts";
+import { getJacob, type JacobSection } from "./jacob.ts";
 import { getSkyBlockLevel, type SkyBlockLevelSection } from "./level.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
 import { hasMarket } from "../profiles.ts";
-import type {
-  ApiSettings,
-  ChocolateSection,
-  CrimsonSection,
-  FishingSection,
-  HotfSection,
-  ItemsResource,
-  JacobSection,
-  PriceMap,
-} from "#types";
+import type { ApiSettings, ItemsResource, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
 import type { NetworthSection } from "../networth/index.ts";
 

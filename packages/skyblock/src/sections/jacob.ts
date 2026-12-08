@@ -8,15 +8,34 @@
 
 import { prettify, type APIData } from "@statsify/util";
 import { resourceTexture } from "#textures";
-import type { ItemsResource, JacobSection } from "#types";
+import type { ItemTexture, ItemsResource } from "#types";
 
-export const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
+const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
 
 export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
 
 export type JacobMedal = (typeof JACOB_MEDALS)[number];
+
+export interface JacobSection {
+  // Medals count only the unspent ones.
+  medals: Record<JacobMedal, number>;
+  contests: number;
+  crops: JacobCrop[];
+  // These perks are the ones bought from Anita.
+  perks: { farmingFortune: number; farmingLevelCap: number };
+}
+
+interface JacobCrop {
+  // The id is the API's item id, like INK_SACK:3.
+  id: string;
+  name: string;
+  texture?: ItemTexture;
+  // The bracket is the best one reached.
+  bracket?: JacobBracket;
+  personalBest?: number;
+}
 
 export function getJacob(member: APIData, items?: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;

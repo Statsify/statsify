@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ChocolateSection, RARITIES } from "#types";
+import { RARITIES, type Rarity } from "#types";
 import { RABBITS } from "#data";
 import type { APIData } from "@statsify/util";
 
@@ -25,6 +25,20 @@ const EMPLOYEES = [
 const PRESTIGE_CHOCOLATE = [
   150_000_000, 1_000_000_000, 4_000_000_000, 10_000_000_000, 30_000_000_000,
 ];
+
+export interface ChocolateSection {
+  // The level goes up by one for each prestige.
+  level: number;
+  chocolate: number;
+  // The total counts all-time chocolate.
+  total: number;
+  sincePrestige: number;
+  // Prestige VI is the last, so it has no next prestige.
+  nextPrestige?: number;
+  rabbits: { rarity: Rarity; found: number; total: number }[];
+  employees: { employee: string; level: number }[];
+  timeTower: number;
+}
 
 export function getChocolate(member: APIData): ChocolateSection | null {
   const easter = member.events?.easter;

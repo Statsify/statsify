@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type CrimsonSection, KUUDRA_TIERS } from "#types";
+import { type ItemTexture, KUUDRA_TIERS } from "#types";
 import { KUUDRA_KEYS } from "#data";
 import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
@@ -32,6 +32,22 @@ const MINIBOSSES = {
   ashfang: "ashfang_200",
   magma_boss: "magma_boss_500",
 };
+
+export interface CrimsonSection {
+  faction?: Faction;
+  reputation: Record<Faction, number>;
+  kuudra: KuudraTier[];
+  dojo: { test: string; points: number }[];
+  dojoPoints: number;
+  minibosses: { boss: string; kills: number }[];
+}
+
+interface KuudraTier {
+  tier: string;
+  completions: number;
+  // The texture is the tier's key.
+  texture: ItemTexture;
+}
 
 export function getCrimson(member: APIData): CrimsonSection | null {
   const island = member.nether_island_player_data;

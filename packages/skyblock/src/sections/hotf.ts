@@ -10,12 +10,23 @@ import { HOTF_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import { getTreeNodes } from "./hotm.ts";
-import type { HotfSection } from "#types";
+import type { Level, TreeNode } from "#types";
 import type { APIData } from "@statsify/util";
 
 export const WHISPERS = ["forest", "desert"] as const;
 
 export type Whisper = (typeof WHISPERS)[number];
+
+export interface HotfSection {
+  level: Level;
+  centerLevel: number;
+  loadout: { selected: number; total: number };
+  tokens: { spent: number };
+  ability?: string;
+  // Spent counts the selected loadout's only.
+  whispers: Record<Whisper, { total: number; spent: number }>;
+  nodes: TreeNode[];
+}
 
 export function getHotf(member: APIData): HotfSection | null {
   const tree = member.skill_tree;

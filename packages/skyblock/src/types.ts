@@ -6,10 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { Faction } from "./sections/crimson.ts";
-import type { JacobBracket, JacobMedal } from "./sections/jacob.ts";
-import type { TrophyTier } from "./sections/fishing.ts";
-import type { Whisper } from "./sections/hotf.ts";
 import type { MemberView } from "./sections/index.ts";
 import type { SlayerBoss } from "./sections/slayers.ts";
 
@@ -95,83 +91,8 @@ export interface TreeNode {
 
 export type TreeLayout = Record<string, { x: number; y: number; maxLevel: number }>;
 
-export interface HotfSection {
-  level: Level;
-  centerLevel: number;
-  loadout: { selected: number; total: number };
-  tokens: { spent: number };
-  ability?: string;
-  // Spent counts the selected loadout's only.
-  whispers: Record<Whisper, { total: number; spent: number }>;
-  nodes: TreeNode[];
-}
-
-export interface CrimsonSection {
-  faction?: Faction;
-  reputation: Record<Faction, number>;
-  kuudra: KuudraTier[];
-  dojo: { test: string; points: number }[];
-  dojoPoints: number;
-  minibosses: { boss: string; kills: number }[];
-}
-
 // The API calls the basic tier "none".
 export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
-
-interface KuudraTier {
-  tier: string;
-  completions: number;
-  // The texture is the tier's key.
-  texture: ItemTexture;
-}
-
-export interface FishingSection {
-  trophyFish: TrophyFish[];
-  trophyFishCaught: number;
-  itemsFished: Record<"total" | "normal" | "treasure" | "largeTreasure" | "outstanding", number>;
-  seaCreatureKills: number;
-  // Sea creatures sort by the most kills first.
-  seaCreatures: { name: string; kills: number }[];
-}
-
-export interface TrophyFish {
-  id: string;
-  name: string;
-  tiers: Record<TrophyTier, number>;
-}
-
-export interface JacobSection {
-  // Medals count only the unspent ones.
-  medals: Record<JacobMedal, number>;
-  contests: number;
-  crops: JacobCrop[];
-  // These perks are the ones bought from Anita.
-  perks: { farmingFortune: number; farmingLevelCap: number };
-}
-
-interface JacobCrop {
-  // The id is the API's item id, like INK_SACK:3.
-  id: string;
-  name: string;
-  texture?: ItemTexture;
-  // The bracket is the best one reached.
-  bracket?: JacobBracket;
-  personalBest?: number;
-}
-
-export interface ChocolateSection {
-  // The level goes up by one for each prestige.
-  level: number;
-  chocolate: number;
-  // The total counts all-time chocolate.
-  total: number;
-  sincePrestige: number;
-  // Prestige VI is the last, so it has no next prestige.
-  nextPrestige?: number;
-  rabbits: { rarity: Rarity; found: number; total: number }[];
-  employees: { employee: string; level: number }[];
-  timeTower: number;
-}
 
 // Prices are per unit.
 export type PriceEntry =
