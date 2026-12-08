@@ -13,12 +13,12 @@ import {
   type IMessage,
   SectionBuilder,
   ThumbnailBuilder,
+  linkButton,
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 import { UserLogo } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
-import { linkButton } from "#constants";
 import { readFile } from "node:fs/promises";
 
 @Command({ description: (t) => t("commands.invite") })

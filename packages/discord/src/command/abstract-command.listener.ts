@@ -244,7 +244,7 @@ export abstract class AbstractCommandListener {
                 .label((t) => t("errors.premiumRequired.button"))
                 .emoji((t) => t(`emojis:logos.${tierName}`))
                 .style(ButtonStyle.Link)
-                .url(STATSIFY_LINKS.premium),
+                .url(STATSIFY_LINKS.premium.url),
             ]
           : [];
 
