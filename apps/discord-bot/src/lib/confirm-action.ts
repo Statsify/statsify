@@ -45,7 +45,7 @@ export function confirmAction(
     .style(ButtonStyle.Secondary);
 
   const timeout = setTimeout(() => {
-    close();
+    removeHooks();
     context.reply({
       content: (t) => t("confirm.expired"),
       embeds: [],
@@ -54,14 +54,17 @@ export function confirmAction(
     });
   }, 300_000);
 
-  function close() {
-    clearTimeout(timeout);
+  function removeHooks() {
     listener.removeHook(confirmButton.getCustomId());
     listener.removeHook(cancelButton.getCustomId());
   }
 
+  let answered = false;
+
   const closeWith = (run: () => Promise<IMessage>) => () => {
-    close();
+    if (answered) return;
+    answered = true;
+    clearTimeout(timeout);
 
     return run()
       .catch((error): IMessage => {
@@ -69,7 +72,8 @@ export function confirmAction(
         const errorMessage = error instanceof Message ? error : new ErrorMessage("errors.unknown");
         return { ...errorMessage, content: "", attachments: [] };
       })
-      .then((message) => context.reply({ ...message, components: [] }));
+      .then((message) => context.reply({ ...message, components: [] }))
+      .finally(removeHooks);
   };
 
   listener.addHook(confirmButton.getCustomId(), closeWith(onConfirm));
