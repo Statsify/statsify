@@ -74,14 +74,14 @@ const sceneSize = (fallback: number) =>
 
 const sceneCamera = (
   camera: { yaw: number; pitch: number; width: number; height: number },
-  descriptions: { yaw?: string; height?: string } = {}
+  descriptions: { yaw?: string; pitch?: string; height?: string } = {}
 ) =>
   z.object({
     yaw: queryAngle(Math.PI * 2, camera.yaw).describe(
       descriptions.yaw ?? "Camera angle around the scene in radians: 0 faces the front, π the back"
     ),
     pitch: queryAngle(Math.PI / 2, camera.pitch).describe(
-      "Camera angle above the horizon in radians"
+      descriptions.pitch ?? "Camera angle above the horizon in radians"
     ),
     width: sceneSize(camera.width),
     height: sceneSize(camera.height).meta({ description: descriptions.height }),
@@ -123,9 +123,24 @@ const KartRenderInput = sceneCamera(KART_CAMERA).extend({
 export const WARLORDS_CAMERA = {
   player: { width: 600, height: 800, yaw: Math.PI / 6, pitch: Math.PI / 18 },
   weapon: { width: 600, height: 600, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
+  mount: {
+    width: 600,
+    height: 800,
+    yaw: (2 * Math.PI) / 9,
+    pitch: (5 * Math.PI) / 72,
+  },
 };
 
 const WARLORDS_TEAMS = ["blue", "red"] as const;
+const WARLORDS_MOUNTS = [
+  "noble_steed",
+  "undying_mare",
+  "corpse_mare",
+  "war_horse",
+  "battle_beast",
+  "raging_stallion",
+  "molly_the_donkey",
+] as const;
 
 const MAX_WARLORDS_HELMET = 3;
 const MAX_WARLORDS_ARMOR = 2;
@@ -133,13 +148,14 @@ const MAX_WARLORDS_ARMOR = 2;
 const warlordsSelection = (max: number) => z.coerce.number().int().min(0).max(max).optional();
 
 const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
-  yaw: `Camera angle around the scene in radians: 0 faces the front, π the back. ${WARLORDS_CAMERA.weapon.yaw.toFixed(2)} for a weapon alone`,
+  yaw: `Camera angle around the scene in radians: 0 faces the front, π the back. ${WARLORDS_CAMERA.weapon.yaw.toFixed(2)} for a weapon alone, ${WARLORDS_CAMERA.mount.yaw.toFixed(2)} with a mount`,
+  pitch: `Camera angle above the horizon in radians. ${WARLORDS_CAMERA.mount.pitch.toFixed(2)} with a mount`,
   height: `${WARLORDS_CAMERA.weapon.height} for a weapon alone`,
 }).extend({
   uuid: UuidInput.shape.uuid
     .optional()
     .describe(
-      "The player standing in their class's helmet and armor. Without one, only the weapon is drawn"
+      "The player in their class's helmet and armor. Without one, only the weapon or mount is drawn"
     ),
   class: z
     .enum(WARLORDS_CLASSES)
@@ -161,6 +177,12 @@ const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
     .string()
     .optional()
     .describe("The held weapon's stored weapon_inventory material, such as STONE_HOE"),
+  mount: z
+    .enum(WARLORDS_MOUNTS)
+    .optional()
+    .describe(
+      "The player's stored selected_mount, which the player rides. Without a uuid, the mount is drawn alone"
+    ),
   extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
 });
 
@@ -205,6 +227,7 @@ const SkinRenderInput = UuidInput.extend({
 
 export type Skull = (typeof SKULLS)[number];
 export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
+export type WarlordsMountId = (typeof WARLORDS_MOUNTS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;

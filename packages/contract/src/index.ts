@@ -39,6 +39,7 @@ export {
   type Skull,
   type SmashRenderInput,
   WARLORDS_CAMERA,
+  type WarlordsMountId,
   type WarlordsRenderInput,
   type WarlordsTeam,
 } from "./skin.ts";
