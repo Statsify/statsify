@@ -164,7 +164,7 @@ const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
   extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
 });
 
-export const SMASH_CAMERA = WARLORDS_CAMERA.player;
+export const SMASH_CAMERA = { width: 600, height: 800, yaw: -Math.PI / 6, pitch: Math.PI / 18 };
 
 const SmashRenderInput = sceneCamera(SMASH_CAMERA).extend({
   hero: z
