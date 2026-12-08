@@ -43,7 +43,11 @@ export class CommandPoster {
   }
 
   async delete(id: string, applicationId: string, guildId?: string) {
-    await this.#api.rest.delete(`${this.#getCommandsRoute(applicationId, guildId)}/${id}`);
+    await this.#api.rest.delete(
+      guildId
+        ? Routes.applicationGuildCommand(applicationId, guildId, id)
+        : Routes.applicationCommand(applicationId, id)
+    );
   }
 
   async #postAll(
