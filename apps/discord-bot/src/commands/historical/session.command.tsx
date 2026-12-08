@@ -405,7 +405,7 @@ export class SessionCommand {
       },
       logo: () => getLogo(user),
       async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
       },
       async badge() {
         return apiService.getUserBadge(await this.$.uuid);

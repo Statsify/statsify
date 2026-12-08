@@ -100,7 +100,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       },
       logo: () => getLogo(user),
       async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
       },
       async badge() {
         return apiService.getUserBadge(await this.$.uuid);

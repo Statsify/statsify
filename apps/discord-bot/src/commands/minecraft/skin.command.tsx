@@ -36,7 +36,11 @@ export class SkinCommand {
     const { player, skin } = await all({
       player: () => apiService.getPlayerSkinTextures(tag, user),
       async skin() {
-        return apiService.getPlayerSkin(selfUuid ?? (await this.$.player).uuid, user);
+        return apiService.getPlayerSkin(
+          selfUuid ?? (await this.$.player).uuid,
+          user,
+          this.$.player
+        );
       },
     });
 

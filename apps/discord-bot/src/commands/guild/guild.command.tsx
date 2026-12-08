@@ -139,7 +139,7 @@ export class GuildCommand extends GuildTopSubCommand {
         return apiService.getGuild(guildId || uuid, guildId ? GuildQuery.ID : GuildQuery.PLAYER);
       },
       async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.guild);
       },
       async badge() {
         return apiService.getUserBadge(await this.$.uuid);

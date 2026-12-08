@@ -39,7 +39,7 @@ export class StatusCommand {
       },
       logo: () => getLogo(user),
       async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.status);
       },
       async badge() {
         return apiService.getUserBadge(await this.$.uuid);

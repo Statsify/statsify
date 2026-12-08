@@ -324,10 +324,22 @@ export class RankingsCommand {
         return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
       },
       async rankings() {
-        return apiService.getPlayerRankings(filteredFields, (await this.$.player).uuid);
+        const player = await this.$.player;
+        const rankings = await apiService.getPlayerRankings(filteredFields, player.uuid);
+
+        if (rankings.length === 0)
+          throw new ErrorMessage(
+            (t) => t("errors.noRankings.title"),
+            (t) =>
+              t("errors.noRankings.description", {
+                displayName: apiService.emojiDisplayName(t, player.displayName),
+              })
+          );
+
+        return rankings;
       },
       async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user);
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.rankings);
       },
       async badge() {
         return apiService.getUserBadge(await this.$.uuid);
@@ -335,15 +347,6 @@ export class RankingsCommand {
       logo: () => getLogo(user),
       background: () => getBackground(...mapBackground(modes, modes.getApiModes()[0])),
     });
-
-    if (rankings.length === 0)
-      throw new ErrorMessage(
-        (t) => t("errors.noRankings.title"),
-        (t) =>
-          t("errors.noRankings.description", {
-            displayName: this.#apiService.emojiDisplayName(t, player.displayName),
-          })
-      );
 
     const groups = arrayGroup(
       rankings.sort((a, b) => a.rank - b.rank),

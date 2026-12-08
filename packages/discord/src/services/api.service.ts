@@ -212,8 +212,11 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  override getPlayerSkin(uuid: string, user: User | null) {
-    return super.getPlayerSkin(uuid, user).catch(() => {
+  override async getPlayerSkin(uuid: string, user: User | null, settleAfter?: Promise<unknown>) {
+    const skin = super.getPlayerSkin(uuid, user);
+    await Promise.allSettled([skin, settleAfter]);
+
+    return skin.catch(() => {
       throw this.unknownError();
     });
   }
