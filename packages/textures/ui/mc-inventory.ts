@@ -28,8 +28,11 @@ export interface TooltipChange {
 }
 
 const HIGHLIGHT = "rgba(255, 255, 255, 0.5)";
+const ICON_SIZE = 16;
 
-// The site's Minecraft.ttf has 16 GUI pixels to the em
+// The site's Minecraft.ttf has this many GUI pixels to the em
+const FONT_SIZE = 16;
+
 const STYLE = `
   .frame { position: relative; width: fit-content; }
   canvas { display: block; image-rendering: pixelated; }
@@ -109,7 +112,6 @@ function resourcesFor(textures: Textures) {
   return shared;
 }
 
-// The texture server allows cross-origin reads
 async function withSkins(textures: Textures, items: (ItemStack | undefined)[]) {
   const { skins } = resourcesFor(textures);
   const urls = new Set(items.map((item) => item?.skin).filter((url) => url !== undefined));
@@ -151,11 +153,9 @@ interface View {
   frame: ImageData;
 }
 
-// With an atlas, the title and counts are HTML and the page draws tooltips
 export class McInventory extends HTMLElement {
   static observedAttributes = ["rows", "cols", "scale", "label", "layout", "freeze"];
 
-  // Moving inventories share one clock, so their animations stay in step
   static #playing = new Set<McInventory>();
   static #clock = 0;
   static #frame?: number;
@@ -345,7 +345,7 @@ export class McInventory extends HTMLElement {
         composed: true,
       });
     this.dispatchEvent(change());
-    // A removed element's events don't reach the page, so close on the document
+    // A removed element's events don't reach the page
     if (!this.isConnected) document.dispatchEvent(change());
   }
 
@@ -376,7 +376,7 @@ export class McInventory extends HTMLElement {
       place("count", `${item.count}`, top, "right", size.width - right);
     }
 
-    this.#text.style.fontSize = `${16 * size.scale}px`;
+    this.#text.style.fontSize = `${FONT_SIZE * size.scale}px`;
     this.#text.style.setProperty("--gui-pixel", `${size.scale}px`);
     this.#text.replaceChildren(...labels);
   }
@@ -449,10 +449,10 @@ export class McInventory extends HTMLElement {
     const [left, top, side] = [
       (origin[0] + 1) * size.scale,
       (origin[1] + 1) * size.scale,
-      16 * size.scale,
+      ICON_SIZE * size.scale,
     ];
 
-    // An atlas's counts are HTML, so the highlight is too, to dim them
+    // A canvas highlight would sit under an atlas's HTML counts
     if (atlas) {
       Object.assign(this.#highlight.style, {
         left: `${left}px`,

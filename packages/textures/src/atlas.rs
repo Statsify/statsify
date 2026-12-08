@@ -103,7 +103,6 @@ impl AtlasRenderer {
       reason: error.to_string(),
     })?;
 
-    // Its pixels are as drawn, so they skip the rounding a pack's textures get
     let image = image::load_from_memory_with_format(png, ImageFormat::Png)?.into_rgba8();
 
     Ok(Self {
@@ -177,7 +176,7 @@ impl AtlasRenderer {
     let rects = self.data.icons.get(id).ok_or_else(missing)?;
     let side = ICON_SIZE * scale;
 
-    // An item's icons are smallest first, so a scale the atlas lacks comes from the largest
+    // An item's icons are smallest first
     let [x, y, width, height] = rects
       .iter()
       .find(|rect| rect[2] == side)
