@@ -90,7 +90,6 @@ async function respond(response: ServerResponse, { files, ...reply }: Interactio
   response.writeHead(200, { "Content-Type": contentType });
 
   response.end(payload);
-  // end's callback never runs when Discord already closed the request
   await finished(response);
 }
 

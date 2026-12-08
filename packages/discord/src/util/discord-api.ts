@@ -13,7 +13,6 @@ import { REST, type RESTOptions } from "@discordjs/rest";
 export function createDiscordApi(token: string, { timeout }: Pick<RESTOptions, "timeout">) {
   const rest = new REST({
     timeout,
-    // Stay under Discord's idle close, or requests fail on closed sockets
     agent: new Agent({ keepAliveTimeout: 30_000 }),
   }).setToken(token);
 
