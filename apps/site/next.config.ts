@@ -14,15 +14,14 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["mongoose"],
   poweredByHeader: false,
   reactStrictMode: true,
-  images: {
-    qualities: [75, 100],
-    remotePatterns: [
-      { protocol: "https", hostname: "api.statsify.net" },
-      { protocol: "http", hostname: "localhost:3000" },
-    ],
-    localPatterns: [{ pathname: "/api/skin/head" }, { pathname: "/api/skin/render" }],
-  },
+  images: { unoptimized: true },
   redirects: async () => [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www.statsify.net" }],
+      destination: "https://statsify.net/:path*",
+      permanent: true,
+    },
     {
       source: "/invite",
       destination:

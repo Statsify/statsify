@@ -6,15 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
-
-export class ErrorResponse {
-  @ApiProperty()
+export type ErrorResponse<TData extends object = object> = TData & {
   statusCode: number;
-
-  @ApiProperty({ type: [String] })
-  message: string[];
-
-  @ApiProperty()
-  error: string;
-}
+  message: string | string[];
+  error?: string;
+};

@@ -1,0 +1,16 @@
+{
+  "name": "@statsify/config",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
+  },
+  "dependencies": {
+    "@statsify/util": "workspace:^"
+  }
+}

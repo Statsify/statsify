@@ -18,7 +18,7 @@ import { Logger, STATUS_COLORS } from "@statsify/logger";
 import { Service } from "typedi";
 import { User, UserTier } from "@statsify/schemas";
 import { PREMIUM_TIERS, PremiumService, PremiumTier, UserService } from "#services";
-import { config } from "@statsify/util";
+import { config } from "@statsify/config";
 
 const TIER_ROLES = {
   [UserTier.NETHERITE]: await config("supportBot.netheriteRole"),
