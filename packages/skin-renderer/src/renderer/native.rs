@@ -127,7 +127,6 @@ impl Backend for NativeBackend {
       self.texture_extent,
     );
 
-    // Like the poll, submit can block on the device lock, so both run off napi's async workers
     let device = self.device.clone();
     let queue = self.queue.clone();
     let command_buffer = encoder.finish();
