@@ -38,4 +38,5 @@ export {
   type Skull,
   WARLORDS_CAMERA,
   type WarlordsRenderInput,
+  type WarlordsTeam,
 } from "./skin.ts";

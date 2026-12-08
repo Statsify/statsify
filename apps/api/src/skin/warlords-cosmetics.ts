@@ -6,35 +6,36 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ArmorPieceInput } from "@statsify/contract";
+import type { ArmorPieceInput, WarlordsTeam } from "@statsify/contract";
+import type { WARLORDS_CLASSES } from "@statsify/schemas";
 import { SUIT_DYES, lookup } from "./kart-cosmetics.ts";
 
 const WARLORDS_HELMETS = {
-  mage: {
-    0: { blue: "item/lime_carpet", red: "item/light_blue_carpet" },
-    1: { blue: "item/orange_carpet", red: "item/magenta_carpet" },
-    2: { blue: "item/purple_carpet", red: "item/pink_carpet" },
-    3: { blue: "item/dark_oak_sapling", red: "item/orange_tulip" },
-  },
-  warrior: {
-    0: { blue: "item/blue_carpet", red: "item/black_carpet" },
-    1: { blue: "item/cyan_carpet", red: "item/brown_carpet" },
-    2: { blue: "item/green_carpet", red: "item/gray_carpet" },
-    3: { blue: "item/wooden_pressure_plate", red: "item/stone_pressure_plate" },
-  },
-  paladin: {
-    0: { blue: "item/silver_carpet", red: "item/red_carpet" },
-    1: { blue: "item/yellow_carpet", red: "item/white_carpet" },
-    2: { blue: "item/acacia_stairs", red: "item/acacia_slab" },
-    3: { blue: "item/white_tulip", red: "item/dead_bush" },
-  },
-  shaman: {
-    0: { blue: "item/allium", red: "item/acacia_sapling" },
-    1: { blue: "item/cactus", red: "item/birch_sapling" },
-    2: { blue: "item/dandelion", red: "item/oxeye_daisy" },
-    3: { blue: "item/spruce_sapling", red: "item/oak_sapling" },
-  },
-} as const;
+  mage: [
+    { blue: "item/lime_carpet", red: "item/light_blue_carpet" },
+    { blue: "item/orange_carpet", red: "item/magenta_carpet" },
+    { blue: "item/purple_carpet", red: "item/pink_carpet" },
+    { blue: "item/dark_oak_sapling", red: "item/orange_tulip" },
+  ],
+  warrior: [
+    { blue: "item/blue_carpet", red: "item/black_carpet" },
+    { blue: "item/cyan_carpet", red: "item/brown_carpet" },
+    { blue: "item/green_carpet", red: "item/gray_carpet" },
+    { blue: "item/wooden_pressure_plate", red: "item/stone_pressure_plate" },
+  ],
+  paladin: [
+    { blue: "item/silver_carpet", red: "item/red_carpet" },
+    { blue: "item/yellow_carpet", red: "item/white_carpet" },
+    { blue: "item/acacia_stairs", red: "item/acacia_slab" },
+    { blue: "item/white_tulip", red: "item/dead_bush" },
+  ],
+  shaman: [
+    { blue: "item/allium", red: "item/acacia_sapling" },
+    { blue: "item/cactus", red: "item/birch_sapling" },
+    { blue: "item/dandelion", red: "item/oxeye_daisy" },
+    { blue: "item/spruce_sapling", red: "item/oak_sapling" },
+  ],
+} satisfies Record<(typeof WARLORDS_CLASSES)[number], Record<WarlordsTeam, string>[]>;
 
 const WARLORDS_WEAPONS = {
   WOOD_AXE: "item/wooden_axe",
@@ -87,25 +88,23 @@ const WARLORDS_WEAPONS = {
 } as const;
 
 // The pack repaints these vanilla materials as each team's upper armor tiers
-const WARLORDS_ARMOR = {
-  0: {
+const WARLORDS_ARMOR = [
+  {
     blue: { material: "leather", color: SUIT_DYES.BLUE },
     red: { material: "leather", color: SUIT_DYES.RED },
   },
-  1: { blue: { material: "iron" }, red: { material: "chainmail" } },
-  2: { blue: { material: "gold" }, red: { material: "diamond" } },
-} as const satisfies Record<number, Record<"blue" | "red", ArmorPieceInput>>;
+  { blue: { material: "iron" }, red: { material: "chainmail" } },
+  { blue: { material: "gold" }, red: { material: "diamond" } },
+] satisfies Record<WarlordsTeam, ArmorPieceInput>[];
 
 export const getWarlordsWeaponModel = (weapon: string) =>
   lookup(WARLORDS_WEAPONS, weapon, `Unknown weapon ${weapon}`);
 
-export function getWarlordsHelmetModel(playerClass: string, selection: number, team: string) {
-  const helmets = lookup(WARLORDS_HELMETS, playerClass, `Unknown class ${playerClass}`);
-  const helmet = lookup(helmets, `${selection}`, `Unknown ${playerClass} helmet ${selection}`);
-  return lookup(helmet, team, `Unknown team ${team}`);
-}
+export const getWarlordsHelmetModel = (
+  playerClass: (typeof WARLORDS_CLASSES)[number],
+  selection: number,
+  team: WarlordsTeam
+) => WARLORDS_HELMETS[playerClass][selection][team];
 
-export function getWarlordsArmor(selection: number, team: string): ArmorPieceInput {
-  const armor = lookup(WARLORDS_ARMOR, `${selection}`, `Unknown armor ${selection}`);
-  return lookup(armor, team, `Unknown team ${team}`);
-}
+export const getWarlordsArmor = (selection: number, team: WarlordsTeam): ArmorPieceInput =>
+  WARLORDS_ARMOR[selection][team];

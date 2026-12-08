@@ -7,6 +7,7 @@
  */
 
 import { PlayerInput, UuidInput } from "./inputs.ts";
+import { WARLORDS_CLASSES } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -124,7 +125,12 @@ export const WARLORDS_CAMERA = {
   weapon: { width: 600, height: 600, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
 };
 
-const warlordsSelection = z.coerce.number().int().min(0).optional();
+const WARLORDS_TEAMS = ["blue", "red"] as const;
+
+const MAX_WARLORDS_HELMET = 3;
+const MAX_WARLORDS_ARMOR = 2;
+
+const warlordsSelection = (max: number) => z.coerce.number().int().min(0).max(max).optional();
 
 const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
   height: `${WARLORDS_CAMERA.weapon.height} for a weapon alone`,
@@ -135,22 +141,20 @@ const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
       "The player standing in their class's helmet and armor. Without one, only the weapon is drawn"
     ),
   class: z
-    .string()
+    .enum(WARLORDS_CLASSES)
     .optional()
-    .describe(
-      "The player's stored chosen_class: mage, warrior, paladin or shaman. Needed with a uuid"
-    ),
-  helmet: warlordsSelection.meta({
+    .describe("The player's stored chosen_class. Needed with a uuid"),
+  helmet: warlordsSelection(MAX_WARLORDS_HELMET).meta({
     default: 0,
-    description: "The class's stored <class>_helmet_selection, from 0 to 3",
+    description: "The class's stored <class>_helmet_selection",
   }),
-  armor: warlordsSelection.meta({
+  armor: warlordsSelection(MAX_WARLORDS_ARMOR).meta({
     default: 0,
-    description: "The class's stored <class>_armor_selection, from 0 to 2",
+    description: "The class's stored <class>_armor_selection",
   }),
-  team: z.string().optional().meta({
+  team: z.enum(WARLORDS_TEAMS).optional().meta({
     default: "blue",
-    description: "The team colors the helmet and armor are drawn in: blue or red",
+    description: "The team colors the helmet and armor are drawn in",
   }),
   weapon: z
     .string()
@@ -187,6 +191,7 @@ const SkinRenderInput = UuidInput.extend({
 });
 
 export type Skull = (typeof SKULLS)[number];
+export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
