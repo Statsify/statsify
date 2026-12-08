@@ -22,7 +22,6 @@ export type IMessage = RemoveMethods<Message>;
 
 export type MessageComponent = ContainerBuilder | ContainerComponent;
 
-// IS_COMPONENTS_V2 rejects `content` and `embeds`, and a message can't drop the flag once sent
 export const isComponentsV2 = (
   message: IMessage
 ): message is IMessage & { components: MessageComponent[] } =>
@@ -66,6 +65,7 @@ export class Message {
 
     let { content, components } = data;
 
+    // Discord rejects `content` on a components v2 message
     if (v2 && content) {
       components = [new TextDisplayBuilder(content).build(locale), ...(components ?? [])];
       content = undefined;
@@ -75,7 +75,7 @@ export class Message {
       content,
       tts: data.tts,
       flags: flags || undefined,
-      // Unlike embeds, text displays ping what they mention, and some show user input
+      // Unlike embeds, text displays ping what they mention
       allowed_mentions: data.mentions ?? (v2 ? { parse: [] } : undefined),
       embeds: data.embeds,
       attachments: data.attachments,
