@@ -62,7 +62,7 @@ impl Placement {
   }
 }
 
-// Right and left are the player's own, so the right limbs sit on the -x side
+// Right and left are the player's own
 #[derive(EnumIter, Clone, Copy, PartialEq)]
 pub enum Part {
   Head,
@@ -107,7 +107,6 @@ impl Part {
       ),
     };
 
-    // Even a turn by nothing would round the body's vertices and shift every render
     let quaternion = match self {
       Part::Body => None,
       _ => Some(Quaternion::from_angle_z(Deg(rest_angle))),
@@ -313,11 +312,11 @@ impl Model {
       } else {
         image::load_from_memory(&piece.texture)?
       };
-      // Packs draw the 64 wide layout at any resolution, and skins are square where armor is 2:1
+      // Textures keep the 64-wide layout at any resolution
       let texture_size = (64, 64 * texture.height() / texture.width());
       let mut geometry = Geometry::new(vec![], vec![]);
 
-      // A worn skull grows from the neck instead of being inflated, as the game draws one
+      // The game grows a worn skull from the neck instead of inflating it
       let (inflation, hat_inflation) = if skull {
         (0.0, 0.25)
       } else {
