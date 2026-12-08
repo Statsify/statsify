@@ -37,6 +37,13 @@
     {
       "matchPackageNames": ["turbo"],
       "groupName": "turbo"
+    },
+    {
+      "description": "Keep local Mongo on production's major version",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mongo"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
   "npm": {
