@@ -6,12 +6,20 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { API } from "@discordjs/core/http-only";
 import { CommandListener } from "#lib/command.listener";
-import { CommandPoster, I18nLoaderService, loadCommands } from "@statsify/discord";
+import {
+  CommandPoster,
+  I18nLoaderService,
+  InteractionServer,
+  createDiscordApi,
+  loadCommands,
+} from "@statsify/discord";
 import { Container } from "typedi";
 import { FontLoaderService } from "#services";
-import { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
+import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
+import { WebSocketManager } from "@discordjs/ws";
 import { VerifyCommand } from "#commands/verify.command";
 import { config } from "@statsify/config";
 import { join } from "node:path";
@@ -24,8 +32,9 @@ await Promise.all(
   [I18nLoaderService, FontLoaderService].map((service) => Container.get(service).init())
 );
 
-const rest = new RestClient({ token: await config("discordBot.token"), timeout: 60 * 1000 });
-Container.set(RestClient, rest);
+const token = await config("discordBot.token");
+const api = createDiscordApi(token, { timeout: 60 * 1000 });
+Container.set(API, api);
 
 const commands = await loadCommands(join(directory, "./commands"));
 
@@ -41,9 +50,9 @@ const port = await config("discordBot.port", { required: false });
 
 const listener = CommandListener.create(
   port
-    ? new InteractionServer({ key: await config("discordBot.publicKey")! })
-    : new WebsocketShard({ token: await config("discordBot.token"), intents: 1 }),
-  rest,
+    ? new InteractionServer(await config("discordBot.publicKey"))
+    : new WebSocketManager({ token, intents: GatewayIntentBits.Guilds, rest: api.rest }),
+  api,
   commands
 );
 

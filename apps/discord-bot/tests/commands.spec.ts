@@ -8,9 +8,9 @@
 
 /// <reference types="vite/client" />
 
+import { API } from "@discordjs/core/http-only";
 import { Container } from "typedi";
 import { I18nLoaderService, isCommandClass, scanCommands } from "@statsify/discord";
-import { RestClient } from "tiny-discord";
 import { expect, it, suite } from "vitest";
 import { join } from "node:path";
 import { z } from "zod";
@@ -26,7 +26,7 @@ const modules = import.meta.glob<Record<string, unknown>>("../src/commands/**/*.
   eager: true,
 });
 
-Container.set(RestClient, {});
+Container.set(API, {});
 
 process.chdir(join(import.meta.dirname, ".."));
 await Container.get(I18nLoaderService).init();

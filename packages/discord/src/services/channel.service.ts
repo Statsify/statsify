@@ -12,16 +12,15 @@ import {
   APIGuildCreatePartialChannel,
   APIMessage,
 } from "discord-api-types/v10";
-import { RestClient } from "tiny-discord";
+import { API } from "@discordjs/core/http-only";
 import { Service } from "typedi";
-import { parseDiscordResponse } from "#util/parse-discord-error";
 
 @Service()
 export class ChannelService {
-  readonly #rest: RestClient;
+  readonly #api: API;
 
-  constructor(rest: RestClient) {
-    this.#rest = rest;
+  constructor(api: API) {
+    this.#api = api;
   }
 
   async create(userId: string): Promise<APIDMChannel>;
@@ -30,35 +29,20 @@ export class ChannelService {
     guildIdOrUserId: string,
     channel?: APIGuildCreatePartialChannel
   ): Promise<APIChannel | APIDMChannel> {
-    if (channel) {
-      const response = await this.#rest.post(`/guilds/${guildIdOrUserId}/channels`, channel);
-
-      return parseDiscordResponse(response);
-    }
-
-    const response = await this.#rest.post("/users/@me/channels", {
-      recipient_id: guildIdOrUserId,
-    });
-
-    return parseDiscordResponse(response);
+    if (channel) return this.#api.guilds.createChannel(guildIdOrUserId, channel);
+    return this.#api.users.createDM(guildIdOrUserId);
   }
 
   async delete(channelId: string): Promise<void> {
-    const response = await this.#rest.delete(`/channels/${channelId}`);
-    parseDiscordResponse(response);
+    await this.#api.channels.delete(channelId);
   }
 
   async getMessages(channelId: string): Promise<APIMessage[]> {
     // 100 is the most messages Discord returns in one request
-    const response = await this.#rest.get(`/channels/${channelId}/messages?limit=100`);
-    return parseDiscordResponse(response);
+    return this.#api.channels.getMessages(channelId, { limit: 100 });
   }
 
   async bulkDelete(channelId: string, messages: string[]) {
-    const response = await this.#rest.post(`/channels/${channelId}/messages/bulk-delete`, {
-      messages,
-    });
-
-    return parseDiscordResponse(response);
+    return this.#api.channels.bulkDeleteMessages(channelId, messages);
   }
 }
