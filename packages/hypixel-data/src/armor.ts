@@ -10,7 +10,15 @@ import type { ARMOR } from "./kits.ts";
 import type { ItemStack } from "./item-stack.ts";
 import { SKIN_HOST } from "./hypixel.ts";
 
-type ArmorMaterial = "leather" | "chainmail" | "iron" | "gold" | "diamond";
+const MATERIALS = {
+  leather: "leather",
+  chainmail: "chainmail",
+  iron: "iron",
+  golden: "gold",
+  diamond: "diamond",
+} as const;
+
+type ArmorMaterial = (typeof MATERIALS)[keyof typeof MATERIALS];
 
 type Skull = "skeleton" | "wither_skeleton" | "zombie" | "creeper";
 
@@ -21,15 +29,6 @@ type ArmorPiece =
 
 export type Armor = Partial<Record<keyof typeof ARMOR, ArmorPiece>>;
 
-const MATERIALS: Record<string, ArmorMaterial | undefined> = {
-  leather: "leather",
-  chainmail: "chainmail",
-  iron: "iron",
-  golden: "gold",
-  diamond: "diamond",
-};
-
-// 1.8 has no dragon head to wear
 const SKULLS: Record<string, Skull | undefined> = {
   "minecraft:skeleton_skull": "skeleton",
   "minecraft:wither_skeleton_skull": "wither_skeleton",
@@ -37,7 +36,9 @@ const SKULLS: Record<string, Skull | undefined> = {
   "minecraft:creeper_head": "creeper",
 };
 
-const PIECE = /^minecraft:(\w+?)_(helmet|chestplate|leggings|boots)$/;
+const PIECE = new RegExp(
+  `^minecraft:(${Object.keys(MATERIALS).join("|")})_(helmet|chestplate|leggings|boots)$`
+);
 const SKIN_HASH = new RegExp(`^https://${SKIN_HOST.replaceAll(".", "\\.")}/texture/([\\da-f]+)$`);
 
 export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
@@ -59,10 +60,9 @@ export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
     }
 
     const piece = PIECE.exec(item.id);
-    const material = piece && MATERIALS[piece[1]];
-    if (material)
+    if (piece)
       armor[piece[2] as keyof typeof ARMOR] ??= {
-        material,
+        material: MATERIALS[piece[1] as keyof typeof MATERIALS],
         color: item.color,
         enchanted: item.enchanted,
       };
@@ -71,8 +71,7 @@ export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
   return armor;
 }
 
-// Kit pickers name Bukkit's Color constants, not 1.8's dye colors
-const LEATHER_COLORS: Record<string, number | undefined> = {
+const BUKKIT_COLORS: Record<string, number | undefined> = {
   White: 0xff_ff_ff,
   Silver: 0xc0_c0_c0,
   Gray: 0x80_80_80,
@@ -97,7 +96,7 @@ export function leatherColor(name: string) {
   const dye = /^(\w+) Leather (?:Helmet|Chestplate|Leggings|Boots)$/.exec(name)?.[1];
   if (dye === undefined) return undefined;
 
-  const color = LEATHER_COLORS[dye];
+  const color = BUKKIT_COLORS[dye];
   if (color === undefined) throw new Error(`No leather color is named ${dye}`);
   return color;
 }
