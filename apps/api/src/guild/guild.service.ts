@@ -16,6 +16,7 @@ import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/sc
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.ts";
 import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
+import { ORPCError } from "@orpc/server";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
@@ -43,16 +44,25 @@ export class GuildService {
     let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
-      return {
-        ...deserialize(Guild, flatten(cachedGuild)),
-        cached: true,
-      };
+      return this.#fromCache(cachedGuild);
     }
 
-    const guild = await this.#hypixelService.getGuild(
-      tag,
-      type.toLowerCase() as Lowercase<GuildQuery>
-    );
+    // When we find a cachedGuild by name, query Hypixel by its id instead.
+    // This ensures the guild still exists and handles cases where it was renamed and if no guild is found then we can safely delete it.
+    const [query, queryType] =
+      cachedGuild && type === GuildQuery.NAME ? [cachedGuild.id, GuildQuery.ID] : [tag, type];
+
+    let guild: Guild | null;
+
+    try {
+      guild = await this.#hypixelService.getGuild(
+        query,
+        queryType.toLowerCase() as Lowercase<GuildQuery>
+      );
+    } catch {
+      if (cachedGuild) return this.#fromCache(cachedGuild);
+      throw new ORPCError("SERVICE_UNAVAILABLE");
+    }
 
     if (!guild) {
       await this.#handleGuildNotFound(cachedGuild, tag, type);
@@ -162,6 +172,10 @@ export class GuildService {
     return deserialize(Guild, flatGuild);
   }
 
+  #fromCache(cachedGuild: Guild): Guild {
+    return { ...deserialize(Guild, flatten(cachedGuild)), cached: true };
+  }
+
   async #getCachedGuild(
     tag: string,
     type: GuildQuery
@@ -213,6 +227,7 @@ export class GuildService {
         .exec();
     }
 
+    await this.#guildLeaderboardService.addLeaderboards(Guild, flatten(cachedGuild), "id", true);
     return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
