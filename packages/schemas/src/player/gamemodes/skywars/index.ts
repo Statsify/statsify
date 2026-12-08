@@ -150,31 +150,35 @@ export class SkyWars {
 
     this.progression = getLevelProgress(this.exp, this.level);
 
-    const normalKit = data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO;
-    const insaneKit = data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS;
+    const kits = {
+      normal: data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO,
+      insane: data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS,
+    };
 
     const soloInsaneWins = data.wins_solo_insane;
     const soloNormalWins = data.wins_solo_normal;
     const doublesInsaneWins = data.wins_team_insane;
     const doublesNormalWins = data.wins_team_normal;
 
-    const chooseKit = (insane = 0, normal = 0) => (insane > normal ? insaneKit : normalKit);
+    const chooseKit = (mode: SkyWarsMode, insane = 0, normal = 0) => {
+      mode.kitMenu = insane > normal ? "insane" : "normal";
+      mode.kitId = kits[mode.kitMenu];
+      mode.kit = parseKit(mode.kitId);
+    };
 
     this.overall = new SkyWarsMode(data, "");
 
     this.solo = new SkyWarsMode(data, "solo");
-    this.solo.kitId = chooseKit(soloInsaneWins, soloNormalWins);
-    this.solo.kit = parseKit(this.solo.kitId);
+    chooseKit(this.solo, soloInsaneWins, soloNormalWins);
 
     this.doubles = new SkyWarsMode(data, "team");
-    this.doubles.kitId = chooseKit(doublesInsaneWins, doublesNormalWins);
-    this.doubles.kit = parseKit(this.doubles.kitId);
+    chooseKit(this.doubles, doublesInsaneWins, doublesNormalWins);
 
-    this.overall.kitId = chooseKit(
+    chooseKit(
+      this.overall,
       add(soloInsaneWins, doublesInsaneWins),
       add(soloNormalWins, doublesNormalWins)
     );
-    this.overall.kit = parseKit(this.overall.kitId);
 
     this.mini = new SkyWarsMini(data);
     this.mini.kitId = data.activeKit_MINI;

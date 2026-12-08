@@ -106,6 +106,9 @@ export class SkyWarsMode {
   @Field({ store: { required: false } })
   kitId?: string;
 
+  @Field({ store: { required: false } })
+  kitMenu?: "normal" | "insane";
+
   constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
 

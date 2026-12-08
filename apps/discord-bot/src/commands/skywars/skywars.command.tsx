@@ -8,7 +8,13 @@
 
 import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
-import { ApiModeFromGameModes, Player, SKYWARS_MODES, SkyWarsModes } from "@statsify/schemas";
+import {
+  ApiModeFromGameModes,
+  Player,
+  SKYWARS_MODES,
+  SkyWarsMode,
+  SkyWarsModes,
+} from "@statsify/schemas";
 import { SkyWarsChallengesProfile } from "./skywars-challenges.profile.js";
 import { skyWarsKitArmor } from "@statsify/hypixel-data";
 import { SkyWarsProfile } from "./skywars.profile.js";
@@ -22,8 +28,8 @@ export class SkyWarsCommand extends BaseHypixelCommand<SkyWarsModes> {
   getArmor(player: Player, api: ApiModeFromGameModes<SkyWarsModes>) {
     if (api === "challenges") return;
 
-    const { kitId } = player.stats.skywars[api];
-    return kitId ? skyWarsKitArmor(kitId) : undefined;
+    const { kitId, kitMenu }: SkyWarsMode = player.stats.skywars[api];
+    return kitId ? skyWarsKitArmor(kitId, kitMenu) : undefined;
   }
 
   getProfile(base: BaseProfileProps, { mode }: ProfileData<SkyWarsModes, never>): JSX.Element {
