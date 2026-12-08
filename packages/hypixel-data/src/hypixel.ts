@@ -63,7 +63,7 @@ function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
     color: tag?.display?.color,
     // Hypixel adds an empty ench list for the glint, which 1.8 draws for any
     enchanted: tag?.ench !== undefined || undefined,
-    effects: effects?.length ? effects : item.effects,
+    effects: effects !== undefined && effects.length > 0 ? effects : item.effects,
     unbreakable: tag?.Unbreakable === 1 || undefined,
     hideFlags: tag?.HideFlags,
     skin: texture === undefined ? undefined : skinUrl(texture),

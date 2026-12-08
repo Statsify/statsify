@@ -84,8 +84,8 @@ export function legacyItem(id: number, damage = 0): ItemStack | undefined {
     const effect = legacyEffect(POTION_EFFECTS[damage & 0xf]);
 
     return {
-      id: damage & SPLASH ? "minecraft:splash_potion" : "minecraft:potion",
-      effects: effect ? [{ id: effect, amplifier: damage & LEVEL_II ? 1 : 0 }] : [],
+      id: (damage & SPLASH) === 0 ? "minecraft:potion" : "minecraft:splash_potion",
+      effects: effect ? [{ id: effect, amplifier: (damage & LEVEL_II) === 0 ? 0 : 1 }] : [],
     };
   }
 
@@ -94,7 +94,7 @@ export function legacyItem(id: number, damage = 0): ItemStack | undefined {
 
   return {
     id: namespaced(name),
-    damage: durability[name] && damage > 0 ? damage : undefined,
+    damage: durability[name] !== undefined && damage > 0 ? damage : undefined,
   };
 }
 
