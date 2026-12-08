@@ -138,7 +138,7 @@ export function fromDuelsKit(
       !kit?.items.some((candidate) => candidate.material === tokenMaterial)
     ) {
       const ending = endingMaterial(token);
-      if (ending) slots[worn] ??= bukkitItem(ending);
+      if (ending && kit?.armor === undefined) slots[worn] ??= bukkitItem(ending);
       continue;
     }
 
