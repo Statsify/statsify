@@ -10,5 +10,5 @@ import { SuccessResponse } from "./success.response.ts";
 import { User } from "@statsify/schemas";
 
 export class GetUserResponse extends SuccessResponse {
-  user: User;
+  user: User | null;
 }

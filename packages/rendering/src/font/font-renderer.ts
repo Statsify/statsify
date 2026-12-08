@@ -22,7 +22,7 @@ const positions: string[][] = _positions;
 const GRADIENT_TOP_OVERLAY = "rgb(255 255 255 / 0.85)";
 const GRADIENT_BOTTOM_OVERLAY = "rgb(0 0 0 / 0.60)";
 
-type CharacterSizes = Record<string, { start?: number; width?: number }>;
+type CharacterSizes = Partial<Record<string, { start?: number; width?: number }>>;
 
 interface Sizes {
   ascii: CharacterSizes;
@@ -84,8 +84,9 @@ export class FontRenderer {
     return { width, height };
   }
 
-  fillText(ctx: CanvasRenderingContext2D, nodes: TextNode[], x: number, y: number) {
+  fillText(ctx: CanvasRenderingContext2D, nodes: TextNode[], startX: number, y: number) {
     const largestSize = Math.max(...nodes.map((node) => node.size));
+    let x = startX;
 
     for (const { text, color, bold, italic, underline, strikethrough, size } of nodes) {
       const adjustY = y + size + (largestSize - size) * 5;
@@ -140,7 +141,7 @@ export class FontRenderer {
         }
       }
 
-      const effect = token?.effect(part, matches as RegExpMatchArray, defaultState);
+      const effect = token?.effect(part, matches!, defaultState);
       let text = effect?.text ?? part;
 
       text = text.slice(matches ? matches[0].length : 1);
@@ -325,8 +326,8 @@ export class FontRenderer {
   #fillFormattedCharacter(
     ctx: CanvasRenderingContext2D,
     imageData: ImageData,
-    x: number,
-    y: number,
+    startX: number,
+    startY: number,
     width: number,
     scale: number,
     size: number,
@@ -338,6 +339,8 @@ export class FontRenderer {
     isAscii: boolean,
     isShadow: boolean
   ) {
+    let x = startX;
+    let y = startY;
     let characterX = x;
     let characterY = y;
 

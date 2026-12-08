@@ -17,7 +17,7 @@ export class SpeedUHCCommand extends BaseHypixelCommand<SpeedUHCModes> {
     super(SPEED_UHC_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<SpeedUHCModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<SpeedUHCModes>): JSX.Element {
     return <SpeedUHCProfile {...base} mode={mode} />;
   }
 }

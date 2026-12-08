@@ -39,7 +39,7 @@ export class ChoiceArgument extends AbstractArgument {
 
     this.name = name;
     this.required = required;
-    this.type = type || ApplicationCommandOptionType.String;
+    this.type = type;
     this.description = (t) => t("arguments.choice");
 
     this.choices = choices.map((choice) => {

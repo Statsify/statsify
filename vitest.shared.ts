@@ -21,7 +21,7 @@ export async function config() {
 
   return defineConfig({
     optimizeDeps: {
-      disabled: true,
+      noDiscovery: true,
     },
     envPrefix: "VITEST",
     test: {

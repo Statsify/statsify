@@ -51,7 +51,9 @@ export function Background({
     opacity.jump(1);
     oldBackground.current = background;
     const controls = animate(opacity, 0, { duration: 0.4 });
-    return () => controls.stop();
+    return () => {
+      controls.stop();
+    };
   }, [background, opacity]);
 
   return (
@@ -62,7 +64,7 @@ export function Background({
         fill={true}
         className="object-cover object-top"
         style={{ mask }}
-        priority
+        preload
       />
       {/* Crossfade between oldBackground and currentBackground */}
       {oldBackground.current && oldBackground.current !== background && (

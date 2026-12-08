@@ -7,7 +7,7 @@
  */
 
 import { getTotalSize, toDecimal } from "./util.ts";
-import type { ElementNode, Fraction, Instruction, Percent } from "./types.ts";
+import type { ElementNode, Instruction } from "./types.ts";
 
 export const createInstructions = (node: ElementNode, component = node.component): Instruction => {
   const hasDefinedWidth = typeof node.x.size === "number";
@@ -42,9 +42,7 @@ export const createInstructions = (node: ElementNode, component = node.component
         (node[otherSide].size as number) - getTotalSize(child[otherSide], { size: false });
 
       child[otherSide].size =
-        child[otherSide].size === "remaining"
-          ? size
-          : size * toDecimal(child[otherSide].size as Percent | Fraction);
+        child[otherSide].size === "remaining" ? size : size * toDecimal(child[otherSide].size);
     }
 
     if (typeof child[side].size === "string") {
@@ -53,10 +51,10 @@ export const createInstructions = (node: ElementNode, component = node.component
         continue;
       }
 
-      child[side].size = paddlessSideLength * toDecimal(child[side].size as Percent | Fraction);
+      child[side].size = paddlessSideLength * toDecimal(child[side].size);
     }
 
-    remainingSide -= child[side].size as number;
+    remainingSide -= child[side].size!;
 
     node.children[i] = createInstructions(child, child.component ?? component);
   }

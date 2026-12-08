@@ -24,7 +24,7 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     return filterMegaWallsKits(player, modes);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<MegaWallsModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<MegaWallsModes>): JSX.Element {
     return <MegaWallsProfile {...base} mode={mode} />;
   }
 }

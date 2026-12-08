@@ -13,7 +13,9 @@ import type { CommandMetadata, SubCommandMetadata } from "./command.interface.js
 import type { Constructor } from "@statsify/util";
 
 export function scanCommands<T extends object>(target: T, constructor: Constructor<T>) {
-  const commandMetadata = Reflect.getMetadata("statsify:command", constructor) as CommandMetadata;
+  const commandMetadata = Reflect.getMetadata("statsify:command", constructor) as
+    | CommandMetadata
+    | undefined;
 
   if (!commandMetadata) {
     throw new Error(`Command metadata not found on ${constructor.name}`);
@@ -21,10 +23,9 @@ export function scanCommands<T extends object>(target: T, constructor: Construct
 
   const commandResolvable = new CommandResolvable(commandMetadata, target);
 
-  const subcommandMetadata = Reflect.getMetadata("statsify:subcommand", target) as Record<
-    string,
-    SubCommandMetadata
-  >;
+  const subcommandMetadata = Reflect.getMetadata("statsify:subcommand", target) as
+    | Record<string, SubCommandMetadata>
+    | undefined;
 
   if (!subcommandMetadata) return commandResolvable;
 

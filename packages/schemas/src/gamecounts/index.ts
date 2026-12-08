@@ -17,7 +17,7 @@ export class GamePlayers {
   @Field()
   modes?: Record<string, number>;
 
-  constructor(game: APIData) {
+  constructor(game?: APIData) {
     this.players = game?.players;
     this.modes = game?.modes;
   }

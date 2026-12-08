@@ -43,7 +43,7 @@
         "commitMessagePrefix": "chore(deps):"
       },
       {
-        "matchPackageNames": ["oxfmt", "oxlint"],
+        "matchPackageNames": ["oxfmt", "oxlint", "oxlint-tsgolint"],
         "groupName": "oxc"
       },
       {

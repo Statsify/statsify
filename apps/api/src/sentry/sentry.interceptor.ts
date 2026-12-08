@@ -15,10 +15,8 @@ import type { StandardHandlerInterceptor } from "@orpc/server/standard";
 
 const logger = new Logger("SentryInterceptor");
 
-export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
-  context: { request },
-  next,
-}) => {
+export const sentryInterceptor: StandardHandlerInterceptor<Context> = async (options) => {
+  const { request } = options.context;
   const url = new URL(`https://statsify.net${request.url}`);
 
   Sentry.setContext("request", {
@@ -27,30 +25,35 @@ export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
     headers: request.headers,
   });
 
-  let transaction: ReturnType<Sentry.Hub["startTransaction"]> | undefined;
+  let transaction: Sentry.Transaction | undefined;
 
   if (!url.pathname.includes("/skin")) {
+    // oxlint-disable-next-line no-deprecated
     transaction = Sentry.startTransaction({
       op: "request",
       name: `${request.method} ${url.pathname}`,
     });
 
-    Sentry.configureScope((scope) => scope.setSpan(transaction));
+    // oxlint-disable-next-line no-deprecated
+    Sentry.getCurrentScope().setSpan(transaction);
   }
 
   try {
-    const response = await next();
-    transaction?.finish();
+    const response = await options.next();
+    transaction?.end();
     return response;
   } catch (err) {
     if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") {
-      transaction?.finish();
+      transaction?.end();
       throw err;
     }
 
     logger.error(err);
-    transaction?.setHttpStatus(500);
-    transaction?.finish();
+
+    if (transaction) {
+      Sentry.setHttpStatus(transaction, 500);
+      transaction.end();
+    }
 
     throw err;
   }

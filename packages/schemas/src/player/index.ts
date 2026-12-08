@@ -68,14 +68,14 @@ export class Player {
   constructor(data: APIData = {}) {
     this.uuid = data.uuid;
     this.username = data.displayname;
-    this.usernameToLower = this.username?.toLowerCase();
+    this.usernameToLower = data.displayname?.toLowerCase();
 
     this.rank = getPlayerRank(data);
-    this.plusColor = getPlusColor(this.rank, data?.rankPlusColor);
+    this.plusColor = getPlusColor(this.rank, data.rankPlusColor);
     this.prefixName = `${getRankColor(this.rank).toString()}${this.username}`;
     this.displayName = getDisplayName(this.username, this.rank, this.plusColor.code);
 
-    this.socials = new PlayerSocials(data?.socialMedia?.links ?? {});
+    this.socials = new PlayerSocials(data.socialMedia?.links ?? {});
     this.stats = new PlayerStats(data);
     this.status = new PlayerStatus(data);
 

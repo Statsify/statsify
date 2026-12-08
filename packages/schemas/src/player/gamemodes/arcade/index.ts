@@ -163,9 +163,9 @@ export class Arcade {
     this.blockingDead = new BlockingDead(data);
     this.bountyHunters = new BountyHunters(data);
     this.creeperAttack = new CreeperAttack(data);
-    this.disasters = new Disasters(data?.disasters?.stats, ap);
+    this.disasters = new Disasters(data.disasters?.stats, ap);
     this.dragonWars = new DragonWars(data, ap);
-    this.dropper = new Dropper(data?.dropper);
+    this.dropper = new Dropper(data.dropper);
     this.enderSpleef = new EnderSpleef(data);
     this.farmHunt = new FarmHunt(data);
     this.football = new Football(data);

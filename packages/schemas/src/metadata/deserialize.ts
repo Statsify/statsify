@@ -27,12 +27,11 @@ export const deserialize = <T>(constructor: Constructor<T>, instance: Flatten<T>
     // The value should not be processed
     if (!shouldDeserialize) continue;
 
-    // If the value is undefined use the default value
+    // oxlint-disable-next-line prefer-nullish-coalescing -- a null value stays null
     if (deserialized[key] === undefined) deserialized[key] = defaultValue;
 
     // If the value is numimercal round it to 2 digits of precision
-    if (typeof deserialized[key] === "number")
-      deserialized[key] = roundTo(deserialized[key] as unknown as number) as any;
+    if (typeof deserialized[key] === "number") deserialized[key] = roundTo(deserialized[key]);
   }
 
   // Unflatten the object to return the original type

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default function NotFound() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams<{ slug?: string }>();
 
   return (
     <Error className="gap-8 flex-col-reverse md:flex-col px-8">

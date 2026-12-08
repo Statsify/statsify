@@ -175,7 +175,7 @@ export class BedWars {
     this.selectedStar = data.active_star;
     this.selectedBrackets = data.active_prestige_bracket;
 
-    this.exp = data.Experience || 0;
+    this.exp = data.Experience ?? 0;
     this.level = getLevel(this.exp);
 
     const flooredLevel = Math.floor(this.level);

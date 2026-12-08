@@ -86,19 +86,19 @@ const NormalTable = ({ quests, t, gameIcons, colorPalette, time }: NormalTablePr
 
   if (time === QuestTime.Overall) {
     const entries: GameEntry[] = questEntries
-      .sort((a, b) => (b[1]?.total ?? 0) - (a[1]?.total ?? 0))
+      .sort((a, b) => b[1].total - a[1].total)
       .map(([k, v]) => [k as GameId, t(v.total)]);
 
     return <GameList entries={entries} gameIcons={gameIcons} />;
   }
 
-  const BOX_COLOR = (colorPalette?.boxes?.color as string) ?? Box.DEFAULT_COLOR;
+  const BOX_COLOR = (colorPalette?.boxes?.color as string | undefined) ?? Box.DEFAULT_COLOR;
 
   const entries: GameEntry[] = questEntries
     // Require more than just a total field
     .filter(([, q]) => Object.keys(q).length > 1)
     .map(([k, v]) => [k, v, Object.keys(v).length - 1] as const)
-    .sort((a, b) => ratio(b[1]?.total ?? 0, b[2]) - ratio(a[1]?.total ?? 0, a[2]))
+    .sort((a, b) => ratio(b[1].total, b[2]) - ratio(a[1].total, a[2]))
     .map(([k, v, total]) => {
       const completed = v.total;
 

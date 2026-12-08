@@ -59,7 +59,7 @@ export class VerifyCommand {
     this.#memberService = memberService;
   }
 
-  async run(): Promise<IMessage> {
+  run(): IMessage {
     const row = new ActionRowBuilder([VERIFY_BUTTON]);
 
     return {
@@ -109,7 +109,7 @@ export class VerifyCommand {
         .then(() => this.#apiService.updateUser(userId, { serverMember: true }))
         .catch(() => null);
 
-      const player = await this.#apiService.getPlayer(user.uuid as string);
+      const player = await this.#apiService.getPlayer(user.uuid!);
 
       const displayName = this.#apiService.emojiDisplayName(t, player.displayName);
 
@@ -117,7 +117,7 @@ export class VerifyCommand {
         .description((t) => t("verification.successfulVerification", { displayName }))
         .color(STATUS_COLORS.success);
 
-      interaction.sendFollowup({ embeds: [embed], ephemeral: true });
+      return interaction.sendFollowup({ embeds: [embed], ephemeral: true });
     });
   }
 

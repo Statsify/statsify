@@ -38,13 +38,13 @@ export class CommandContext {
 
   setUser(user: User | null) {
     this.#user = user;
-    if (user?.locale) this.#interaction.setLocale(user?.locale);
+    if (user?.locale) this.#interaction.setLocale(user.locale);
   }
 
   option<T>(name: string, defaultValue?: T): T {
-    const data = (this.#data.options as APIApplicationCommandInteractionDataBasicOption[])?.find(
-      (o) => o.name === name
-    );
+    const data = (
+      this.#data.options as APIApplicationCommandInteractionDataBasicOption[] | undefined
+    )?.find((o) => o.name === name);
 
     if (!data) {
       return defaultValue ?? (null as T);
