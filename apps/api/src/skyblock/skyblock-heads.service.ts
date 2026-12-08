@@ -36,7 +36,7 @@ export class SkyBlockHeadsService {
       this.#redis.exists(failedHeadKey(hash)),
     ]);
     if (stored) return stored;
-    if (failed) return undefined;
+    if (failed > 0) return undefined;
 
     const skin = await fetch(`${SKIN_URL}${hash}`, {
       dispatcher: keepAliveAgent,
