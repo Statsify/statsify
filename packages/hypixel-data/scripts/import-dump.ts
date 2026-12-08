@@ -17,7 +17,6 @@ import {
   type LegacyKit,
   type SkyWarsKit,
   type TntGamesMode,
-  fetchMinecraftData,
   isUntypedEgg,
   kitKey,
   leatherColor,
@@ -29,6 +28,7 @@ import {
 } from "../src/index.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import data from "../data/minecraft-data.json" with { type: "json" };
+import { fetchMinecraftData } from "./minecraft-data.ts";
 import { removeFormatting } from "@statsify/util";
 
 // Tokens drop copy numbers (wood_1 is wood), by their default layout slot
