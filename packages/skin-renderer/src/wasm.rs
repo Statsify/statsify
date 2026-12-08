@@ -7,7 +7,9 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::{spawn_local, wasm_bindgen};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{DeviceEvent, DeviceId, MouseButton, StartCause, WindowEvent};
+use winit::event::{
+  ButtonId, DeviceEvent, DeviceId, ElementState, MouseButton, StartCause, WindowEvent,
+};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::platform::web::{EventLoopExtWebSys, WindowAttributesExtWebSys};
 use winit::window::{Window, WindowId};
@@ -20,6 +22,9 @@ use crate::renderer::SkinRenderer;
 // Since the winit EventLoop consumes self, we need a static variable to
 // communicate with JavaScript
 static mut JS_MESSAGE_QUEUE: Lazy<Vec<JsMessage>> = Lazy::new(Vec::new);
+
+// winit's web backend numbers device buttons by the DOM's `PointerEvent.button`
+const LEFT_BUTTON_ID: ButtonId = 0;
 
 // Basic events that can be triggered from JavaScript
 enum JsMessage {
@@ -109,16 +114,6 @@ struct App {
 
 impl App {
   fn process_messages(&mut self, event_loop: &ActiveEventLoop) {
-    // If there are no renderers or there are receivers we should poll the event
-    // loop to avoid missing messages
-    if self.renderers.is_empty() || !self.receivers.is_empty() {
-      event_loop.set_control_flow(ControlFlow::Poll);
-    } else {
-      // If there are renderers and no receivers we can wait for messages since events
-      // will be sent with the next frame
-      event_loop.set_control_flow(ControlFlow::Wait);
-    }
-
     // Drain the message queue and process each message
     let messages = unsafe { JS_MESSAGE_QUEUE.drain(0..) };
 
@@ -237,15 +232,33 @@ impl ApplicationHandler for App {
     _device_id: DeviceId,
     event: DeviceEvent,
   ) {
-    if let DeviceEvent::MouseMotion { delta } = event {
-      self
+    match event {
+      DeviceEvent::MouseMotion { delta } => self
         .renderers
         .values_mut()
-        .for_each(|renderer| renderer.process_mouse_movement(delta));
+        .for_each(|renderer| renderer.process_mouse_movement(delta)),
+      DeviceEvent::Button {
+        button: LEFT_BUTTON_ID,
+        state: ElementState::Released,
+      } => self
+        .renderers
+        .values_mut()
+        .for_each(|renderer| renderer.process_mouse_input(&ElementState::Released)),
+      _ => {}
     }
   }
 
-  fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+  fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+    // If there are no renderers or there are receivers we should poll the event
+    // loop to avoid missing messages
+    if self.renderers.is_empty() || !self.receivers.is_empty() {
+      event_loop.set_control_flow(ControlFlow::Poll);
+    } else {
+      // If there are renderers and no receivers we can wait for messages since events
+      // will be sent with the next frame
+      event_loop.set_control_flow(ControlFlow::Wait);
+    }
+
     self
       .renderers
       .values()
