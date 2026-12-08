@@ -26,6 +26,8 @@ import { join } from "node:path";
 import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
 
+const DISCORD_TIMEOUT = 15_000;
+
 const directory = import.meta.dirname;
 
 const logger = new Logger("support-bot");
@@ -46,7 +48,7 @@ if (sentryDsn) {
 }
 
 const token = await config("supportBot.token");
-const api = createDiscordApi(token);
+const api = createDiscordApi(token, { timeout: DISCORD_TIMEOUT });
 Container.set(API, api);
 
 await Promise.all(

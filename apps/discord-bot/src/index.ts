@@ -25,6 +25,8 @@ import { VerifyCommand } from "#commands/verify.command";
 import { config } from "@statsify/config";
 import { join } from "node:path";
 
+const DISCORD_TIMEOUT = 60_000;
+
 const directory = import.meta.dirname;
 
 const logger = new Logger("discord-bot");
@@ -47,7 +49,7 @@ await Promise.all(
 );
 
 const token = await config("discordBot.token");
-const api = createDiscordApi(token, { timeout: 60 * 1000 });
+const api = createDiscordApi(token, { timeout: DISCORD_TIMEOUT });
 Container.set(API, api);
 
 const commands = await loadCommands(join(directory, "./commands"));
