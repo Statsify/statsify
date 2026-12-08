@@ -419,7 +419,7 @@ function renderKart(
   { models }: KartScene,
   {
     player,
-    extruded = false,
+    extruded,
     width = KART_CAMERA.width,
     height = KART_CAMERA.height,
     yaw = KART_CAMERA.yaw,
