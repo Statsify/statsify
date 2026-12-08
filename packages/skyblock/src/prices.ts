@@ -145,6 +145,8 @@ function toListing(auction: APIData) {
   return key ? { key, count: item.Count } : undefined;
 }
 
+const MIN_BIN_LISTINGS = 2;
+
 function getBinPrice(prices: number[]) {
   const [lowest, second, third] = prices.toSorted((a, b) => a - b);
   if (third === undefined || lowest >= second / 2) return lowest;
@@ -154,6 +156,7 @@ function getBinPrice(prices: number[]) {
 function getPriceEntries(bins: Map<string, number[]>, bazaar: Bazaar, items: ItemsResource) {
   const entries: Record<string, PriceEntry> = {};
   for (const [key, prices] of bins) {
+    if (prices.length < MIN_BIN_LISTINGS) continue;
     entries[key] = { coins: getBinPrice(prices), source: "bin", listings: prices.length };
   }
 
@@ -298,9 +301,10 @@ if (import.meta.vitest) {
   });
 
   suite("getPriceEntries", () => {
-    it("should take the bazaar over BINs, never under the NPC price", () => {
+    it("should take the bazaar over two or more BINs, never under the NPC price", () => {
       const bins = new Map([
         ["HYPERION", [900]],
+        ["TERMINATOR", [600, 500]],
         ["ENCHANTED_DIAMOND", [5]],
       ]);
       const status = { buyMovingWeek: 1, sellMovingWeek: 1 };
@@ -318,7 +322,8 @@ if (import.meta.vitest) {
       };
 
       expect(getPriceEntries(bins, bazaar, items)).toEqual({
-        HYPERION: { coins: 900, source: "bin", listings: 1 },
+        TERMINATOR: { coins: 500, source: "bin", listings: 2 },
+        HYPERION: { coins: 100, source: "npc" },
         ENCHANTED_DIAMOND: { coins: 1700, source: "bazaar", buy: 2000 },
         LOW_BID: { coins: 50, source: "bazaar", buy: 2000 },
         ARROW: { coins: 2, source: "npc" },
