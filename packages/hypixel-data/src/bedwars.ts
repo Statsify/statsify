@@ -20,9 +20,9 @@ import {
   type ShopItem,
   TRACKER_SHOP,
   UPGRADABLE,
-} from "./bedwars-shop.js";
-import { HOTBAR } from "./kits.js";
-import { type ItemStack, namespaced } from "./item-stack.js";
+} from "./bedwars-shop.ts";
+import { HOTBAR } from "./kits.ts";
+import { type ItemStack, namespaced } from "./item-stack.ts";
 
 const SHOP_ROWS = 6;
 const SHOP_COLUMNS = 9;

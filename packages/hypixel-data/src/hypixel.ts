@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ARMOR, HOTBAR, hypixelItem } from "./kits.js";
-import { readNbt } from "./nbt.js";
-import { legacyBannerPattern, legacyDye, legacyEffect } from "./legacy-items.js";
-import { type ItemStack, namespaced } from "./item-stack.js";
+import { ARMOR, HOTBAR, hypixelItem } from "./kits.ts";
+import { readNbt } from "./nbt.ts";
+import { legacyBannerPattern, legacyDye, legacyEffect } from "./legacy-items.ts";
+import { type ItemStack, namespaced } from "./item-stack.ts";
 import type { APIData } from "@statsify/util";
 import { gunzipSync } from "fflate";
 

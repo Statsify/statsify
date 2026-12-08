@@ -7,9 +7,9 @@
  */
 
 import type { APIData } from "@statsify/util";
-import type { ItemStack } from "./item-stack.js";
+import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/arena.json" with { type: "json" };
-import { kitKey } from "./kits.js";
+import { kitKey } from "./kits.ts";
 
 const LOADOUT = ["offensive", "utility", "support", "ultimate", "active_rune"] as const;
 

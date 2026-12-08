@@ -7,9 +7,9 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { SLOTS, hypixelMaterial, inRange, kitKey } from "./kits.js";
-import type { ItemStack } from "./item-stack.js";
-import { findArmor } from "./armor.js";
+import { SLOTS, hypixelMaterial, inRange, kitKey } from "./kits.ts";
+import type { ItemStack } from "./item-stack.ts";
+import { findArmor } from "./armor.ts";
 import dumped from "../data/skywars-kits.json" with { type: "json" };
 
 export interface SkyWarsKit {

@@ -7,8 +7,8 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ARMOR, inRange } from "./kits.js";
-import type { ItemStack } from "./item-stack.js";
+import { ARMOR, inRange } from "./kits.ts";
+import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/tnt-games.json" with { type: "json" };
 
 export interface TntGamesMode {

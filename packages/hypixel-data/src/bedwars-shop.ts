@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ItemStack, PotionEffect } from "./item-stack.js";
+import type { ItemStack, PotionEffect } from "./item-stack.ts";
 
 // The shop as Hypixel's NBT had it in game on 2026-10-26, with 26.3 ids
 

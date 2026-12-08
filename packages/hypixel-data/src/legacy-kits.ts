@@ -7,10 +7,10 @@
  */
 
 import type { APIData } from "@statsify/util";
-import type { ItemStack } from "./item-stack.js";
-import { legacyMaterialId } from "./legacy-items.js";
-import { SLOTS, hypixelItem, inRange, kitKey } from "./kits.js";
-import { findArmor } from "./armor.js";
+import type { ItemStack } from "./item-stack.ts";
+import { legacyMaterialId } from "./legacy-items.ts";
+import { SLOTS, hypixelItem, inRange, kitKey } from "./kits.ts";
+import { findArmor } from "./armor.ts";
 import dumped from "../data/legacy-kits.json" with { type: "json" };
 
 export interface LegacyKit {
