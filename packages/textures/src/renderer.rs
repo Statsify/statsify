@@ -7,7 +7,7 @@ use crate::glint::{self, GLINT, LEGACY_GLINT};
 use crate::items::{resolve, Layer};
 use crate::raster::{rasterize, Quad};
 use crate::special::{self, Pass};
-use crate::textures::{frame, texture};
+use crate::textures::{self, frame, texture};
 use crate::tint::TintSource;
 use crate::{asset_path, ItemStack, PackStack, Result};
 
@@ -46,7 +46,7 @@ impl ItemRenderer {
 
     for layer in resolve(&self.stack, item)? {
       for id in layer.texture_ids() {
-        if frame(&self.stack, id, 0.0)?.is_some() {
+        if textures::animates(&self.stack, id)? {
           return Ok(true);
         }
       }

@@ -89,6 +89,12 @@ fn frame_size(width: f64, height: f64, animation: &Animation) -> (f64, f64) {
   )
 }
 
+/// How many frames a texture with no listed frames holds.
+fn strip_frames(width: f64, height: f64, animation: &Animation) -> u32 {
+  let (frame_width, frame_height) = frame_size(width, height, animation);
+  ((width / frame_width).floor() * (height / frame_height).floor()) as u32
+}
+
 fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option<Frame> {
   let shown = |index: f64, next: f64, time: f64, elapsed: f64| Frame {
     index,
@@ -111,8 +117,7 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
   };
 
   let Some(frames) = &animation.frames else {
-    let (frame_width, frame_height) = frame_size(width, height, animation);
-    let count = ((width / frame_width).floor() * (height / frame_height).floor()) as u32;
+    let count = strip_frames(width, height, animation);
     if count == 0 {
       return None;
     }
@@ -143,6 +148,22 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
   }
 
   frames.first().map(|&(index, _)| still(index))
+}
+
+/// Whether a texture shows more than one frame.
+pub(crate) fn animates(stack: &PackStack, id: &str) -> Result<bool> {
+  let path = asset_path(id, "textures", ".png");
+
+  let (Some(animation), Some(file)) = (animation(stack, &path)?, stack.get(&path)) else {
+    return Ok(false);
+  };
+
+  if let Some(frames) = &animation.frames {
+    return Ok(frames.windows(2).any(|pair| pair[0].0 != pair[1].0));
+  }
+
+  let (width, height) = png_size(file, &path)?;
+  Ok(strip_frames(f64::from(width), f64::from(height), &animation) > 1)
 }
 
 pub(crate) fn frame(stack: &PackStack, id: &str, tick: f64) -> Result<Option<Frame>> {
