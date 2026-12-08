@@ -14,16 +14,15 @@ const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as co
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
 
-export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
+const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
 
-export type JacobMedal = (typeof JACOB_MEDALS)[number];
+type JacobMedal = (typeof JACOB_MEDALS)[number];
 
 export interface JacobSection {
   // Medals count only the unspent ones.
   medals: Record<JacobMedal, number>;
   contests: number;
   crops: JacobCrop[];
-  // These perks are the ones bought from Anita.
   perks: { farmingFortune: number; farmingLevelCap: number };
 }
 

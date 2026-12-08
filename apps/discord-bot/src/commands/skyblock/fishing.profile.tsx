@@ -15,8 +15,6 @@ import { prettify } from "@statsify/util";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-const CATCHES = ["normal", "treasure", "largeTreasure", "outstanding"] as const;
-
 const SEA_CREATURES_SHOWN = 24;
 
 interface SkyBlockFishingProfileProps extends SkyBlockProfileProps {
@@ -65,7 +63,6 @@ const Cell = ({ name, value }: { name: string; value: string }) => (
   </box>
 );
 
-// Left-aligned so names and counts line up down each column.
 const StackedCell = ({ name, value }: { name: string; value: string }) => (
   <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
     <div direction="column">
@@ -88,19 +85,21 @@ const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
     />
   ));
 
+  const catches: [string, number][] = [
+    [t("skyblock.catches.normal"), fishing.itemsFished.normal],
+    [t("skyblock.catches.treasure"), fishing.itemsFished.treasure],
+    [t("skyblock.catches.largeTreasure"), fishing.itemsFished.largeTreasure],
+    [t("skyblock.catches.outstanding"), fishing.itemsFished.outstanding],
+  ];
+
   const legend = TROPHY_TIERS.map((tier) => `${MEDAL_COLORS[tier]}${prettify(tier)}`).join(" §8• ");
 
   return (
     <Table.table>
       <Table.ts title={`§b${t("skyblock.itemsFished")}`}>
         <Table.tr>
-          {CATCHES.map((kind) => (
-            <Table.td
-              title={t(`skyblock.catches.${kind}`)}
-              value={t(fishing.itemsFished[kind])}
-              color="§b"
-              size="small"
-            />
+          {catches.map(([title, count]) => (
+            <Table.td title={title} value={t(count)} color="§b" size="small" />
           ))}
         </Table.tr>
       </Table.ts>

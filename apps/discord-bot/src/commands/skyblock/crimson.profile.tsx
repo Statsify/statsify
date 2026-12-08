@@ -10,8 +10,10 @@ import { Card, EmptyCard } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { ItemSlot } from "./components/ItemSlot.js";
 import { arrayGroup, prettify } from "@statsify/util";
-import type { Faction, MemberView } from "@statsify/skyblock";
+import type { DojoTest, Faction, KUUDRA_TIERS, MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
+
+type KuudraTier = (typeof KUUDRA_TIERS)[number];
 
 const FACTION_COLORS: Record<Faction, string> = {
   mages: "§5",
@@ -41,10 +43,28 @@ export const SkyBlockCrimsonProfile = ({ profile, t, icons, ...card }: SkyBlockP
     [t("skyblock.dojoPoints"), t(crimson.dojoPoints), "§6"],
   ];
 
+  const tierNames: Record<KuudraTier, string> = {
+    none: t("skyblock.kuudraTiers.none"),
+    hot: t("skyblock.kuudraTiers.hot"),
+    burning: t("skyblock.kuudraTiers.burning"),
+    fiery: t("skyblock.kuudraTiers.fiery"),
+    infernal: t("skyblock.kuudraTiers.infernal"),
+  };
+
+  const testNames: Record<DojoTest, string> = {
+    mob_kb: t("skyblock.dojoTests.mob_kb"),
+    wall_jump: t("skyblock.dojoTests.wall_jump"),
+    archer: t("skyblock.dojoTests.archer"),
+    sword_swap: t("skyblock.dojoTests.sword_swap"),
+    snake: t("skyblock.dojoTests.snake"),
+    lock_head: t("skyblock.dojoTests.lock_head"),
+    fireball: t("skyblock.dojoTests.fireball"),
+  };
+
   const kuudra = crimson.kuudra.map(({ tier, completions, texture }) => (
     <box direction="column" location="center" width="100%">
       <ItemSlot icon={icons.get(texture)} />
-      <text margin={{ top: 4, bottom: 4 }}>{`§c${t(`skyblock.kuudraTiers.${tier}`)}`}</text>
+      <text margin={{ top: 4, bottom: 4 }}>{`§c${tierNames[tier]}`}</text>
       <text margin={{ top: 0, bottom: 4 }}>{`§^3^§f${t(completions)}`}</text>
     </box>
   ));
@@ -58,16 +78,10 @@ export const SkyBlockCrimsonProfile = ({ profile, t, icons, ...card }: SkyBlockP
         <Table.ts title={`§6${t("skyblock.dojo")}`}>
           <Table.tr>
             {crimson.dojo.map(({ test, points }) => (
-              <Table.td
-                title={t(`skyblock.dojoTests.${test}`)}
-                value={t(points)}
-                color="§6"
-                size="small"
-              />
+              <Table.td title={testNames[test]} value={t(points)} color="§6" size="small" />
             ))}
           </Table.tr>
         </Table.ts>
-        {/* Five minibosses in one row set the card's width, so they wrap. */}
         <Table.ts title={`§e${t("skyblock.minibosses")}`}>
           {arrayGroup(crimson.minibosses, 3).map((row) => (
             <Table.tr>

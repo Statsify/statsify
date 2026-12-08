@@ -37,9 +37,14 @@ export const SkyBlockHotfProfile = ({ profile, t, ...card }: SkyBlockProfileProp
   if (loadout.total > 1)
     sidebar.unshift([t("skyblock.loadout"), t("skyblock.loadoutOf", loadout), "§b"]);
 
+  const whisperNames: Record<Whisper, string> = {
+    forest: t("skyblock.whispers.forest"),
+    desert: t("skyblock.whispers.desert"),
+  };
+
   const pools = WHISPERS.map((type) => (
     <PerkCurrency
-      name={t(`skyblock.whispers.${type}`)}
+      name={whisperNames[type]}
       color={WHISPER_COLORS[type]}
       earned={whispers[type].total}
       spent={whispers[type].spent}
@@ -53,7 +58,6 @@ export const SkyBlockHotfProfile = ({ profile, t, ...card }: SkyBlockProfileProp
         <Table.tr>
           <LevelBar title={t("skyblock.hotfLevel")} level={level} color="§a" t={t} />
         </Table.tr>
-        {/* A Table.tr won't stretch the tree's box to the whispers' height. */}
         <div width="100%">
           <div direction="column" width="1/2">
             {pools}

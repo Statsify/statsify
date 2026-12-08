@@ -12,9 +12,6 @@ import { RARITY_COLORS, getGridRows } from "./components/ItemGrid.js";
 import { prettify, romanNumeral } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-// These employees go by another name in the factory.
-const RENAMED_EMPLOYEES = new Set(["rabbit_father", "rabbit_grandma"]);
-
 const COLUMNS = 4;
 
 export const SkyBlockChocolateProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
@@ -47,13 +44,14 @@ export const SkyBlockChocolateProfile = ({ profile, t, ...card }: SkyBlockProfil
     />
   ));
 
+  const employeeNames: Record<string, string | undefined> = {
+    rabbit_father: t("skyblock.employeeNames.rabbit_father"),
+    rabbit_grandma: t("skyblock.employeeNames.rabbit_grandma"),
+  };
+
   const employees = chocolate.employees.map(({ employee, level }) => (
     <Table.td
-      title={
-        RENAMED_EMPLOYEES.has(employee)
-          ? t(`skyblock.employeeNames.${employee}`)
-          : prettify(employee)
-      }
+      title={employeeNames[employee] ?? prettify(employee)}
       value={t(level)}
       color="§a"
       size="small"

@@ -13,7 +13,7 @@ import type { APIData } from "@statsify/util";
 
 export type Faction = "mages" | "barbarians";
 
-// In the Dojo's order
+// In the Dojo's order.
 const DOJO_TESTS = [
   "mob_kb",
   "wall_jump",
@@ -24,7 +24,9 @@ const DOJO_TESTS = [
   "fireball",
 ] as const;
 
-// player_stats.kills misses most kills, so these read the bestiary.
+export type DojoTest = (typeof DOJO_TESTS)[number];
+
+// player_stats.kills misses most kills.
 const MINIBOSSES = {
   bladesoul: "bladesoul_200",
   barbarian_duke_x: "barbarian_duke_x_200",
@@ -37,13 +39,13 @@ export interface CrimsonSection {
   faction?: Faction;
   reputation: Record<Faction, number>;
   kuudra: KuudraTier[];
-  dojo: { test: string; points: number }[];
+  dojo: { test: DojoTest; points: number }[];
   dojoPoints: number;
   minibosses: { boss: string; kills: number }[];
 }
 
 interface KuudraTier {
-  tier: string;
+  tier: (typeof KUUDRA_TIERS)[number];
   completions: number;
   // The texture is the tier's key.
   texture: ItemTexture;
@@ -55,7 +57,9 @@ export function getCrimson(member: APIData): CrimsonSection | null {
 
   // Hypixel sends the record at 0 before the member picks a faction.
   const started =
-    island?.selected_faction || island?.mages_reputation || island?.barbarians_reputation;
+    island?.selected_faction ||
+    (island?.mages_reputation ?? 0) !== 0 ||
+    (island?.barbarians_reputation ?? 0) !== 0;
   if (!island || (!started && Object.keys(tiers).length === 0)) return null;
 
   const dojo = DOJO_TESTS.map((test) => ({

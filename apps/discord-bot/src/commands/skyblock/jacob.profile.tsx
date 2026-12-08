@@ -10,7 +10,7 @@ import { Card, EmptyCard } from "./components/Card.js";
 import type { SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { ItemGrid, MEDAL_COLORS } from "./components/ItemGrid.js";
-import { JACOB_MEDALS, type MemberView } from "@statsify/skyblock";
+import type { MemberView } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -26,13 +26,9 @@ export const SkyBlockJacobProfile = ({ profile, t, icons, ...card }: SkyBlockPro
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.contests"), t(jacob.contests), "§e"],
-    ...JACOB_MEDALS.map(
-      (medal): SidebarItem => [
-        t(`skyblock.medals.${medal}`),
-        t(jacob.medals[medal]),
-        MEDAL_COLORS[medal],
-      ]
-    ),
+    [t("skyblock.medals.gold"), t(jacob.medals.gold), MEDAL_COLORS.gold],
+    [t("skyblock.medals.silver"), t(jacob.medals.silver), MEDAL_COLORS.silver],
+    [t("skyblock.medals.bronze"), t(jacob.medals.bronze), MEDAL_COLORS.bronze],
     [t("skyblock.extraFarmingFortune"), `+${t(jacob.perks.farmingFortune)}`, "§a"],
     [t("skyblock.farmingLevelCap"), `+${t(jacob.perks.farmingLevelCap)}`, "§a"],
   ];

@@ -10,7 +10,7 @@ import { RARITIES, type Rarity } from "#types";
 import { RABBITS } from "#data";
 import type { APIData } from "@statsify/util";
 
-// In the factory's order
+// In the factory's order.
 const EMPLOYEES = [
   "rabbit_bro",
   "rabbit_cousin",
@@ -27,13 +27,11 @@ const PRESTIGE_CHOCOLATE = [
 ];
 
 export interface ChocolateSection {
-  // The level goes up by one for each prestige.
   level: number;
   chocolate: number;
-  // The total counts all-time chocolate.
   total: number;
   sincePrestige: number;
-  // Prestige VI is the last, so it has no next prestige.
+  // Prestige VI has no next prestige.
   nextPrestige?: number;
   rabbits: { rarity: Rarity; found: number; total: number }[];
   employees: { employee: string; level: number }[];

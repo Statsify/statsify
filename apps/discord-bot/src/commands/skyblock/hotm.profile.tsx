@@ -80,7 +80,6 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
           )}
         </Table.tr>
         <Table.tr>{powders}</Table.tr>
-        {/* A Table.tr won't stretch the stats' box to the tree's height. */}
         <div width="100%">
           <box direction="column" width="1/2" location="center">
             <text

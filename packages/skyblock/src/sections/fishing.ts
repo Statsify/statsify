@@ -36,7 +36,7 @@ export function getFishing(member: APIData): FishingSection | null {
   const kills = member.bestiary?.kills ?? {};
 
   // Hypixel can send both with every count at 0.
-  if (!fished.total && !caught("total_caught")) return null;
+  if ((fished.total ?? 0) === 0 && caught("total_caught") === 0) return null;
 
   const seaCreatures = SEA_CREATURES.map(({ name, ids }) => ({
     name,
