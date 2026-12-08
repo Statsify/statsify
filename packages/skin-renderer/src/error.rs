@@ -4,24 +4,8 @@ pub enum Error {
   InvalidSkinTexture,
 
   #[cfg(not(target_arch = "wasm32"))]
-  #[error("The camera yaw must be a finite number")]
-  InvalidYaw,
-
-  #[cfg(not(target_arch = "wasm32"))]
-  #[error("The camera pitch must be a finite number")]
-  InvalidPitch,
-
-  #[cfg(not(target_arch = "wasm32"))]
   #[error("A model on a player bone needs a player")]
   MissingPlayer,
-
-  #[cfg(not(target_arch = "wasm32"))]
-  #[error("The scene has nothing to frame")]
-  EmptyScene,
-
-  #[cfg(not(target_arch = "wasm32"))]
-  #[error("The translation, rotation or scale of {0} is not finite, or scales it too small or too large to render")]
-  InvalidTransform(String),
 
   #[cfg(not(target_arch = "wasm32"))]
   #[error("The scene is too small or too large to frame")]

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::f32::consts::FRAC_PI_2;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use cgmath::{Array, EuclideanSpace, Matrix4, Point3, SquareMatrix, Transform as _, Vector3};
+use cgmath::{EuclideanSpace, Matrix4, Point3, Transform as _, Vector3, Zero};
 use image::{DynamicImage, RgbaImage};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
@@ -21,7 +21,7 @@ use crate::attachment::{
 };
 use crate::error::Error;
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
-use crate::native::{narrow, renderer};
+use crate::native::renderer;
 use crate::pose::{Held, Pose};
 
 // Of the output's shorter side, left clear on each side of the scene
@@ -78,9 +78,8 @@ pub struct Scene {
 
 #[napi(object)]
 pub struct SceneOutput {
-  // Taken as numbers and checked here, since napi wraps or truncates a number into a u32
-  pub width: f64,
-  pub height: f64,
+  pub width: u32,
+  pub height: u32,
   /// Camera angle around the scene in radians: 0 faces the player's front, π the back.
   pub yaw: f64,
   /// Camera angle above the horizon in radians.
@@ -290,12 +289,6 @@ fn draw_scene(
   scene: Scene,
   output: SceneOutput,
 ) -> Result<Vec<u8>> {
-  let limit = renderer.device().limits().max_texture_dimension_2d;
-  let (width, height) = (pixels(output.width, limit)?, pixels(output.height, limit)?);
-
-  let yaw = narrow(output.yaw).ok_or(Error::InvalidYaw)?;
-  let pitch = narrow(output.pitch).ok_or(Error::InvalidPitch)?;
-
   let player = match scene.player {
     Some(player) => {
       let kind = if player.slim {
@@ -350,16 +343,9 @@ fn draw_scene(
       (_, None) => return Err(Error::MissingPlayer.into()),
     };
 
-    let invalid = || Error::InvalidTransform(instance.model.clone());
-
-    let translation = match instance.translation {
-      Some((x, y, z)) => Vector3::new(
-        narrow(x).ok_or_else(invalid)?,
-        narrow(y).ok_or_else(invalid)?,
-        narrow(z).ok_or_else(invalid)?,
-      ),
-      None => Vector3::new(0.0, 0.0, 0.0),
-    };
+    let translation = instance.translation.map_or(Vector3::zero(), |(x, y, z)| {
+      Vector3::new(x as f32, y as f32, z as f32)
+    });
 
     let model = library.model(renderer, &instance.model)?;
 
@@ -373,8 +359,6 @@ fn draw_scene(
       &mut unframed
     };
 
-    let start = placed.len();
-
     placed.extend(
       model
         .parts
@@ -382,17 +366,6 @@ fn draw_scene(
         .flat_map(|part| &part.points)
         .map(|&point| transform.transform_point(point).to_vec()),
     );
-
-    // Finite values can still overflow through the chain, the normals need an inverse that
-    // neither overflows nor underflows, and a mirrored model would draw inside out
-    let determinant = transform.determinant();
-
-    if !determinant.is_normal()
-      || determinant < 0.0
-      || !placed[start..].iter().all(Array::is_finite)
-    {
-      return Err(invalid().into());
-    }
 
     models.push((model, transform));
   }
@@ -420,19 +393,18 @@ fn draw_scene(
     points.extend_from_slice(model.points());
   }
 
-  if points.is_empty() {
-    return Err(Error::EmptyScene.into());
-  }
-
-  if points.iter().all(|point| *point == points[0]) {
-    return Err(Error::SceneOutOfRange.into());
-  }
+  let SceneOutput {
+    width,
+    height,
+    yaw,
+    pitch,
+  } = output;
 
   let middle = points.iter().sum::<Vector3<f32>>() / points.len() as f32;
 
   let camera = OrbitalCamera::new(Point3::from_vec(middle), width as f32, height as f32)
-    .with_theta(yaw)
-    .with_phi(FRAC_PI_2 - pitch)
+    .with_theta(yaw as f32)
+    .with_phi(FRAC_PI_2 - pitch as f32)
     .framed(&points, &unframed, MARGIN * width.min(height) as f32)
     .ok_or(Error::SceneOutOfRange)?;
 
@@ -441,12 +413,4 @@ fn draw_scene(
     .map_err(Error::from)?;
 
   Ok(buffer)
-}
-
-fn pixels(side: f64, limit: u32) -> crate::error::Result<u32> {
-  if side.fract() == 0.0 && (1.0..=f64::from(limit)).contains(&side) {
-    Ok(side as u32)
-  } else {
-    Err(statsify_render_core::Error::OutputSize(limit).into())
-  }
 }
