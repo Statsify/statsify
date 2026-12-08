@@ -74,11 +74,11 @@ const sceneSize = (fallback: number) =>
 
 const sceneCamera = (
   camera: { yaw: number; pitch: number; width: number; height: number },
-  descriptions: { height?: string } = {}
+  descriptions: { yaw?: string; height?: string } = {}
 ) =>
   z.object({
     yaw: queryAngle(Math.PI * 2, camera.yaw).describe(
-      "Camera angle around the scene in radians: 0 faces the front, π the back"
+      descriptions.yaw ?? "Camera angle around the scene in radians: 0 faces the front, π the back"
     ),
     pitch: queryAngle(Math.PI / 2, camera.pitch).describe(
       "Camera angle above the horizon in radians"
@@ -121,7 +121,7 @@ const KartRenderInput = sceneCamera(KART_CAMERA).extend({
 });
 
 export const WARLORDS_CAMERA = {
-  player: { width: 600, height: 800, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
+  player: { width: 600, height: 800, yaw: Math.PI / 6, pitch: Math.PI / 18 },
   weapon: { width: 600, height: 600, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
 };
 
@@ -133,6 +133,7 @@ const MAX_WARLORDS_ARMOR = 2;
 const warlordsSelection = (max: number) => z.coerce.number().int().min(0).max(max).optional();
 
 const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
+  yaw: `Camera angle around the scene in radians: 0 faces the front, π the back. ${WARLORDS_CAMERA.weapon.yaw.toFixed(2)} for a weapon alone`,
   height: `${WARLORDS_CAMERA.weapon.height} for a weapon alone`,
 }).extend({
   uuid: UuidInput.shape.uuid
