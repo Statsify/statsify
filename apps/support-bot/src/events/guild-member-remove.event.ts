@@ -8,9 +8,8 @@
 
 import { AbstractEventListener, ApiService } from "@statsify/discord";
 import { GatewayDispatchEvents, GatewayGuildMemberRemoveDispatchData } from "discord-api-types/v10";
-import { GuildMemberUpdateEventListener } from "./guild-member-update.event.js";
 import { Service } from "typedi";
-import { TicketService, UserService } from "#services";
+import { PremiumService, TicketService, UserService } from "#services";
 import { config } from "@statsify/util";
 
 const GUILD_ID = await config("supportBot.guild");
@@ -22,19 +21,19 @@ export class GuildMemberRemoveEventListener extends AbstractEventListener<Gatewa
   readonly #ticketService: TicketService;
   readonly #apiService: ApiService;
   readonly #userService: UserService;
-  readonly #memberUpdateListener: GuildMemberUpdateEventListener;
+  readonly #premiumService: PremiumService;
 
   constructor(
     ticketService: TicketService,
     apiService: ApiService,
     userService: UserService,
-    memberUpdateListener: GuildMemberUpdateEventListener
+    premiumService: PremiumService
   ) {
     super();
     this.#ticketService = ticketService;
     this.#apiService = apiService;
     this.#userService = userService;
-    this.#memberUpdateListener = memberUpdateListener;
+    this.#premiumService = premiumService;
   }
 
   async onEvent(data: GatewayGuildMemberRemoveDispatchData): Promise<void> {
@@ -47,7 +46,7 @@ export class GuildMemberRemoveEventListener extends AbstractEventListener<Gatewa
       this.#apiService.updateUser(memberId, { serverMember: false }),
       this.#userService
         .removeAllPremium(memberId)
-        .then(() => this.#memberUpdateListener.forget(memberId)),
+        .then(() => this.#premiumService.forget(memberId)),
       this.#ticketService.close(
         memberId,
         "owner",

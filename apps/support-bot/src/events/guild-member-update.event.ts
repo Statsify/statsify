@@ -17,19 +17,8 @@ import { GatewayDispatchEvents, GatewayGuildMemberUpdateDispatchData } from "dis
 import { Logger, STATUS_COLORS } from "@statsify/logger";
 import { Service } from "typedi";
 import { User, UserTier } from "@statsify/schemas";
-import { UserService } from "#services";
+import { PREMIUM_TIERS, PremiumService, PremiumTier, UserService } from "#services";
 import { config } from "@statsify/util";
-
-// Highest tier first, so findTier and findRoleTier pick the highest one a member has
-const PREMIUM_TIERS = [
-  UserTier.NETHERITE,
-  UserTier.EMERALD,
-  UserTier.DIAMOND,
-  UserTier.GOLD,
-  UserTier.IRON,
-] as const;
-
-type PremiumTier = (typeof PREMIUM_TIERS)[number];
 
 const TIER_ROLES = {
   [UserTier.NETHERITE]: await config("supportBot.netheriteRole"),
@@ -50,63 +39,45 @@ const GUILD_ID = await config("supportBot.guild");
 export class GuildMemberUpdateEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberUpdate> {
   event = GatewayDispatchEvents.GuildMemberUpdate as const;
 
-  #tiers: Record<PremiumTier, Set<string>>;
-  #serverBoosters: Set<string>;
-  #patreons: Set<string>;
-
-  #premiumLoad?: Promise<void>;
   readonly #logger = new Logger("GuildMemberUpdateEventListener");
 
   readonly #userService: UserService;
+  readonly #premiumService: PremiumService;
   readonly #roleService: MemberService;
   readonly #channelService: ChannelService;
   readonly #messageService: MessageService;
 
   constructor(
     userService: UserService,
+    premiumService: PremiumService,
     roleService: MemberService,
     channelService: ChannelService,
     messageService: MessageService
   ) {
     super();
     this.#userService = userService;
+    this.#premiumService = premiumService;
     this.#roleService = roleService;
     this.#channelService = channelService;
     this.#messageService = messageService;
-
-    this.#tiers = {
-      [UserTier.IRON]: new Set(),
-      [UserTier.GOLD]: new Set(),
-      [UserTier.DIAMOND]: new Set(),
-      [UserTier.EMERALD]: new Set(),
-      [UserTier.NETHERITE]: new Set(),
-    };
-
-    this.#serverBoosters = new Set();
-    this.#patreons = new Set();
   }
 
   async onEvent(data: GatewayGuildMemberUpdateDispatchData): Promise<void> {
-    this.#premiumLoad ??= this.#loadPremium().catch((error) => {
-      this.#premiumLoad = undefined;
-      throw error;
-    });
-
-    await this.#premiumLoad;
+    await this.#premiumService.load();
 
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
 
     const memberId = data.user.id;
 
-    const currentTier = this.#findTier(memberId);
+    const currentTier = this.#premiumService.findTier(memberId);
     const currentRoleTier = this.#findRoleTier(data.roles);
 
     const hasPatreonRole = data.roles.includes(PATREON_ROLE);
     const hasServerBoosterRole = data.roles.includes(NITRO_BOOSTER_ROLE);
 
-    const isPatreon = this.#patreons.has(memberId);
-    const isServerBooster = this.#serverBoosters.has(memberId);
+    const isPatreon = this.#premiumService.patreons.has(memberId);
+    const isServerBooster = this.#premiumService.serverBoosters.has(memberId);
 
     // They were a patreon but aren't anymore
     if (isPatreon && !hasPatreonRole) return this.#patreonRemove(memberId);
@@ -127,35 +98,13 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     if (hasServerBoosterRole && !isServerBooster) return this.#serverBoosterAdd(memberId);
   }
 
-  async forget(memberId: string) {
-    await this.#premiumLoad?.catch(() => null);
-
-    for (const tier of PREMIUM_TIERS) this.#tiers[tier].delete(memberId);
-    this.#patreons.delete(memberId);
-    this.#serverBoosters.delete(memberId);
-  }
-
-  async #loadPremium() {
-    const users = await this.#userService.findAllPremium();
-
-    for (const user of users) {
-      if (user.tier in this.#tiers) this.#tiers[user.tier as PremiumTier].add(user.id);
-      if (user.patreon) this.#patreons.add(user.id);
-      if (user.serverBooster) this.#serverBoosters.add(user.id);
-    }
-  }
-
-  #findTier(memberId: string) {
-    return PREMIUM_TIERS.find((tier) => this.#tiers[tier]!.has(memberId));
-  }
-
   #findRoleTier(roles: string[]) {
     return PREMIUM_TIERS.find((tier) => roles.includes(TIER_ROLES[tier]));
   }
 
   async #serverBoosterRemove(memberId: string) {
     this.#log(`REMOVING \`serverBooster\` from <@${memberId}>`);
-    this.#serverBoosters.delete(memberId);
+    this.#premiumService.serverBoosters.delete(memberId);
 
     const user = await this.#userService.removeServerBooster(memberId);
 
@@ -170,7 +119,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
   async #serverBoosterAdd(memberId: string) {
     this.#log(`ADDING \`serverBooster\` to <@${memberId}>`);
-    this.#serverBoosters.add(memberId);
+    this.#premiumService.serverBoosters.add(memberId);
 
     const user = await this.#userService.addServerBooster(memberId);
 
@@ -180,7 +129,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
   async #patreonRemove(memberId: string) {
     this.#log(`REMOVING \`patreon\` from <@${memberId}>`);
-    this.#patreons.delete(memberId);
+    this.#premiumService.patreons.delete(memberId);
 
     const user = await this.#userService.removePatreon(memberId);
 
@@ -190,7 +139,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
   async #patreonAdd(memberId: string) {
     this.#log(`ADDING \`patreon\` to <@${memberId}>`);
-    this.#patreons.add(memberId);
+    this.#premiumService.patreons.add(memberId);
     await this.#userService.addPatreon(memberId);
 
     // Force role update to ensure they have the correct tier
@@ -201,7 +150,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     if (User.isStaff(await this.#userService.getTier(memberId))) return;
 
     this.#log(`REMOVING \`${User.getTierName(tier)}\` from <@${memberId}>`);
-    this.#tiers[tier].delete(memberId);
+    this.#premiumService.tiers[tier].delete(memberId);
 
     await this.#userService.removePremium(memberId);
     await this.#roleService.removeRole(GUILD_ID, memberId, TIER_ROLES[tier]);
@@ -226,8 +175,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     if (User.isStaff(await this.#userService.getTier(memberId))) return;
 
     this.#log(`ADDING \`${User.getTierName(tier)}\` to <@${memberId}>`);
-    for (const premiumTier of PREMIUM_TIERS) this.#tiers[premiumTier].delete(memberId);
-    this.#tiers[tier].add(memberId);
+    this.#premiumService.setTier(memberId, tier);
 
     await this.#userService.addPremium(memberId, tier);
 
