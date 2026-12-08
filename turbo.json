@@ -26,6 +26,14 @@
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
     },
+    "discord-bot#build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+    },
+    "support-bot#build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+    },
     "typecheck": {
       "outputs": [],
       "dependsOn": ["^typecheck"]
