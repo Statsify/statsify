@@ -22,6 +22,10 @@ const DELETED_REPLY_ERROR_CODES: number[] = [
   RESTJSONErrorCodes.UnknownWebhook,
 ];
 
+// Users can delete the reply before the bot edits or deletes it on its own
+const isDeletedReplyError = (error: unknown) =>
+  error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code);
+
 export type InteractionResponder = (
   response: InteractionServer.InteractionReply
 ) => Promise<unknown>;
@@ -144,18 +148,19 @@ export class Interaction {
         body: this.convertToApiData(data),
       });
     } catch (error) {
-      // Users can delete the reply before the bot edits it on its own
-      if (!(error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code))) {
-        throw error;
-      }
+      if (!isDeletedReplyError(error)) throw error;
     }
   }
 
   async deleteReply() {
-    await this.#request({
-      method: "delete",
-      path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
-    });
+    try {
+      await this.#request({
+        method: "delete",
+        path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
+      });
+    } catch (error) {
+      if (!isDeletedReplyError(error)) throw error;
+    }
   }
 
   async sendFollowup(data: Message | IMessage) {
