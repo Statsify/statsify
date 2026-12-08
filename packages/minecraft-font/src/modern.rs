@@ -158,6 +158,7 @@ pub(crate) fn add_spaces(
         top: 0,
         advance: (advance * UNITS_PER_PIXEL as f32).round() as i32,
         bold_offset: UNITS_PER_PIXEL,
+        hang: None,
       };
 
       glyphs.insert(character, glyph);
@@ -218,6 +219,7 @@ pub(crate) fn add_bitmap(
         top: ascent * UNITS_PER_PIXEL,
         advance,
         bold_offset: UNITS_PER_PIXEL,
+        hang: None,
       };
 
       glyphs.insert(character, glyph);
@@ -324,6 +326,7 @@ fn unihex_glyph(bits: &str, size: Option<&SizeOverride>) -> Result<Glyph> {
     top: CELL_TOP,
     advance: ((right - left + 1) as i32 / 2 + 1) * UNITS_PER_PIXEL,
     bold_offset: UNIHEX_UNITS_PER_TEXEL,
+    hang: None,
   })
 }
 
