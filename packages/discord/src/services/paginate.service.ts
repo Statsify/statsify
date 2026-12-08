@@ -16,9 +16,11 @@ import {
   type IMessage,
   type LocalizationString,
   type LocalizeFunction,
+  MediaGalleryBuilder,
   Message,
   SelectMenuBuilder,
   SelectMenuOptionBuilder,
+  isComponentsV2,
 } from "#messages";
 import { Interaction } from "#interaction";
 import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
@@ -80,6 +82,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
   let currentIndex = 0;
   let currentSubIndex = 0;
+  let shown: Message | undefined;
 
   const mainController = new PageController(pages, currentIndex);
 
@@ -100,11 +103,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
     // Send an ephemeral preview if the user is not the one who initiated the interaction
     if (interaction.getUserId() !== userId) {
       const message = await getMessage(index, subIndex);
-      return interaction.sendFollowup({
-        ...message,
-        components: [],
-        ephemeral: true,
-      });
+      return interaction.sendFollowup({ ...message, ephemeral: true });
     }
 
     if (index !== currentIndex) {
@@ -127,30 +126,27 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       currentSubIndex = subIndex;
     }
 
-    const message = await getMessage(index, subIndex);
+    shown = await getMessage(index, subIndex);
+    return context.reply(withControls(shown, getActionRows()));
+  }
 
-    message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
+  function getActionRows() {
+    return [mainController.getActionRow(), subController?.getActionRow()].filter(
       (row) => row !== undefined
     );
-
-    return context.reply(message);
   }
 
   function onTimeout() {
     mainController.unregister(listener);
     subController?.unregister(listener);
     cache.clear();
-    return context.reply({ components: [] });
+    if (shown) context.reply(withoutControls(shown));
   }
 
   setTimeout(onTimeout, timeout);
 
-  const message = await getMessage(currentIndex, currentSubIndex);
-  message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
-    (row) => row !== undefined
-  );
-
-  return message;
+  shown = await getMessage(currentIndex, currentSubIndex);
+  return withControls(shown, getActionRows());
 }
 
 /**
@@ -173,6 +169,7 @@ export async function scrollingPagination(
   timeout = 300_000
 ) {
   let currentIndex = startingIndex;
+  let shown: Message | undefined;
   const cache = new Map<number, Message>();
   const t = context.t();
 
@@ -217,15 +214,11 @@ export async function scrollingPagination(
 
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        message.components = [new ActionRowBuilder(controller)];
-        return context.reply(message);
+        shown = message;
+        return context.reply(withControls(message, [new ActionRowBuilder(controller)]));
       }
 
-      return interaction.sendFollowup({
-        ...message,
-        components: [],
-        ephemeral: true,
-      });
+      return interaction.sendFollowup({ ...message, ephemeral: true });
     });
   }
 
@@ -233,16 +226,23 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
-    context.reply({ components: [] });
     cache.clear();
+    if (shown) context.reply(withoutControls(shown));
   }
 
   setTimeout(onTimeout, timeout);
 
-  const message = await getMessage(currentIndex);
-  message.components = [new ActionRowBuilder(controller)];
+  shown = await getMessage(currentIndex);
+  return withControls(shown, [new ActionRowBuilder(controller)]);
+}
 
-  return message;
+function withControls(message: Message, rows: ActionRowBuilder[]) {
+  return new Message({ ...message, components: [...(message.components ?? []), ...rows] });
+}
+
+// Resending a v2 page's components without files keeps its uploaded image
+export function withoutControls(message: IMessage): IMessage {
+  return isComponentsV2(message) ? { components: message.components } : { components: [] };
 }
 
 async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
@@ -250,6 +250,7 @@ async function contentToMessage(content: PaginateInteractionContent): Promise<Me
   if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
   if (content instanceof Canvas)
     return new Message({
+      components: [new MediaGalleryBuilder(["image.png"])],
       files: [
         {
           name: "image.png",
