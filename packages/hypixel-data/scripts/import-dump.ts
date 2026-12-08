@@ -249,7 +249,7 @@ function editorItems(screen: Screen) {
 }
 
 // Older dumps have no editor screens, only the slots each item was seen in
-function editor(title: string) {
+function findEditorItems(title: string) {
   const screen = screens.find(
     (shown) => removeFormatting(shown.title) === `Layout Editor - ${title}`
   );
@@ -309,7 +309,7 @@ const unnamed = new Set<string>();
 const unmatched: string[] = [];
 
 function singleKit(title: string, tokens: Readonly<Record<string, number>>) {
-  const shown = editor(title);
+  const shown = findEditorItems(title);
 
   if (shown.length === 0) {
     missing.push(title);
@@ -365,7 +365,7 @@ function pickerEntries(screen: Screen) {
   return entries;
 }
 
-function selected(screen: Screen) {
+function selectedKit(screen: Screen) {
   for (const item of pickerEntries(screen)) {
     const name = /^Currently Selected - (.+)$/.exec(removeFormatting(item.name))?.[1];
     if (name) return { name, lore: item.lore, icon: item };
@@ -459,7 +459,7 @@ for (const [title, mode] of Object.entries(KIT_EDITORS)) {
     if (removeFormatting(screen.title) !== title) continue;
     const kit = screens
       .slice(index + 1)
-      .map(selected)
+      .map(selectedKit)
       .find(Boolean);
     // Only the next picker names an editor's kit
     if (!kit) {
@@ -892,14 +892,14 @@ const isMenu = (shown: Screen, title: string, back?: string) =>
       (back === undefined || removeFormatting(item.lore[0] ?? "") === `To ${back}`)
   );
 
-function menuScreen(title: string, back?: string) {
+function findMenuIndex(title: string, back?: string) {
   const index = screens.findIndex((shown) => isMenu(shown, title, back));
   if (index === -1) missing.push(back ? `${back} > ${title}` : title);
   return index;
 }
 
 function menu(title: string, back?: string) {
-  const screen = screens[menuScreen(title, back)];
+  const screen = screens[findMenuIndex(title, back)];
   if (!screen) return [];
 
   return pickerEntries(screen).filter(
@@ -1095,7 +1095,7 @@ function speedUhcKit(kit: DumpItem) {
   return items;
 }
 
-const kitsPage = menuScreen("Kits", "Speed UHC Shop");
+const kitsPage = findMenuIndex("Kits", "Speed UHC Shop");
 
 if (kitsPage !== -1) {
   const mode = screens
@@ -1123,7 +1123,7 @@ const defaultKit =
   pickerEntries(gearSelector).find((item) => removeFormatting(item.name) === "Default");
 if (defaultKit && speedUhc.normal) speedUhc.normal.default = speedUhcKit(defaultKit);
 
-const count = (menus: Record<string, object>) =>
+const countEntries = (menus: Record<string, object>) =>
   Object.values(menus).reduce((sum, items) => sum + Object.keys(items).length, 0);
 
 async function writeData(file: string, found: boolean, value: unknown) {
@@ -1141,15 +1141,15 @@ await Promise.all([
     output
   ),
   writeData("tnt-games.json", Object.keys(tntGames).length > 0, tntGames),
-  writeData("legacy-kits.json", count(legacyKits) > 0, {
+  writeData("legacy-kits.json", countEntries(legacyKits) > 0, {
     ...legacyKits,
     blitzArmor,
   }),
   writeData("skywars-kits.json", Object.keys(skyWarsKits).length > 0, skyWarsKits),
-  writeData("quake.json", count(quake) > 0, quake),
-  writeData("arena.json", count(arena) > 0, arena),
-  writeData("turbo-kart-racers.json", count(kart) > 0, kart),
-  writeData("speed-uhc.json", count(speedUhc) > 0, speedUhc),
+  writeData("quake.json", countEntries(quake) > 0, quake),
+  writeData("arena.json", countEntries(arena) > 0, arena),
+  writeData("turbo-kart-racers.json", countEntries(kart) > 0, kart),
+  writeData("speed-uhc.json", countEntries(speedUhc) > 0, speedUhc),
 ]);
 
 const kitCounts = [
@@ -1163,10 +1163,10 @@ const summary = [
   `${Object.keys(output.modes).length} Duels modes, ${Object.keys(tntGames).length} TNT Games modes`,
   `kits: ${kitCounts.join(", ")}`,
   [
-    `Quake ${count(quake)} items`,
-    `Arena ${count(arena)}`,
-    `TKR ${count(kart)} parts`,
-    `Speed UHC ${count(speedUhc)} kits`,
+    `Quake ${countEntries(quake)} items`,
+    `Arena ${countEntries(arena)}`,
+    `TKR ${countEntries(kart)} parts`,
+    `Speed UHC ${countEntries(speedUhc)} kits`,
   ].join(", "),
 ];
 
