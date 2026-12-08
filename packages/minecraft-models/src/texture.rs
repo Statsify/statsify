@@ -117,7 +117,10 @@ fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, Stri
       ),
     };
 
-    frames.push(entry);
+    match frames.last_mut() {
+      Some((index, time)) if *index == entry.0 => *time += entry.1,
+      _ => frames.push(entry),
+    }
   }
 
   if frames.is_empty() {
@@ -273,6 +276,7 @@ mod tests {
       resting(r#"{ "animation": { "frametime": 3, "frames": [2, 1, 0, 1] } }"#),
       2
     );
+    assert_eq!(resting(r#"{ "animation": { "frames": [1, 0, 0] } }"#), 0);
     assert_eq!(resting(r#"{ "animation": {} }"#), 0);
   }
 }
