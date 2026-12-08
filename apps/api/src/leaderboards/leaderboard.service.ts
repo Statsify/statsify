@@ -26,18 +26,14 @@ const getDepthBucket = (position: number) => {
   return bucket;
 };
 
-export function countLeaderboardDemand<T>(
-  constructor: Constructor<T>,
-  request: "page" | "rankings",
-  positions: [field: string, position: number][]
-) {
-  const name = constructor.name.toLowerCase();
+export function countRankingsDemand(fields: string[]) {
+  const game = fields[0]?.split(".")[1];
+  const isOneGame =
+    game !== undefined && fields.every((field) => field.startsWith(`stats.${game}.`));
 
-  for (const [field, position] of positions) {
-    Sentry.metrics.count("leaderboard.demand", 1, {
-      attributes: { request, field: `${name}.${field}`, depth: getDepthBucket(position) },
-    });
-  }
+  Sentry.metrics.count("leaderboard.demand", 1, {
+    attributes: { request: "rankings", game: isOneGame ? game : "all" },
+  });
 }
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
@@ -129,7 +125,13 @@ export abstract class LeaderboardService {
       }
     }
 
-    countLeaderboardDemand(constructor, "page", [[field, (highlight ?? top) + 1]]);
+    Sentry.metrics.count("leaderboard.demand", 1, {
+      attributes: {
+        request: "page",
+        field: `${constructor.name.toLowerCase()}.${field}`,
+        depth: getDepthBucket((highlight ?? top) + 1),
+      },
+    });
 
     const leaderboard = await this.getLeaderboardFromRedis(
       constructor,
