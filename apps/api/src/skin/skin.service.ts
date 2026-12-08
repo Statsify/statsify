@@ -26,6 +26,8 @@ const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 const HEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
 
+const PRONE_POSE_YAW = -0.9;
+
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
   readonly #redis;
@@ -68,7 +70,7 @@ export class SkinService {
     ]);
 
     return renderSkin(imageData(image), skin.slim ?? false, extruded, {
-      yaw,
+      yaw: yaw ?? (pose === "swim" || pose === "fly" ? PRONE_POSE_YAW : undefined),
       pose,
       armor: resolvedArmor,
       glint: GLINT,
