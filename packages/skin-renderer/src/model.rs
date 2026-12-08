@@ -385,6 +385,8 @@ impl Model {
         min_filter: wgpu::FilterMode::Linear,
         ..Default::default()
       },
+      // The game adds the glint's stored values, not the colors they encode
+      wgpu::TextureFormat::Rgba8Unorm,
     )?;
 
     self.glint = Some(Material::new(device, texture, layout));

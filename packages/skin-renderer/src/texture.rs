@@ -72,6 +72,7 @@ impl Texture {
         mipmap_filter: wgpu::MipmapFilterMode::Nearest,
         ..Default::default()
       },
+      wgpu::TextureFormat::Rgba8UnormSrgb,
     )
   }
 
@@ -80,6 +81,7 @@ impl Texture {
     queue: &wgpu::Queue,
     img: &image::DynamicImage,
     sampler: &wgpu::SamplerDescriptor,
+    format: wgpu::TextureFormat,
   ) -> Result<Self> {
     let dimensions = img.dimensions();
     let rgba = img.to_rgba8();
@@ -89,8 +91,6 @@ impl Texture {
       height: dimensions.1,
       depth_or_array_layers: 1,
     };
-
-    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
 
     let texture = device.create_texture(&wgpu::TextureDescriptor {
       label: None,
