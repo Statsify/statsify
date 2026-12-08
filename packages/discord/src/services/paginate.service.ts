@@ -287,6 +287,7 @@ class ReplyEditor {
     return this.#queueEdit(() => {
       if (pick !== this.#latestPick) return;
 
+      picked.content ??= "";
       picked.attachments ??= [];
       picked.embeds ??= [];
       picked.components = this.#timedOut ? [] : actionRows;
