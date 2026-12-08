@@ -26,12 +26,24 @@
       "groupName": "node"
     },
     {
+      "description": "Keep the Dockerfile's Rust in the same update as rust-toolchain.toml",
+      "matchPackageNames": ["rust"],
+      "groupName": "rust"
+    },
+    {
       "matchPackageNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
       "groupName": "pnpm"
     },
     {
       "matchPackageNames": ["turbo"],
       "groupName": "turbo"
+    },
+    {
+      "description": "Keep local Mongo on production's major version",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mongo"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
   "npm": {

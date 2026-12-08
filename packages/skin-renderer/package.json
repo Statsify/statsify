@@ -13,12 +13,12 @@
     }
   },
   "scripts": {
-    "build:napi": "napi build --platform --release && mv index.js index.cjs",
+    "build:napi": "napi build --platform --release -- --locked && mv index.js index.cjs",
     "build:napi:debug": "napi build --platform && mv index.js index.cjs",
     "build:wasm": "wasm-pack build --target web --release",
     "build:wasm:debug": "wasm-pack build --target web --dev",
     "lint": "cargo clippy --fix --allow-dirty",
-    "lint:ci": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy --locked --fix --allow-dirty",
     "fmt": "cargo fmt",
     "fmt:ci": "cargo fmt --check"
   },
