@@ -9,5 +9,4 @@
 import * as Sentry from "@sentry/node";
 import { sentryOptions } from "@statsify/logger/sentry";
 
-// Init even without a DSN so withIsolationScope forks instead of sharing one
 Sentry.init(await sentryOptions("verifyServer"));

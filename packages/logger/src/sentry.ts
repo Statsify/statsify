@@ -14,7 +14,6 @@ type SentryApp<
   Key = Parameters<typeof config>[0],
 > = Key extends `sentry.${infer App}${Suffix}` ? App : never;
 
-// Interaction and webhook paths carry the token, which can reply as the bot
 const INTERACTION_TOKEN = /(?<=\/(?:interactions|webhooks)\/\d+\/)[^/?]+/;
 
 const redactInteractionToken = (url: string) => url.replace(INTERACTION_TOKEN, "[token]");
@@ -35,22 +34,20 @@ export const redactInteractionTokens = {
   },
 } satisfies NodeOptions;
 
-export const sentryOptions = async (app: SentryApp<"Dsn">) => {
-  const dsn = await config(`sentry.${app}Dsn`, { required: false });
-
-  return {
-    dsn,
+export const sentryOptions = async (app: SentryApp<"Dsn">) =>
+  ({
+    dsn: await config(`sentry.${app}Dsn`, { required: false }),
     dataCollection: {
       userInfo: false,
       cookies: false,
+      httpHeaders: { request: { deny: ["ip", "forwarded"] } },
       httpBodies: [],
       databaseQueryData: false,
     },
     normalizeDepth: 3,
     tracesSampleRate: await config(`sentry.${app}TracesSampleRate`, { default: 0.25 }),
     environment: await config("environment"),
-  } satisfies NodeOptions;
-};
+  }) satisfies NodeOptions;
 
 export const profilingOptions = async (app: SentryApp<"ProfileSessionSampleRate">) =>
   ({
@@ -61,19 +58,21 @@ export const profilingOptions = async (app: SentryApp<"ProfileSessionSampleRate"
   }) satisfies NodeOptions;
 
 if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  it("redacts the interaction token from callback and webhook urls", () => {
-    expect(
-      redactInteractionToken(
-        "https://discord.com/api/v10/interactions/123/abc.DEF-ghi/callback?with_response=true"
-      )
-    ).toBe("https://discord.com/api/v10/interactions/123/[token]/callback?with_response=true");
-    expect(redactInteractionToken("/api/v10/webhooks/456/abc.DEF-ghi/messages/@original")).toBe(
-      "/api/v10/webhooks/456/[token]/messages/@original"
-    );
-    expect(redactInteractionToken("/api/v10/channels/789/messages")).toBe(
-      "/api/v10/channels/789/messages"
-    );
+  suite("redactInteractionToken", () => {
+    it("should redact the token from callback and webhook urls", () => {
+      expect(
+        redactInteractionToken(
+          "https://discord.com/api/v10/interactions/123/abc.DEF-ghi/callback?with_response=true"
+        )
+      ).toBe("https://discord.com/api/v10/interactions/123/[token]/callback?with_response=true");
+      expect(redactInteractionToken("/api/v10/webhooks/456/abc.DEF-ghi/messages/@original")).toBe(
+        "/api/v10/webhooks/456/[token]/messages/@original"
+      );
+      expect(redactInteractionToken("/api/v10/channels/789/messages")).toBe(
+        "/api/v10/channels/789/messages"
+      );
+    });
   });
 }

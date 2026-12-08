@@ -10,11 +10,8 @@ import * as Sentry from "@sentry/node";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import { profilingOptions, sentryOptions } from "@statsify/logger/sentry";
 
-const options = await sentryOptions("api");
-
-// Init even without a DSN so withIsolationScope forks instead of sharing one
 Sentry.init({
-  ...options,
+  ...(await sentryOptions("api")),
   ...(await profilingOptions("api")),
   integrations: (integrations) => [
     ...integrations.filter((integration) => integration.name !== "Redis"),
@@ -24,9 +21,4 @@ Sentry.init({
     nodeProfilingIntegration(),
     Sentry.nodeRuntimeMetricsIntegration(),
   ],
-  // userInfo doesn't cover the client IP headers
-  dataCollection: {
-    ...options.dataCollection,
-    httpHeaders: { request: { deny: ["ip", "forwarded"] } },
-  },
 });
