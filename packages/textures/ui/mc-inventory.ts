@@ -110,12 +110,13 @@ function resourcesFor(textures: Textures) {
 }
 
 // The texture server allows cross-origin reads
-function loadSkins(textures: Textures, items: (ItemStack | undefined)[]) {
+async function withSkins(textures: Textures, items: (ItemStack | undefined)[]) {
   const { skins } = resourcesFor(textures);
   const urls = new Set(items.map((item) => item?.skin).filter((url) => url !== undefined));
+  const failed = new Set<string>();
 
-  return Promise.all(
-    [...urls].map((url) => {
+  await Promise.all(
+    [...urls].map(async (url) => {
       let loading = skins.get(url);
 
       if (!loading) {
@@ -126,8 +127,12 @@ function loadSkins(textures: Textures, items: (ItemStack | undefined)[]) {
         loading.catch(() => skins.delete(url));
       }
 
-      return loading;
+      await loading.catch(() => failed.add(url));
     })
+  );
+
+  return items.map((item) =>
+    item?.skin && failed.has(item.skin) ? { ...item, skin: undefined } : item
   );
 }
 
@@ -383,7 +388,7 @@ export class McInventory extends HTMLElement {
     const textures = this.#textures;
     const size = this.#size();
     const shown = this.#items.slice(0, size.rows * size.cols);
-    await loadSkins(textures, shown);
+    const drawn = await withSkins(textures, shown);
 
     if (drawing !== this.#drawing) {
       size.free();
@@ -397,7 +402,7 @@ export class McInventory extends HTMLElement {
       if (item && !frozen && textures.animates(JSON.stringify(item))) moving.add(slot);
 
     const slots = (still: boolean) =>
-      JSON.stringify(shown.map((item, slot) => (moving.has(slot) === still ? undefined : item)));
+      JSON.stringify(drawn.map((item, slot) => (moving.has(slot) === still ? undefined : item)));
     const still = textures.renderInventory(slots(true), size, tick);
     const view: View = {
       textures,
