@@ -6,7 +6,7 @@ use statsify_render_core::renderer::Renderer;
 use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
-use crate::model::{Model, ModelKind, ModelOuterLayer};
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
 
 static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
@@ -69,7 +69,6 @@ fn draw_skin(
     ModelOuterLayer::D2
   };
 
-  let armor = options.armor.unwrap_or_default();
   let yaw = options.yaw.map(|yaw| yaw as f32);
 
   let model = Model::load(
@@ -77,10 +76,12 @@ fn draw_skin(
     skin,
     model_kind,
     model_outer_layer,
-    &armor,
-    options.glint.as_deref(),
-    options.cape.as_deref(),
-    options.pose.unwrap_or_default(),
+    &ModelOptions {
+      armor: options.armor.unwrap_or_default(),
+      glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
+    },
   )?;
 
   let camera = match yaw {

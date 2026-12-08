@@ -13,10 +13,8 @@ use winit::event_loop::{ControlFlow, EventLoop, EventLoopWindowTarget};
 use winit::platform::web::{EventLoopExtWebSys, WindowBuilderExtWebSys};
 use winit::window::{Window, WindowBuilder, WindowId};
 
-use crate::armor::Armor;
 use crate::error::{Error, Result};
-use crate::model::{Model, ModelKind, ModelOuterLayer};
-use crate::pose::Pose;
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 
 // Since the winit EventLoop consumes self, we need a static variable to
 // communicate with JavaScript
@@ -148,10 +146,7 @@ impl JsSkinRenderer {
               &model.bytes,
               model.model_kind,
               model.model_outer_layer,
-              &Armor::default(),
-              None,
-              None,
-              Pose::default(),
+              &ModelOptions::default(),
             ) {
               models.insert(*window_id, model);
             }
@@ -177,10 +172,7 @@ impl JsSkinRenderer {
               &model.bytes,
               model.model_kind,
               model.model_outer_layer,
-              &Armor::default(),
-              None,
-              None,
-              Pose::default(),
+              &ModelOptions::default(),
             )
             .ok()
           }) {

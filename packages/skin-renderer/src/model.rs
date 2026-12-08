@@ -283,42 +283,42 @@ fn mesh_with_points(
   Mesh::from_geometry(device, geometry)
 }
 
+#[derive(Default)]
+pub struct ModelOptions<'a> {
+  pub armor: Armor,
+  pub glint: Option<&'a [u8]>,
+  pub cape: Option<&'a [u8]>,
+  pub pose: Pose,
+}
+
 impl Model {
-  // Options are separate arguments because the wasm renderer has no RenderOptions
-  #[allow(clippy::too_many_arguments)]
   pub fn load<T: Backend>(
     renderer: &Renderer<T>,
     skin: &[u8],
     model_kind: ModelKind,
     model_outer_layer: ModelOuterLayer,
-    armor: &Armor,
-    glint: Option<&[u8]>,
-    cape: Option<&[u8]>,
-    pose: Pose,
+    options: &ModelOptions,
   ) -> Result<Self> {
     let device = renderer.device();
     let queue = renderer.queue();
     let layout = renderer.texture_bind_group_layout();
     let sampler = renderer.sampler();
+    let armor = &options.armor;
 
     let mut model = Self::new(
-      device,
-      queue,
-      layout,
-      sampler,
+      renderer,
       load_skin_from_memory(skin)?,
       model_kind,
       model_outer_layer,
-      pose,
-      armor,
+      options,
     )?;
 
     if armor.pieces().any(|(piece, ..)| piece.enchanted) {
-      let glint = image::load_from_memory(glint.ok_or(Error::MissingGlint)?)?;
+      let glint = image::load_from_memory(options.glint.ok_or(Error::MissingGlint)?)?;
       model.attach_glint(device, queue, layout, renderer.glint_sampler(), &glint)?;
     }
 
-    if let Some(cape) = cape {
+    if let Some(cape) = options.cape {
       model.attach_cape(
         device,
         queue,
@@ -332,19 +332,19 @@ impl Model {
     Ok(model)
   }
 
-  // Armor and the pose shape the body's own meshes and can't be attached later
-  #[allow(clippy::too_many_arguments)]
-  pub fn new(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    layout: &wgpu::BindGroupLayout,
-    sampler: &wgpu::Sampler,
+  fn new<T: Backend>(
+    renderer: &Renderer<T>,
     image: DynamicImage,
     kind: ModelKind,
     outer_layer: ModelOuterLayer,
-    pose: Pose,
-    armor: &Armor,
+    options: &ModelOptions,
   ) -> Result<Self> {
+    let device = renderer.device();
+    let queue = renderer.queue();
+    let layout = renderer.texture_bind_group_layout();
+    let sampler = renderer.sampler();
+    let armor = &options.armor;
+    let pose = options.pose;
     let arm_width = kind.arm_width();
 
     let (inner_geometries, outer_geometries): (Vec<Geometry>, Vec<Geometry>) = Part::iter()
