@@ -72,7 +72,7 @@ const app = createApp(
   {
     authService: new AuthService(redis),
     commandsService: new CommandsService(),
-    guildService: new GuildService(hypixelService, playerService, guildLeaderboardService),
+    guildService: new GuildService(hypixelService, playerService, guildLeaderboardService, redis),
     guildLeaderboardService,
     hypixelService,
     playerService,
