@@ -253,7 +253,9 @@ fn draw_slot(
   }
 
   // 1.8.9 colors the worn strip separately from the remaining durability
-  let damage = item.damage.filter(|&damage| damage != 0);
+  let damage = item
+    .damage
+    .filter(|&damage| damage > 0 && item.unbreakable != Some(true));
   let max = max_damage(&item.id).filter(|&max| max != 0);
 
   if let (Some(damage), Some(max)) = (damage, max) {
