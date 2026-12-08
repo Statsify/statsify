@@ -94,11 +94,17 @@ impl<T: Backend> SkinRenderer<T> {
       Some(&light_bind_group_layout),
     ];
 
-    let render_pipeline =
-      Self::create_render_pipeline(device, &bind_group_layouts, &config, "fs_main");
+    let render_pipeline = Self::create_render_pipeline(
+      device,
+      &bind_group_layouts,
+      &config,
+      "fs_main",
+      Some(wgpu::Face::Back),
+    );
 
+    // 1.8 draws both sides of every face of what a player wears
     let attachment_pipeline =
-      Self::create_render_pipeline(device, &bind_group_layouts, &config, "fs_attachment");
+      Self::create_render_pipeline(device, &bind_group_layouts, &config, "fs_attachment", None);
 
     let enchanted_pipeline = Self::create_render_pipeline(
       device,
@@ -110,6 +116,7 @@ impl<T: Backend> SkinRenderer<T> {
       ],
       &config,
       "fs_enchanted",
+      None,
     );
 
     let depth_texture = Texture::create_depth_texture(device, &config, "depth_texture");
@@ -236,6 +243,7 @@ impl<T: Backend> SkinRenderer<T> {
     bind_group_layouts: &[Option<&wgpu::BindGroupLayout>],
     config: &wgpu::SurfaceConfiguration,
     fragment_entry_point: &str,
+    cull_mode: Option<wgpu::Face>,
   ) -> wgpu::RenderPipeline {
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
       label: Some("shader.wgsl"),
@@ -271,7 +279,7 @@ impl<T: Backend> SkinRenderer<T> {
         topology: wgpu::PrimitiveTopology::TriangleList,
         strip_index_format: None,
         front_face: wgpu::FrontFace::Ccw,
-        cull_mode: Some(wgpu::Face::Back),
+        cull_mode,
         polygon_mode: wgpu::PolygonMode::Fill,
         unclipped_depth: false,
         conservative: false,
