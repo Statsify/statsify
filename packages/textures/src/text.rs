@@ -245,7 +245,6 @@ impl Font {
     (x, y): (f64, f64),
     options: &DrawOptions,
   ) {
-    // Vanilla draws the shadow first, down and right at a quarter of the color
     if options.shadow {
       self.line(canvas, runs, (x, y), options, true);
     }

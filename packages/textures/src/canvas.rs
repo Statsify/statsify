@@ -106,8 +106,7 @@ pub(crate) fn paint(canvas: &mut RgbaImage, rect: Rect, color_at: impl Fn(u32, u
   paint_parts(canvas, &[rect], |_, x, y| color_at(x, y));
 }
 
-/// Fills rectangles as one shape, so pixels where they meet fill as they would on the GPU, instead
-/// of showing a seam.
+/// Fills rectangles as one shape, without a seam where they meet.
 fn paint_parts(
   canvas: &mut RgbaImage,
   parts: &[Rect],
@@ -164,8 +163,7 @@ fn paint_parts(
   }
 }
 
-/// Draws part of an image over a rectangle of the canvas, with image smoothing off. `texel`
-/// reads the image.
+/// Draws part of an image over a rectangle of the canvas, with image smoothing off.
 pub(crate) fn draw_image(
   canvas: &mut RgbaImage,
   source: Rect,

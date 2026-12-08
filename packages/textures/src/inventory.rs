@@ -136,7 +136,7 @@ impl Gui {
   }
 }
 
-// Keeps only a value that loaded, so a failure is retried next time
+// Caches only a value that loaded
 fn cached<T>(cell: &OnceLock<T>, load: impl FnOnce() -> Result<T>) -> Result<&T> {
   if let Some(value) = cell.get() {
     return Ok(value);
@@ -146,8 +146,8 @@ fn cached<T>(cell: &OnceLock<T>, load: impl FnOnce() -> Result<T>) -> Result<&T>
   Ok(cell.get_or_init(|| value))
 }
 
-/// Draws inventories and tooltips over an [`ItemRenderer`]. The font, names and chest screen load
-/// on first use, so drawing only items never needs them.
+/// Draws inventories and tooltips over an [`ItemRenderer`], loading the font, names and chest
+/// screen on first use.
 pub struct InventoryRenderer {
   items: ItemRenderer,
   names: OnceLock<Names>,

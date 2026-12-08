@@ -68,7 +68,6 @@ fn prefixed(text: &Value, codes: &str, style: &[(&str, Value)]) -> Value {
   Value::Object(component)
 }
 
-// 1.8 names come first because those are the names Hypixel players see
 fn plain_name(item: &ItemStack, names: &Names) -> Result<String> {
   let enchanted = item.enchanted == Some(true);
 
@@ -131,8 +130,7 @@ fn blend(top: Rgba<u8>, bottom: Rgba<u8>, amount: f64) -> Rgba<u8> {
   }))
 }
 
-/// Draws tooltip lines in the vanilla frame, with 10 pixels between lines and 2 more under the
-/// name.
+/// Draws tooltip lines in the vanilla frame.
 pub(crate) fn draw_tooltip(font: &Font, lines: &[Value], scale: u32, tick: u32) -> RgbaImage {
   let lines: Vec<_> = lines.iter().map(|line| runs(line, WHITE)).collect();
   let width = lines
