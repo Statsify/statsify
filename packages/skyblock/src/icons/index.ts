@@ -31,6 +31,13 @@ const CACHE_SIZE = 2000;
 
 const PACKS = [getAssetPath("minecraft-textures/latest"), getResourcePackPath("SkyBlock")];
 
+const UNDRAWABLE_ITEM_CODES = new Set([
+  "UnsupportedModel",
+  "MissingDefinition",
+  "MissingSkin",
+  "MissingTexture",
+]);
+
 const GRASS = 2;
 const LEAVES = 18;
 const LEAVES_2 = 161;
@@ -193,7 +200,12 @@ async function drawIcon(texture: ItemTexture, size: number, key: string) {
   const item = toItemStack(texture);
 
   // The 1.8 icon stands in for an item the packs can't draw.
-  const png = item && (await packs?.renderItem(item, scale, 0, skins).catch(() => undefined));
+  const png =
+    item &&
+    (await packs?.renderItem(item, scale, 0, skins).catch((error) => {
+      if (UNDRAWABLE_ITEM_CODES.has(error.code)) return undefined;
+      throw error;
+    }));
   if (png) return png;
 
   const plan = standIn ? { kind: "head" as const } : getPlan(texture);

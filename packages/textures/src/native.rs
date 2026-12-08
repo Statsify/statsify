@@ -50,11 +50,13 @@ type Draw = Box<dyn Fn() -> crate::Result<RgbaImage> + Send>;
 
 pub struct DrawTask {
   draw: Draw,
+  code: Option<&'static str>,
 }
 
 fn draw(draw: impl Fn() -> crate::Result<RgbaImage> + Send + 'static) -> AsyncTask<DrawTask> {
   AsyncTask::new(DrawTask {
     draw: Box::new(draw),
+    code: None,
   })
 }
 
@@ -63,7 +65,7 @@ impl Task for DrawTask {
   type JsValue = Buffer;
 
   fn compute(&mut self) -> Result<Self::Output> {
-    let image = (self.draw)()?;
+    let image = (self.draw)().inspect_err(|error| self.code = Some(error.code()))?;
 
     let mut png = Vec::new();
     image
@@ -75,6 +77,16 @@ impl Task for DrawTask {
 
   fn resolve(&mut self, _: Env, png: Self::Output) -> Result<Self::JsValue> {
     Ok(png.into())
+  }
+
+  // A napi Status can't name a crate error kind.
+  fn reject(&mut self, env: Env, error: Error) -> Result<Self::JsValue> {
+    let Some(code) = self.code else {
+      return Err(error);
+    };
+
+    let coded = JsError::from(Error::new(code, error.reason)).into_unknown(env);
+    Err(Error::from(coded))
   }
 }
 

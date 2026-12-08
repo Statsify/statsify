@@ -60,6 +60,33 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+impl Error {
+  /// The kind of error, which a failed draw's JS error carries as `code`.
+  pub fn code(&self) -> &'static str {
+    match self {
+      Self::NoAssets(_) => "NoAssets",
+      Self::NoModernPack(_) => "NoModernPack",
+      Self::InvalidJson { .. } => "InvalidJson",
+      Self::InvalidPng(_) => "InvalidPng",
+      Self::MissingTexture(_) => "MissingTexture",
+      Self::InvalidAnimation { .. } => "InvalidAnimation",
+      Self::MissingDefinition(_) => "MissingDefinition",
+      Self::InvalidDefinition { .. } => "InvalidDefinition",
+      Self::UnsupportedModel { .. } => "UnsupportedModel",
+      Self::UnknownColor(_) => "UnknownColor",
+      Self::MissingSkin(_) => "MissingSkin",
+      Self::MissingFile(_) => "MissingFile",
+      Self::MissingName(_) => "MissingName",
+      Self::Font(_) => "Font",
+      Self::InvalidScales(_) => "InvalidScales",
+      Self::Model(_) => "Model",
+      Self::Image(_) => "Image",
+      Self::Zip(_) => "Zip",
+      Self::Io(_) => "Io",
+    }
+  }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 impl From<Error> for napi::Error {
   fn from(value: Error) -> Self {
