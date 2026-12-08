@@ -8,7 +8,7 @@ services:
       - "./data/redis:/data"
     command: redis-server --requirepass statsify
   mongodb:
-    image: mongo:latest
+    image: mongo:7.0
     restart: unless-stopped
     ports:
       - "127.0.0.1:27017:27017"
