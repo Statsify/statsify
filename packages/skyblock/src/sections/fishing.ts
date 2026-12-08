@@ -22,7 +22,7 @@ export interface FishingSection {
   seaCreatures: { name: string; kills: number }[];
 }
 
-export interface TrophyFish {
+interface TrophyFish {
   id: string;
   name: string;
   tiers: Record<TrophyTier, number>;
