@@ -17,7 +17,7 @@ export class VampireZCommand extends BaseHypixelCommand<VampireZModes> {
     super(VAMPIREZ_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<VampireZModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<VampireZModes>): JSX.Element {
     return <VampireZProfile {...base} mode={mode} />;
   }
 }

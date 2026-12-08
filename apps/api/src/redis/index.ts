@@ -16,7 +16,9 @@ export type RedisClient = Awaited<ReturnType<typeof createRedisConnection>>;
 export async function createRedisConnection(url: string) {
   const client = createClient({ url });
   // Without a listener, node-redis throws on a dropped connection and crashes the process
-  client.on("error", (error) => logger.error(error));
+  client.on("error", (error) => {
+    logger.error(error);
+  });
   await client.connect();
   return client;
 }

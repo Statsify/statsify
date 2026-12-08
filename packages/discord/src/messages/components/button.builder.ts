@@ -51,13 +51,13 @@ export class ButtonBuilder {
   }
 
   disable(disabled?: boolean): this {
-    this.#disabled = disabled === undefined ? true : disabled;
+    this.#disabled = disabled ?? true;
 
     return this;
   }
 
   getCustomId() {
-    return this.#custom_id as string;
+    return this.#custom_id!;
   }
 
   build(

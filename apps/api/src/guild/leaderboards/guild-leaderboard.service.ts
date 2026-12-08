@@ -16,6 +16,8 @@ export class GuildLeaderboardService extends LeaderboardService {
   readonly #guildModel = getModelForClass(Guild);
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
+    let id = input;
+
     if (!GUILD_ID_REGEX.test(input)) {
       const guild = await this.#guildModel
         .findOne()
@@ -26,12 +28,12 @@ export class GuildLeaderboardService extends LeaderboardService {
         .exec();
 
       if (!guild) throw new GuildNotFoundException();
-      input = guild.id;
+      id = guild.id;
     }
 
-    const ranking = await this.getLeaderboardRankings(Guild, [field], input);
+    const ranking = await this.getLeaderboardRankings(Guild, [field], id);
 
-    const rank = ranking?.[0]?.rank;
+    const rank = ranking.at(0)?.rank;
     if (!rank) throw new GuildNotFoundException();
 
     return rank;

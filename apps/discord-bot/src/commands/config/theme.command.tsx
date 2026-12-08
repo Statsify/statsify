@@ -212,6 +212,7 @@ export class ThemeCommand {
 
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
+    // oxlint-disable-next-line no-misused-spread -- API JSON, not a class instance
     user[mode] = { ...user[mode], [field]: value };
     await this.#apiService.updateUser(user.id, { [mode]: user[mode] });
 
@@ -224,7 +225,7 @@ export class ThemeCommand {
   }
 
   async #getProfile(t: LocalizeFunction, mode: "theme" | "footer", user: User) {
-    if (!user?.uuid) throw new ErrorMessage("errors.unknown");
+    if (!user.uuid) throw new ErrorMessage("errors.unknown");
 
     const [player, skin, badge, logo, background] = await Promise.all([
       this.#apiService.getPlayer(user.uuid),

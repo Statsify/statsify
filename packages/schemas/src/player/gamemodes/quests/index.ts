@@ -127,6 +127,7 @@ export class Quests {
   })
   dailyTotal: number;
 
+  // oxlint-disable-next-line no-warning-comments
   // TODO: add monthlyTotal
 
   @Field({ type: () => OverallQuests, leaderboard: { fieldName: "" } })
@@ -149,7 +150,7 @@ export class Quests {
 
     // Some quests like SkyClash and Crazy Walls aren't stored by us.
     this.total = Object.values(quests).reduce(
-      (p: number, c: APIData) => p + (c?.completions?.length ?? 0),
+      (p: number, c: APIData | null) => p + (c?.completions?.length ?? 0),
       0
     );
 

@@ -13,6 +13,7 @@
   "jsPlugins": [
     { "name": "license-header", "specifier": "eslint-plugin-license-header" },
   ],
+  "options": { "typeAware": true },
   "rules": {
     // Oxc
     "oxc/no-this-in-exported-function": "error",
@@ -33,14 +34,59 @@
     "typescript/no-confusing-void-expression": "error",
     "typescript/no-deprecated": "error",
     "typescript/no-misused-promises": "error",
-    "typescript/only-throw-error": "error",
+    "typescript/only-throw-error": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "file",
+            "name": "ErrorMessage",
+            "path": "../../packages/discord/src/util/error.message.ts",
+          },
+        ],
+      },
+    ],
     "typescript/prefer-includes": "error",
-    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "string": true } }],
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/related-getter-setter-pairs": "error",
     "typescript/require-await": "error",
     "typescript/restrict-plus-operands": "error",
-    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true },
+    ],
+    "typescript/await-thenable": "error",
+    "typescript/no-array-delete": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-implied-eval": "error",
+    "typescript/no-meaningless-void-operator": "error",
+    "typescript/no-misused-spread": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "file",
+            "name": "Message",
+            "path": "../../packages/discord/src/messages/base.message.ts",
+          },
+          {
+            "from": "file",
+            "name": "ErrorMessage",
+            "path": "../../packages/discord/src/util/error.message.ts",
+          },
+        ],
+      },
+    ],
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/no-unsafe-unary-minus": "error",
+    "typescript/no-useless-default-assignment": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/restrict-template-expressions": "error",
+    "typescript/unbound-method": "error",
 
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
@@ -60,6 +106,7 @@
       },
     ],
     "typescript/no-unsafe-function-type": "error",
+    "typescript/no-unsafe-declaration-merging": "error",
 
     // Eslint
     "no-unneeded-ternary": "error",
@@ -70,7 +117,8 @@
     "no-extend-native": "error",
     "no-var": "error",
     "no-proto": "error",
-    "no-param-reassign": "warn",
+    "no-unsafe-optional-chaining": "error",
+    "no-param-reassign": "error",
     "no-empty": "error",
     "no-useless-call": "error",
     "no-await-in-loop": "error",
@@ -84,13 +132,15 @@
     "no-promise-executor-return": "error",
     "no-prototype-builtins": "error",
     "no-useless-return": "error",
-    "no-warning-comments": "warn",
+    "no-warning-comments": "error",
     "no-unused-vars": [
       "error",
-      { "fix": { "imports": "safe-fix", "variables": "safe-fix" } },
+      {
+        "ignoreRestSiblings": true,
+        "fix": { "imports": "safe-fix", "variables": "safe-fix" },
+      },
     ],
     "eqeqeq": "error",
-    "class-methods-use-this": "warn",
     "symbol-description": "error",
 
     // Unicorn

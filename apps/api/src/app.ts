@@ -44,7 +44,8 @@ const handler = new OpenAPIHandler(router, {
   interceptors: [sentryInterceptor],
   errorResponseBodyEncoder: (error): ErrorResponse => {
     const statusCode =
-      (COMMON_ERROR_STATUSES as Record<string, number>)[error.code] ?? DEFAULT_ERROR_STATUS;
+      (COMMON_ERROR_STATUSES as Record<string, number | undefined>)[error.code] ??
+      DEFAULT_ERROR_STATUS;
     const body = { statusCode, error: STATUS_CODES[statusCode] };
 
     if (error.cause instanceof ValidationError) {
@@ -56,22 +57,25 @@ const handler = new OpenAPIHandler(router, {
 });
 
 export function createApp(services: Services, connections: Connections) {
-  const server = createServer(async (request, response) => {
-    const { matched } = await handler.handle(request, response, {
-      context: { ...services, ...connections, request, response },
-    });
+  const server = createServer(
+    (request, response) =>
+      void (async () => {
+        const { matched } = await handler.handle(request, response, {
+          context: { ...services, ...connections, request, response },
+        });
 
-    if (matched) return;
+        if (matched) return;
 
-    response.writeHead(404, { "content-type": "application/json; charset=utf-8" });
-    response.end(
-      JSON.stringify({
-        statusCode: 404,
-        error: STATUS_CODES[404],
-        message: `Route ${request.method}:${request.url} not found`,
-      })
-    );
-  });
+        response.writeHead(404, { "content-type": "application/json; charset=utf-8" });
+        response.end(
+          JSON.stringify({
+            statusCode: 404,
+            error: STATUS_CODES[404],
+            message: `Route ${request.method}:${request.url} not found`,
+          })
+        );
+      })()
+  );
 
   server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT;
 

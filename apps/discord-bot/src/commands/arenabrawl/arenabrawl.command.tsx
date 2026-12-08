@@ -17,7 +17,7 @@ export class ArenaBrawlCommand extends BaseHypixelCommand<ArenaBrawlModes> {
     super(ARENA_BRAWL_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<ArenaBrawlModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<ArenaBrawlModes>): JSX.Element {
     return <ArenaBrawlProfile {...base} mode={mode} />;
   }
 }

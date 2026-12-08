@@ -135,7 +135,7 @@ export class BuildBattle {
   }
 }
 
-const EMBLEM_MAP: Record<string, string> = {
+const EMBLEM_MAP: Partial<Record<string, string>> = {
   REMINISCENCE: "≈",
   ALPHA: "α",
   OMEGA: "Ω",

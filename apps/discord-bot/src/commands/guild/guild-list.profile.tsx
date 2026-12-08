@@ -44,7 +44,7 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
       acc[rank.name] = rank;
       return acc;
     },
-    {} as Record<string, GuildRank>
+    {} as Partial<Record<string, GuildRank>>
   );
 
   const ranks = Object.entries(rankMap)

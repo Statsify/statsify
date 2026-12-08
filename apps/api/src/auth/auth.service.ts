@@ -101,7 +101,7 @@ export class AuthService {
 
     const time = Date.now();
 
-    const resetTime = 60_000 - (time - Number(window[0]?.score));
+    const resetTime = 60_000 - (time - window[0]?.score);
 
     return {
       name: name!,

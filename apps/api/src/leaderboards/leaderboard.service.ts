@@ -16,7 +16,6 @@ import {
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
-import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
@@ -41,11 +40,11 @@ export abstract class LeaderboardService {
     const pipeline = this.redis.multi();
     const name = constructor.name.toLowerCase();
 
-    const id = instance[idField] as unknown as string;
+    const id = instance[idField] as string;
 
     for (const [field, metadata] of fields) {
       const value = instance[field] as unknown as number;
-      const key = `${name}.${String(field)}`;
+      const key = `${name}.${field}`;
 
       if (remove || value === 0 || Number.isNaN(value) || typeof value !== "number") {
         pipeline.zRem(key, id);
@@ -81,7 +80,7 @@ export abstract class LeaderboardService {
       sort,
       name,
       hidden,
-    } = getLeaderboardField(constructor, field) as LeaderboardEnabledMetadata;
+    } = getLeaderboardField(constructor, field);
 
     let top: number;
     let bottom: number;
@@ -148,7 +147,7 @@ export abstract class LeaderboardService {
         const value = stats[key] ?? additionalFieldMetadata[index].default;
 
         if (additionalFieldMetadata[index].formatter)
-          return additionalFieldMetadata[index].formatter?.(value);
+          return additionalFieldMetadata[index].formatter(value);
 
         return value;
       });
@@ -208,12 +207,10 @@ export abstract class LeaderboardService {
       }
     }
 
-    const responses = await Sentry.startSpan(
+    const responses: unknown[] = await Sentry.startSpan(
       { op: "redis", name: `get ${constructor.name} rankings` },
       () => pipeline.execAsPipeline()
     );
-
-    if (!responses) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
     const rankings = [];
 
@@ -258,12 +255,12 @@ export abstract class LeaderboardService {
     sort = "DESC"
   ) {
     const name = constructor.name.toLowerCase();
-    field = `${name}.${field}`;
+    const key = `${name}.${field}`;
 
     const scores = await Sentry.startSpan(
       { op: "redis", name: `get ${constructor.name} leaderboards` },
       () =>
-        this.redis.zRangeWithScores(field, top, bottom, sort === "ASC" ? undefined : { REV: true })
+        this.redis.zRangeWithScores(key, top, bottom, sort === "ASC" ? undefined : { REV: true })
     );
 
     return scores.map(({ value, score }, i) => ({ id: value, score, index: i + top }));

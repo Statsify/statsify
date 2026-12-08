@@ -39,7 +39,7 @@ export class GameCountsCommand {
       .filter(([, g]) => g.modes && Object.keys(g.modes).length > 1)
       .map(([id, { players, modes }]) => {
         const name = removeFormatting(FormattedGame[id]);
-        const list = Object.entries(modes!).sort((a, b) => Number(b[1]) - Number(a[1]));
+        const list = Object.entries(modes!).sort((a, b) => b[1] - a[1]);
 
         const embed = new EmbedBuilder()
           .title((t) => `${name} ${t("players")}`)
@@ -58,9 +58,11 @@ export class GameCountsCommand {
         };
       });
 
+    // oxlint-disable-next-line no-unnecessary-condition -- Hypixel can omit a game's count
     const total = gamecountEntries.reduce((acc, [, v]) => acc + (v.players ?? 0), 0);
 
     const list = gamecountEntries
+      // oxlint-disable-next-line no-unnecessary-condition -- Hypixel can omit a game's count
       .toSorted((a, b) => (b[1].players ?? 0) - (a[1].players ?? 0))
       .map(([id, { players }]) =>
         this.#formatGameCount(

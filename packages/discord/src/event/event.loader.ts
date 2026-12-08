@@ -27,7 +27,7 @@ export async function loadEvents(websocket: WebsocketShard, dir: string) {
 
   websocket.on("event", (event) => {
     const listener = eventsMap.get(event.t as GatewayDispatchEvents);
-    if (listener) listener.onEvent(event.d);
+    if (listener) void listener.onEvent(event.d);
   });
 }
 

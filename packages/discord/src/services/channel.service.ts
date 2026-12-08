@@ -9,7 +9,7 @@
 import {
   APIChannel,
   APIDMChannel,
-  APIGuildCreatePartialChannel,
+  RESTAPIGuildCreatePartialChannel,
   APIMessage,
 } from "discord-api-types/v10";
 import { RestClient } from "tiny-discord";
@@ -25,10 +25,10 @@ export class ChannelService {
   }
 
   async create(userId: string): Promise<APIDMChannel>;
-  async create(guildId: string, channel: APIGuildCreatePartialChannel): Promise<APIChannel>;
+  async create(guildId: string, channel: RESTAPIGuildCreatePartialChannel): Promise<APIChannel>;
   async create(
     guildIdOrUserId: string,
-    channel?: APIGuildCreatePartialChannel
+    channel?: RESTAPIGuildCreatePartialChannel
   ): Promise<APIChannel | APIDMChannel> {
     if (channel) {
       const response = await this.#rest.post(`/guilds/${guildIdOrUserId}/channels`, channel);
