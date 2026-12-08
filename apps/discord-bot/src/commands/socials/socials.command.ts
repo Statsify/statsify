@@ -108,10 +108,7 @@ function formatHandle(social?: string) {
   return social?.replaceAll("`", "").trim();
 }
 
-/**
- * A player can input a social link without a scheme, so this returns the link with http(s),
- * or nothing when Discord could reject it as a button and fail the whole reply
- */
+// Discord rejects the whole reply when a link button's url has no domain or is too long
 function parseSocialLink(social: string) {
   const hasScheme = /^[a-z][\d+.a-z-]*:\/\//i.test(social);
   const url = URL.parse(hasScheme ? social : `https://${social}`);
