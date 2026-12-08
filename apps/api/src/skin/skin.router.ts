@@ -26,6 +26,10 @@ export const skinRouter = authed.skin.router({
     png(await context.skinService.getKartRender(input))
   ),
 
+  warlords: authed.skin.warlords.handler(async ({ input, context }) =>
+    png(await context.skinService.getWarlordsRender(input))
+  ),
+
   textures: authed.skin.textures.handler(async ({ input: { player }, context }) => {
     const skin = await context.skinService.getSkin(player);
     return { success: !!skin, skin };

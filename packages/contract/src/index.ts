@@ -36,4 +36,7 @@ export {
   type KartRenderInput,
   type SkinRenderOptions,
   type Skull,
+  WARLORDS_CAMERA,
+  type WarlordsRenderInput,
+  type WarlordsTeam,
 } from "./skin.ts";

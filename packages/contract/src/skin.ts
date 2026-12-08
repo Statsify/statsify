@@ -7,6 +7,7 @@
  */
 
 import { PlayerInput, UuidInput } from "./inputs.ts";
+import { WARLORDS_CLASSES } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -71,16 +72,19 @@ const sceneSize = (fallback: number) =>
     .optional()
     .meta({ default: fallback });
 
-const sceneCamera = (camera: { yaw: number; pitch: number; width: number; height: number }) =>
+const sceneCamera = (
+  camera: { yaw: number; pitch: number; width: number; height: number },
+  descriptions: { yaw?: string; height?: string } = {}
+) =>
   z.object({
     yaw: queryAngle(Math.PI * 2, camera.yaw).describe(
-      "Camera angle around the scene in radians: 0 faces the front, π the back"
+      descriptions.yaw ?? "Camera angle around the scene in radians: 0 faces the front, π the back"
     ),
     pitch: queryAngle(Math.PI / 2, camera.pitch).describe(
       "Camera angle above the horizon in radians"
     ),
     width: sceneSize(camera.width),
-    height: sceneSize(camera.height),
+    height: sceneSize(camera.height).meta({ description: descriptions.height }),
   });
 
 export const KART_CAMERA = {
@@ -116,6 +120,50 @@ const KartRenderInput = sceneCamera(KART_CAMERA).extend({
   extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
 });
 
+export const WARLORDS_CAMERA = {
+  player: { width: 600, height: 800, yaw: Math.PI / 6, pitch: Math.PI / 18 },
+  weapon: { width: 600, height: 600, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
+};
+
+const WARLORDS_TEAMS = ["blue", "red"] as const;
+
+const MAX_WARLORDS_HELMET = 3;
+const MAX_WARLORDS_ARMOR = 2;
+
+const warlordsSelection = (max: number) => z.coerce.number().int().min(0).max(max).optional();
+
+const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player, {
+  yaw: `Camera angle around the scene in radians: 0 faces the front, π the back. ${WARLORDS_CAMERA.weapon.yaw.toFixed(2)} for a weapon alone`,
+  height: `${WARLORDS_CAMERA.weapon.height} for a weapon alone`,
+}).extend({
+  uuid: UuidInput.shape.uuid
+    .optional()
+    .describe(
+      "The player standing in their class's helmet and armor. Without one, only the weapon is drawn"
+    ),
+  class: z
+    .enum(WARLORDS_CLASSES)
+    .optional()
+    .describe("The player's stored chosen_class. Needed with a uuid"),
+  helmet: warlordsSelection(MAX_WARLORDS_HELMET).meta({
+    default: 0,
+    description: "The class's stored <class>_helmet_selection",
+  }),
+  armor: warlordsSelection(MAX_WARLORDS_ARMOR).meta({
+    default: 0,
+    description: "The class's stored <class>_armor_selection",
+  }),
+  team: z.enum(WARLORDS_TEAMS).optional().meta({
+    default: "blue",
+    description: "The team colors the helmet and armor are drawn in",
+  }),
+  weapon: z
+    .string()
+    .optional()
+    .describe("The held weapon's stored weapon_inventory material, such as STONE_HOE"),
+  extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
+});
+
 const SkinRenderInput = UuidInput.extend({
   yaw: queryAngle(Math.PI * 2).describe(
     "Camera angle around the player in radians: 0 faces the front, π the back"
@@ -144,10 +192,12 @@ const SkinRenderInput = UuidInput.extend({
 });
 
 export type Skull = (typeof SKULLS)[number];
+export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
 export type KartRenderInput = z.output<typeof KartRenderInput>;
+export type WarlordsRenderInput = z.output<typeof WarlordsRenderInput>;
 
 export const skin = {
   head: oc
@@ -172,6 +222,11 @@ export const skin = {
   kart: oc
     .meta(openapi({ method: "GET", path: "/skin/kart" }))
     .input(KartRenderInput)
+    .output(type<Blob>()),
+
+  warlords: oc
+    .meta(openapi({ method: "GET", path: "/skin/warlords" }))
+    .input(WarlordsRenderInput)
     .output(type<Blob>()),
 
   textures: oc
