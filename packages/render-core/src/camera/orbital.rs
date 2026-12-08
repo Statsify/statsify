@@ -160,7 +160,7 @@ impl OrbitalCamera {
     )
   }
 
-  // Unframed points only move the clipping planes, so the frame's edges can still cut them
+  // Unframed points only move the clipping planes
   pub fn framed(
     mut self,
     points: &[Vector3<f32>],
@@ -188,11 +188,10 @@ impl OrbitalCamera {
       + up * (top_reach - bottom_reach) / 2.0
       + back * distance;
 
-    // The target keeps its depth, so the radius stays a distance into the scene
+    // The target keeps its depth along the view
     self.radius = (eye - self.target.to_vec()).dot(back);
     self.target = Point3::from_vec(eye - back * self.radius);
 
-    // Fixed clipping planes would cut off scenes much larger or smaller than a player
     let depths = points
       .iter()
       .chain(unframed)
@@ -303,7 +302,7 @@ mod tests {
     let camera = camera().framed(&points(), &[], 10.0).unwrap();
     let [left, right, bottom, top] = gaps(&camera);
 
-    // These points are taller than the frame for their width, so the top and bottom touch it
+    // These points are taller than the frame for their width
     let close = |a: f32, b: f32| (a - b).abs() < 0.01;
     assert!(close(bottom, 10.0) && close(top, 10.0), "{bottom} {top}");
     assert!(left > 10.0 && right > 10.0, "{left} {right}");

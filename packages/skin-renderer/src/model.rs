@@ -584,7 +584,7 @@ impl Model {
     });
   }
 
-  // Partly transparent texels blend in this order, so what the player wears goes over the skin
+  // Partly transparent texels blend in this order: the skin, then what the player wears
   pub fn draw_items(&self) -> Vec<DrawItem<'_>> {
     let skin = self.meshes.iter().map(|mesh| DrawItem {
       mesh,

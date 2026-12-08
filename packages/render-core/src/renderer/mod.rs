@@ -238,7 +238,7 @@ impl<T: Backend> Renderer<T> {
       },
       depth_stencil: Some(wgpu::DepthStencilState {
         format: Texture::DEPTH_FORMAT,
-        // Blended faces write depth too, so a far face drawn later never covers a near one
+        // Without depth writes, a far blended face drawn after a near one would cover it
         depth_write_enabled: Some(true),
         depth_compare: Some(wgpu::CompareFunction::LessEqual),
         stencil: wgpu::StencilState::default(),
@@ -320,7 +320,6 @@ impl<T: Backend> Renderer<T> {
       _ => (index, &pipelines.blended, None),
     };
 
-    // Blended texels go after the opaque ones, farthest first, so each blends over what's behind it
     let draws = items
       .iter()
       .enumerate()
@@ -601,7 +600,7 @@ impl Renderer<native::NativeBackend> {
     )
   }
 
-  // This and render_sized wait on the GPU, so async callers run them on a blocking thread
+  // This and render_sized block until the GPU finishes
   pub fn render(&self, items: &[DrawItem<'_>], camera: &Camera) -> Result<Vec<u8>> {
     self.render_into(
       items,
@@ -638,8 +637,7 @@ impl Renderer<native::NativeBackend> {
     self.render_into(items, camera, &output_texture, &depth_texture)
   }
 
-  // Renders run on several threads at once, so each gets its own camera and light
-  // instead of rewriting the shared ones
+  // Renders run on several threads at once
   fn render_into(
     &self,
     items: &[DrawItem<'_>],
