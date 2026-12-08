@@ -39,8 +39,13 @@ const RENAMED: Record<string, string | undefined> = {
   mega_pyromaniac: "mega_pyro",
 };
 
-function skyWarsKit(kit: string) {
+type MythicalMenu = "normal" | "insane";
+
+function skyWarsKit(kit: string, mythicalMenu?: MythicalMenu) {
   if (KITS[kit]) return KITS[kit];
+
+  const mythical = /^kit_mythical_(.+)$/.exec(kit);
+  if (mythical) return mythicalMenu && KITS[`${mythicalMenu}_${kitKey(mythical[1])}`];
 
   const id = /^kit_([a-z]+)_([a-z]+)_(.+)$/.exec(kit);
   const menu = id && (id[1] === "mini" ? "mini" : MENUS[id[2]]);
@@ -50,8 +55,8 @@ function skyWarsKit(kit: string) {
   return KITS[RENAMED[key] ?? key];
 }
 
-export function skyWarsKitArmor(kit: string) {
-  const items = skyWarsKit(kit)?.items;
+export function skyWarsKitArmor(kit: string, mythicalMenu?: MythicalMenu) {
+  const items = skyWarsKit(kit, mythicalMenu)?.items;
   // A listed head, like Frog's Hat, starts in the hotbar, not on the head
   return (
     items &&
@@ -115,4 +120,25 @@ export function fromSkyWarsKit(
   }
 
   return slots;
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("skyWarsKitArmor", () => {
+    it("should read a Mythical kit from the menu it was picked in", () => {
+      const purple = { material: "leather", color: 0x80_00_80 } as const;
+      expect(skyWarsKitArmor("kit_mythical_end-lord", "normal")).toEqual({
+        chestplate: purple,
+        leggings: purple,
+        boots: purple,
+      });
+      expect(skyWarsKitArmor("kit_mythical_end-lord", "insane")).toEqual({
+        chestplate: { ...purple, enchanted: true },
+        leggings: { ...purple, enchanted: true },
+        boots: { ...purple, enchanted: true },
+      });
+      expect(skyWarsKitArmor("kit_mythical_end-lord")).toBeUndefined();
+    });
+  });
 }
