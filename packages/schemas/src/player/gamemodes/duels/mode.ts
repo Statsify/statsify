@@ -398,7 +398,6 @@ export class SkyWarsDuels extends MultiPVPDuelsGameMode {
   @Field({ store: { default: "none" } })
   kit: string;
 
-  // kit doesn't say whether it's an Insane or Mini kit, and both have an Armorer
   @Field({ store: { required: false } })
   kitId?: string;
 

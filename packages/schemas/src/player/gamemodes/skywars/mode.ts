@@ -103,7 +103,6 @@ export class SkyWarsMode {
   @Field({ store: { default: "default" } })
   kit: string;
 
-  // kit doesn't say whether it's a Normal or Insane kit, and both have a Scout
   @Field({ store: { required: false } })
   kitId?: string;
 
