@@ -17,7 +17,7 @@ use crate::textures::texture;
 use crate::tint::TintSource;
 use crate::tooltip::{load_names, name_keys};
 use crate::{
-  namespaced, without_namespace, Error, ItemRenderer, ItemStack, Pack, PackStack, Result, Skins,
+  namespaced, without_namespace, ItemRenderer, ItemStack, Pack, PackStack, Result, Skins,
 };
 
 const ICON_SIZE: u32 = 16;
@@ -156,10 +156,6 @@ impl ItemRenderer {
     let mut scales = scales.to_vec();
     scales.sort_unstable();
     scales.dedup();
-
-    if scales.first().is_none_or(|&scale| scale == 0) {
-      return Err(Error::InvalidScales(scales));
-    }
 
     let stack = self.stack();
     let ids: BTreeSet<String> = stack
