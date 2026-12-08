@@ -361,8 +361,8 @@ export class SessionCommand {
     const userId = context.getInteraction().getUserId();
 
     return confirmSessionChange(context, {
-      warning: "historical.deleteSessionWarning",
-      button: "historical.deleteSessionButton",
+      warning: (t) => t("historical.deleteSessionWarning"),
+      button: (t) => t("historical.deleteSessionButton"),
       onConfirm: async () => {
         await this.#apiService.deletePlayerSession(userId);
 
