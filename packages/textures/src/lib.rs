@@ -26,7 +26,7 @@ mod tint;
 mod tooltip;
 
 pub use error::{Error, Result};
-pub use inventory::{InventoryLayout, InventoryRenderer, InventorySize, LAYOUTS, TITLE_ORIGIN};
+pub use inventory::{InventoryRenderer, InventorySize};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};
 pub use legacy::{legacy_name, max_damage};
 pub use pack::{asset_path, namespaced, without_namespace, Layout, Pack, PackStack};

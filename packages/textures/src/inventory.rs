@@ -13,42 +13,12 @@ use crate::text::{runs, DrawOptions, Font, WHITE};
 use crate::tooltip::{draw_tooltip, load_names, tooltip_lines, Names};
 use crate::{asset_path, max_damage, ItemRenderer, ItemStack, PackStack, Result, Skins};
 
-/// An inventory shape by the name `<mc-inventory>`'s `layout` attribute gives it.
-pub struct InventoryLayout {
-  pub name: &'static str,
-  pub rows: u32,
-  pub cols: u32,
-}
-
-pub const LAYOUTS: [InventoryLayout; 4] = [
-  InventoryLayout {
-    name: "chest",
-    rows: 3,
-    cols: 9,
-  },
-  InventoryLayout {
-    name: "large-chest",
-    rows: 6,
-    cols: 9,
-  },
-  InventoryLayout {
-    name: "shop",
-    rows: 6,
-    cols: 9,
-  },
-  InventoryLayout {
-    name: "hotbar",
-    rows: 1,
-    cols: 9,
-  },
-];
-
 // Container geometry in GUI pixels, from the vanilla chest screen
 const SLOT: u32 = 18;
 const EDGE: u32 = 7;
 const TITLE_HEIGHT: u32 = 17;
 
-pub const TITLE_ORIGIN: (u32, u32) = (8, 6);
+const TITLE_ORIGIN: (u32, u32) = (8, 6);
 
 const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
 
@@ -106,14 +76,6 @@ impl InventorySize {
   pub fn count_origin(&self, slot: u32) -> (u32, u32) {
     let (x, y) = self.slot_origin(slot);
     (x + SLOT, y + COUNT_TOP)
-  }
-
-  pub fn slot_at(&self, x: f64, y: f64) -> Option<u32> {
-    let col = ((x - f64::from(EDGE)) / f64::from(SLOT)).floor();
-    let row = ((y - f64::from(self.slots_top())) / f64::from(SLOT)).floor();
-    let inside =
-      (0.0..f64::from(self.cols)).contains(&col) && (0.0..f64::from(self.rows)).contains(&row);
-    inside.then(|| row as u32 * self.cols + col as u32)
   }
 }
 
@@ -348,7 +310,7 @@ mod tests {
   use super::*;
 
   #[test]
-  fn finds_slots_under_titled_and_untitled_inventories() {
+  fn lays_out_titled_and_untitled_inventories() {
     let titled = InventorySize {
       rows: 3,
       cols: 9,
@@ -364,12 +326,5 @@ mod tests {
     assert_eq!(untitled.dimensions(), (176, 68));
     assert_eq!(titled.slot_origin(10), (25, 35));
     assert_eq!(titled.count_origin(10), (43, 45));
-
-    assert_eq!(titled.slot_at(25.0, 35.0), Some(10));
-    assert_eq!(titled.slot_at(168.9, 70.9), Some(26));
-    assert_eq!(untitled.slot_at(7.0, 7.0), Some(0));
-    assert_eq!(titled.slot_at(7.0, 16.9), None);
-    assert_eq!(titled.slot_at(169.0, 20.0), None);
-    assert_eq!(titled.slot_at(6.9, 20.0), None);
   }
 }
