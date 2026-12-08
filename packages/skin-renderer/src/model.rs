@@ -11,7 +11,7 @@ use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{
   axis_angle, BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion,
 };
-use crate::pose::{PartPose, Pose};
+use crate::pose::{Held, PartPose, Pose};
 use crate::skin_loader::{load_cape_from_memory, load_skin_from_memory, CAPE_SIZE};
 
 pub enum ModelKind {
@@ -20,7 +20,7 @@ pub enum ModelKind {
 }
 
 impl ModelKind {
-  fn arm_width(&self) -> f32 {
+  pub(crate) fn arm_width(&self) -> f32 {
     match self {
       ModelKind::Classic => 4.0,
       ModelKind::Slim => 3.0,
@@ -76,7 +76,7 @@ pub enum Part {
 }
 
 impl Part {
-  fn placement(self, arm_width: f32, pose: Pose) -> Placement {
+  fn placement(self, arm_width: f32, pose: Pose, held: Held) -> Placement {
     let side = match self {
       Part::RightArm | Part::RightLeg => -1.0,
       _ => 1.0,
@@ -109,7 +109,12 @@ impl Part {
       ),
     };
 
-    let quaternion = match pose.part(self) {
+    let part_pose = if held.holds(self) {
+      pose.holding(self)
+    } else {
+      pose.part(self)
+    };
+    let quaternion = match part_pose {
       None if self == Part::Body => None,
       None => Some(axis_angle(Vector3::unit_z(), Deg(rest_angle))),
       Some(PartPose { rotation, offset }) => {
@@ -131,6 +136,15 @@ impl Part {
         pivot_delta: Vector3::unit_y() * pivot_height,
       }),
     }
+  }
+
+  // The frame the part turns in, with its origin on the joint, before the pose places the model
+  #[cfg(not(target_arch = "wasm32"))]
+  pub(crate) fn joint(self, arm_width: f32, pose: Pose, held: Held) -> Matrix4<f32> {
+    let (_, rotation) = self.placement(arm_width, pose, held).resolve();
+    let rotation = rotation.expect("only an unposed body has no joint");
+
+    Matrix4::from_translation(rotation.pivot) * Matrix4::from(rotation.quaternion)
   }
 
   fn skin_layer_locations(self) -> (Coordinate<u32>, Coordinate<u32>) {
@@ -264,6 +278,7 @@ pub struct Model {
   attachments: Vec<Attachment>,
   glint: Option<Material>,
   pose: Pose,
+  held: Held,
   #[cfg(not(target_arch = "wasm32"))]
   wears_armor: bool,
   points: Vec<Vector3<f32>>,
@@ -289,6 +304,7 @@ pub struct ModelOptions<'a> {
   pub glint: Option<&'a [u8]>,
   pub cape: Option<&'a [u8]>,
   pub pose: Pose,
+  pub held: Held,
 }
 
 impl Model {
@@ -345,6 +361,7 @@ impl Model {
     let sampler = renderer.sampler();
     let armor = &options.armor;
     let pose = options.pose;
+    let held = options.held;
     let arm_width = kind.arm_width();
 
     let (inner_geometries, outer_geometries): (Vec<Geometry>, Vec<Geometry>) = Part::iter()
@@ -352,7 +369,7 @@ impl Model {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
         BodyPart {
-          placement: part.placement(arm_width, pose),
+          placement: part.placement(arm_width, pose, held),
           image: &image,
           layer1_location,
           layer2_location,
@@ -389,6 +406,7 @@ impl Model {
       attachments: vec![],
       glint: None,
       pose,
+      held,
       #[cfg(not(target_arch = "wasm32"))]
       wears_armor: armor.pieces().next().is_some(),
       points,
@@ -440,7 +458,7 @@ impl Model {
 
       for &part in parts {
         // Armor is shaped for classic arms on every skin
-        let placement = part.placement(ModelKind::Classic.arm_width(), self.pose);
+        let placement = part.placement(ModelKind::Classic.arm_width(), self.pose, self.held);
         let (position, rotation) = placement.resolve();
         let neck = position - Vector3::unit_y() * placement.dimensions.y / 2.0;
 
@@ -519,7 +537,11 @@ impl Model {
     cape: &DynamicImage,
     chestplate: bool,
   ) -> Result<()> {
-    let body = Part::Body.placement(ModelKind::Classic.arm_width(), Pose::Standing);
+    let body = Part::Body.placement(
+      ModelKind::Classic.arm_width(),
+      Pose::Standing,
+      Held::default(),
+    );
     let (body_position, _) = body.resolve();
 
     // Newer game versions move a cape out and up over a chestplate

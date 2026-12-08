@@ -20,9 +20,11 @@
     "lint": "cargo clippy --fix --allow-dirty",
     "lint:ci": "cargo clippy -- -D warnings",
     "fmt": "cargo fmt",
-    "fmt:ci": "cargo fmt --check"
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test"
   },
   "devDependencies": {
+    "@statsify/minecraft-models": "workspace:^",
     "@statsify/render-core": "workspace:^"
   },
   "napi": {
