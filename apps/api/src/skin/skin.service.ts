@@ -135,9 +135,9 @@ export class SkinService {
 
   async #resolveHelmet(helmet: ArmorInput["helmet"]): Promise<ArmorPiece | undefined> {
     if (!helmet) return;
-    if (helmet.head !== undefined) return this.#resolveHead(helmet.head);
+    if ("head" in helmet) return this.#resolveHead(helmet.head);
 
-    if (helmet.skull !== undefined) {
+    if ("skull" in helmet) {
       return { texture: SKULL_TEXTURES[helmet.skull], enchanted: false, skull: true };
     }
 

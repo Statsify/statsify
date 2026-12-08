@@ -35,16 +35,10 @@ const armorPiece = z.object({
   enchanted: z.boolean().optional(),
 });
 
-const unset = z.never().optional();
-
-const helmet = z.union([
-  armorPiece.extend({ head: unset, skull: unset }),
-  z.object({
-    head: z.string().regex(TEXTURE_HASH),
-    material: unset,
-    skull: unset,
-  }),
-  z.object({ skull: z.enum(SKULLS), material: unset, head: unset }),
+const helmet = z.xor([
+  armorPiece,
+  z.object({ head: z.string().regex(TEXTURE_HASH) }),
+  z.object({ skull: z.enum(SKULLS) }),
 ]);
 
 const armor = z.object({
@@ -67,11 +61,7 @@ const SkinRenderInput = UuidInput.extend({
     .optional()
     .describe("Camera angle around the player in radians: 0 faces the front, π the back"),
   pose: z.enum(POSES).optional(),
-  cape: z
-    .enum(["true", "false"])
-    .transform((value) => value === "true")
-    .optional()
-    .describe("Draw the player's cape, if they have one"),
+  cape: z.stringbool().optional().describe("Draw the player's cape, if they have one"),
   armor: z
     .string()
     .transform((value, ctx) => {
