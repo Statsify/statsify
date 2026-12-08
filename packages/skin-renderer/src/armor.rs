@@ -47,14 +47,12 @@ impl ArmorLayer {
   pub fn inflation(self) -> f32 {
     match self {
       ArmorLayer::Outer => 1.0,
-      // The game's 0.5 would sit on the flat outer layer's sides, so leggings go just past it
       ArmorLayer::Inner => 0.55,
     }
   }
 }
 
 impl Armor {
-  // An extruded outer layer would poke through leggings or a worn skull
   pub fn flattens(&self, part: Part) -> bool {
     self.pieces().any(|(piece, layer, parts)| {
       (matches!(layer, ArmorLayer::Inner) || piece.is_skull()) && parts.contains(&part)

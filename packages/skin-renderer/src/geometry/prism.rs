@@ -124,7 +124,6 @@ impl Prism {
     Self::inflated(dimensions, position, 0.0)
   }
 
-  // The texture keeps the layout of `dimensions`
   pub fn inflated(dimensions: Vector3<f32>, position: Vector3<f32>, inflation: f32) -> Self {
     // Scale the prism from the center
     let half_width = dimensions.x / 2.0 + inflation;
