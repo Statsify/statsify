@@ -41,7 +41,7 @@ export class GuildService {
   }
 
   async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
-    let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
+    const [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
       return this.#fromCache(cachedGuild);
@@ -49,8 +49,8 @@ export class GuildService {
 
     // When we find a cachedGuild by name, query Hypixel by its id instead.
     // This ensures the guild still exists and handles cases where it was renamed and if no guild is found then we can safely delete it.
-    const [query, queryType] =
-      cachedGuild && type === GuildQuery.NAME ? [cachedGuild.id, GuildQuery.ID] : [tag, type];
+    const askedByStoredId = cachedGuild !== null && type === GuildQuery.NAME;
+    const [query, queryType] = askedByStoredId ? [cachedGuild.id, GuildQuery.ID] : [tag, type];
 
     let guild: Guild | null;
 
@@ -64,18 +64,29 @@ export class GuildService {
       throw new ORPCError("SERVICE_UNAVAILABLE");
     }
 
+    if (askedByStoredId && guild?.nameToLower !== tag) {
+      if (guild) await this.#save(guild, cachedGuild);
+      else await this.#handleGuildNotFound(cachedGuild, tag, type);
+      return this.get(inputtedTag, type, cache);
+    }
+
     if (!guild) {
       await this.#handleGuildNotFound(cachedGuild, tag, type);
       throw new GuildNotFoundException(displayName);
     }
 
+    return this.#save(guild, cachedGuild);
+  }
+
+  async #save(guild: Guild, cachedGuild: Guild | null) {
     // The cached guild isn't the one we got from the API, so merge with our saved copy of that guild instead
-    if (guild.id !== cachedGuild?.id) {
-      [cachedGuild] = await this.#getCachedGuild(guild.id, GuildQuery.ID);
-    }
+    const [savedGuild] =
+      guild.id === cachedGuild?.id
+        ? [cachedGuild]
+        : await this.#getCachedGuild(guild.id, GuildQuery.ID);
 
     const memberMap = Object.fromEntries(
-      (cachedGuild?.members ?? []).map((member) => [member.uuid, member])
+      (savedGuild?.members ?? []).map((member) => [member.uuid, member])
     );
 
     const guildExpHistory: Record<string, number> = {};
