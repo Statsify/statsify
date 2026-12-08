@@ -45,7 +45,6 @@ export class PlayerService {
     if (selector && Object.keys(selector).length > 0) {
       selector.uuid = true;
       selector.username = true;
-      selector.guildId = true;
       selector.sessionReset = true;
       selector.expiresAt = true;
     }
