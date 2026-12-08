@@ -145,7 +145,7 @@ export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} 
 export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
 export const formatRecordTime = (timeMs: number, format = formatTime) =>
-  timeMs ? format(timeMs) : "N/A";
+  timeMs > 0 ? format(timeMs) : "N/A";
 
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
   const abbreviation = ["", "K", "M", "B", "T"];
