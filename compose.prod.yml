@@ -167,11 +167,6 @@ services:
         target: /app/config.ts
     logging:
       driver: local
-    healthcheck:
-      test: ["CMD", "grep", "-qE", ":63DD [0-9A-F:]+ 0A ", "/proc/net/tcp", "/proc/net/tcp6"]
-      interval: 10s
-      timeout: 5s
-      start_period: 1m
 
   leaderboard-limiting:
     image: statsify-leaderboard-limiting:${TAG:-latest}
