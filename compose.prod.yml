@@ -101,8 +101,6 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
-    labels:
-      autoheal: "true"
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -166,8 +164,6 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
-    labels:
-      autoheal: "true"
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -198,15 +194,6 @@ services:
     secrets:
       - source: config
         target: /app/config.ts
-    logging:
-      driver: local
-
-  autoheal:
-    image: willfarrell/autoheal:latest@sha256:3233da4c7c8e200011ef8cb2557d64dd643d21c870f88c745e57b95f5001c503
-    restart: unless-stopped
-    network_mode: none
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
     logging:
       driver: local
 
