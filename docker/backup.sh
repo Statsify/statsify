@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 cd /backups
+trap 'rm -rf partial' EXIT
 
 rm -rf partial
 mkdir partial
