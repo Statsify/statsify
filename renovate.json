@@ -32,6 +32,19 @@
     {
       "matchPackageNames": ["turbo"],
       "groupName": "turbo"
+    },
+    {
+      "description": "Update the MongoDB and Redis Docker images in their own PR, since deploying it restarts the databases",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mongo", "redis"],
+      "groupName": "databases"
+    },
+    {
+      "description": "Don't open PRs for new major MongoDB versions, since those upgrades are done by hand",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mongo"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ],
   "npm": {

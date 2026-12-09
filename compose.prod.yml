@@ -1,6 +1,70 @@
 name: statsify
 
 services:
+  mongo:
+    image: mongo:7.0.43@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b
+    command:
+      - --port=27018
+      - --bind_ip=0.0.0.0
+      - --auth
+      - --wiredTigerCacheSizeGB=35
+      - --wiredTigerCollectionBlockCompressor=zstd
+      - --timeZoneInfo=/usr/share/zoneinfo
+    restart: unless-stopped
+    network_mode: host
+    stop_grace_period: 2m
+    oom_score_adj: -500
+    ulimits:
+      nofile: 64000
+      nproc: 64000
+    volumes:
+      - type: bind
+        source: /srv/statsify/mongo
+        target: /data/db
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+      options:
+        max-size: 25m
+        max-file: "40"
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27018", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 1m
+      timeout: 10s
+      start_period: 3m
+      start_interval: 5s
+
+  redis:
+    image: redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
+    command:
+      - redis-server
+      - --bind
+      - 127.0.0.1
+      - -::1
+      - --save
+      - 1800 1
+      - --maxmemory
+      - 20gb
+      - --maxmemory-policy
+      - noeviction
+    restart: unless-stopped
+    network_mode: host
+    stop_grace_period: 2m
+    volumes:
+      - type: bind
+        source: /srv/statsify/redis
+        target: /data
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
+
   api:
     image: statsify-api:${TAG:-latest}
     build:
@@ -9,6 +73,11 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -32,6 +101,8 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    labels:
+      autoheal: "true"
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -73,6 +144,9 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -89,6 +163,11 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+    labels:
+      autoheal: "true"
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -96,6 +175,11 @@ services:
         target: /app/config.ts
     logging:
       driver: local
+    healthcheck:
+      test: ["CMD", "grep", "-qE", ":63DD [0-9A-F:]+ 0A ", "/proc/net/tcp", "/proc/net/tcp6"]
+      interval: 10s
+      timeout: 5s
+      start_period: 1m
 
   leaderboard-limiting:
     image: statsify-leaderboard-limiting:${TAG:-latest}
@@ -106,11 +190,23 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      redis:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
       - source: config
         target: /app/config.ts
+    logging:
+      driver: local
+
+  autoheal:
+    image: willfarrell/autoheal:latest@sha256:3233da4c7c8e200011ef8cb2557d64dd643d21c870f88c745e57b95f5001c503
+    restart: unless-stopped
+    network_mode: none
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     logging:
       driver: local
 
