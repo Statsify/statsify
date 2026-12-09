@@ -4,12 +4,9 @@ services:
   mongo:
     image: mongo:7.0.43@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b
     command:
-      - --port=27018
-      - --bind_ip=0.0.0.0
       - --auth
-      - --wiredTigerCacheSizeGB=35
+      - --bind_ip=127.0.0.1
       - --wiredTigerCollectionBlockCompressor=zstd
-      - --timeZoneInfo=/usr/share/zoneinfo
     restart: unless-stopped
     network_mode: host
     stop_grace_period: 2m
@@ -29,7 +26,7 @@ services:
         max-size: 25m
         max-file: "40"
     healthcheck:
-      test: ["CMD", "mongosh", "--port", "27018", "--quiet", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 1m
       timeout: 10s
       start_period: 3m
