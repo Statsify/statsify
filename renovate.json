@@ -34,7 +34,7 @@
       "groupName": "turbo"
     },
     {
-      "description": "Update the MongoDB and Redis Docker images in their own PR, since deploying it restarts the databases",
+      "description": "Update the MongoDB and Redis Docker images in their own PR",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["mongo", "redis"],
       "groupName": "databases"

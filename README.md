@@ -25,7 +25,7 @@ A Hypixel and Minecraft focused Discord Bot
 * The codebase is split into apps and packages
 * Set up a `config.ts` file in the root of the project following the `config.schema.ts` file (copy paste it over and fill it in)
 * Pull the git submodules (`git submodule update --init`)
-* Start MongoDB and Redis with `docker compose -f compose.dev.yml up -d`, which matches the default `database` URLs in `config.schema.ts`
+* Start MongoDB and Redis with `docker compose -f compose.dev.yml up -d`
 * Use `pnpm build` to build all packages and apps,
 * Use `pnpm build:watch` to watch files and build them while you code
 * Use `pnpm {appName} start` to run an app, eg `pnpm api start` to run the API
