@@ -1,5 +1,11 @@
 name: statsify
 
+x-redis-conf: &redis-conf |
+  bind 127.0.0.1 -::1
+  save 1800 1
+  maxmemory 20gb
+  maxmemory-policy noeviction
+
 services:
   mongo:
     image: mongo:7.0.43@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b
@@ -33,20 +39,15 @@ services:
 
   redis:
     image: redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
-    command:
-      - redis-server
-      - --bind
-      - 127.0.0.1
-      - -::1
-      - --save
-      - 1800 1
-      - --maxmemory
-      - 20gb
-      - --maxmemory-policy
-      - noeviction
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
     restart: unless-stopped
     network_mode: host
     stop_grace_period: 2m
+    configs:
+      - source: redis
+        target: /usr/local/etc/redis/redis.conf
+    labels:
+      statsify.redis-conf: *redis-conf
     volumes:
       - type: bind
         source: /srv/statsify/redis
@@ -190,6 +191,10 @@ services:
 
 volumes:
   media:
+
+configs:
+  redis:
+    content: *redis-conf
 
 secrets:
   config:
