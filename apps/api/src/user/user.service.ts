@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import { ORPCError } from "@orpc/server";
 import { User, VerifyCode } from "@statsify/schemas";
 import { flatten } from "@statsify/util";

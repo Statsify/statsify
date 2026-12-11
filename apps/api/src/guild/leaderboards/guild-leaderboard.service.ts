@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../../typegoose.ts";
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
 import { Guild } from "@statsify/schemas";
 import {
