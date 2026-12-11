@@ -8,7 +8,8 @@
 
 import * as Sentry from "@sentry/node";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
-import { profilingOptions, redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
+import { profilingOptions, sentryOptions } from "@statsify/logger/sentry";
+import { redactInteractionTokens } from "@statsify/discord/sentry";
 
 Sentry.init({
   ...(await sentryOptions("discordBot")),

@@ -7,7 +7,8 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { redactInteractionTokens, sentryOptions } from "@statsify/logger/sentry";
+import { redactInteractionTokens } from "@statsify/discord/sentry";
+import { sentryOptions } from "@statsify/logger/sentry";
 
 Sentry.init({
   ...(await sentryOptions("supportBot")),

@@ -646,6 +646,9 @@ importers:
 
   packages/discord:
     dependencies:
+      '@sentry/node':
+        specifier: 'catalog:'
+        version: 11.23.0
       '@statsify/api-client':
         specifier: workspace:^
         version: link:../api-client
