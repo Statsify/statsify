@@ -90,13 +90,14 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
     );
 
   const storage = member.accessory_bag_storage;
+  const eligible = active.filter(meetsRequirements);
 
   return {
     accessoryPower: add(
-      ...active.filter(meetsRequirements).map(({ power }) => power),
+      ...eligible.map(({ power }) => power),
       hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
     ),
     selectedPower: storage?.selected_power,
-    activeCount: active.length,
+    activeCount: eligible.length + Number(hasPrism),
   };
 }
