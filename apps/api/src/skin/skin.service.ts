@@ -20,6 +20,17 @@ import { renderSkin } from "@statsify/skin-renderer";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
+export async function requestTexture(url: string) {
+  const response = await fetch(url.replace(/^http:/, "https:"), {
+    dispatcher: keepAliveAgent,
+    signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+  });
+
+  if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+  return Buffer.from(await response.arrayBuffer());
+}
+
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
 
@@ -87,23 +98,12 @@ export class SkinService {
       };
     }
 
-    const skin = await loadImage(await this.#requestTexture(skinUrl));
+    const skin = await loadImage(await requestTexture(skinUrl));
 
     return {
       skin,
       slim: slim ?? false,
     };
-  }
-
-  async #requestTexture(url: string) {
-    const response = await fetch(url.replace(/^http:/, "https:"), {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
-    });
-
-    if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
-
-    return Buffer.from(await response.arrayBuffer());
   }
 
   async #getUuid(username: string): Promise<string> {

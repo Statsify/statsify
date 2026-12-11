@@ -17,7 +17,12 @@ import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#p
 import { SessionService } from "#session";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
-import { SkyBlockPricesService, SkyBlockSearchService, SkyBlockService } from "#skyblock";
+import {
+  SkyBlockHeadsService,
+  SkyBlockPricesService,
+  SkyBlockSearchService,
+  SkyBlockService,
+} from "#skyblock";
 import { UserService } from "#user";
 import { config } from "@statsify/config";
 import { createApp } from "./app.ts";
@@ -93,6 +98,7 @@ const app = createApp(
       skyblockPricesService,
       redis
     ),
+    skyblockHeadsService: new SkyBlockHeadsService(redis),
     skyblockPricesService,
     skyblockSearchService,
     userService: new UserService(),

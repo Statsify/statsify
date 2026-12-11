@@ -60,6 +60,17 @@ export const skyblock = {
     )
     .output(type<GetSkyBlockPriceResponse>()),
 
+  head: oc
+    .meta(openapi({ method: "GET", path: "/skyblock/head" }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
+    .input(
+      z.object({
+        // Texture URLs drop a hash's leading zeros.
+        hash: z.string().regex(/^[\da-f]{1,64}$/),
+      })
+    )
+    .output(type<Blob>()),
+
   items: oc
     .meta(openapi({ method: "GET", path: "/skyblock/items" }))
     .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))

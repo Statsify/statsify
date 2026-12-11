@@ -1,0 +1,58 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
+import { SKIN_URL } from "@statsify/skyblock/icons";
+import { loadImage } from "@statsify/rendering";
+import { Logger } from "@statsify/logger";
+import { requestTexture } from "#skin";
+
+const HEAD_CACHE_SECONDS = 30 * 24 * 60 * 60;
+const FAILED_HEAD_CACHE_SECONDS = 5 * 60;
+
+const headKey = (hash: string) => `skyblock:head:${hash}`;
+const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
+
+export class SkyBlockHeadsService {
+  readonly #logger = new Logger("SkyBlockHeadsService");
+
+  readonly #redis: RedisClient;
+  readonly #buffers: BufferRedisClient;
+
+  constructor(redis: RedisClient) {
+    this.#redis = redis;
+    this.#buffers = withBuffers(redis);
+  }
+
+  async getHead(hash: string): Promise<Buffer | undefined> {
+    const [stored, failed] = await Promise.all([
+      this.#buffers.get(headKey(hash)),
+      this.#redis.exists(failedHeadKey(hash)),
+    ]);
+    if (stored) return stored;
+    if (failed > 0) return undefined;
+
+    const skin = await requestTexture(`${SKIN_URL}${hash}`).catch((error) => {
+      this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
+      return undefined;
+    });
+
+    const image = skin && (await loadImage(skin).catch(() => undefined));
+    if (!skin || !image) {
+      await this.#redis.set(failedHeadKey(hash), "1", {
+        expiration: { type: "EX", value: FAILED_HEAD_CACHE_SECONDS },
+      });
+      return undefined;
+    }
+
+    await this.#redis.set(headKey(hash), skin, {
+      expiration: { type: "EX", value: HEAD_CACHE_SECONDS },
+    });
+    return skin;
+  }
+}
