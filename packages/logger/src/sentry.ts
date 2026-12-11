@@ -34,9 +34,11 @@ export const redactInteractionTokens: Pick<NodeOptions, "beforeSendSpan" | "befo
   },
 };
 
-export const sentryOptions = async (app: SentryApp<"Dsn">) =>
-  ({
-    dsn: await config(`sentry.${app}Dsn`, { required: false }),
+export const sentryOptions = async (app: SentryApp<"Dsn">) => {
+  const dsn = (await config(`sentry.${app}Dsn`, { required: false })) ?? process.env.SENTRY_DSN;
+
+  return {
+    dsn,
     dataCollection: {
       userInfo: false,
       cookies: false,
@@ -45,10 +47,12 @@ export const sentryOptions = async (app: SentryApp<"Dsn">) =>
       urlQueryParams: false,
       databaseQueryData: false,
     },
-    normalizeDepth: 3,
-    tracesSampleRate: await config(`sentry.${app}TracesSampleRate`, { default: 0.25 }),
+    tracesSampleRate: dsn
+      ? await config(`sentry.${app}TracesSampleRate`, { default: 0.25 })
+      : undefined,
     environment: await config("environment"),
-  }) satisfies NodeOptions;
+  } satisfies NodeOptions;
+};
 
 export const profilingOptions = async (app: SentryApp<"ProfileSessionSampleRate">) =>
   ({
