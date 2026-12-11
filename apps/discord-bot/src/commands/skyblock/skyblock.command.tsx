@@ -19,6 +19,7 @@ import {
   SubCommand,
   paginate,
 } from "@statsify/discord";
+import { Container } from "typedi";
 import {
   SKYBLOCK_CARDS,
   type SkyBlockCard,
@@ -31,8 +32,10 @@ import { ItemArgument } from "./item.argument.js";
 import { getApiSettingName } from "./components/EmptySection.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
-import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
+import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
+import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
 import { hasMuseum } from "@statsify/skyblock/display";
+import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -275,6 +278,14 @@ export class SkyBlockCommand {
   })
   misc(context: CommandContext) {
     return this.#run(context, "misc");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-leaderboard"),
+    args: [SkyBlockLeaderboardArgument],
+  })
+  leaderboard(context: CommandContext) {
+    return Container.get(SkyBlockLeaderboardSubCommand).leaderboard(context);
   }
 
   @SubCommand({

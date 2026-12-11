@@ -12,22 +12,26 @@ import type { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
+import type { SkyBlockService } from "#skyblock";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class PlayerService {
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
   readonly #playerSearchService: PlayerSearchService;
+  readonly #skyblockService: SkyBlockService;
   readonly #playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
     playerLeaderboardService: PlayerLeaderboardService,
-    playerSearchService: PlayerSearchService
+    playerSearchService: PlayerSearchService,
+    skyblockService: SkyBlockService
   ) {
     this.#hypixelService = hypixelService;
     this.#playerLeaderboardService = playerLeaderboardService;
     this.#playerSearchService = playerSearchService;
+    this.#skyblockService = skyblockService;
   }
 
   /**
@@ -50,7 +54,7 @@ export class PlayerService {
       selector.expiresAt = true;
     }
 
-    const mongoPlayer = await this.#findMongoDocument(tag, selector);
+    const mongoPlayer = await this.findMongoDocument(tag, selector);
 
     if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
       return deserialize(Player, mongoPlayer);
@@ -81,7 +85,7 @@ export class PlayerService {
   async update(data: APIData) {
     const player = new Player(data);
 
-    const mongoPlayer = await this.#findMongoDocument(player.uuid, {
+    const mongoPlayer = await this.findMongoDocument(player.uuid, {
       username: true,
       guildId: true,
     });
@@ -136,7 +140,7 @@ export class PlayerService {
    * @description Deletes a player from mongo and redis
    */
   async delete(tag: string) {
-    const player = await this.#findMongoDocument(tag, {});
+    const player = await this.findMongoDocument(tag, {});
 
     if (!player) return false;
 
@@ -144,6 +148,7 @@ export class PlayerService {
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
       this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.#skyblockService.deletePlayer(player.uuid),
     ]);
 
     return true;
@@ -168,7 +173,7 @@ export class PlayerService {
     return flatPlayer;
   }
 
-  async #findMongoDocument(
+  async findMongoDocument(
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {

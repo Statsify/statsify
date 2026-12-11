@@ -9,7 +9,14 @@
 export * from "./types.ts";
 export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
 export { describeKey, labelVariants } from "./price-keys.ts";
-export { findProfile, toProfileSummary, toProfilesView } from "./profiles.ts";
+export {
+  findProfile,
+  getGameMode,
+  isMember,
+  toProfileSummary,
+  toProfilesView,
+} from "./profiles.ts";
+export { MEMBER_STATS_SECTIONS, toMemberStats } from "./sections/member-stats.ts";
 export { parseItemsResource } from "./items.ts";
 export {
   SECTIONS,
