@@ -11,6 +11,7 @@ import chalk from "chalk";
 import { config } from "@statsify/config";
 import { formatDate } from "date-fns";
 import { inspect } from "node:util";
+import type { RequestAttributes } from "./event.ts";
 
 const LOG_LEVELS = ["log", "error", "warn", "debug", "verbose", "fatal"] as const;
 
@@ -55,6 +56,15 @@ const format = (message: unknown) => {
   return inspect(message, { depth: 3, breakLength: Infinity, compact: true });
 };
 
+export const captureError = (error: unknown) => {
+  const span = Sentry.getActiveSpan();
+  if (span) {
+    Sentry.getRootSpan(span).setStatus({ code: SPAN_STATUS_ERROR, message: "internal_error" });
+  }
+
+  Sentry.captureException(error);
+};
+
 export class Logger {
   static #lastTimeStampAt?: number;
 
@@ -64,12 +74,12 @@ export class Logger {
     this.#context = context;
   }
 
-  log(message: unknown) {
-    this.#write("log", message);
+  log(message: unknown, attributes?: RequestAttributes) {
+    this.#write("log", message, attributes);
   }
 
-  error(message: unknown) {
-    this.#write("error", message);
+  error(message: unknown, attributes?: RequestAttributes) {
+    this.#write("error", message, attributes);
   }
 
   warn(message: unknown) {
@@ -88,33 +98,35 @@ export class Logger {
     this.#write("fatal", message);
   }
 
-  #write(level: LogLevel, message: unknown) {
+  print(level: LogLevel, message: unknown) {
+    this.#print(level, format(message));
+  }
+
+  #write(level: LogLevel, message: unknown, attributes?: RequestAttributes) {
     const text = format(message);
 
-    if (message instanceof Error && isErrorLevel(level)) {
-      const span = Sentry.getActiveSpan();
-      if (span) {
-        Sentry.getRootSpan(span).setStatus({ code: SPAN_STATUS_ERROR, message: "internal_error" });
-      }
+    if (message instanceof Error && isErrorLevel(level)) captureError(message);
 
-      Sentry.captureException(message);
-    }
-
-    this.#print(level, text);
+    this.#print(level, text, attributes);
 
     SentryLogByLogLevel[level](message instanceof Error ? message.message : text, {
       context: this.#context,
       ...(message instanceof Error ? { "error.type": message.name } : {}),
+      ...attributes,
     });
   }
 
-  #print(level: LogLevel, text: string) {
+  #print(level: LogLevel, text: string, attributes: RequestAttributes = {}) {
     const icon = chalk.bold(isErrorLevel(level) ? "📉" : "📈");
     const context = chalk.hex(ColorByLogLevel[level].toString(16))(this.#context);
     const time = chalk.gray(`${Logger.#getTimeStamp()}${isProduction ? "" : "ms"}`);
 
+    const fields = Object.entries(attributes)
+      .map(([key, value]) => ` ${key}=${value}`)
+      .join("");
+
     process[isErrorLevel(level) ? "stderr" : "stdout"].write(
-      `${icon} ${context} ${time} ${text}\n`
+      `${icon} ${context} ${time} ${text}${chalk.gray(fields)}\n`
     );
   }
 

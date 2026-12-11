@@ -15,14 +15,12 @@ import {
 import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.ts";
 import { HypixelService } from "#hypixel";
-import { Logger } from "@statsify/logger";
+import { incrementRequestAttributes, setRequestAttributes } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class GuildService {
-  readonly #logger = new Logger("GuildService");
-
   readonly #hypixelService: HypixelService;
   readonly #playerService: PlayerService;
   readonly #guildLeaderboardService: GuildLeaderboardService;
@@ -43,6 +41,8 @@ export class GuildService {
     let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
+      setRequestAttributes({ "statsify.cache.hit": true });
+
       return {
         ...deserialize(Guild, flatten(cachedGuild)),
         cached: true,
@@ -244,7 +244,7 @@ export class GuildService {
     }
 
     if (!member.username) {
-      this.#logger.error(`Could not get username data for: ${member.uuid}`);
+      incrementRequestAttributes({ "statsify.guild.members.unresolved": 1 });
 
       member.username = `ERROR ${member.uuid}`;
       member.displayName = member.username;

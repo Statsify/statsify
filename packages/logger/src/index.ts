@@ -7,3 +7,4 @@
  */
 
 export { Logger, STATUS_COLORS } from "./logger.ts";
+export * from "./event.ts";

@@ -16,7 +16,7 @@ import { guildRouter } from "#guild";
 import { hypixelResourcesRouter } from "#hypixel-resources";
 import { os } from "./orpc.ts";
 import { playerRouter } from "#player";
-import { sentryInterceptor } from "#sentry";
+import { requestEventInterceptor, sentryInterceptor } from "#sentry";
 import { sessionRouter } from "#session";
 import { skinRouter } from "#skin";
 import { userRouter } from "#user";
@@ -41,6 +41,7 @@ const router = os.router({
 
 const handler = new OpenAPIHandler(router, {
   plugins: [new RequestLimitHandlerPlugin({ maxBodySize: BODY_LIMIT })],
+  routingInterceptors: [requestEventInterceptor],
   interceptors: [sentryInterceptor],
   errorResponseBodyEncoder: (error): ErrorResponse => {
     const statusCode =
