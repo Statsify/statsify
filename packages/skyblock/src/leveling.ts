@@ -14,6 +14,31 @@ export const SKYBLOCK_XP_PER_LEVEL = 100;
 
 export const PET_RARITIES = RARITIES.slice(0, 6);
 
+const COSTS_TO_LEVEL_100 = 99;
+
+const PET_OFFSETS = new Set([
+  ...Object.values(PETS.pet_rarity_offset),
+  ...Object.values(PETS.custom_pet_leveling).flatMap(({ rarity_offset = {} }) =>
+    Object.values(rarity_offset)
+  ),
+]);
+
+const toPetCosts = (custom: number[] = []) =>
+  new Map(
+    Array.from(PET_OFFSETS, (offset) => [
+      offset,
+      [...PETS.pet_levels.slice(offset, offset + COSTS_TO_LEVEL_100), ...custom],
+    ])
+  );
+
+const PET_COSTS = toPetCosts();
+
+const CUSTOM_PET_COSTS = new Map(
+  Object.entries(PETS.custom_pet_leveling)
+    .filter(([, { pet_levels }]) => pet_levels)
+    .map(([type, { pet_levels }]) => [type, toPetCosts(pet_levels)])
+);
+
 interface LevelOptions {
   overflow?: boolean;
 }
@@ -79,7 +104,9 @@ export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {
   const highest = PET_RARITIES.findLast((candidate) => candidate in offsets);
   const offset = offsets[rarity] ?? (highest ? offsets[highest] : PETS.pet_rarity_offset[rarity]);
   const maxLevel = custom.max_level ?? 100;
-  const costs = [...PETS.pet_levels.slice(offset, offset + 99), ...(custom.pet_levels ?? [])];
+  const costs = (CUSTOM_PET_COSTS.get(pet.type) ?? PET_COSTS).get(offset);
+  if (!costs) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
+
   const level = getLevel(pet.exp, costs, maxLevel - 1);
   return { ...level, level: level.level + 1, maxLevel };
 }
