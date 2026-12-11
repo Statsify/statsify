@@ -12,3 +12,7 @@ export class PostLeaderboardRankingsResponse {
   value: number | string;
   rank: number;
 }
+
+export class PostSkyBlockRankingsResponse extends PostLeaderboardRankingsResponse {
+  id: string;
+}

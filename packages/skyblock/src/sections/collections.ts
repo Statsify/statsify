@@ -29,6 +29,8 @@ interface CollectionView {
   amount: number;
   tier: number;
   maxTier: number;
+  // Members are sorted most first.
+  members: { uuid: string; amount: number }[];
 }
 
 const BOSS_FLOORS = ["1", "2", "3", "4", "5", "6", "7"];
@@ -73,7 +75,11 @@ export function getCollections(
   const categories = COLLECTIONS.map(({ id, items: collections }) => ({
     id,
     items: collections.map(({ id, name, tiers }) => {
-      const amount = add(...counted.map(([, other]) => other.collection?.[id] ?? 0));
+      const parts = counted
+        .map(([uuid, other]) => ({ uuid, amount: other.collection?.[id] ?? 0 }))
+        .filter(({ amount }) => amount > 0)
+        .toSorted((a, b) => b.amount - a.amount);
+      const amount = add(...parts.map(({ amount }) => amount));
       // Unlocked tiers can go past the resource's last one (Redstone 16 of 9).
       const unlockedTier = Math.min(reached.get(id) ?? 0, tiers.length);
       const tier = Math.max(countTiersReached(amount, tiers), unlockedTier);
@@ -86,6 +92,7 @@ export function getCollections(
         amount,
         tier,
         maxTier: tiers.length,
+        members: parts,
       };
     }),
   }));

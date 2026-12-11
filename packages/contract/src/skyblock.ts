@@ -18,6 +18,7 @@ import type {
   GetSkyBlockPriceResponse,
   GetSkyBlockProfileResponse,
   GetSkyBlockProfilesResponse,
+  PostSkyBlockRankingsResponse,
 } from "@statsify/api-client";
 import type { LeaderboardResponse } from "./responses.ts";
 
@@ -91,4 +92,10 @@ export const skyblock = {
       })
     )
     .output(type<LeaderboardResponse>()),
+
+  rankings: oc
+    .meta(openapi({ method: "POST", path: "/skyblock/leaderboards/rankings", successStatus: 201 }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 5 }))
+    .input(PlayerInput)
+    .output(type<PostSkyBlockRankingsResponse[]>()),
 };

@@ -26,6 +26,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RARITIES } from "#types";
+import { getBestiaryBoards, getCollectionBoards } from "@statsify/skyblock";
 import { prettify, removeFormatting, type APIData } from "@statsify/util";
 import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
@@ -41,6 +42,7 @@ if (!/^[\da-f]{40}$/.test(sha)) {
 }
 
 const out = new URL("../src/generated/", import.meta.url);
+const boardsFile = new URL("../../schemas/src/skyblock/boards.json", import.meta.url);
 const dir = await mkdtemp(join(tmpdir(), "neu-repo-"));
 
 async function fetchOk(url: string) {
@@ -68,6 +70,24 @@ const sortKeys = (value: unknown): unknown => {
       .map(([key, child]) => [key, sortKeys(child)])
   );
 };
+
+const toBoardEntries = (list: { key: string; name: string }[]) =>
+  list.map(({ key, name }) => [key, name]);
+
+function checkBoards(kind: string, old: string[][], next: string[][]) {
+  const keys = next.map(([key]) => key);
+  const shared = [...new Set(keys.filter((key, index) => keys.indexOf(key) !== index))];
+  if (shared.length > 0) {
+    throw new Error(`${kind} boards share keys: ${shared.join(", ")}`);
+  }
+
+  const removed = old.map(([key]) => key).filter((key) => !keys.includes(key));
+  if (removed.length > 0 && process.env.ALLOW_REMOVED_BOARDS !== "1") {
+    throw new Error(
+      `${kind} boards removed: ${removed.join(", ")}. Rerun with ALLOW_REMOVED_BOARDS=1 to drop them anyway.`
+    );
+  }
+}
 
 async function readLeveling(skills: APIData) {
   const xpTable = (skill: string) =>
@@ -232,10 +252,12 @@ try {
 
   const files = (await readdir(join(dir, "items"))).filter((file) => file.endsWith(".json"));
   const items = await Promise.all(files.map((file) => readJson(join("items", file))));
+  const collectionList = readCollections(collections);
+  const bestiary = await readBestiary(readJson);
 
   const generated: Record<string, unknown> = {
     "leveling.json": await readLeveling(skills),
-    "collections.json": readCollections(collections),
+    "collections.json": collectionList,
     "pets.json": await readPets(items),
     "sblevels.json": await readSkyBlockLevels(),
     "pet-textures.json": readPetTextures(items),
@@ -244,7 +266,7 @@ try {
     "hotmlayout.json": await readTreeLayout(readJson, "hotm"),
     "hotflayout.json": await readTreeLayout(readJson, "hotf"),
     "hoppity.json": await readHoppity(readJson),
-    "bestiary.json": await readBestiary(readJson),
+    "bestiary.json": bestiary,
     "attribute-shards.json": await readAttributeShards(readJson),
     "essenceshops.json": await readEssenceShops(readJson),
     "garden.json": await readGarden(readJson),
@@ -267,11 +289,20 @@ try {
     },
   };
 
+  const boards = {
+    collections: toBoardEntries(getCollectionBoards(collectionList)),
+    bestiary: toBoardEntries(getBestiaryBoards(bestiary)),
+  };
+  const oldBoards = JSON.parse(await readFile(boardsFile, "utf8"));
+  checkBoards("collections", oldBoards.collections, boards.collections);
+  checkBoards("bestiary", oldBoards.bestiary, boards.bestiary);
+
   const license = await readFile(join(dir, "LICENSE"), "utf8");
   await Promise.all([
     ...Object.entries(generated).map(([file, data]) =>
       writeFile(new URL(file, out), `${JSON.stringify(sortKeys(data), null, 2)}\n`)
     ),
+    writeFile(boardsFile, `${JSON.stringify(boards, null, 2)}\n`),
     writeFile(
       new URL("NOTICE.md", out),
       `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe other JSON files here, and the base, slayer and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`

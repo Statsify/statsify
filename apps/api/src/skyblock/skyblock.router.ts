@@ -58,4 +58,8 @@ export const skyblockRouter = authed.skyblock.router({
       return context.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
     }
   ),
+
+  rankings: authed.skyblock.rankings.handler(({ input: { player }, context }) =>
+    context.skyblockLeaderboardService.getPlayerRankings(player)
+  ),
 });
