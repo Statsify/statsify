@@ -9,6 +9,7 @@
 import { type APIData, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
 import type { HypixelService } from "#hypixel";
+import type { LinkedRolesService } from "#linked-roles";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
@@ -18,16 +19,19 @@ export class PlayerService {
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
   readonly #playerSearchService: PlayerSearchService;
+  readonly #linkedRolesService: LinkedRolesService;
   readonly #playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
     playerLeaderboardService: PlayerLeaderboardService,
-    playerSearchService: PlayerSearchService
+    playerSearchService: PlayerSearchService,
+    linkedRolesService: LinkedRolesService
   ) {
     this.#hypixelService = hypixelService;
     this.#playerLeaderboardService = playerLeaderboardService;
     this.#playerSearchService = playerSearchService;
+    this.#linkedRolesService = linkedRolesService;
   }
 
   /**
@@ -165,6 +169,7 @@ export class PlayerService {
       promises.push(this.#playerSearchService.add(flatPlayer as RedisPlayer));
 
     await Promise.all(promises);
+    void this.#linkedRolesService.onPlayerSave(player);
     return flatPlayer;
   }
 

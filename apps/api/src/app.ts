@@ -14,6 +14,7 @@ import { authRouter } from "#auth";
 import { commandsRouter } from "#commands";
 import { guildRouter } from "#guild";
 import { hypixelResourcesRouter } from "#hypixel-resources";
+import { linkedRolesRouter } from "#linked-roles";
 import { os } from "./orpc.ts";
 import { playerRouter } from "#player";
 import { sentryInterceptor } from "#sentry";
@@ -32,6 +33,7 @@ const router = os.router({
   commands: commandsRouter,
   guild: guildRouter,
   hypixelResources: hypixelResourcesRouter,
+  linkedRoles: linkedRolesRouter,
   player: playerRouter,
   session: sessionRouter,
   skin: skinRouter,
