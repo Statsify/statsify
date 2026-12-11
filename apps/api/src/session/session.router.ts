@@ -10,11 +10,12 @@ import { authed } from "../orpc.ts";
 
 export const sessionRouter = authed.session.router({
   get: authed.session.get.handler(async ({ input: { player: tag, userUuid }, context }) => {
-    const player = await context.sessionService.get(tag, userUuid);
+    const { player, hypixelUnavailable } = await context.sessionService.get(tag, userUuid);
 
     return {
       success: !!player,
       player,
+      hypixelUnavailable,
     };
   }),
 

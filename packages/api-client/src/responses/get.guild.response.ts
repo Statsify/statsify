@@ -11,4 +11,5 @@ import { SuccessResponse } from "./success.response.ts";
 
 export class GetGuildResponse extends SuccessResponse {
   guild: Guild;
+  hypixelUnavailable?: boolean;
 }

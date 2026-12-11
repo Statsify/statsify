@@ -11,4 +11,5 @@ import { SuccessResponse } from "./success.response.ts";
 
 export class GetSessionResponse extends SuccessResponse {
   player: Player;
+  hypixelUnavailable?: boolean;
 }
