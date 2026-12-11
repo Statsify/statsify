@@ -189,6 +189,34 @@ services:
     logging:
       driver: local
 
+  backup:
+    image: statsify-backup:${TAG:-latest}
+    build:
+      context: .
+      target: backup
+    restart: unless-stopped
+    network_mode: host
+    init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+    secrets:
+      - mongo-backup
+    volumes:
+      - type: bind
+        source: /srv/statsify/redis
+        target: /redis
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/statsify/backups
+        target: /backups
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+
 volumes:
   media:
 
@@ -201,3 +229,5 @@ secrets:
     file: /home/config.ts
   tunnel-token:
     file: /home/tunnel-token
+  mongo-backup:
+    file: /home/mongo-backup.yaml

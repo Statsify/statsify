@@ -140,3 +140,12 @@ COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY <<EOF crontab
 */10 * * * * node src/leaderboards/limit-redis.ts
 EOF
+
+FROM mongo:7.0.43@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b AS backup
+COPY --from=supercronic /supercronic /usr/local/bin/supercronic
+COPY --chmod=755 docker/backup.sh /usr/local/bin/backup
+WORKDIR /app
+COPY <<EOF crontab
+0 4 * * * backup
+EOF
+CMD ["supercronic", "crontab"]
