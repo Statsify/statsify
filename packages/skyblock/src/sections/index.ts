@@ -12,7 +12,7 @@ import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getExperiments, type ExperimentsSection } from "./experiments.ts";
 import { getFishing, type FishingSection } from "./fishing.ts";
-import { getGear, type GearSection } from "./gear.ts";
+import { getArmor, getGear, type GearSection, type SkinArmor } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
 import { getJacob, type JacobSection } from "./jacob.ts";
@@ -44,6 +44,7 @@ export interface SectionInput {
 export interface MemberView {
   apiSettings: ApiSettings;
   accessories?: AccessoriesSection | null;
+  armor?: SkinArmor | null;
   skills?: SkillsSection | null;
   pets?: PetsSection;
   hotm?: HotmSection;
@@ -78,6 +79,7 @@ export const SECTIONS: {
     compute: async ({ profile, member, items, prices }) =>
       getAccessories(member, items!, prices!, hasMarket(profile)),
   },
+  armor: { needs: [], compute: async ({ member }) => getArmor(member) },
   chocolate: {
     needs: [],
     compute: async ({ member }) => getChocolate(member),

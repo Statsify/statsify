@@ -42,6 +42,7 @@ export function toItemView(item: APIData): ItemView {
     name: normalizeItemText(item.tag?.display?.Name ?? id),
     lore,
     rarity: getLoreRarity(lore),
+    glint: item.tag?.ench !== undefined,
     texture: getItemTexture(item),
     reforge: attributes.modifier,
     enrichment: attributes.talisman_enrichment,

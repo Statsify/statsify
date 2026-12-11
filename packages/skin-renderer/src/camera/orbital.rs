@@ -1,9 +1,12 @@
-use cgmath::{perspective, Deg, Matrix4, Point3, Vector3};
+use cgmath::{frustum, Deg, EuclideanSpace, InnerSpace, Matrix4, Point3, Rad, Vector3};
 
 use super::CameraBehavior;
 use crate::geometry::coordinate::Coordinate;
+use crate::geometry::{sin_cos, tan};
 
 const TWO_PI: f32 = std::f32::consts::PI * 2.0;
+
+const FIT_ROUNDS: usize = 3;
 
 #[derive(Debug)]
 pub struct OrbitalCamera {
@@ -72,6 +75,63 @@ impl OrbitalCamera {
     }
   }
 
+  pub fn with_theta(mut self, theta: f32) -> Self {
+    self.update_theta(theta);
+    self
+  }
+
+  pub fn fitted(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
+    let back = (self.eye() - self.target).normalize();
+    let right = Vector3::unit_y().cross(back).normalize();
+    let up = back.cross(right);
+    let tan = tan(Deg(self.fovy / 2.0));
+
+    // The radius at which the farthest-out point sits `margin` pixels inside the frame
+    let radius_for = |target: Vector3<f32>, margin: f32| {
+      let half_height = tan * (1.0 - 2.0 * margin / self.height);
+      let half_width = tan * self.width / self.height * (1.0 - 2.0 * margin / self.width);
+
+      points
+        .iter()
+        .map(|point| {
+          let point = point - target;
+          let spread = (point.dot(right).abs() / half_width).max(point.dot(up).abs() / half_height);
+          point.dot(back) + spread
+        })
+        .fold(f32::MIN, f32::max)
+    };
+
+    self.radius = radius;
+
+    for _ in 0..FIT_ROUNDS {
+      let target = self.target.to_vec();
+
+      for axis in [right, up] {
+        let (low, high) = points
+          .iter()
+          .map(|point| {
+            let point = point - target;
+            point.dot(axis) / (self.radius - point.dot(back))
+          })
+          .fold((f32::MAX, f32::MIN), |(low, high), offset| {
+            (low.min(offset), high.max(offset))
+          });
+
+        self.target += axis * self.radius * (low + high) / 2.0;
+      }
+
+      let target = self.target.to_vec();
+
+      self.radius = if radius_for(target, 1.0) > radius {
+        radius_for(target, 4.0)
+      } else {
+        radius
+      };
+    }
+
+    self
+  }
+
   fn update_radius(&mut self, radius: f32) {
     self.radius = radius.clamp(self.min_radius, self.max_radius);
   }
@@ -87,23 +147,23 @@ impl OrbitalCamera {
 
 impl CameraBehavior for OrbitalCamera {
   fn eye(&self) -> Point3<f32> {
-    let x = self.radius * self.phi.sin() * self.theta.sin();
-    let y = self.radius * self.phi.cos();
-    let z = self.radius * self.phi.sin() * self.theta.cos();
+    let (phi_sin, phi_cos) = sin_cos(Rad(self.phi));
+    let (theta_sin, theta_cos) = sin_cos(Rad(self.theta));
 
-    Point3::new(x, y, z)
+    let x = self.radius * phi_sin * theta_sin;
+    let y = self.radius * phi_cos;
+    let z = self.radius * phi_sin * theta_cos;
+
+    self.target + Vector3::new(x, y, z)
   }
 
   fn view_projection_matrix(&self) -> Matrix4<f32> {
     let eye = self.eye();
     let view = Matrix4::look_at_rh(eye, self.target, Vector3::unit_y());
 
-    let proj = perspective(
-      Deg(self.fovy),
-      self.width / self.height,
-      self.znear,
-      self.zfar,
-    );
+    let top = self.znear * tan(Deg(self.fovy / 2.0));
+    let right = top * self.width / self.height;
+    let proj = frustum(-right, right, -top, top, self.znear, self.zfar);
 
     proj * view
   }
