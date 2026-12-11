@@ -9,8 +9,8 @@
 import { ACCESSORY_UPGRADES } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
-import { getHotm } from "./hotm.ts";
-import { getSlayers } from "./slayers.ts";
+import { getHotmLevel } from "./hotm.ts";
+import { getSlayerLevel } from "./slayers.ts";
 import { toItemView } from "#items";
 import type { ItemView, ItemsResource, Rarity } from "#types";
 import type { APIData } from "@statsify/util";
@@ -54,19 +54,18 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
   if (!bag) return null;
 
   const contacts = member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
-  const power = ({ id, rarity }: { id: string; rarity?: Rarity }) =>
-    getAccessoryPower(id, rarity, contacts);
 
   const views = decodeInventory(bag)
     .filter((item) => item !== null)
     .map(toItemView)
     .filter((view) => !isFormerAccessory(view, items))
-    .toSorted((a, b) => power(b) - power(a));
+    .map((view) => ({ ...view, power: getAccessoryPower(view.id, view.rarity, contacts) }))
+    .sort((a, b) => b.power - a.power);
 
   const hasPrism = member.rift?.access?.consumed_prism === true;
   const counted = new Set(hasPrism ? ["RIFT_PRISM"] : []);
   const owned = new Set([...counted, ...views.map(({ id }) => id)]);
-  const active: ItemView[] = [];
+  const active: typeof views = [];
 
   for (const view of views) {
     // Variants list each other, while a higher tier doesn't list its lower one.
@@ -82,12 +81,11 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
     }
   }
 
-  const slayers = getSlayers(member).bosses;
-  const hotmTier = getHotm(member).level.level;
+  const hotmTier = getHotmLevel(member).level;
   const meetsRequirements = ({ id }: ItemView) =>
     (items.items[id]?.requirements ?? []).every((requirement) =>
       requirement.type === "SLAYER"
-        ? slayers[requirement.boss].level.level >= requirement.level
+        ? getSlayerLevel(member, requirement.boss).level >= requirement.level
         : hotmTier >= requirement.tier
     );
 
@@ -95,7 +93,7 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
 
   return {
     accessoryPower: add(
-      ...active.filter(meetsRequirements).map(power),
+      ...active.filter(meetsRequirements).map(({ power }) => power),
       hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
     ),
     selectedPower: storage?.selected_power,

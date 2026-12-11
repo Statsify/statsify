@@ -27,6 +27,13 @@ export interface HotmSection {
 const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 
+export const getHotmLevel = (member: APIData) =>
+  getLevel(
+    member.skill_tree?.experience?.mining ?? member.mining_core?.experience ?? 0,
+    LEVELING.HOTM,
+    LEVELING.leveling_caps.HOTM
+  );
+
 export function getHotm(member: APIData): HotmSection {
   const tree = member.skill_tree;
   // Members from before loadouts keep their tree in mining_core.
@@ -35,11 +42,7 @@ export function getHotm(member: APIData): HotmSection {
   const suffix = slot === 1 ? "" : `_${slot}`;
   const nodes = tree?.nodes?.[`mining${suffix}`] ?? core.nodes ?? {};
 
-  const level = getLevel(
-    tree?.experience?.mining ?? core.experience ?? 0,
-    LEVELING.HOTM,
-    LEVELING.leveling_caps.HOTM
-  );
+  const level = getHotmLevel(member);
   // The old mining_core tree calls it special_0.
   const coreLevel = Number(nodes.core_of_the_mountain ?? nodes.special_0 ?? 0);
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
