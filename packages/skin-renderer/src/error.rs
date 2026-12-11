@@ -3,6 +3,10 @@ pub enum Error {
   #[error("The provided image is not a valid skin texture")]
   InvalidSkinTexture,
 
+  #[cfg(not(target_arch = "wasm32"))]
+  #[error("A model on a player bone needs a player")]
+  MissingPlayer,
+
   #[error("Enchanted armor needs a glint texture")]
   MissingGlint,
 
@@ -15,6 +19,10 @@ pub enum Error {
 
   #[error(transparent)]
   Render(#[from] statsify_render_core::Error),
+
+  #[cfg(not(target_arch = "wasm32"))]
+  #[error(transparent)]
+  Model(#[from] statsify_minecraft_models::Error),
 
   #[cfg(target_arch = "wasm32")]
   #[error("Failed to access canvas")]

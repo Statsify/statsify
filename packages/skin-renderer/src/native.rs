@@ -81,6 +81,7 @@ fn draw_skin(
       glint: options.glint.as_deref(),
       cape: options.cape.as_deref(),
       pose: options.pose.unwrap_or_default(),
+      ..ModelOptions::default()
     },
   )?;
 
