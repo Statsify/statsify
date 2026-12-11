@@ -27,6 +27,7 @@ export const SkyBlockJacobProfile = ({ profile, t, icons, ...card }: SkyBlockPro
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.contests"), t(jacob.contests), "§e"],
+    [t("skyblock.uniqueGolds"), t(jacob.uniqueGolds), MEDAL_COLORS.gold],
     [t("skyblock.medals.gold"), t(jacob.medals.gold), MEDAL_COLORS.gold],
     [t("skyblock.medals.silver"), t(jacob.medals.silver), MEDAL_COLORS.silver],
     [t("skyblock.medals.bronze"), t(jacob.medals.bronze), MEDAL_COLORS.bronze],

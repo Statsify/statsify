@@ -6,8 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { decodeSlots } from "#items";
+import { decodeSlots, toItemView } from "#items";
+import { decodeInventory } from "#nbt";
+import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { sortByKey } from "./inventories.ts";
 import type { ItemView, Slots } from "#types";
 
 const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
@@ -26,14 +29,36 @@ export interface GearSection {
   equipment: Slots;
   wardrobeSets: number;
   equipmentSets: number;
+  // Weapons list the inventory's first, then the other storage's.
   weapons: ItemView[];
 }
 
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
-export const isWeapon = (item: ItemView) =>
-  WEAPON_LINE.test(removeFormatting(item.lore.at(-1) ?? "").trim());
+const isWeaponLine = (line: string) => WEAPON_LINE.test(removeFormatting(line).trim());
+
+export const isWeapon = (item: ItemView) => isWeaponLine(item.lore.at(-1) ?? "");
+
+function getWeapons({ inventory }: APIData) {
+  const blobs = [
+    inventory?.inv_contents,
+    inventory?.ender_chest_contents,
+    ...sortByKey(inventory?.backpack_contents),
+    inventory?.personal_vault_contents,
+  ];
+
+  const weapons: ItemView[] = [];
+  for (const blob of blobs) {
+    if (!blob) continue;
+
+    for (const item of decodeInventory(blob)) {
+      const line = normalizeItemText(item?.tag?.display?.Lore?.at(-1) ?? "");
+      if (item && isWeaponLine(line)) weapons.push(toItemView(item));
+    }
+  }
+  return weapons;
+}
 
 function countSavedSets(
   { equipped_set: wornSlot, ...saved }: APIData,
@@ -84,8 +109,6 @@ export function getGear(member: APIData): GearSection | null {
     equipment,
     wardrobeSets: countWardrobeSets(member, armor),
     equipmentSets: countSavedSets(member.loadout?.equipment ?? {}, EQUIPMENT_PIECES, equipment),
-    weapons: decodeSlots(inventory.inv_contents).filter(
-      (item): item is ItemView => item !== null && isWeapon(item)
-    ),
+    weapons: getWeapons(member),
   };
 }

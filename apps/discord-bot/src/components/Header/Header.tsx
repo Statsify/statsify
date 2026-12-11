@@ -12,7 +12,7 @@ import { Historical, type HistoricalTimeData } from "../Historical/index.js";
 import { Image } from "skia-canvas";
 import { Sidebar, SidebarItem } from "../Sidebar.js";
 import { Skin } from "../Skin.js";
-import { useChildren } from "@statsify/rendering";
+import { useChildren, useComponentHeight, useComponentWidth } from "@statsify/rendering";
 
 interface BaseHeaderProps {
   skin: Image;
@@ -41,6 +41,18 @@ interface CustomHeaderBodyProps extends BaseHeaderProps {
 
 export type HeaderProps = SidebarlessHeaderProps | SidebarHeaderProps | CustomHeaderBodyProps;
 
+// A break only narrows the header when the title is wider than the nametag.
+function fitTitle(title: string, nameTag: JSX.Element, sidebar: SidebarItem[]) {
+  if (!title.includes("\n")) return title;
+
+  const line = title.replace("\n", " ");
+  const lineWidth = useComponentWidth(<HeaderBody title={line} />);
+  if (sidebar.length === 0 || lineWidth <= useComponentWidth(nameTag)) return line;
+
+  const height = useComponentHeight(nameTag) + useComponentHeight(<HeaderBody title={title} />);
+  return height <= useComponentHeight(<Sidebar items={sidebar} />) ? title : line;
+}
+
 export const Header = (props: HeaderProps) => {
   const skin = <Skin skin={props.skin} />;
   const nameTag = <HeaderNametag name={props.name} badge={props.badge} size={props.size} />;
@@ -60,7 +72,10 @@ export const Header = (props: HeaderProps) => {
     const children = useChildren(props.children);
     body = <>{children}</>;
   } else {
-    body = <HeaderBody title={props.title} description={props.description} />;
+    const items = "sidebar" in props ? props.sidebar : [];
+    body = (
+      <HeaderBody title={fitTitle(props.title, nameTag, items)} description={props.description} />
+    );
   }
 
   if (props.time !== "LIVE")

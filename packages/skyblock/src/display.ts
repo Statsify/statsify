@@ -16,7 +16,7 @@ import type {
   SlayerBoss,
   Whisper,
 } from "#types";
-import type { Faction } from "./sections/crimson.ts";
+import type { DojoBelt, DojoGrade, Faction } from "./sections/crimson.ts";
 import type { JacobBracket } from "./sections/jacob.ts";
 import type { NetworthSection } from "./networth/index.ts";
 
@@ -29,8 +29,10 @@ export {
   PLAYER_STATS,
   POWDERS,
   RARITIES,
+  REPUTATION_RANKS,
   SKILLS,
   SLAYER_BOSSES,
+  TROPHY_HUNTER_RANKS,
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
@@ -93,6 +95,25 @@ export const FACTION_COLORS: Record<Faction, string> = {
   barbarians: "§c",
 };
 
+export const DOJO_GRADE_COLORS: Record<DojoGrade, string> = {
+  S: "§6",
+  A: "§5",
+  B: "§a",
+  C: "§9",
+  D: "§e",
+  F: "§c",
+};
+
+export const DOJO_BELT_COLORS: Record<DojoBelt, string> = {
+  white: "§f",
+  yellow: "§e",
+  green: "§a",
+  blue: "§9",
+  brown: "§6",
+  black: "§8",
+};
+
+// Trophy fish tiers share four of these colors.
 export const MEDAL_COLORS: Record<JacobBracket, string> = {
   bronze: "§c",
   silver: "§f",

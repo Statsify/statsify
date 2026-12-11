@@ -7,9 +7,16 @@
  */
 
 import { BESTIARY } from "#data";
-import { AUCTION_KEYS, AUCTION_STATS, type AuctionStat } from "#types";
 import { add } from "@statsify/math";
 import { prettify, type APIData } from "@statsify/util";
+import { resourceTexture } from "#textures";
+import {
+  AUCTION_KEYS,
+  AUCTION_STATS,
+  type AuctionStat,
+  type ItemTexture,
+  type ItemsResource,
+} from "#types";
 
 export interface MiscSection {
   kills: number;
@@ -19,6 +26,24 @@ export interface MiscSection {
   highestCriticalDamage?: number;
   auctions: Record<AuctionStat, number>;
   gifts: { given: number };
+  dragons: Dragons;
+  consumables: Consumable[];
+}
+
+interface Dragons {
+  summoned: number;
+  eyesPlaced: number;
+  // The fastest kill is in milliseconds.
+  fastestKill?: number;
+  mostDamage?: number;
+}
+
+interface Consumable {
+  id: string;
+  name: string;
+  texture?: ItemTexture;
+  used: number;
+  max: number;
 }
 
 const TOP_COUNT_LIMIT = 20;
@@ -56,7 +81,73 @@ function getTopCounts(bestiary: APIData | undefined, counts: Record<string, numb
     .map(([name, count]) => ({ name, count }));
 }
 
-export function getMisc(member: APIData): MiscSection {
+// The wiki gives how many of each the game takes.
+const CONSUMABLES: {
+  id: string;
+  max: number;
+  getUsed: (member: APIData) => number | undefined;
+}[] = [
+  {
+    id: "METAPHYSICAL_SERUM",
+    max: 3,
+    getUsed: (member) => member.experimentation?.serums_drank,
+  },
+  {
+    id: "REAPER_PEPPER",
+    max: 5,
+    getUsed: (member) => member.player_data?.reaper_peppers_eaten,
+  },
+  {
+    id: "WRIGGLING_LARVA",
+    max: 5,
+    getUsed: (member) => member.garden_player_data?.larva_consumed,
+  },
+  {
+    id: "REFINED_DARK_CACAO_TRUFFLE",
+    max: 5,
+    getUsed: (member) => member.events?.easter?.refined_dark_cacao_truffles,
+  },
+  {
+    id: "REFINED_BOTTLE_OF_JYRRE",
+    max: 5,
+    getUsed: (member) => member.winter_player_data?.refined_jyrre_uses,
+  },
+  {
+    id: "BEE_SALIVA",
+    max: 5,
+    getUsed: (member) => member.player_data?.bee_saliva_eaten,
+  },
+  {
+    id: "ISOPOD_HUSK",
+    max: 5,
+    getUsed: (member) => member.player_data?.isopod_husks_eaten,
+  },
+];
+
+function getDragons(member: APIData): Dragons {
+  const fight = member.player_stats?.end_island?.dragon_fight;
+  return {
+    summoned: fight?.amount_summoned?.total ?? 0,
+    eyesPlaced: fight?.summoning_eyes_contributed?.total ?? 0,
+    fastestKill: fight?.fastest_kill?.best,
+    mostDamage: fight?.most_damage?.best,
+  };
+}
+
+function getConsumables(member: APIData, items: ItemsResource): Consumable[] {
+  return CONSUMABLES.map(({ id, max, getUsed }) => {
+    const resource = items.items[id];
+    return {
+      id,
+      name: resource?.name ?? prettify(id),
+      texture: resource && resourceTexture(resource),
+      used: getUsed(member) ?? 0,
+      max,
+    };
+  });
+}
+
+export function getMisc(member: APIData, items: ItemsResource): MiscSection {
   const stats = member.player_stats ?? {};
   const auctions = stats.auctions ?? {};
 
@@ -70,6 +161,8 @@ export function getMisc(member: APIData): MiscSection {
       AUCTION_STATS.map((stat) => [stat, auctions[AUCTION_KEYS[stat]] ?? 0])
     ) as MiscSection["auctions"],
     gifts: { given: stats.gifts?.total_given ?? 0 },
+    dragons: getDragons(member),
+    consumables: getConsumables(member, items),
   };
 }
 

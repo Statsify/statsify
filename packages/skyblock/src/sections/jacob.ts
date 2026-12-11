@@ -18,6 +18,8 @@ export interface JacobSection {
   // Medals count only the unspent ones.
   medals: Record<JacobMedal, number>;
   contests: number;
+  // uniqueGolds counts the crops with a gold bracket or better.
+  uniqueGolds: number;
   crops: JacobCrop[];
   perks: { farmingFortune: number; farmingLevelCap: number };
 }
@@ -41,19 +43,25 @@ export function getJacob(member: APIData, items?: ItemsResource): JacobSection |
   // Hypixel sends an empty record before the member's first contest.
   if (!jacob || (contests === 0 && crops.size === 0)) return null;
 
+  const cropViews = [...crops]
+    .map((id) => ({
+      id,
+      ...resourceItem(items, id),
+      bracket: JACOB_BRACKETS.findLast((bracket) => brackets[bracket]?.includes(id)),
+      personalBest: bests[id],
+    }))
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+  const gold = JACOB_BRACKETS.indexOf("gold");
+
   return {
     medals: Object.fromEntries(
       JACOB_MEDALS.map((medal) => [medal, jacob.medals_inv?.[medal] ?? 0])
     ) as JacobSection["medals"],
     contests,
-    crops: [...crops]
-      .map((id) => ({
-        id,
-        ...resourceItem(items, id),
-        bracket: JACOB_BRACKETS.findLast((bracket) => brackets[bracket]?.includes(id)),
-        personalBest: bests[id],
-      }))
-      .toSorted((a, b) => a.name.localeCompare(b.name)),
+    uniqueGolds: cropViews.filter(
+      ({ bracket }) => bracket && JACOB_BRACKETS.indexOf(bracket) >= gold
+    ).length,
+    crops: cropViews,
     perks: {
       // The wiki's Anita page gives 4 Farming Fortune per double_drops tier.
       farmingFortune: 4 * (jacob.perks?.double_drops ?? 0),

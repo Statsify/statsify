@@ -67,7 +67,7 @@
     "skyblock-jacob": "View your Jacob's contest medals, best brackets and personal bests",
     "skyblock-level": "View your SkyBlock level and the cheapest SkyBlock XP",
     "skyblock-minions": "View your crafted minions",
-    "skyblock-misc": "View your kills, deaths and auctions",
+    "skyblock-misc": "View your kills, deaths, auctions, dragons and consumables",
     "skyblock-museum": "View your museum",
     "skyblock-networth": "View your SkyBlock networth by category and your most valuable items",
     "skyblock-pets": "View your pet score, active pet and best pets",
@@ -419,8 +419,10 @@
     "bankingOffNote": "The bank balance is missing because the Banking API is off. It's under Settings → Island Settings, on your island.",
     "bazaarBuy": "Bazaar Buy",
     "bazaarSell": "Bazaar Sell",
+    "bestRun": "Best Run",
     "bestScore": "Best Score",
     "bonusClicks": "Bonus Clicks",
+    "bossCollections": "Boss Collections",
     "candyUsed": "{{candy}} Candy",
     "catacombs": "Catacombs",
     "catches": {
@@ -439,6 +441,7 @@
     "completions": "Completions",
     "composter": "Composter",
     "contests": "Contests",
+    "coopMembers": "Co-op Members",
     "copper": "Copper",
     "coreOfTheMountain": "Core of the Mountain",
     "corpsesLooted": "Corpses Looted",
@@ -447,6 +450,7 @@
     "crystalsFound": "Crystals Found",
     "crystalsPlaced": "Crystals Placed",
     "dojo": "Dojo",
+    "dojoBelt": "Dojo Belt",
     "dojoPoints": "Dojo Points",
     "dojoTests": {
       "archer": "Mastery",
@@ -457,8 +461,12 @@
       "sword_swap": "Discipline",
       "wall_jump": "Stamina"
     },
+    "dragons": "Dragons",
+    "dragonsSummoned": "Summoned",
     "duplicate": "Duplicate",
+    "duplicateRabbits": "Duplicate Rabbits",
     "earned": "Earned",
+    "eggLocations": "Egg Locations Found",
     "employeeNames": {
       "rabbit_father": "Rabbit Daddy",
       "rabbit_grandma": "Rabbit Granny"
@@ -476,13 +484,16 @@
       "simon": "Chronomatron"
     },
     "extraFarmingFortune": "Extra Farming Fortune",
+    "eyesPlaced": "Eyes Placed",
     "faction": "Faction",
     "fairySouls": "Fairy Souls",
     "familyTiers": "Family Tiers",
     "farmingLevelCap": "Farming Level Cap",
     "fastest": "Fastest",
+    "fastestKill": "Fastest Kill",
     "fastestS": "S",
     "fastestSPlus": "S+",
+    "firstJoin": "Joined",
     "floor": "F{{floor}}",
     "fossilsDonated": "Fossils Donated",
     "gardenLevel": "Garden Level",
@@ -491,6 +502,8 @@
     "greenhouseCrops": "Greenhouse Crops",
     "highestDamage": "Highest Crit",
     "highestFloor": "Highest Floor",
+    "highestOnAnyProfile": "Highest Level on Any Profile",
+    "highestWave": "Highest Wave: {{wave}}",
     "hotfLevel": "HOTF Level",
     "hotmLevel": "HOTM Level",
     "hotmLocked": "Heart of the Mountain isn't unlocked yet.",
@@ -506,6 +519,7 @@
       "none": "Basic"
     },
     "level": "SkyBlock Level",
+    "lifetimeCommissions": "Lifetime Commissions",
     "lifetimeMotes": "Lifetime Motes",
     "listings": "BIN Listings",
     "loadout": "Loadout",
@@ -519,6 +533,8 @@
       "gold": "Gold Medals",
       "silver": "Silver Medals"
     },
+    "membersInvited": "{{count}} Invited",
+    "membersLeft": "{{count}} Left",
     "milestone": "Milestone",
     "milestoneTier": "Tier {{tier}}",
     "mineshafts": "Mineshafts Entered",
@@ -593,6 +609,13 @@
       "barbarians": "Barbarian Reputation",
       "mages": "Mage Reputation"
     },
+    "reputationRanks": {
+      "friendly": "Friendly",
+      "hero": "Hero",
+      "honored": "Honored",
+      "neutral": "Neutral",
+      "trusted": "Trusted"
+    },
     "seaCreatureKills": "Sea Creature Kills",
     "seaCreatures": "Sea Creatures",
     "secrets": "Secrets",
@@ -654,8 +677,16 @@
     "totalPetXp": "Total Pet XP",
     "trophyFish": "Trophy Fish",
     "trophyFishCaught": "Trophy Fish Caught",
+    "trophyHunter": "Trophy Hunter",
+    "trophyHunterRanks": {
+      "adept": "Adept",
+      "expert": "Expert",
+      "master": "Master",
+      "novice": "Novice"
+    },
     "tuningPoints": "Tuning Points",
     "uniqueCrafts": "Unique Crafts",
+    "uniqueGolds": "Unique Golds",
     "uniqueVisitors": "Unique Visitors",
     "unlocked": "Unlocked",
     "unpriced": "Items with no price: {{count}}",

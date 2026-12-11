@@ -41,6 +41,10 @@ export const WHISPERS = ["forest", "desert"] as const;
 
 export type Whisper = (typeof WHISPERS)[number];
 
+export const REPUTATION_RANKS = ["neutral", "friendly", "trusted", "honored", "hero"] as const;
+
+export type ReputationRank = (typeof REPUTATION_RANKS)[number];
+
 export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
 
 export type JacobMedal = (typeof JACOB_MEDALS)[number];
@@ -48,6 +52,10 @@ export type JacobMedal = (typeof JACOB_MEDALS)[number];
 export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
 export type TrophyTier = (typeof TROPHY_TIERS)[number];
+
+export const TROPHY_HUNTER_RANKS = ["novice", "adept", "expert", "master"] as const;
+
+export type TrophyHunterRank = (typeof TROPHY_HUNTER_RANKS)[number];
 
 const CATCHES = ["normal", "treasure", "largeTreasure", "outstanding"] as const;
 
@@ -106,6 +114,41 @@ export interface PlayerRef {
   displayName: string;
 }
 
+// The stored player's PlayerSkyBlock, where Mongo leaves out a 0.
+export interface StoredPlayerSkyBlock {
+  angler?: number;
+  augmentation?: number;
+  combat?: number;
+  concoctor?: number;
+  domesticator?: number;
+  excavator?: number;
+  gatherer?: number;
+  harvester?: number;
+  predator?: number;
+  hardWorkingMiner?: number;
+  centuryCake?: number;
+  centuryCake200?: number;
+  potatoTalisman?: number;
+  freeCookie?: number;
+}
+
+export const PLAYER_CLAIMS = [
+  "centuryCake",
+  "centuryCake200",
+  "potatoTalisman",
+  "freeCookie",
+] as const;
+
+type PlayerClaim = (typeof PLAYER_CLAIMS)[number];
+
+export interface PlayerExtras {
+  highestSkills: Partial<Record<Skill, number>>;
+  // Commissions count over every profile.
+  commissions: number;
+  // Each claim maps to when it was claimed.
+  claimed: Partial<Record<PlayerClaim, number>>;
+}
+
 export interface SkyBlockProfilesView extends PlayerRef, Freshness {
   profiles: ProfileSummary[];
 }
@@ -115,6 +158,7 @@ export interface ProfileSummary {
   cuteName: string;
   gameMode: GameMode;
   selected: boolean;
+  members: { uuid: string; removed: boolean; invited: boolean }[];
   level: number;
   levelColor: string;
   xp: number;
@@ -122,11 +166,14 @@ export interface ProfileSummary {
   purse: number;
   bank?: number;
   personalBank?: number;
+  firstJoin?: number;
   fairySouls: number;
+  maxFairySouls?: number;
 }
 
 export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
   member: MemberView;
+  player?: PlayerExtras;
   gardenFetchedAt?: number;
   marketDown?: Exclude<keyof MemberView, "apiSettings">[];
 }

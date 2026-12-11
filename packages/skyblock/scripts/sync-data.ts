@@ -75,9 +75,11 @@ async function readLeveling(skills: APIData) {
 
   const leveling = await readJson("constants/leveling.json");
   const { sblevel_colours } = await readJson("constants/sblevels.json");
+  const fairySouls = await readJson("constants/fairy_souls.json");
   const slayerXp = leveling.slayer_xp;
   return {
     catacombs: leveling.catacombs,
+    fairy_souls: fairySouls["Max Souls"],
     HOTF: leveling.HOTF,
     HOTM: leveling.HOTM,
     leveling_caps: leveling.leveling_caps,

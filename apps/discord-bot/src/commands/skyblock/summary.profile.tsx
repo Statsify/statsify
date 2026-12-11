@@ -8,6 +8,7 @@
 
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
+import { format } from "date-fns";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
@@ -35,6 +36,17 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
 
   if (profile.personalBank !== undefined)
     sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§6"]);
+
+  const firstJoin = profile.firstJoin ? format(profile.firstJoin, "MM/dd/yy") : t("skyblock.none");
+
+  const { members } = profile;
+  const current = members.filter(({ removed, invited }) => !removed && !invited).length;
+  const left = members.filter(({ removed }) => removed).length;
+  const invited = members.filter(({ invited }) => invited).length;
+
+  const coop = [t(current)];
+  if (left > 0) coop.push(`§7${t("skyblock.membersLeft", { count: left })}`);
+  if (invited > 0) coop.push(`§7${t("skyblock.membersInvited", { count: invited })}`);
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
@@ -73,7 +85,19 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
         <Table.tr>
           <Table.td title={t("skyblock.slayerXp")} value={t(slayers!.xp)} color="§5" />
           <Table.td title={t("skyblock.accessoryPower")} {...getAccessoryPower()} />
-          <Table.td title={t("skyblock.fairySouls")} value={t(profile.fairySouls)} color="§d" />
+          <Table.td
+            title={t("skyblock.fairySouls")}
+            value={
+              profile.maxFairySouls
+                ? `${t(profile.fairySouls)}§7/${t(profile.maxFairySouls)}`
+                : t(profile.fairySouls)
+            }
+            color="§d"
+          />
+        </Table.tr>
+        <Table.tr>
+          <Table.td title={t("skyblock.firstJoin")} value={firstJoin} color="§b" />
+          <Table.td title={t("skyblock.coopMembers")} value={coop.join(" §8• ")} color="§e" />
         </Table.tr>
       </Table.table>
     </Card>

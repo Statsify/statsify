@@ -44,7 +44,10 @@ export const SkyBlockCollectionsProfile = ({
   const items = getCategoryItems(collections, category);
 
   const sidebar: SidebarItem[] = collections
-    ? [[t("skyblock.maxed"), `${t(collections.maxed)}§7/${t(collections.total)}`, "§6"]]
+    ? [
+        [t("skyblock.maxed"), `${t(collections.maxed)}§7/${t(collections.total)}`, "§6"],
+        [t("skyblock.bossCollections"), t(collections.bossCollections), "§c"],
+      ]
     : [];
 
   return (

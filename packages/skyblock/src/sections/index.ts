@@ -45,6 +45,8 @@ export interface SectionInput {
   prices?: PriceMap;
   items?: ItemsResource;
   rawItems?: APIData;
+  // ranked is false only for a player known to have no rank.
+  ranked?: boolean;
 }
 
 // A null section is one the player's API settings hide.
@@ -128,7 +130,10 @@ export const SECTIONS: {
     needs: ["items"],
     compute: async ({ profile, items }) => getMinions(profile, items!),
   },
-  misc: { needs: [], compute: async ({ member }) => getMisc(member) },
+  misc: {
+    needs: ["items"],
+    compute: async ({ member, items }) => getMisc(member, items!),
+  },
   museum: {
     needs: ["items", "museum"],
     compute: async ({ items, museum }) => getMuseum(museum, items!),
@@ -140,7 +145,7 @@ export const SECTIONS: {
   rift: { needs: [], compute: async ({ member }) => getRift(member) },
   skills: {
     needs: [],
-    compute: async ({ profile, member }) => getSkills(profile, member),
+    compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
   stats: {
