@@ -9,12 +9,8 @@
 import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
-import type { Level, TreeLayout, TreeNode } from "#types";
+import { POWDERS, type Level, type Powder, type TreeLayout, type TreeNode } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
-
-export type Powder = (typeof POWDERS)[number];
 
 export interface HotmSection {
   level: Level;

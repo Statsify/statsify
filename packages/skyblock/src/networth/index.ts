@@ -72,7 +72,8 @@ function getPricedTexture(
   { id, item, petData }: Priced,
   items: ItemsResource
 ): ItemTexture | undefined {
-  if (item) return getItemTexture(item);
+  // A toolkit's items are bare ExtraAttributes, with no id to draw.
+  if (item?.id !== undefined) return getItemTexture(item);
   if (petData) {
     const rarity = boostedRarity(petData);
     return getPetTexture(petData.type, rarity, { skin: petData.skin, items });

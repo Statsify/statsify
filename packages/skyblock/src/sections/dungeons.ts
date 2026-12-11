@@ -9,12 +9,8 @@
 import { ESSENCE_SHOPS, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
-import type { DungeonGrade, Level } from "#types";
+import { DUNGEON_CLASSES, type DungeonClass, type DungeonGrade, type Level } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
-
-export type DungeonClass = (typeof DUNGEON_CLASSES)[number];
 
 export interface DungeonFloor {
   floor: number;
@@ -50,7 +46,7 @@ const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 const FLOOR_COUNT = 8;
 
 // Hypixel sends no balance for these shops' essence.
-const UNSENT_ESSENCE = ["FOREST", "FOSSIL", "SUN_GECKO"];
+const UNSENT_ESSENCE = ["FOREST", "SUN_GECKO"];
 
 const GRADES: [DungeonGrade, number][] = [
   ["S+", 300],
@@ -100,14 +96,22 @@ function getWatcherKills(type: APIData | undefined) {
   return add(...floors.map(([, kills]) => kills));
 }
 
+function getEssenceAmount(member: APIData, type: string) {
+  // Hypixel still sends Fossil Essence as the old, unrounded Fossil Dust.
+  if (type === "FOSSIL") {
+    return Math.floor(member.glacite_player_data?.fossil_dust ?? 0);
+  }
+
+  if (UNSENT_ESSENCE.includes(type)) return undefined;
+  return member.currencies?.essence?.[type]?.current ?? 0;
+}
+
 function getEssence(member: APIData): Essence[] {
   const perks = member.player_data?.perks;
 
   return Object.entries(ESSENCE_SHOPS).map(([type, shop]) => ({
     type,
-    amount: UNSENT_ESSENCE.includes(type)
-      ? undefined
-      : (member.currencies?.essence?.[type]?.current ?? 0),
+    amount: getEssenceAmount(member, type),
     perks: add(...Object.keys(shop).map((perk) => Number(perks?.[perk] ?? 0))),
     maxPerks: add(...Object.values(shop)),
   }));
@@ -126,6 +130,10 @@ export function getDungeons(member: APIData): DungeonsSection {
     ])
   ) as DungeonsSection["classes"];
 
+  const floors = {
+    normal: getFloors(types?.catacombs, 0),
+    master: getFloors(types?.master_catacombs, 1),
+  };
   return {
     catacombs: getLevel(types?.catacombs?.experience ?? 0, LEVELING.catacombs, MAX_LEVEL, {
       overflow: true,
@@ -134,10 +142,7 @@ export function getDungeons(member: APIData): DungeonsSection {
     classAverage: add(...Object.values(classes).map(fractionalLevel)) / DUNGEON_CLASSES.length,
     selectedClass: dungeons?.selected_dungeon_class,
     secrets: dungeons?.secrets ?? 0,
-    floors: {
-      normal: getFloors(types?.catacombs, 0),
-      master: getFloors(types?.master_catacombs, 1),
-    },
+    floors,
     highestFloor: {
       normal: types?.catacombs?.highest_tier_completed,
       master: types?.master_catacombs?.highest_tier_completed,

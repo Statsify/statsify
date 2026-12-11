@@ -17,7 +17,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./networth": "./src/networth/index.ts",
-    "./icons": "./src/icons/index.ts"
+    "./icons": "./src/icons/index.ts",
+    "./display": "./src/display.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

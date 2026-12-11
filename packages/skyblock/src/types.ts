@@ -7,7 +7,66 @@
  */
 
 import type { MemberView } from "./sections/index.ts";
-import type { SlayerBoss } from "./sections/slayers.ts";
+
+export const SKILLS = [
+  "farming",
+  "mining",
+  "combat",
+  "foraging",
+  "fishing",
+  "enchanting",
+  "alchemy",
+  "taming",
+  "carpentry",
+  "hunting",
+  "runecrafting",
+  "social",
+] as const;
+
+export type Skill = (typeof SKILLS)[number];
+
+export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
+
+export type DungeonClass = (typeof DUNGEON_CLASSES)[number];
+
+export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
+
+export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
+
+export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
+
+export type Powder = (typeof POWDERS)[number];
+
+export const WHISPERS = ["forest", "desert"] as const;
+
+export type Whisper = (typeof WHISPERS)[number];
+
+export const JACOB_MEDALS = ["gold", "silver", "bronze"] as const;
+
+export type JacobMedal = (typeof JACOB_MEDALS)[number];
+
+export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
+
+export type TrophyTier = (typeof TROPHY_TIERS)[number];
+
+const CATCHES = ["normal", "treasure", "largeTreasure", "outstanding"] as const;
+
+export type Catch = (typeof CATCHES)[number];
+
+export const AUCTION_KEYS = {
+  created: "created",
+  completed: "completed",
+  won: "won",
+  bids: "bids",
+  highestBid: "highest_bid",
+  goldSpent: "gold_spent",
+  goldEarned: "gold_earned",
+  fees: "fees",
+} as const;
+
+export type AuctionStat = keyof typeof AUCTION_KEYS;
+
+export const AUCTION_STATS = Object.keys(AUCTION_KEYS) as AuctionStat[];
 
 export const RARITIES = [
   "COMMON",
@@ -57,7 +116,10 @@ export interface ProfileSummary {
 
 export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummary {
   member: MemberView;
+  marketDown?: Exclude<keyof MemberView, "apiSettings">[];
 }
+
+export type Slots = (ItemView | null)[];
 
 export interface ApiSettings {
   skills: boolean;
@@ -129,6 +191,8 @@ export interface PowerStat {
 export interface ItemView {
   id: string;
   name: string;
+  // Lore keeps its § codes, normalized as 1.8 draws them.
+  lore: string[];
   rarity?: Rarity;
   texture: ItemTexture;
   reforge?: string;
@@ -145,6 +209,7 @@ export type ItemRequirement =
   | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
 
 export interface ItemsResource {
+  museum: Record<string, string>;
   items: Record<
     string,
     {
@@ -176,4 +241,5 @@ export interface PriceView {
 export interface ItemMatch {
   id: string;
   name: string;
+  rarity?: Rarity;
 }

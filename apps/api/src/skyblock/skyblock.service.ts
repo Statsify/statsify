@@ -40,7 +40,7 @@ const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 2;
+const SECTION_VERSION = 4;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
@@ -93,7 +93,11 @@ export class SkyBlockService {
   }
 
   async getProfiles(tag: string, cache: CacheLevel): Promise<SkyBlockProfilesView> {
-    const { player, profiles, fetchedAt, stale } = await this.#getPlayerProfiles(tag, cache);
+    return this.getProfilesFor(await this.#getPlayer(tag), cache);
+  }
+
+  async getProfilesFor(player: PlayerRef, cache: CacheLevel): Promise<SkyBlockProfilesView> {
+    const { profiles, fetchedAt, stale } = await this.#getPlayerProfiles(player, cache);
 
     return toProfilesView(player, profiles, { fetchedAt, stale });
   }
@@ -104,12 +108,22 @@ export class SkyBlockService {
     cache: CacheLevel,
     profileName?: string
   ): Promise<SkyBlockProfileView> {
+    const player = await this.#getPlayer(tag);
+    return this.getProfileFor(player, sections, cache, profileName);
+  }
+
+  async getProfileFor(
+    player: PlayerRef,
+    sections: SkyBlockSection[],
+    cache: CacheLevel,
+    profileName?: string
+  ): Promise<SkyBlockProfileView> {
     const needs = new Set(sections.flatMap((name) => ALL_SECTIONS[name].needs));
     const reads = {
       items: needs.has("items") ? this.#pricesService.getItems() : undefined,
     };
-    const [{ player, profiles, fetchedAt, stale }, prices, items] = await Promise.all([
-      this.#getPlayerProfiles(tag, cache),
+    const [{ profiles, fetchedAt, stale }, prices, items] = await Promise.all([
+      this.#getPlayerProfiles(player, cache),
       needs.has("prices") ? this.#pricesService.getPriceMap(reads) : undefined,
       reads.items,
     ]);
@@ -118,7 +132,18 @@ export class SkyBlockService {
     if (!profile) throw new SkyBlockNotFoundException("profile");
     const member = profile.members[player.uuid];
 
-    if ((needs.has("prices") && !prices) || (needs.has("items") && !items)) {
+    const ready: SkyBlockSection[] = [];
+    const marketDown: SkyBlockSection[] = [];
+    for (const name of sections) {
+      const sectionNeeds = ALL_SECTIONS[name].needs;
+      const missesMarket =
+        (!prices && sectionNeeds.includes("prices")) || (!items && sectionNeeds.includes("items"));
+
+      if (missesMarket) marketDown.push(name);
+      else ready.push(name);
+    }
+
+    if (ready.length === 0 && marketDown.length > 0) {
       throw new SkyBlockUnavailableException("market");
     }
 
@@ -137,7 +162,7 @@ export class SkyBlockService {
     };
 
     const computed = await Promise.all(
-      sections.map(async (name) => {
+      ready.map(async (name) => {
         const section = await this.#getSection(name, input, fetchedAt, museum?.fetchedAt);
 
         return [name, section] as const;
@@ -153,15 +178,30 @@ export class SkyBlockService {
         apiSettings: getApiSettings(profile, member, museum?.museum),
         ...Object.fromEntries(computed),
       },
+      ...(marketDown.length > 0 && { marketDown }),
     };
   }
 
-  async #getPlayerProfiles(tag: string, cache: CacheLevel) {
-    const player = await this.#getPlayer(tag);
+  // undefined means a lookup would refetch now.
+  async getNextRefetchAt(uuid: string): Promise<number | undefined> {
+    const [stored, failedFor] = await Promise.all([
+      this.#profilesModel.findOne({ uuid }, { fetchedAt: true }).exec(),
+      this.#redis.pTTL(getFailureKey(`profiles:${uuid}`)),
+    ]);
+
+    if (!stored) return undefined;
+    if (isFresh(stored.fetchedAt, CacheLevel.CACHE)) {
+      return stored.fetchedAt + STORED_MAX_AGE;
+    }
+
+    return failedFor > 0 ? Date.now() + failedFor : undefined;
+  }
+
+  async #getPlayerProfiles(player: PlayerRef, cache: CacheLevel) {
     const { profiles, fetchedAt, stale } = await this.#getStoredProfiles(player.uuid, cache);
     if (!profiles) throw new SkyBlockNotFoundException("skyblock");
 
-    return { player, profiles, fetchedAt, stale };
+    return { profiles, fetchedAt, stale };
   }
 
   async #getPlayer(tag: string): Promise<PlayerRef> {
@@ -184,7 +224,7 @@ export class SkyBlockService {
     }
 
     if (cache === CacheLevel.CACHE_ONLY) {
-      throw new SkyBlockNotFoundException("skyblock");
+      throw new SkyBlockNotFoundException("not_fetched");
     }
 
     if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {

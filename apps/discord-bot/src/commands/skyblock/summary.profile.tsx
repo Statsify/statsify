@@ -15,6 +15,13 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
 
   const missing = (color: string) =>
     profile.newProfile ? { value: t(0), color } : { value: t("skyblock.apiOff"), color: "§c" };
+  const notReady = { value: t("skyblock.notReady"), color: "§7" };
+
+  const getAccessoryPower = () => {
+    if (profile.marketDown?.includes("accessories")) return notReady;
+    if (!accessories) return missing("§d");
+    return { value: t(accessories.accessoryPower), color: "§d" };
+  };
   const bank =
     profile.bank === undefined
       ? missing("§6")
@@ -35,13 +42,16 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
         <Table.tr>
           <Table.td
             title={t("skyblock.networth")}
-            value={t(Math.floor(networth!.total))}
-            color="§6"
+            {...(networth ? { value: t(Math.floor(networth.total)), color: "§6" } : notReady)}
           />
           <Table.td
             title={t("skyblock.nonCosmeticNetworth")}
-            value={t(Math.floor(networth!.nonCosmetic.total))}
-            color="§e"
+            {...(networth
+              ? {
+                  value: t(Math.floor(networth.nonCosmetic.total)),
+                  color: "§e",
+                }
+              : notReady)}
           />
         </Table.tr>
         <Table.tr>
@@ -62,12 +72,7 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
         </Table.tr>
         <Table.tr>
           <Table.td title={t("skyblock.slayerXp")} value={t(slayers!.xp)} color="§5" />
-          <Table.td
-            title={t("skyblock.accessoryPower")}
-            {...(accessories
-              ? { value: t(accessories.accessoryPower), color: "§d" }
-              : missing("§d"))}
-          />
+          <Table.td title={t("skyblock.accessoryPower")} {...getAccessoryPower()} />
           <Table.td title={t("skyblock.fairySouls")} value={t(profile.fairySouls)} color="§d" />
         </Table.tr>
       </Table.table>

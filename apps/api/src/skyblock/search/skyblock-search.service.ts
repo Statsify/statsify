@@ -6,7 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ItemMatch, type ItemsResource, type PriceMap, describeKey } from "@statsify/skyblock";
+import {
+  type ItemMatch,
+  type ItemsResource,
+  type PriceMap,
+  describeKey,
+  labelVariants,
+} from "@statsify/skyblock";
 import type { RedisClient } from "#redis";
 
 const AUTOCOMPLETE_KEY = "skyblock:items:autocomplete";
@@ -26,12 +32,7 @@ export class SkyBlockSearchService {
     });
 
     return (suggestions ?? [])
-      .flatMap(({ suggestion, payload }) =>
-        (JSON.parse(payload) as Omit<ItemMatch, "name">[]).map((key) => ({
-          ...key,
-          name: suggestion,
-        }))
-      )
+      .flatMap(({ suggestion, payload }) => labelVariants(suggestion, JSON.parse(payload)))
       .slice(0, AUTOCOMPLETE_LIMIT);
   }
 
@@ -45,7 +46,7 @@ export class SkyBlockSearchService {
 
     // Redis keeps one suggestion per name, and the payload lists every key.
     for (const [name, keys] of Map.groupBy(described, ({ name }) => name)) {
-      const payload = JSON.stringify(keys.map(({ id }) => ({ id })));
+      const payload = JSON.stringify(keys.map(({ id, rarity }) => ({ id, rarity })));
       pipeline.ft.sugAdd(next, name, 1, { PAYLOAD: payload });
     }
 

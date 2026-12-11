@@ -9,25 +9,8 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
-import type { Level } from "#types";
+import { SKILLS, type Level, type Skill } from "#types";
 import type { APIData } from "@statsify/util";
-
-export const SKILLS = [
-  "farming",
-  "mining",
-  "combat",
-  "foraging",
-  "fishing",
-  "enchanting",
-  "alchemy",
-  "taming",
-  "carpentry",
-  "hunting",
-  "runecrafting",
-  "social",
-] as const;
-
-export type Skill = (typeof SKILLS)[number];
 
 interface SkillLevel extends Level {
   unverified: boolean;

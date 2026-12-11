@@ -12,8 +12,10 @@ import {
   type ItemView,
   type ItemsResource,
   type Rarity,
+  type Slots,
 } from "#types";
 import { getItemTexture, skinHash } from "#textures";
+import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
@@ -38,11 +40,16 @@ export function toItemView(item: APIData): ItemView {
   return {
     id,
     name: normalizeItemText(item.tag?.display?.Name ?? id),
+    lore,
     rarity: getLoreRarity(lore),
     texture: getItemTexture(item),
     reforge: attributes.modifier,
     enrichment: attributes.talisman_enrichment,
   };
+}
+
+export function decodeSlots(blob: APIData): Slots {
+  return decodeInventory(blob).map((item) => item && toItemView(item));
 }
 
 const CHECKED_REQUIREMENTS = ["SLAYER", "HEART_OF_THE_MOUNTAIN"];
@@ -51,7 +58,16 @@ const toItemRequirement = ({ type, slayer_boss_type, level, tier }: APIData): It
   type === "SLAYER" ? { type, boss: slayer_boss_type, level } : { type, tier };
 
 export function parseItemsResource(raw: APIData): ItemsResource {
+  // The museum keeps an armor set under the set's key, which its pieces name.
+  const museum: Record<string, string> = {};
+  for (const { id, museum_data: data } of raw.items) {
+    if (!data?.category) continue;
+    if (data.donation_xp !== undefined) museum[id] = data.category;
+    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
+  }
+
   return {
+    museum,
     items: Object.fromEntries(
       raw.items.map(
         ({

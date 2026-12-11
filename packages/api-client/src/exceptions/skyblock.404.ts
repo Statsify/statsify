@@ -9,7 +9,10 @@
 import { ORPCError } from "@orpc/client";
 
 export class SkyBlockNotFoundException extends ORPCError<"NOT_FOUND", { itemName?: string }> {
-  constructor(message: "skyblock" | "profile" | "item" | "price" | "head", itemName?: string) {
+  constructor(
+    message: "skyblock" | "not_fetched" | "profile" | "item" | "price" | "head",
+    itemName?: string
+  ) {
     super("NOT_FOUND", { message, data: { itemName } });
   }
 }

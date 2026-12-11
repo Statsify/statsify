@@ -10,12 +10,17 @@ import { getAccessories, type AccessoriesSection } from "./accessories.ts";
 import { getChocolate, type ChocolateSection } from "./chocolate.ts";
 import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
+import { getExperiments, type ExperimentsSection } from "./experiments.ts";
 import { getFishing, type FishingSection } from "./fishing.ts";
+import { getGear, type GearSection } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
 import { getJacob, type JacobSection } from "./jacob.ts";
+import { getMisc, type MiscSection } from "./misc.ts";
 import { getSkyBlockLevel, type SkyBlockLevelSection } from "./level.ts";
+import { getMuseum, type MuseumView } from "./museum.ts";
 import { getPets, type PetsSection } from "./pets.ts";
+import { getRift, type RiftSection } from "./rift.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
 import { hasMarket } from "../profiles.ts";
@@ -51,6 +56,11 @@ export interface MemberView {
   jacob?: JacobSection | null;
   chocolate?: ChocolateSection | null;
   hotf?: HotfSection | null;
+  gear?: GearSection | null;
+  museum?: MuseumView | null;
+  experiments?: ExperimentsSection | null;
+  rift?: RiftSection | null;
+  misc?: MiscSection;
 }
 
 export interface Section<K extends keyof MemberView> {
@@ -74,7 +84,9 @@ export const SECTIONS: {
   },
   crimson: { needs: [], compute: async ({ member }) => getCrimson(member) },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
+  experiments: { needs: [], compute: async ({ member }) => getExperiments(member) },
   fishing: { needs: [], compute: async ({ member }) => getFishing(member) },
+  gear: { needs: [], compute: async ({ member }) => getGear(member) },
   hotf: { needs: [], compute: async ({ member }) => getHotf(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
   jacob: {
@@ -86,10 +98,16 @@ export const SECTIONS: {
     compute: async ({ profile, member, items, prices }) =>
       getSkyBlockLevel(member, items!, prices!, hasMarket(profile)),
   },
+  misc: { needs: [], compute: async ({ member }) => getMisc(member) },
+  museum: {
+    needs: ["items", "museum"],
+    compute: async ({ items, museum }) => getMuseum(museum, items!),
+  },
   pets: {
     needs: ["items"],
     compute: async ({ member, items }) => getPets(member, items),
   },
+  rift: { needs: [], compute: async ({ member }) => getRift(member) },
   skills: {
     needs: [],
     compute: async ({ profile, member }) => getSkills(profile, member),
