@@ -21,7 +21,7 @@
   "scripts": {
     "start": "node --enable-source-maps --import ./dist/instrument.js .",
     "build": "swc src --out-dir dist --strip-leading-paths",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",

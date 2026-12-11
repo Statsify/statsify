@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src", "vitest.config.ts"]
+  "compilerOptions": {
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src", "vitest.config.ts"],
+  "references": [{ "path": "../.." }, { "path": "../config" }]
 }

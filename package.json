@@ -11,7 +11,8 @@
   "scripts": {
     "build": "turbo run build --filter=!site",
     "build:watch": "turbo watch build --filter=!site",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "turbo run typecheck typecheck:root",
+    "typecheck:root": "tsc",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "lint": "turbo run lint",

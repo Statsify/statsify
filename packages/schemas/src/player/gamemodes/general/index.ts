@@ -13,7 +13,7 @@ import { Field } from "#metadata";
 import { getNetworkLevel } from "./util.js";
 import type { APIData } from "@statsify/util";
 
-export const GENERAL_MODES = new GameModes([{ api: "overall" }] as const);
+export const GENERAL_MODES = new GameModes([{ api: "overall" }]);
 export type GeneralModes = ExtractGameModes<typeof GENERAL_MODES>;
 
 export class General {
