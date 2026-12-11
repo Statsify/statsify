@@ -6,72 +6,73 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../../typegoose.ts";
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
-import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
+import {
+  type LeaderboardAdditionalStats,
+  type LeaderboardInput,
+  getLeaderboard,
+  getLeaderboardRankings,
+} from "#leaderboards";
 import { Player } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
-import type { PlayerService } from "#player";
-import type { RedisClient } from "#redis";
+import { getPlayer } from "../player.service.ts";
 
-export class PlayerLeaderboardService extends LeaderboardService {
-  readonly #getPlayerService: () => PlayerService;
-  readonly #playerModel = getModelForClass(Player);
+const playerModel = getModelForClass(Player);
 
-  constructor(getPlayerService: () => PlayerService, redis: RedisClient) {
-    super(redis);
-    this.#getPlayerService = getPlayerService;
+export async function getPlayerLeaderboard({
+  player,
+  ...input
+}: LeaderboardInput & { player?: string | null }) {
+  if (player) input.position = await findPlayerRank(player, input.field);
+  return getLeaderboard(Player, input, getAdditionalStats);
+}
+
+async function findPlayerRank(input: string, field: string): Promise<number> {
+  if (input.length <= 16) {
+    const player = await getPlayer(input, CacheLevel.CACHE_ONLY, {
+      uuid: true,
+    });
+
+    if (!player) throw new PlayerNotFoundException();
+    input = player.uuid;
   }
 
-  get #playerService() {
-    return this.#getPlayerService();
-  }
+  const ranking = await getLeaderboardRankings(Player, [field], input);
 
-  protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
-    if (input.length <= 16) {
-      const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
-        uuid: true,
-      });
+  if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
 
-      if (!player) throw new PlayerNotFoundException();
-      input = player.uuid;
-    }
+  return ranking[0].rank;
+}
 
-    const ranking = await this.getLeaderboardRankings(Player, [field], input);
+async function getAdditionalStats(
+  ids: string[],
+  fields: string[]
+): Promise<Map<string, LeaderboardAdditionalStats>> {
+  const selector = fields.reduce(
+    (acc, key) => {
+      acc[key] = true;
+      return acc;
+    },
+    {} as Record<string, boolean>
+  );
 
-    if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
+  selector.displayName = true;
+  selector.uuid = true;
 
-    return ranking[0].rank;
-  }
+  const players = await playerModel
+    .find({ uuid: { $in: ids } })
+    .select(selector)
+    .lean()
+    .exec();
 
-  protected async getAdditionalStats(
-    ids: string[],
-    fields: string[]
-  ): Promise<Map<string, LeaderboardAdditionalStats>> {
-    const selector = fields.reduce(
-      (acc, key) => {
-        acc[key] = true;
-        return acc;
-      },
-      {} as Record<string, boolean>
-    );
+  return new Map(
+    players.map((player) => {
+      const additionalStats = flatten(player) as LeaderboardAdditionalStats;
+      additionalStats.name = additionalStats.displayName;
 
-    selector.displayName = true;
-    selector.uuid = true;
-
-    const players = await this.#playerModel
-      .find({ uuid: { $in: ids } })
-      .select(selector)
-      .lean()
-      .exec();
-
-    return new Map(
-      players.map((player) => {
-        const additionalStats = flatten(player) as LeaderboardAdditionalStats;
-        additionalStats.name = additionalStats.displayName;
-
-        return [player.uuid, additionalStats];
-      })
-    );
-  }
+      return [player.uuid, additionalStats];
+    })
+  );
 }

@@ -22,7 +22,6 @@ import { skinRouter } from "#skin";
 import { userRouter } from "#user";
 import { homeRouter } from "./home/home.router.ts";
 import type { ErrorResponse } from "@statsify/api-client";
-import type { Connections, Services } from "./orpc.ts";
 
 const BODY_LIMIT = 5_000_000;
 const KEEP_ALIVE_TIMEOUT = 72_000;
@@ -55,11 +54,9 @@ const handler = new OpenAPIHandler(router, {
   },
 });
 
-export function createApp(services: Services, connections: Connections) {
+export function createApp() {
   const server = createServer(async (request, response) => {
-    const { matched } = await handler.handle(request, response, {
-      context: { ...services, ...connections, request, response },
-    });
+    const { matched } = await handler.handle(request, response, { context: { request, response } });
 
     if (matched) return;
 

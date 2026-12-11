@@ -6,13 +6,23 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
+import {
+  deletePlayer,
+  getPlayer,
+  getPlayerStatus,
+  getPlayers,
+  updatePlayer,
+} from "./player.service.ts";
 import { Player } from "@statsify/schemas";
+import { PlayerNotFoundException } from "@statsify/api-client";
 import { authed } from "../orpc.ts";
+import { getLeaderboardRankings } from "#leaderboards";
+import { getPlayerLeaderboard } from "./leaderboards/player-leaderboard.service.ts";
+import { searchPlayers } from "./search/player-search.service.ts";
 
 export const playerRouter = authed.player.router({
-  get: authed.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
-    const player = await context.playerService.get(tag, cache);
+  get: authed.player.get.handler(async ({ input: { player: tag, cache } }) => {
+    const player = await getPlayer(tag, cache);
 
     if (!player) throw new PlayerNotFoundException();
 
@@ -22,22 +32,20 @@ export const playerRouter = authed.player.router({
     };
   }),
 
-  update: authed.player.update.handler(({ input, context }) => context.playerService.update(input)),
+  update: authed.player.update.handler(({ input }) => updatePlayer(input)),
 
-  group: authed.player.group.handler(({ input: { start, end }, context }) =>
-    context.playerService.getPlayers(start, end)
-  ),
+  group: authed.player.group.handler(({ input: { start, end } }) => getPlayers(start, end)),
 
-  delete: authed.player.delete.handler(async ({ input: { query }, context }) => {
-    const deleted = await context.playerService.delete(query.player);
+  delete: authed.player.delete.handler(async ({ input: { query } }) => {
+    const deleted = await deletePlayer(query.player);
 
     return {
       success: deleted,
     };
   }),
 
-  status: authed.player.status.handler(async ({ input: { player: tag }, context }) => {
-    const status = await context.playerService.getStatus(tag);
+  status: authed.player.status.handler(async ({ input: { player: tag } }) => {
+    const status = await getPlayerStatus(tag);
 
     return {
       success: !!status,
@@ -45,8 +53,8 @@ export const playerRouter = authed.player.router({
     };
   }),
 
-  search: authed.player.search.handler(async ({ input: { query }, context }) => {
-    const players = await context.playerSearchService.get(query);
+  search: authed.player.search.handler(async ({ input: { query } }) => {
+    const players = await searchPlayers(query);
 
     return {
       success: true,
@@ -54,27 +62,9 @@ export const playerRouter = authed.player.router({
     };
   }),
 
-  leaderboard: authed.player.leaderboard.handler(
-    ({ input: { field, page, player, position }, context }) => {
-      let input: number | string;
-      let type: LeaderboardQuery;
+  leaderboard: authed.player.leaderboard.handler(({ input }) => getPlayerLeaderboard(input)),
 
-      if (player) {
-        input = player;
-        type = LeaderboardQuery.INPUT;
-      } else if (position) {
-        input = position;
-        type = LeaderboardQuery.POSITION;
-      } else {
-        input = page;
-        type = LeaderboardQuery.PAGE;
-      }
-
-      return context.playerLeaderboardService.getLeaderboard(Player, field, input, type);
-    }
-  ),
-
-  rankings: authed.player.rankings.handler(({ input: { fields, uuid }, context }) =>
-    context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid)
+  rankings: authed.player.rankings.handler(({ input: { fields, uuid } }) =>
+    getLeaderboardRankings(Player, fields, uuid)
   ),
 });

@@ -7,12 +7,14 @@
  */
 
 import { Guild } from "@statsify/schemas";
-import { LeaderboardQuery } from "@statsify/api-client";
 import { authed } from "../orpc.ts";
+import { getGuild } from "./guild.service.ts";
+import { getGuildLeaderboard } from "./leaderboards/guild-leaderboard.service.ts";
+import { getLeaderboardRankings } from "#leaderboards";
 
 export const guildRouter = authed.guild.router({
-  get: authed.guild.get.handler(async ({ input: { guild: tag, type, cache }, context }) => {
-    const guild = await context.guildService.get(tag, type, cache);
+  get: authed.guild.get.handler(async ({ input: { guild: tag, type, cache } }) => {
+    const guild = await getGuild(tag, type, cache);
 
     return {
       success: !!guild,
@@ -20,27 +22,9 @@ export const guildRouter = authed.guild.router({
     };
   }),
 
-  leaderboard: authed.guild.leaderboard.handler(
-    ({ input: { field, page, guild, position }, context }) => {
-      let input: number | string;
-      let type: LeaderboardQuery;
+  leaderboard: authed.guild.leaderboard.handler(({ input }) => getGuildLeaderboard(input)),
 
-      if (guild) {
-        input = guild;
-        type = LeaderboardQuery.INPUT;
-      } else if (position) {
-        input = position;
-        type = LeaderboardQuery.POSITION;
-      } else {
-        input = page;
-        type = LeaderboardQuery.PAGE;
-      }
-
-      return context.guildLeaderboardService.getLeaderboard(Guild, field, input, type);
-    }
-  ),
-
-  rankings: authed.guild.rankings.handler(({ input: { fields, id }, context }) =>
-    context.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id)
+  rankings: authed.guild.rankings.handler(({ input: { fields, id } }) =>
+    getLeaderboardRankings(Guild, fields, id)
   ),
 });

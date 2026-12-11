@@ -8,39 +8,11 @@
 
 import { AuthRole, contract, getAuthMeta } from "@statsify/contract";
 import { implement, ORPCError } from "@orpc/server";
-import type { AuthService } from "./auth/auth.service.ts";
-import type { CommandsService } from "#commands";
-import type { GuildLeaderboardService, GuildService } from "#guild";
-import type { HypixelService } from "#hypixel";
+import { authorizeKey } from "./auth/auth.service.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
-import type { SessionService } from "#session";
-import type { SkinService } from "#skin";
-import type { UserService } from "#user";
-import type { RedisClient } from "#redis";
-import type { Connection as MongoConnection } from "mongoose";
 import { config } from "@statsify/config";
 
-export interface Services {
-  authService: AuthService;
-  commandsService: CommandsService;
-  guildService: GuildService;
-  guildLeaderboardService: GuildLeaderboardService;
-  hypixelService: HypixelService;
-  playerService: PlayerService;
-  playerLeaderboardService: PlayerLeaderboardService;
-  playerSearchService: PlayerSearchService;
-  sessionService: SessionService;
-  skinService: SkinService;
-  userService: UserService;
-}
-
-export interface Connections {
-  redis: RedisClient;
-  mongo: MongoConnection;
-}
-
-export interface Context extends Services, Connections {
+export interface Context {
   request: IncomingMessage;
   response: ServerResponse;
 }
@@ -53,7 +25,7 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
   }
 
   const { weight = 1, role = AuthRole.MEMBER } = getAuthMeta(procedure) ?? {};
-  const { request, response, authService } = context;
+  const { request, response } = context;
 
   const apiKey =
     (request.headers["x-api-key"] as string | undefined) ??
@@ -61,7 +33,7 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
 
   if (!apiKey) throw new ORPCError("UNAUTHORIZED");
 
-  const keyInfo = await authService.limited(apiKey, weight, role);
+  const keyInfo = await authorizeKey(apiKey, weight, role);
 
   response.setHeader("x-ratelimit-used", keyInfo.used);
   response.setHeader("x-ratelimit-total", keyInfo.limit);

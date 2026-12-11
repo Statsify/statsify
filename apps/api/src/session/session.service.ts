@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import {
   CacheLevel,
   PlayerNotFoundException,
@@ -13,85 +14,70 @@ import {
 } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
-import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
+import { getPlayer } from "#player";
 
 class Session extends Player {}
 
-export class SessionService {
-  readonly #playerService: PlayerService;
-  readonly #sessionModel = getModelForClass(Session, { schemaOptions: { collection: "session" } });
-  readonly #userModel = getModelForClass(User);
+const sessionModel = getModelForClass(Session, { schemaOptions: { collection: "session" } });
+const userModel = getModelForClass(User);
 
-  constructor(playerService: PlayerService) {
-    this.#playerService = playerService;
+export async function resetSession(tag: string) {
+  const player = await getPlayer(tag, CacheLevel.LIVE);
+  if (!player) throw new PlayerNotFoundException();
+  return startSession(player);
+}
+
+export async function getSession(tag: string, userUuid?: string): Promise<Player | null> {
+  const player = await getPlayer(tag, CacheLevel.CACHE_ONLY, {
+    uuid: true,
+    displayName: true,
+  });
+
+  if (!player) throw new PlayerNotFoundException();
+
+  let oldPlayer = (await sessionModel.findOne({ uuid: player.uuid }).lean().exec()) as Player;
+
+  let isNew = false;
+
+  if (!oldPlayer && userUuid !== player.uuid)
+    throw new SessionNotFoundException(player.uuid, player.displayName);
+
+  const newPlayer = await getPlayer(player.uuid, CacheLevel.LIVE);
+
+  if (!newPlayer) throw new PlayerNotFoundException();
+
+  if (oldPlayer) {
+    oldPlayer = deserialize(Player, flatten(oldPlayer));
+  } else {
+    oldPlayer = await startSession(newPlayer);
+    isNew = true;
   }
 
-  async getAndReset(tag: string) {
-    const player = await this.#playerService.get(tag, CacheLevel.LIVE);
-    if (!player) throw new PlayerNotFoundException();
-    return this.resetPlayer(player);
-  }
+  const merged = createHistoricalPlayer(oldPlayer, newPlayer);
 
-  /**
-   *
-   * @param player The player data to reset
-   * @returns The flattened player data
-   */
-  async resetPlayer(player: Player) {
-    const flatPlayer = flatten(player);
-    flatPlayer.sessionReset = Math.round(Date.now() / 1000);
+  merged.sessionReset = oldPlayer.sessionReset;
+  merged.isNew = isNew;
 
-    const doc = serialize(Player, flatPlayer);
+  return merged;
+}
 
-    await this.#sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
+export async function deleteSession(discordId: string) {
+  const user = await userModel.findOne().where("id").equals(discordId).lean().exec();
 
-    return deserialize(Player, flatPlayer);
-  }
+  if (!user || !user.uuid) throw new ORPCError("UNAUTHORIZED");
 
-  async get(tag: string, userUuid?: string): Promise<Player | null> {
-    const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
-      uuid: true,
-      displayName: true,
-    });
+  await sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
+}
 
-    if (!player) throw new PlayerNotFoundException();
+async function startSession(player: Player) {
+  const flatPlayer = flatten(player);
+  flatPlayer.sessionReset = Math.round(Date.now() / 1000);
 
-    let oldPlayer = (await this.#sessionModel
-      .findOne({ uuid: player.uuid })
-      .lean()
-      .exec()) as Player;
+  const doc = serialize(Player, flatPlayer);
 
-    let isNew = false;
+  await sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
 
-    if (!oldPlayer && userUuid !== player.uuid)
-      throw new SessionNotFoundException(player.uuid, player.displayName);
-
-    const newPlayer = await this.#playerService.get(player.uuid, CacheLevel.LIVE);
-
-    if (!newPlayer) throw new PlayerNotFoundException();
-
-    if (oldPlayer) {
-      oldPlayer = deserialize(Player, flatten(oldPlayer));
-    } else {
-      oldPlayer = await this.resetPlayer(newPlayer);
-      isNew = true;
-    }
-
-    const merged = createHistoricalPlayer(oldPlayer, newPlayer);
-
-    merged.sessionReset = oldPlayer.sessionReset;
-    merged.isNew = isNew;
-
-    return merged;
-  }
-
-  async delete(discordId: string) {
-    const user = await this.#userModel.findOne().where("id").equals(discordId).lean().exec();
-
-    if (!user || !user.uuid) throw new ORPCError("UNAUTHORIZED");
-
-    await this.#sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
-  }
+  return deserialize(Player, flatPlayer);
 }

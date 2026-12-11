@@ -6,32 +6,31 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import { Commands } from "@statsify/schemas";
 import { getModelForClass } from "@typegoose/typegoose";
 
-export class CommandsService {
-  readonly #commandsModel = getModelForClass(Commands);
+const commandsModel = getModelForClass(Commands);
 
-  async incrementCommandRun(command: string) {
-    const commands = command.split(" ");
+export async function incrementCommandRuns(command: string) {
+  const commands = command.split(" ");
 
-    const incrementedCommands = Object.fromEntries(
-      commands.map((_, index) => [`usage.${commands.slice(0, index + 1).join("_")}`, 1])
-    );
+  const incrementedCommands = Object.fromEntries(
+    commands.map((_, index) => [`usage.${commands.slice(0, index + 1).join("_")}`, 1])
+  );
 
-    incrementedCommands["usage.commands"] = 1;
+  incrementedCommands["usage.commands"] = 1;
 
-    await this.#commandsModel
-      .updateOne({ name: "commands" }, { $inc: incrementedCommands }, { upsert: true })
-      .lean()
-      .exec();
-  }
+  await commandsModel
+    .updateOne({ name: "commands" }, { $inc: incrementedCommands }, { upsert: true })
+    .lean()
+    .exec();
+}
 
-  async getCommandUsage() {
-    const commands = await this.#commandsModel.findOne({ name: "commands" }).lean().exec();
+export async function getCommandUsage() {
+  const commands = await commandsModel.findOne({ name: "commands" }).lean().exec();
 
-    if (!commands) return { commands: 0 };
+  if (!commands) return { commands: 0 };
 
-    return commands.usage;
-  }
+  return commands.usage;
 }

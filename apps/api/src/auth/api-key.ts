@@ -9,13 +9,11 @@
 import chalk from "chalk";
 import inquirer from "inquirer";
 import { AuthRole } from "@statsify/contract";
-import { AuthService } from "./auth.service.ts";
-import { config } from "@statsify/config";
-import { createRedisConnection } from "#redis";
+import { createKey } from "./auth.service.ts";
 import { randomUUID } from "node:crypto";
+import { redis } from "#redis";
 
-const redis = await createRedisConnection(await config("database.redisUrl"));
-const authService = new AuthService(redis);
+await redis.connect();
 
 interface NewKey {
   name: string;
@@ -42,7 +40,7 @@ const inquirerConfirmation = async (message = "Are you sure?", selected = true) 
     ])
   ).confirmation;
 
-const createKey = async ({ name, key, role, limit }: NewKey) => {
+const addKey = async ({ name, key, role, limit }: NewKey) => {
   const activeKeys = await getKeyNames();
 
   if (activeKeys.includes(name)) {
@@ -53,7 +51,7 @@ const createKey = async ({ name, key, role, limit }: NewKey) => {
     return false;
   }
 
-  await authService.createKey({ name, apiKey: key, role: AuthRole[role], limit });
+  await createKey({ name, apiKey: key, role: AuthRole[role], limit });
 
   return true;
 };
@@ -94,7 +92,7 @@ const defaultKey = () =>
 
 const keyManager = async () => {
   if (process.argv.includes("--nonInteractiveKeyCreation")) {
-    const keyStatus = await createKey({
+    const keyStatus = await addKey({
       name: "testKey",
       key: "testKey",
       role: "ADMIN",
@@ -176,7 +174,7 @@ const createNewKey = async () => {
     },
   ]);
 
-  let keyCreated = await createKey({ key, name, role, limit });
+  let keyCreated = await addKey({ key, name, role, limit });
 
   if (keyCreated)
     inquirerLogger(
