@@ -8,6 +8,7 @@
 
 import { Card } from "./components/Card.js";
 import { Color } from "@statsify/schemas";
+import { Empty } from "./components/Empty.js";
 import { type SidebarItem, Table } from "#components";
 import { LevelBar } from "./components/LevelBar.js";
 import { type HotmSection, POWDERS, type Powder } from "@statsify/skyblock";
@@ -125,7 +126,11 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
         <Table.tr>
-          <LevelBar title={t("skyblock.hotmLevel")} level={level} color="§5" t={t} />
+          {level.level > 0 ? (
+            <LevelBar title={t("skyblock.hotmLevel")} level={level} color="§5" t={t} />
+          ) : (
+            <Empty text={t("skyblock.hotmLocked")} />
+          )}
         </Table.tr>
         <Table.tr>{powders}</Table.tr>
         <Table.tr>
