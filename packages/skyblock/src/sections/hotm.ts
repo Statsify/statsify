@@ -27,12 +27,19 @@ export interface HotmSection {
 const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 
-export const getHotmLevel = (member: APIData) =>
-  getLevel(
-    member.skill_tree?.experience?.mining ?? member.mining_core?.experience ?? 0,
-    LEVELING.HOTM,
-    LEVELING.leveling_caps.HOTM
-  );
+export function getHotmLevel(member: APIData): Level {
+  const xp = member.skill_tree?.experience?.mining ?? member.mining_core?.experience ?? 0;
+  const maxLevel = LEVELING.leveling_caps.HOTM;
+  // Tier 1 costs no XP, and a tree never unlocked at Rhys also reads 0 XP.
+  const unlocked =
+    xp > 0 ||
+    member.mining_core?.received_free_tier === true ||
+    member.objectives?.talk_to_rhys?.status === "COMPLETE";
+
+  return unlocked
+    ? getLevel(xp, LEVELING.HOTM, maxLevel)
+    : { level: 0, maxLevel, xp, xpCurrent: 0, xpForNext: LEVELING.HOTM[0], progress: 0 };
+}
 
 export function getHotm(member: APIData): HotmSection {
   const tree = member.skill_tree;
