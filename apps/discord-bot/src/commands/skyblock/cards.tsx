@@ -38,6 +38,7 @@ import { SkyBlockJacobProfile, getJacobIcons } from "./jacob.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
 import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
+import { SkyBlockValuesProfile, getMissingPetIcons } from "./values.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
@@ -278,6 +279,13 @@ export const SKYBLOCK_CARDS = {
     settings: [],
     icons: getConsumableIcons,
     profile: SkyBlockMiscProfile,
+  },
+  values: {
+    title: (t) => t("skyblock.titles.values"),
+    sections: ["values"],
+    settings: ["inventory"],
+    icons: getMissingPetIcons,
+    profile: SkyBlockValuesProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 

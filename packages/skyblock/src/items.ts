@@ -14,8 +14,9 @@ import {
   type Rarity,
   type Slots,
 } from "#types";
-import { getItemTexture, skinHash } from "#textures";
 import { decodeInventory } from "#nbt";
+import { getItemTexture, resourceTexture, skinHash } from "#textures";
+import { RARITY_COLORS } from "./display.ts";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
@@ -32,6 +33,11 @@ function getLoreRarity(lore: string[]): Rarity | undefined {
   return name === undefined ? undefined : RARITY_NAMES.get(name);
 }
 
+const getItemDetails = (attributes: APIData) => ({
+  reforge: attributes.modifier,
+  enrichment: attributes.talisman_enrichment,
+});
+
 export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
@@ -43,8 +49,27 @@ export function toItemView(item: APIData): ItemView {
     lore,
     rarity: getLoreRarity(lore),
     texture: getItemTexture(item),
-    reforge: attributes.modifier,
-    enrichment: attributes.talisman_enrichment,
+    ...getItemDetails(attributes),
+  };
+}
+
+// A toolkit's tool has no name or lore.
+export function toToolkitItemView(attributes: APIData, items: ItemsResource): ItemView | null {
+  const resource = attributes.id ? items.items[attributes.id] : undefined;
+  const texture = resource && resourceTexture(resource);
+  if (!attributes.id || !resource || !texture) return null;
+
+  const rarity =
+    resource.tier &&
+    RARITIES[RARITIES.indexOf(resource.tier) + (attributes.rarity_upgrades ? 1 : 0)];
+
+  return {
+    id: attributes.id,
+    name: rarity ? `${RARITY_COLORS[rarity]}${resource.name}` : resource.name,
+    lore: [],
+    rarity,
+    texture,
+    ...getItemDetails(attributes),
   };
 }
 
