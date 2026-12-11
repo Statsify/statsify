@@ -80,6 +80,20 @@ export interface Level {
 
 export type DungeonGrade = "S+" | "S" | "A" | "B" | "C" | "D";
 
+export interface TreeNode {
+  id: string;
+  level: number;
+  maxLevel: number;
+  x: number;
+  y: number;
+  enabled: boolean;
+}
+
+export type TreeLayout = Record<string, { x: number; y: number; maxLevel: number }>;
+
+// The API calls the basic tier "none".
+export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
+
 // Prices are per unit.
 export type PriceEntry =
   | { coins: number; source: "bin"; listings: number }

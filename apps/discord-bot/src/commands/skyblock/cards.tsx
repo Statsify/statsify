@@ -12,8 +12,13 @@ import {
   getInactiveIcons,
   getMissingIcons,
 } from "./accessories.profile.js";
+import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
+import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
+import { SkyBlockFishingProfile } from "./fishing.profile.js";
+import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
+import { SkyBlockJacobProfile, getJacobIcons } from "./jacob.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
 import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
@@ -157,6 +162,47 @@ export const SKYBLOCK_CARDS = {
     settings: ["inventory"],
     icons: getLevelIcons,
     profile: SkyBlockLevelProfile,
+  },
+  crimson: {
+    title: (t) => t("skyblock.titles.crimson"),
+    sections: ["crimson"],
+    settings: [],
+    icons: getCrimsonIcons,
+    profile: SkyBlockCrimsonProfile,
+  },
+  fishing: {
+    title: (t) => t("skyblock.titles.fishing"),
+    sections: ["fishing"],
+    settings: [],
+    profile: [
+      {
+        label: (t) => t("skyblock.trophyFish"),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
+      },
+      {
+        label: (t) => t("skyblock.seaCreatures"),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="seaCreatures" />,
+      },
+    ],
+  },
+  jacob: {
+    title: (t) => t("skyblock.titles.jacob"),
+    sections: ["jacob"],
+    settings: [],
+    icons: getJacobIcons,
+    profile: SkyBlockJacobProfile,
+  },
+  chocolate: {
+    title: (t) => t("skyblock.titles.chocolate"),
+    sections: ["chocolate"],
+    settings: [],
+    profile: SkyBlockChocolateProfile,
+  },
+  hotf: {
+    title: (t) => t("skyblock.titles.hotf"),
+    sections: ["hotf"],
+    settings: [],
+    profile: SkyBlockHotfProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 

@@ -9,7 +9,7 @@
 import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
-import type { Level } from "#types";
+import type { Level, TreeLayout, TreeNode } from "#types";
 import type { APIData } from "@statsify/util";
 
 export const POWDERS = ["mithril", "gemstone", "glacite"] as const;
@@ -23,17 +23,27 @@ export interface HotmSection {
   tokens: { spent: number; total: number };
   ability?: string;
   powder: Record<Powder, { total: number; spent: number }>;
-  nodes: {
-    id: string;
-    level: number;
-    maxLevel: number;
-    x: number;
-    y: number;
-    enabled: boolean;
-  }[];
+  nodes: TreeNode[];
   crystals: { found: number; placed: number };
   nucleusRuns: number;
   glacite: { corpses: number; fossils: number; mineshafts: number };
+}
+
+export function getTreeNodes(
+  layout: TreeLayout,
+  nodes: Record<string, number | boolean>
+): TreeNode[] {
+  return Object.entries(layout).map(([id, { x, y, maxLevel }]) => {
+    const level = Number(nodes[id] ?? 0);
+    return {
+      id,
+      level,
+      maxLevel,
+      x,
+      y,
+      enabled: level > 0 && nodes[`toggle_${id}`] !== false,
+    };
+  });
 }
 
 const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
@@ -95,16 +105,9 @@ export function getHotm(member: APIData): HotmSection {
         },
       ])
     ) as HotmSection["powder"],
-    nodes: Object.entries(HOTM_LAYOUT).map(([id, { x, y, maxLevel }]) => {
-      const nodeLevel = Number(nodes[id] ?? 0);
-      return {
-        id,
-        level: nodeLevel,
-        maxLevel,
-        x,
-        y,
-        enabled: nodeLevel > 0 && nodes[`toggle_${id}`] !== false,
-      };
+    nodes: getTreeNodes(HOTM_LAYOUT, {
+      ...nodes,
+      core_of_the_mountain: coreLevel,
     }),
     crystals: {
       found: add(...crystals.map((crystal) => crystal.total_found ?? 0)),
