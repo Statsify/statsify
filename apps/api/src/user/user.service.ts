@@ -35,8 +35,7 @@ export function updateUser(idOrUuid: string, user: Partial<User>): Promise<User 
 }
 
 export async function getBadge(idOrUuid: string): Promise<Buffer> {
-  const [tag, type] = parseTag(idOrUuid);
-  const user = await userModel.findOne().where(type).equals(tag).lean().exec();
+  const user = await getUser(idOrUuid);
 
   if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
 
@@ -56,8 +55,7 @@ export async function getBadge(idOrUuid: string): Promise<Buffer> {
 }
 
 export async function updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
-  const [tag, type] = parseTag(idOrUuid);
-  const user = await userModel.findOne().where(type).equals(tag).lean().exec();
+  const user = await getUser(idOrUuid);
 
   if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
 
