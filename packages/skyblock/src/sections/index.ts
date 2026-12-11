@@ -66,7 +66,7 @@ export const SECTIONS: {
       getSkyBlockLevel(member, items!, prices!, hasMarket(profile)),
   },
   pets: {
-    needs: [],
+    needs: ["items"],
     compute: async ({ member, items }) => getPets(member, items),
   },
   skills: {

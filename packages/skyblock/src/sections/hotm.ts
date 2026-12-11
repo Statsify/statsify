@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LEVELING } from "#data";
+import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
 import type { Level } from "#types";
@@ -18,14 +18,29 @@ export type Powder = (typeof POWDERS)[number];
 
 export interface HotmSection {
   level: Level;
+  coreLevel: number;
   loadout: { selected: number; total: number };
   tokens: { spent: number; total: number };
   ability?: string;
   powder: Record<Powder, { total: number; spent: number }>;
+  nodes: {
+    id: string;
+    level: number;
+    maxLevel: number;
+    x: number;
+    y: number;
+    enabled: boolean;
+  }[];
+  crystals: { found: number; placed: number };
+  nucleusRuns: number;
+  glacite: { corpses: number; fossils: number; mineshafts: number };
 }
 
 const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
+
+// A Crystal Nucleus run places each of these once.
+const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
 export function getHotmLevel(member: APIData): Level {
   const xp = member.skill_tree?.experience?.mining ?? member.mining_core?.experience ?? 0;
@@ -55,9 +70,12 @@ export function getHotm(member: APIData): HotmSection {
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
     /^mountain(_\d+)?$/.test(key)
   ).length;
+  const crystals = Object.values<APIData>(core.crystals ?? {});
+  const glacite = member.glacite_player_data;
 
   return {
     level,
+    coreLevel,
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
     tokens: {
       spent: tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
@@ -77,5 +95,29 @@ export function getHotm(member: APIData): HotmSection {
         },
       ])
     ) as HotmSection["powder"],
+    nodes: Object.entries(HOTM_LAYOUT).map(([id, { x, y, maxLevel }]) => {
+      const nodeLevel = Number(nodes[id] ?? 0);
+      return {
+        id,
+        level: nodeLevel,
+        maxLevel,
+        x,
+        y,
+        enabled: nodeLevel > 0 && nodes[`toggle_${id}`] !== false,
+      };
+    }),
+    crystals: {
+      found: add(...crystals.map((crystal) => crystal.total_found ?? 0)),
+      placed: add(...crystals.map((crystal) => crystal.total_placed ?? 0)),
+    },
+    // The NUCLEUS_RUNS completion stops counting at 50.
+    nucleusRuns: Math.min(
+      ...NUCLEUS_CRYSTALS.map((gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0)
+    ),
+    glacite: {
+      corpses: add(...Object.values<number>(glacite?.corpses_looted ?? {})),
+      fossils: glacite?.fossils_donated?.length ?? 0,
+      mineshafts: glacite?.mineshafts_entered ?? 0,
+    },
   };
 }

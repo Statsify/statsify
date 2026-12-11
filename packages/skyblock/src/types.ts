@@ -72,10 +72,13 @@ export interface Level {
   level: number;
   maxLevel: number;
   xp: number;
+  // At the max level, this is all the XP past it.
   xpCurrent: number;
   xpForNext?: number;
   progress: number;
 }
+
+export type DungeonGrade = "S+" | "S" | "A" | "B" | "C" | "D";
 
 // Prices are per unit.
 export type PriceEntry =
@@ -103,9 +106,20 @@ export interface ItemCost {
   coins: number;
 }
 
+export interface PowerStat {
+  name: string;
+  color: string;
+  value: number;
+}
+
 export interface ItemView {
   id: string;
+  name: string;
   rarity?: Rarity;
+  texture: ItemTexture;
+  reforge?: string;
+  // An accessory's enrichment is its stat id.
+  enrichment?: string;
 }
 
 export type ItemTexture =
