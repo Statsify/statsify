@@ -91,11 +91,11 @@ const PREFIX_STAT: Record<string, (mm: MurderMystery) => number | undefined> = {
   random_favorite_cosmetic: () => {},
   prefixstat_none: () => {},
   prefixstat_classic_wins: (mm) => add(mm.classic.wins, mm.doubleUp.wins),
-  prefixstat_infection_wins: (mm) => mm.infection.wins ?? 0,
-  prefixstat_assassins_wins: (mm) => mm.assassins.wins ?? 0,
+  prefixstat_infection_wins: (mm) => add(mm.infection.wins),
+  prefixstat_assassins_wins: (mm) => add(mm.assassins.wins),
   prefixstat_classic_kills: (mm) => add(mm.classic.kills, mm.doubleUp.kills),
-  prefixstat_infection_kills: (mm) => mm.infection.kills ?? 0,
-  prefixstat_assassins_kills: (mm) => mm.assassins.kills ?? 0,
+  prefixstat_infection_kills: (mm) => add(mm.infection.kills),
+  prefixstat_assassins_kills: (mm) => add(mm.assassins.kills),
 };
 
 const PREFIX_SCHEME: Record<string, (prefix: string) => string> = {

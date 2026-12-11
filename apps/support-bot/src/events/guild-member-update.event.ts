@@ -137,7 +137,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   #findTier(memberId: string) {
-    return PREMIUM_TIERS.find((tier) => this.#tiers[tier]!.has(memberId));
+    return PREMIUM_TIERS.find((tier) => this.#tiers[tier].has(memberId));
   }
 
   #findRoleTier(roles: string[]) {
@@ -175,7 +175,10 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     const user = await this.#userService.removePatreon(memberId);
 
-    await this.#handlePremiumRemove(memberId, (user?.tier as PremiumTier) ?? UserTier.IRON);
+    await this.#handlePremiumRemove(
+      memberId,
+      (user?.tier as PremiumTier | undefined) ?? UserTier.IRON
+    );
     if (user?.serverBooster) await this.#handlePremiumAdd(memberId, UserTier.IRON);
   }
 
@@ -222,11 +225,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     await this.#userService.addPremium(memberId, tier);
 
-    await this.#roleService.addRole(
-      GUILD_ID,
-      memberId,
-      TIER_ROLES[tier as keyof typeof TIER_ROLES]
-    );
+    await this.#roleService.addRole(GUILD_ID, memberId, TIER_ROLES[tier]);
 
     await this.#roleService.addRole(GUILD_ID, memberId, PREMIUM_ROLE);
 
@@ -255,6 +254,6 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
       .color(message.includes("ADDING") ? STATUS_COLORS.success : STATUS_COLORS.error)
       .description(message);
 
-    this.#messageService.send(PREMIUM_LOG_CHANNEL, { embeds: [embed] });
+    void this.#messageService.send(PREMIUM_LOG_CHANNEL, { embeds: [embed] });
   }
 }

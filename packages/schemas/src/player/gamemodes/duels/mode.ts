@@ -117,7 +117,7 @@ export class BridgeDuelsMode extends BowPVPBaseDuelsGameMode {
 
     this.kills = data[`${mode}_bridge_kills`];
     this.deaths = data[`${mode}_bridge_deaths`];
-    this.goals = data[`${mode}_goals`] || data[`${mode}_captures`];
+    this.goals = data[`${mode}_goals`] ?? data[`${mode}_captures`];
 
     PVPBaseDuelsGameMode.applyRatios(this);
   }
@@ -280,9 +280,9 @@ export class SingleBowPVPDuelsGameMode extends SinglePVPDuelsGameMode {
 
   constructor(data: APIData, title: string, mode: string, titleRequirement: TitleRequirement) {
     super(data, title, mode, titleRequirement);
-    mode = mode ? `${mode}_` : mode;
-    this.shotsFired = data[`${mode}bow_shots`];
-    this.shotsHit = data[`${mode}bow_hits`];
+    const prefix = mode ? `${mode}_` : mode;
+    this.shotsFired = data[`${prefix}bow_shots`];
+    this.shotsHit = data[`${prefix}bow_hits`];
   }
 }
 

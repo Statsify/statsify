@@ -30,7 +30,7 @@ export type Task<D extends Difficulty = Difficulty, C extends Category = Categor
   name: string;
   description: string;
   progress: number;
-  field: keyof Bingo[D][C];
+  field: Extract<keyof Bingo[D][C], string>;
 };
 
 export const boards: { [D in Difficulty]: { [C in Category]: Board<D, C> } } = {

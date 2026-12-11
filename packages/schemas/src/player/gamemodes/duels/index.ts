@@ -196,7 +196,7 @@ export class Duels {
 
   constructor(data: APIData) {
     this.overall = new SingleBowPVPDuelsGameMode(data, "", "", "overall");
-    this.overall.winstreak = data?.currentStreak ?? this.overall.winstreak;
+    this.overall.winstreak = data.currentStreak ?? this.overall.winstreak;
     this.arena = new ArenaDuels(data);
 
     this.blitzsg = new BlitzSGDuels(data);
@@ -220,7 +220,7 @@ export class Duels {
     this.sumo = new SinglePVPDuelsGameMode(data, "Sumo", "sumo_duel", "default");
     this.uhc = new UHCDuels(data);
 
-    this.pingRange = data?.pingPreference ?? 300;
+    this.pingRange = data.pingPreference ?? 300;
     this.tokens = data.coins;
 
     this.icon = data.active_prefix_icon;

@@ -21,7 +21,7 @@ import { WoolWarsPreview } from "./previews/woolwars";
 import { useEffect, useRef } from "react";
 
 const text = "/session woolgames";
-const SPLIT_TEXT = [...text];
+const SPLIT_TEXT = text.split("");
 
 export function SessionAnimation() {
   const [scope, animate] = useAnimate();
@@ -50,7 +50,9 @@ export function SessionAnimation() {
         [daysBack, 7, { duration: 2.5, ease: cubicBezier(0.21, 0.73, 0.63, 0.89) }],
       ]);
 
-      return () => controls.cancel();
+      return () => {
+        controls.cancel();
+      };
     }
 
     const controls = animate([
@@ -62,7 +64,9 @@ export function SessionAnimation() {
       [daysBack, 0, { duration: 0 }],
     ]);
 
-    return () => controls.cancel();
+    return () => {
+      controls.cancel();
+    };
   }, [inView, animate, daysBack]);
 
   return (

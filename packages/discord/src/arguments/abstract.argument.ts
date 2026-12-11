@@ -19,12 +19,6 @@ import type {
 } from "discord-api-types/v10";
 import type { CommandContext } from "#command";
 
-export interface AbstractArgument {
-  autocompleteHandler?(
-    context: CommandContext
-  ): APIApplicationCommandOptionChoice[] | Promise<APIApplicationCommandOptionChoice[]>;
-}
-
 export abstract class AbstractArgument {
   abstract name: string;
   abstract description: LocalizationString;
@@ -35,6 +29,10 @@ export abstract class AbstractArgument {
   min_value?: number;
   max_value?: number;
   autocomplete?: boolean;
+
+  autocompleteHandler?(
+    context: CommandContext
+  ): APIApplicationCommandOptionChoice[] | Promise<APIApplicationCommandOptionChoice[]>;
 
   toJSON() {
     const description = translateField(getLocalizeFunction("en_US"), this.description);

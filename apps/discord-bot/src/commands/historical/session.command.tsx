@@ -387,11 +387,11 @@ export class SessionCommand {
       player: Player,
       mode: GameModeWithSubModes<T>
     ) => GameModeWithSubModes<T>["submodes"];
-    getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-    getSubModeEmojis?<M extends ApiModeFromGameModes<T>>(
+    getModeEmojis?: (modes: GameModeWithSubModes<T>[]) => ModeEmoji[];
+    getSubModeEmojis?: <M extends ApiModeFromGameModes<T>>(
       mode: M,
       submodes: SubModeForMode<T, M>[]
-    ): ModeEmoji[];
+    ) => ModeEmoji[];
   }) {
     const user = context.getUser();
 

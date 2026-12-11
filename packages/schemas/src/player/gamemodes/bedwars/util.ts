@@ -85,7 +85,7 @@ function createLevelParts({
 
   return [
     `${underlineFormat}${strikethroughFormat}${brackets[0]}§r${boldFormat}${underlineFormat}`,
-    ...`${level}`,
+    ...`${level}`.split(""),
     `${star}§r`,
     `${underlineFormat}${strikethroughFormat}${brackets[1]}§r`,
   ];

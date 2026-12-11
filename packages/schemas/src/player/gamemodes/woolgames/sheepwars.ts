@@ -72,7 +72,7 @@ export class SheepWars {
     this.meleeKills = data.stats?.kills_melee;
 
     this.sheepThrown = data.stats?.sheep_thrown;
-    this.sheepKilled = ap?.woolgames_sheep_wars_sheep_slayer;
+    this.sheepKilled = ap.woolgames_sheep_wars_sheep_slayer;
     this.magicWool = data.stats?.magic_wool_hit;
 
     this.kit = data.default_kit;

@@ -48,7 +48,7 @@ export class Interaction {
   }
 
   isGuildInteraction() {
-    return this.#data.guild_id !== null;
+    return this.#data.guild_id !== undefined;
   }
 
   isCommandInteraction() {
@@ -72,7 +72,7 @@ export class Interaction {
   isSelectMenuInteraction() {
     return (
       this.isMessageComponentInteraction() &&
-      this.getData().component_type === ComponentType.SelectMenu
+      this.getData().component_type === ComponentType.StringSelect
     );
   }
 
@@ -101,7 +101,7 @@ export class Interaction {
   }
 
   getUser() {
-    return (this.#data.user as APIUser) ?? (this.#data.member as APIGuildMember).user;
+    return (this.#data.user as APIUser | undefined) ?? (this.#data.member as APIGuildMember).user;
   }
 
   getLocale() {

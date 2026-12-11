@@ -120,16 +120,16 @@ export class Guild {
     // oxlint-disable-next-line no-underscore-dangle
     this.id = data._id; // Hypixel uses MongoDB which has object id fields that start with an underscore
     this.name = data.name;
-    this.nameToLower = this.name?.toLowerCase();
+    this.nameToLower = data.name?.toLowerCase();
     this.description = data.description;
 
     this.createdAt = data.created;
 
     this.tag = data.tag;
     this.tagColor = new Color(data.tagColor ?? "GRAY");
-    this.tagFormatted = this.tag ? `${this.tagColor}[${this.tag}${this.tagColor}]` : "";
+    this.tagFormatted = this.tag ? `${this.tagColor.code}[${this.tag}${this.tagColor.code}]` : "";
 
-    this.nameFormatted = `${this.tagColor}${this.name}${
+    this.nameFormatted = `${this.tagColor.code}${this.name}${
       this.tagFormatted ? ` ${this.tagFormatted}` : ""
     }`;
 

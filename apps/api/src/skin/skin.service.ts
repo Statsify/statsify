@@ -25,7 +25,7 @@ export class SkinService {
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
+      .then((skin) => this.#resolveSkin(skin.skinUrl, skin.slim ?? false))
       .catch(() => this.#resolveSkin(undefined, false));
 
     const canvas = createCanvas(size, size);
@@ -50,13 +50,13 @@ export class SkinService {
   }
 
   async getSkin(tag: string): Promise<Skin> {
-    tag = tag.replaceAll("-", "").toLowerCase();
-    const isUsername = tag.length <= 16;
+    const normalizedTag = tag.replaceAll("-", "").toLowerCase();
+    const isUsername = normalizedTag.length <= 16;
 
     const cachedSkin = await this.#skinModel
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
-      .equals(tag)
+      .equals(normalizedTag)
       .lean()
       .exec();
 
@@ -64,7 +64,7 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.#getUuid(tag) : tag;
+    const uuid = isUsername ? await this.#getUuid(normalizedTag) : normalizedTag;
 
     const skin = await this.#requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;

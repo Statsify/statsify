@@ -51,7 +51,7 @@ export const translateField = <T extends string>(
   return str(locale) as T;
 };
 
-export const translateObject = <T extends Record<string, LocalizationString | any>>(
+export const translateObject = <T extends Record<string, any>>(
   locale: LocalizeFunction,
   obj?: T
 ): { [key in keyof T]: T[key] extends LocalizationString ? string : T[key] } => {

@@ -18,7 +18,6 @@ import type {
   APIEmbedField,
   APIEmbedFooter,
   APIEmbedImage,
-  APIEmbedThumbnail,
 } from "discord-api-types/v10";
 
 type Field = [name: LocalizationString, value: LocalizationString, inline?: boolean];
@@ -44,7 +43,7 @@ export class EmbedBuilder {
   #footer?: LocalizedFooter;
   #color?: number;
   #author?: LocalizedAuthor;
-  #thumbnail?: APIEmbedThumbnail;
+  #thumbnail?: APIEmbedImage;
   #image?: APIEmbedImage;
 
   constructor(data?: EmbedBuilder) {
@@ -62,7 +61,7 @@ export class EmbedBuilder {
   }
 
   field(name: LocalizationString, value: LocalizationString, inline = false): this {
-    this.#fields = this.#fields || [];
+    this.#fields ??= [];
     this.#fields.push({ name, value, inline });
 
     return this;

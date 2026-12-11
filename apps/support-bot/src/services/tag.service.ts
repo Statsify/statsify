@@ -40,7 +40,7 @@ export class TagService {
 
   async fetch() {
     const tags = await this.#tagModel.find().lean().exec();
-    const commands = tags.map(this.createCommand);
+    const commands = tags.map((tag) => this.createCommand(tag));
     return commands;
   }
 

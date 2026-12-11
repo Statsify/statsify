@@ -111,12 +111,12 @@ export class HypixelService {
   }
 
   async #request<T>(url: string, params?: Record<string, string>): Promise<T> {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
     const requestUrl = new URL(url, HYPIXEL_API_URL);
 
-    const child = transaction?.startChild({
+    const child = Sentry.startInactiveSpan({
       op: "http.client",
-      description: `GET ${requestUrl}`,
+      name: `GET ${requestUrl}`,
+      onlyIfParent: true,
     });
 
     requestUrl.search = new URLSearchParams(params).toString();
@@ -128,8 +128,10 @@ export class HypixelService {
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
 
-      child?.setHttpStatus(response.status);
-      child?.finish();
+      if (child) {
+        Sentry.setHttpStatus(child, response.status);
+        child.end();
+      }
 
       if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 

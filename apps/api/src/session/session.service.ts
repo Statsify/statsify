@@ -61,7 +61,7 @@ export class SessionService {
     let oldPlayer = (await this.#sessionModel
       .findOne({ uuid: player.uuid })
       .lean()
-      .exec()) as Player;
+      .exec()) as Player | null;
 
     let isNew = false;
 
@@ -90,7 +90,7 @@ export class SessionService {
   async delete(discordId: string) {
     const user = await this.#userModel.findOne().where("id").equals(discordId).lean().exec();
 
-    if (!user || !user.uuid) throw new ORPCError("UNAUTHORIZED");
+    if (!user?.uuid) throw new ORPCError("UNAUTHORIZED");
 
     await this.#sessionModel.deleteOne().where("uuid").equals(user.uuid).lean().exec();
   }

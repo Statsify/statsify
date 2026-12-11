@@ -22,7 +22,8 @@ export const toDecimal = (measurement: Percent | Fraction): number => {
 };
 
 export const innerSize = (bidirectional: ElementNodeBiDirectional, size: number) =>
-  ((bidirectional.size as number) ?? size) - (bidirectional.padding1 + bidirectional.padding2);
+  ((bidirectional.size as number | undefined) ?? size) -
+  (bidirectional.padding1 + bidirectional.padding2);
 
 const getMargin = (bidirectional: InstructionBiDirectional | ElementNodeBiDirectional) =>
   bidirectional.margin1 + bidirectional.margin2;

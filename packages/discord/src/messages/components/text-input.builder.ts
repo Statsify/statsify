@@ -72,6 +72,7 @@ export class TextInputBuilder {
   build(locale: LocalizeFunction): APITextInputComponent {
     return {
       custom_id: this.#custom_id,
+      // oxlint-disable-next-line no-deprecated
       label: translateField(locale, this.#label),
       type: ComponentType.TextInput,
       max_length: this.#max_length,

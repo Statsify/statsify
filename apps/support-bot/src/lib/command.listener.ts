@@ -22,7 +22,7 @@ const apiClientKey = await config("apiClient.key");
 
 export class CommandListener extends AbstractCommandListener {
   readonly #apiService: ApiService;
-  static #instance: CommandListener;
+  static #instance: CommandListener | undefined;
 
   private constructor(
     client: WebsocketShard,
@@ -51,7 +51,7 @@ export class CommandListener extends AbstractCommandListener {
 
     if (interaction.getGuildId() !== (await config("supportBot.guild"))) return;
 
-    const parentCommand = this.commands.get(parentData.name)!;
+    const parentCommand = this.commands.get(parentData.name);
     if (!parentCommand) return;
 
     const id = interaction.getUserId();

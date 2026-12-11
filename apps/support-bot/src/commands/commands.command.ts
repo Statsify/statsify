@@ -53,6 +53,7 @@ export class CommandsCommand {
             index,
             group,
             totalCommands,
+            // oxlint-disable-next-line no-unnecessary-condition -- null when the option is left out
             context.option<string>("highlight")?.toLowerCase().replace(" ", "_")
           )
       )

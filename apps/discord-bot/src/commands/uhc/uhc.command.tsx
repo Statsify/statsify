@@ -17,7 +17,7 @@ export class UHCCommand extends BaseHypixelCommand<UHCModes> {
     super(UHC_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<UHCModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<UHCModes>): JSX.Element {
     return <UHCProfile {...base} mode={mode} />;
   }
 }

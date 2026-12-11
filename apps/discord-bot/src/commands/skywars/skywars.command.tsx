@@ -18,7 +18,7 @@ export class SkyWarsCommand extends BaseHypixelCommand<SkyWarsModes> {
     super(SKYWARS_MODES);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<SkyWarsModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<SkyWarsModes>): JSX.Element {
     if (mode.api === "challenges") {
       return <SkyWarsChallengesProfile {...base} />;
     }

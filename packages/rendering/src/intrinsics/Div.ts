@@ -42,4 +42,4 @@ export const component: JSX.RawFC<DivProps, DivRenderProps> = ({
   children,
 });
 
-export const render: JSX.Render<DivRenderProps> = () => {};
+export const render: JSX.Render = () => {};
