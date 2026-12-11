@@ -181,15 +181,14 @@ if (import.meta.vitest) {
     });
 
     it("should use a custom table past 100", () => {
-      const dragon = {
-        type: "GOLDEN_DRAGON",
-        tier: "LEGENDARY",
-        exp: 25_353_230,
-        active: false,
-      };
-      expect(getPetLevel(dragon, "LEGENDARY")).toMatchObject({
-        level: 100,
+      const dragon = { type: "GOLDEN_DRAGON", tier: "LEGENDARY", active: false };
+      expect(getPetLevel({ ...dragon, exp: 27_239_929 }).level).toBe(100);
+      expect(getPetLevel({ ...dragon, exp: 27_239_930 }).level).toBe(101);
+      expect(getPetLevel({ ...dragon, exp: 214_023_229 }).level).toBe(199);
+      expect(getPetLevel({ ...dragon, exp: 214_023_230 })).toMatchObject({
+        level: 200,
         maxLevel: 200,
+        progress: 1,
       });
     });
 
@@ -202,6 +201,14 @@ if (import.meta.vitest) {
         active: false,
       };
       expect(getPetLevel(bingo).level).toBe(100);
+    });
+  });
+
+  suite("boostedRarity", () => {
+    it("should raise only a Bingo pet past Legendary", () => {
+      const boosted = { tier: "LEGENDARY", heldItem: "PET_ITEM_TIER_BOOST" };
+      expect(boostedRarity({ ...boosted, type: "BINGO" })).toBe("MYTHIC");
+      expect(boostedRarity({ ...boosted, type: "BEE" })).toBe("LEGENDARY");
     });
   });
 }
