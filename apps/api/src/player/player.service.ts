@@ -82,9 +82,17 @@ export class PlayerService {
       return { player: deserialize(Player, mongoPlayer) };
     }
 
-    const uuid = mongoPlayer?.uuid ?? (await this.#resolveUuid(tag));
+    const uuid =
+      mongoPlayer && tag.length > 16
+        ? mongoPlayer.uuid
+        : await this.#resolveUuid(tag).catch((error) => {
+            if (!mongoPlayer || !(error instanceof MojangUnavailableException)) throw error;
+            return mongoPlayer.uuid;
+          });
+
     if (!uuid) return { player: null };
-    if (!mongoPlayer && tag.length <= 16) return this.getWithFallback(uuid, cacheLevel, selector);
+    if (tag.length <= 16 && uuid !== mongoPlayer?.uuid)
+      return this.getWithFallback(uuid, cacheLevel, selector);
 
     let player: Player | null;
 
@@ -255,6 +263,8 @@ export class PlayerService {
       .findOne()
       .where(type)
       .equals(tag.replaceAll("-", "").toLowerCase())
+      // Two players can share a name after a rename
+      .sort({ expiresAt: -1 })
       .select(selector)
       .lean()
       .exec();
