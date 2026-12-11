@@ -12,6 +12,7 @@ import {
   getInactiveIcons,
   getMissingIcons,
 } from "./accessories.profile.js";
+import { SkyBlockStatsProfile } from "./stats.profile.js";
 import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
@@ -186,6 +187,25 @@ export const SKYBLOCK_CARDS = {
     sections: ["hotf"],
     settings: [],
     profile: SkyBlockHotfProfile,
+  },
+  stats: {
+    title: (t) => t("skyblock.titles.stats"),
+    sections: ["stats"],
+    settings: ["skills", "inventory"],
+    profile: [
+      {
+        label: (t) => t("skyblock.statPages.combat"),
+        profile: (props) => <SkyBlockStatsProfile {...props} page="combat" />,
+      },
+      {
+        label: (t) => t("skyblock.statPages.gathering"),
+        profile: (props) => <SkyBlockStatsProfile {...props} page="gathering" />,
+      },
+      {
+        label: (t) => t("skyblock.statPages.misc"),
+        profile: (props) => <SkyBlockStatsProfile {...props} page="misc" />,
+      },
+    ],
   },
   gear: {
     title: (t) => t("skyblock.titles.gear"),

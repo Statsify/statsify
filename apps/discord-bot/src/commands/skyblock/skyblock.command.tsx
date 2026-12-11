@@ -224,6 +224,15 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
+    description: (t) => t("commands.skyblock-stats"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  stats(context: CommandContext) {
+    return this.#run(context, "stats");
+  }
+
+  @SubCommand({
     description: (t) => t("commands.skyblock-gear"),
     args: [PlayerArgument],
     group: "more",

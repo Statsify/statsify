@@ -6,11 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { KUUDRA_TIERS, type PowerStat } from "#types";
+import { KUUDRA_TIERS, type PlayerStat, type PowerStat, type StatValue } from "#types";
+import { normalizeItemText, parseStatName, parseStatRewards } from "#lore";
+import { readNeuStats, sumStatValues } from "./stats.ts";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { roundTo } from "@statsify/math";
 import { skinHash } from "#textures";
 
-type ReadJson = (path: string) => Promise<APIData>;
+export type ReadJson = (path: string) => Promise<APIData>;
 
 // player_data.perks spells NEU's eagle_advantage as eagles_advantage.
 const API_PERK_IDS: Record<string, string> = {
@@ -76,12 +79,162 @@ export const skullHash = (nbt: string) => {
   return value && skinHash(value);
 };
 
+// NEU writes a perk's stat as an expression like (+ 5 (* level 0.1)).
+function evaluatePerkExpression(expression: string, level: number): number {
+  const tokens = expression.replaceAll("(", " ( ").replaceAll(")", " ) ").trim().split(/\s+/);
+
+  const read = (): unknown => {
+    const token = tokens.shift()!;
+    if (token !== "(") return token;
+
+    const list: unknown[] = [];
+    while (tokens[0] !== ")") list.push(read());
+    tokens.shift();
+    return list;
+  };
+
+  const run = (node: unknown): number => {
+    if (!Array.isArray(node)) return node === "level" ? level : Number(node);
+
+    const [op, ...args] = node;
+    const [a, b] = args.map(run);
+    if (op === "+") return a + b;
+    if (op === "*") return a * b;
+    if (op === "id") return a;
+    if (op === "round-decimals") return roundTo(a, b);
+    throw new Error(`unknown perk expression ${op}`);
+  };
+
+  return run(read());
+}
+
+// The patterns are anchored to skip a perk that grants a stat "when mining".
+function readPerkStats({ lore = [], stat: expression, maxLevel }: APIData) {
+  const text = removeFormatting(
+    normalizeItemText(lore.filter((line: unknown) => typeof line === "string").join(" "))
+  )
+    .replaceAll(/[^\w{}+.' ]/g, "")
+    .replaceAll(/\s+/g, " ")
+    .trim();
+
+  const fixed = /^Increase (.+) by ([\d.]+) and (.+) by ([\d.]+)\.$/.exec(text);
+  if (fixed) {
+    const stats: { id: PlayerStat; base: number; perLevel: number }[] = [];
+    for (const [name, value] of [
+      [fixed[1], fixed[2]],
+      [fixed[3], fixed[4]],
+    ]) {
+      const id = parseStatName(name);
+      if (id) stats.push({ id, base: Number(value), perLevel: 0 });
+    }
+
+    return stats.length > 0 ? stats : undefined;
+  }
+
+  const name =
+    /^Grants \+?\{stats?\} (.+)\.$/.exec(text)?.[1] ??
+    /^Increase (.+) by \{stat\}\.$/.exec(text)?.[1] ??
+    /^You gain \{stat\} (.+)\.$/.exec(text)?.[1];
+  const id = name && parseStatName(name);
+  if (!id || !expression) return undefined;
+
+  const at = (level: number) => evaluatePerkExpression(expression, level);
+  const perLevel = roundTo(at(2) - at(1), 6);
+  const base = roundTo(at(1) - perLevel, 6);
+  if (Math.abs(base + perLevel * maxLevel - at(maxLevel)) > 1e-6) {
+    throw new Error(`${expression} isn't linear in level`);
+  }
+
+  return [{ id, base, perLevel }];
+}
+
+function readNamedStats(text: string, pattern: RegExp, sign: 1 | -1) {
+  const values: StatValue[] = [];
+  for (const [, name, value] of text.matchAll(pattern)) {
+    const stat = parseStatName(name);
+    if (stat) values.push({ stat, value: sign * Number(value) });
+  }
+
+  return values;
+}
+
+function readPetItem(lore: string[]) {
+  const text = removeFormatting(lore.map(normalizeItemText).join(" ")).replaceAll(/\s+/g, " ");
+  const sentences = text.split(/(?<=[.!]) /);
+
+  const flat: StatValue[] = [];
+  for (const sentence of sentences) {
+    if (!sentence.startsWith("Grants ")) continue;
+    if (/\b(?:when|while|for each|for every|per)\b/.test(sentence)) continue;
+
+    flat.push(
+      ...parseStatRewards(sentence),
+      ...readNamedStats(sentence, /reduces your \W*([A-Z][\w ]+?) by ([\d.]+)/g, -1)
+    );
+  }
+
+  const raised = sentences.flatMap((sentence) => {
+    const list = /^Increases (?:the|this) pet's (.+)\.$/.exec(sentence)?.[1];
+    return readNamedStats(list ?? "", /\W*([A-Z][\w ]+?) by ([\d.]+)%/g, 1);
+  });
+
+  const everyStat = /Increases all pet stats by ([\d.]+)%/.exec(text)?.[1];
+
+  const effect = {
+    stats: flat.length > 0 ? sumStatValues(flat) : undefined,
+    petStats: raised.length > 0 ? sumStatValues(raised) : undefined,
+    allPetStats: everyStat ? Number(everyStat) : undefined,
+  };
+
+  const empty = !effect.stats && !effect.petStats && !effect.allPetStats;
+  return empty ? undefined : effect;
+}
+
 export async function readTreeLayout(readJson: ReadJson, tree: "hotm" | "hotf") {
   const layout = await readJson(`constants/${tree}layout.json`);
   return Object.fromEntries(
-    Object.entries<APIData>(layout[tree].perks).map(([id, { x, y, maxLevel }]) => [
+    Object.entries<APIData>(layout[tree].perks).map(([id, perk]) => [
       id,
-      { x, y, maxLevel },
+      {
+        x: perk.x,
+        y: perk.y,
+        maxLevel: perk.maxLevel,
+        stats: readPerkStats(perk),
+      },
+    ])
+  );
+}
+
+export function readPetItems(items: APIData[]) {
+  const effects: Record<string, NonNullable<ReturnType<typeof readPetItem>>> = {};
+  for (const { internalname, lore } of items) {
+    // For example "§a§lUNCOMMON PET ITEM".
+    const rarityLine = removeFormatting(lore?.at(-1) ?? "");
+    const effect = rarityLine.endsWith("PET ITEM") && readPetItem(lore ?? []);
+    if (effect) effects[internalname] = effect;
+  }
+
+  return effects;
+}
+
+// The 200-level dragons' stats run from level 101 to 200.
+export async function readPetnums(readJson: ReadJson) {
+  const petnums = await readJson("constants/petnums.json");
+  return Object.fromEntries(
+    Object.entries<APIData>(petnums).map(([type, rarities]) => [
+      type,
+      Object.fromEntries(
+        Object.entries<APIData>(rarities).map(
+          ([rarity, { 1: first, 100: last, stats_levelling_curve: curve }]) => [
+            rarity,
+            {
+              first: readNeuStats(first.statNums),
+              last: readNeuStats(last.statNums),
+              levels: curve?.split(":").slice(0, 2).map(Number),
+            },
+          ]
+        )
+      ),
     ])
   );
 }
