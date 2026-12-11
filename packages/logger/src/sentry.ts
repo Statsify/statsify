@@ -15,7 +15,7 @@ type SentryApp<
 > = Key extends `sentry.${infer App}${Suffix}` ? App : never;
 
 export const sentryOptions = async (app: SentryApp<"Dsn">) => {
-  const dsn = (await config(`sentry.${app}Dsn`, { required: false })) ?? process.env.SENTRY_DSN;
+  const dsn = await config(`sentry.${app}Dsn`, { required: false });
 
   return {
     dsn,
