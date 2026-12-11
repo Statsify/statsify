@@ -49,7 +49,7 @@ export const SECTIONS: {
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
   pets: {
-    needs: ["items"],
+    needs: [],
     compute: async ({ member, items }) => getPets(member, items),
   },
   skills: {
