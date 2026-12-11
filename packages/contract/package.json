@@ -15,6 +15,7 @@
     "@orpc/openapi": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/schemas": "workspace:^",
+    "@statsify/skyblock": "workspace:^",
     "@statsify/util": "workspace:^",
     "zod": "catalog:"
   }

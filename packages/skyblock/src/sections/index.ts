@@ -21,6 +21,7 @@ import type { NetworthSection } from "../networth/index.ts";
 type SectionNeed = "museum" | "prices" | "items";
 
 export interface SectionInput {
+  uuid: string;
   profile: APIData;
   member: APIData;
   museum?: APIData;
@@ -47,8 +48,10 @@ export interface Section<K extends keyof MemberView> {
   compute(input: SectionInput): Promise<MemberView[K]>;
 }
 
+export const NETWORTH_SECTION = "networth";
+
 export const SECTIONS: {
-  [K in Exclude<keyof MemberView, "apiSettings" | "networth">]: Section<K>;
+  [K in Exclude<keyof MemberView, "apiSettings" | typeof NETWORTH_SECTION>]: Section<K>;
 } = {
   accessories: {
     needs: ["prices", "items"],
@@ -73,7 +76,18 @@ export const SECTIONS: {
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
 };
 
-export function getApiSettings(profile: APIData, member: APIData): ApiSettings {
+type SectionKey = keyof typeof SECTIONS;
+
+export type SkyBlockSection = Exclude<keyof MemberView, "apiSettings">;
+
+export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
+  ...(Object.keys(SECTIONS) as SectionKey[]),
+  NETWORTH_SECTION,
+];
+
+export function getApiSettings(profile: APIData, member: APIData, museum?: APIData): ApiSettings {
+  // The museum keys members by the uuid without dashes.
+  const uuid = member.player_id?.replaceAll("-", "");
   return {
     skills: member.player_data?.experience !== undefined,
     // With the inventory API off, inventory can still hold the sacks bag.
@@ -81,5 +95,6 @@ export function getApiSettings(profile: APIData, member: APIData): ApiSettings {
     personalVault: member.inventory?.personal_vault_contents !== undefined,
     collections: member.collection !== undefined,
     banking: profile.banking !== undefined,
+    museum: museum && uuid !== undefined && museum.members?.[uuid] !== undefined,
   };
 }

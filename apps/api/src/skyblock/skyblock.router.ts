@@ -1,0 +1,33 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { authed } from "../orpc.ts";
+
+export const skyblockRouter = authed.skyblock.router({
+  profiles: authed.skyblock.profiles.handler(async ({ input: { player, cache }, context }) => ({
+    success: true,
+    player: await context.skyblockService.getProfiles(player, cache),
+  })),
+
+  profile: authed.skyblock.profile.handler(
+    async ({ input: { player, profile, sections, cache }, context }) => ({
+      success: true,
+      profile: await context.skyblockService.getProfile(player, sections, cache, profile),
+    })
+  ),
+
+  price: authed.skyblock.price.handler(async ({ input: { item }, context }) => ({
+    success: true,
+    price: await context.skyblockPricesService.getPrice(item),
+  })),
+
+  items: authed.skyblock.items.handler(async ({ input: { query }, context }) => ({
+    success: true,
+    items: await context.skyblockSearchService.get(query),
+  })),
+});

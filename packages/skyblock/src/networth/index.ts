@@ -19,7 +19,12 @@ import { lookupKeys } from "#price-keys";
 import { getItemTexture, getPetTexture, resourceTexture } from "#textures";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
-import type { Section } from "../sections/index.ts";
+import {
+  NETWORTH_SECTION,
+  SECTIONS,
+  type Section,
+  type SkyBlockSection,
+} from "../sections/index.ts";
 
 export interface NetworthSection {
   total: number;
@@ -106,7 +111,7 @@ function setNetworthItems(resource: APIData) {
   networthItemsUpdated = resource.lastUpdated;
 }
 
-export const NETWORTH: Section<"networth"> = {
+const NETWORTH: Section<"networth"> = {
   needs: ["museum", "prices", "items"],
   async compute({ profile, member, museum, prices, items, rawItems }) {
     setNetworthItems(rawItems!);
@@ -144,4 +149,9 @@ export const NETWORTH: Section<"networth"> = {
       unpricedCount: countUnpriced(parsed, prices!),
     };
   },
+};
+
+export const ALL_SECTIONS: { [K in SkyBlockSection]: Section<K> } = {
+  ...SECTIONS,
+  [NETWORTH_SECTION]: NETWORTH,
 };

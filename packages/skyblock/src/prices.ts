@@ -7,8 +7,8 @@
  */
 
 import { decodeInventory } from "#nbt";
-import { listingKey } from "#price-keys";
-import type { Bazaar, ItemCost, ItemsResource, PriceEntry, PriceMap } from "#types";
+import { describeKey, getOwn, listingKey } from "#price-keys";
+import type { Bazaar, ItemCost, ItemsResource, PriceEntry, PriceMap, PriceView } from "#types";
 import type { APIData } from "@statsify/util";
 
 export function parseBazaar(raw: APIData): Bazaar {
@@ -98,6 +98,23 @@ export async function buildPriceMap(
 
   if (asOf === undefined) throw new Error("the auction pull had no pages");
   return { asOf, entries: getPriceEntries(bins, bazaar, items) };
+}
+
+export function toPriceView(
+  id: string,
+  map: PriceMap,
+  bazaar: Bazaar,
+  items: ItemsResource
+): PriceView | undefined {
+  const described = describeKey(id, items);
+  const entry = getOwn(map.entries, id);
+  const lowestBin =
+    entry?.source === "bin" ? { coins: entry.coins, listings: entry.listings } : undefined;
+  const product = getOwn(bazaar, id);
+  const npc = getOwn(items.items, id)?.npcPrice;
+  if (!described || !(product || lowestBin || npc)) return;
+
+  return { ...described, bazaar: product, lowestBin, npc, asOf: map.asOf };
 }
 
 export function getItemCost(entry?: PriceEntry): ItemCost | undefined {
