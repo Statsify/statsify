@@ -6,12 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Agent, fetch } from "undici";
+import { Agent, type Response, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
-import { Logger } from "@statsify/logger";
 import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
+import {
+  appendRequestAttribute,
+  captureRequestError,
+  incrementRequestAttributes,
+  isRetryableStatus,
+  setRequestAttributes,
+} from "@statsify/logger";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -19,8 +25,37 @@ const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
+const recover =
+  <F>(fallback: F) =>
+  (error: Error & { cause?: { status?: number } }) => {
+    const status = error.cause?.status;
+
+    captureRequestError(error, {
+      code: status,
+      retryable: error.cause !== undefined && isRetryableStatus(status),
+    });
+
+    return fallback;
+  };
+
+const recordRequest = (start: number, response?: Response) => {
+  incrementRequestAttributes({
+    "hypixel.request.count": 1,
+    "hypixel.request.duration_ms": Math.round(performance.now() - start),
+  });
+
+  if (!response) return;
+
+  appendRequestAttribute("hypixel.response.status_codes", response.status);
+
+  const rateLimitRemaining = response.headers.get("ratelimit-remaining");
+
+  if (rateLimitRemaining !== null) {
+    setRequestAttributes({ "hypixel.ratelimit.remaining": Number(rateLimitRemaining) });
+  }
+};
+
 export class HypixelService {
-  readonly #logger = new Logger("HypixelService");
   #resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
@@ -33,10 +68,7 @@ export class HypixelService {
         if (data.player) return new Player(data.player);
         return null;
       })
-      .catch((err) => {
-        this.#logger.error(err);
-        return null;
-      });
+      .catch(recover(null));
   }
 
   getGuild(tag: string, type: "name" | "id" | "player") {
@@ -45,10 +77,7 @@ export class HypixelService {
         if (data.guild) return new Guild(data.guild);
         return null;
       })
-      .catch((err) => {
-        this.#logger.error(err);
-        return null;
-      });
+      .catch(recover(null));
   }
 
   getRecentGames(uuid: string): Promise<RecentGame[]> {
@@ -57,10 +86,7 @@ export class HypixelService {
         if (data.games) return data.games.map((game: APIData) => new RecentGame(game));
         return [];
       })
-      .catch((err) => {
-        this.#logger.error(err);
-        return [];
-      });
+      .catch(recover([]));
   }
 
   getStatus(uuid: string) {
@@ -69,19 +95,13 @@ export class HypixelService {
         if (data.session) return new Status(data.session);
         return null;
       })
-      .catch((err) => {
-        this.#logger.error(err);
-        return null;
-      });
+      .catch(recover(null));
   }
 
   getWatchdog() {
     return this.#request<APIData>("/watchdogstats")
       .then((data) => new Watchdog(data))
-      .catch((err) => {
-        this.#logger.error(err);
-        return null;
-      });
+      .catch(recover(null));
   }
 
   getGameCounts() {
@@ -90,19 +110,15 @@ export class HypixelService {
         if (data.games) return new GameCounts(data.games);
         return null;
       })
-      .catch((err) => {
-        this.#logger.error(err);
-        return null;
-      });
+      .catch(recover(null));
   }
 
   async getResources(resource: string, forceUpdate = false) {
     if (this.#resources.has(resource) && !forceUpdate) return this.#resources.get(resource);
 
-    const resourceData = await this.#request<APIData>(`/resources/${resource}`).catch((err) => {
-      this.#logger.error(err);
-      return null;
-    });
+    const resourceData = await this.#request<APIData>(`/resources/${resource}`).catch(
+      recover(null)
+    );
 
     if (resourceData) this.#resources.set(resource, resourceData);
 
@@ -113,14 +129,21 @@ export class HypixelService {
     const requestUrl = new URL(url, HYPIXEL_API_URL);
     requestUrl.search = new URLSearchParams(params).toString();
 
+    const start = performance.now();
+    let response: Response | undefined;
+
     try {
-      const response = await fetch(requestUrl, {
+      response = await fetch(requestUrl, {
         headers: { "API-Key": hypixelApiKey },
         dispatcher: keepAliveAgent,
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
 
-      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+      if (!response.ok) {
+        throw Object.assign(new Error(`Request failed with status code ${response.status}`), {
+          status: response.status,
+        });
+      }
 
       const body = (await response.json()) as T;
       return body;
@@ -128,6 +151,8 @@ export class HypixelService {
       throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {
         cause: err,
       });
+    } finally {
+      recordRequest(start, response);
     }
   }
 }
