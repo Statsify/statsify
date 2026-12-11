@@ -12,9 +12,11 @@ import {
 } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApiService } from "#services";
+import { AutocompleteType, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import { CommandContext } from "#command";
 import { Container } from "typedi";
 import { LocalizationString } from "#messages";
+import { autocompleteNames } from "./autocomplete.js";
 
 const apiClient = Container.get(ApiService);
 
@@ -35,21 +37,14 @@ export class PlayerArgument extends AbstractArgument {
   }
 
   async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
-    const query = context.option<string>(this.name).trim().toLowerCase();
+    const query = context.option<string>(this.name).toLowerCase();
+    const userId = context.getInteraction().getUserId();
+    return autocompleteNames(query, MAX_PLAYER_NAME_LENGTH, (trimmed) =>
+      apiClient.getAutocomplete(AutocompleteType.PLAYER, userId, trimmed)
+    );
+  }
 
-    const searched = { name: query, value: query };
-
-    if (query.length > 16) return [searched];
-
-    const players = await apiClient.getPlayerAutocomplete(query);
-
-    let results = players.map((p) => ({ name: p, value: p }));
-
-    if (query && (players.length === 0 || !players.some((p) => p.toLowerCase() === query))) {
-      results = results.slice(0, 24);
-      results.push(searched);
-    }
-
-    return results;
+  autocompleteType() {
+    return AutocompleteType.PLAYER;
   }
 }

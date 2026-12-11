@@ -7,7 +7,12 @@
  */
 
 import { type APIData, type Flatten, flatten } from "@statsify/util";
-import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
+import {
+  CacheLevel,
+  MAX_PLAYER_NAME_LENGTH,
+  PlayerNotFoundException,
+  StatusNotFoundException,
+} from "@statsify/api-client";
 import type { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
@@ -172,7 +177,7 @@ export class PlayerService {
     tag: string,
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {
-    const type = tag.length > 16 ? "uuid" : "usernameToLower";
+    const type = tag.length > MAX_PLAYER_NAME_LENGTH ? "uuid" : "usernameToLower";
 
     const mongoPlayer: Player | null = await this.#playerModel
       .findOne()

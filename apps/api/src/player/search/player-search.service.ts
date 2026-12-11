@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { MAX_AUTOCOMPLETE_CHOICES, MAX_PLAYER_NAME_LENGTH } from "@statsify/api-client";
 import type { RedisClient } from "#redis";
 
 export interface RedisPlayer {
@@ -23,14 +24,14 @@ export class PlayerSearchService {
   async get(query: string): Promise<string[]> {
     const results = await this.#redis.ft.sugGet("player:autocomplete", query, {
       FUZZY: query.length > 2,
-      MAX: 25,
+      MAX: MAX_AUTOCOMPLETE_CHOICES,
     });
 
     return results ?? [];
   }
 
   async add(player: RedisPlayer) {
-    if (player.username.length < 3 || player.username.length > 16) return;
+    if (player.username.length < 3 || player.username.length > MAX_PLAYER_NAME_LENGTH) return;
 
     await this.#redis.ft.sugAdd("player:autocomplete", player.username, 1, {
       INCR: true,
