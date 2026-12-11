@@ -24,11 +24,6 @@ export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
 
   if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), `${request.method} ${url.pathname}`);
 
-  Sentry.setContext("request", {
-    url: url.pathname,
-    method: request.method,
-  });
-
   try {
     return await next();
   } catch (err) {
