@@ -12,15 +12,23 @@ import {
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
 import { AbstractArgument, CommandContext, LocalizationString } from "@statsify/discord";
-import { ClassMetadata, METADATA_KEY, PlayerStats, getLeaderboardFields } from "@statsify/schemas";
+import {
+  ClassMetadata,
+  type GameModes,
+  METADATA_KEY,
+  PlayerStats,
+  getLeaderboardFields,
+} from "@statsify/schemas";
 import { removeFormatting } from "@statsify/util";
+
+type LeaderboardChoice = APIApplicationCommandOptionChoice<string> & { aliases?: string[] };
 
 const entries = Object.entries(
   Reflect.getMetadata(METADATA_KEY, PlayerStats.prototype) as ClassMetadata
 );
 
 const FUSE_OPTIONS = {
-  keys: ["name", "key"],
+  keys: ["name", "aliases"],
   includeScore: false,
   shouldSort: true,
   isCaseSensitive: false,
@@ -40,11 +48,16 @@ const fields = entries.reduce(
 
     return acc;
   },
-  {} as Record<
-    keyof PlayerStats,
-    [Fuse<APIApplicationCommandOptionChoice<string>>, APIApplicationCommandOptionChoice[]]
-  >
+  {} as Record<keyof PlayerStats, [Fuse<LeaderboardChoice>, LeaderboardChoice[]]>
 );
+
+function getAliases(key: string, modes: GameModes<any>): string[] {
+  const [modeKey, submodeKey] = key.split(".");
+  const mode = modes.getModes().find(({ api }) => api === modeKey);
+  const submode = mode?.submodes.find(({ api }) => api === submodeKey);
+
+  return [...(mode?.aliases ?? []), ...(submode?.aliases ?? [])];
+}
 
 export class PlayerLeaderboardArgument extends AbstractArgument {
   name = "leaderboard";
@@ -53,25 +66,45 @@ export class PlayerLeaderboardArgument extends AbstractArgument {
   required = true;
   autocomplete = true;
 
-  #prefix: keyof PlayerStats;
+  #fuse: Fuse<LeaderboardChoice>;
+  #list: LeaderboardChoice[];
 
-  constructor(prefix: keyof PlayerStats) {
+  constructor(prefix: keyof PlayerStats, modes?: GameModes<any>) {
     super();
-    this.#prefix = prefix;
-
     this.description = (t) => t("arguments.player-leaderboard");
+
+    [this.#fuse, this.#list] = fields[prefix];
+
+    if (modes) {
+      this.#list = this.#list.map((choice) => ({
+        ...choice,
+        aliases: getAliases(choice.value, modes),
+      }));
+      this.#fuse = new Fuse(this.#list, FUSE_OPTIONS);
+    }
   }
 
   autocompleteHandler(context: CommandContext): APIApplicationCommandOptionChoice[] {
-    const currentValue = context.option<string>(this.name, "").toLowerCase();
+    const words = context.option<string>(this.name, "").toLowerCase().split(/\s+/).filter(Boolean);
+    let choices = this.#list;
 
-    const [fuse, list] = fields[this.#prefix];
+    while (words.length > 0) {
+      const aliased = choices.filter((choice) =>
+        choice.aliases?.some((alias) => alias.toLowerCase() === words[0])
+      );
+      if (aliased.length === 0) break;
 
-    if (!currentValue) return list.slice(0, 25);
+      choices = aliased;
+      words.shift();
+    }
 
-    return fuse
-      .search(currentValue)
-      .map((result) => result.item)
-      .slice(0, 25);
+    const query = words.join(" ");
+
+    if (query) {
+      const fuse = choices === this.#list ? this.#fuse : new Fuse(choices, FUSE_OPTIONS);
+      choices = fuse.search(query).map((result) => result.item);
+    }
+
+    return choices.slice(0, 25).map(({ name, value }) => ({ name, value }));
   }
 }
