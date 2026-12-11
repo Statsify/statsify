@@ -60,6 +60,20 @@ export const SkyBlockCalendarProfile = ({
     spookyFestival: t("skyblock.events.spookyFestival"),
     seasonOfJerry: t("skyblock.events.seasonOfJerry"),
     newYear: t("skyblock.events.newYear"),
+    spookyFishing: t("skyblock.events.spookyFishing"),
+    jerrysWorkshop: t("skyblock.events.jerrysWorkshop"),
+    darkAuction: t("skyblock.events.darkAuction"),
+    jacobsContest: t("skyblock.events.jacobsContest"),
+    cult: t("skyblock.events.cult"),
+    bankInterest: t("skyblock.events.bankInterest"),
+    yearOfTheSeal: t("skyblock.events.yearOfTheSeal"),
+    yearOfThePig: t("skyblock.events.yearOfThePig"),
+    yearOfTheWitch: t("skyblock.events.yearOfTheWitch"),
+    century: t("skyblock.events.century"),
+    fishingFestival: t("skyblock.events.fishingFestival"),
+    miningFiesta: t("skyblock.events.miningFiesta"),
+    mythologicalRitual: t("skyblock.events.mythologicalRitual"),
+    carnival: t("skyblock.events.carnival"),
   };
 
   const perks = [

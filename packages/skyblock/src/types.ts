@@ -153,6 +153,20 @@ export interface SkyBlockProfilesView extends PlayerRef, Freshness {
   profiles: ProfileSummary[];
 }
 
+export const BANK_TIERS = [
+  "STARTER",
+  "GOLD",
+  "DELUXE",
+  "SUPER_DELUXE",
+  "PREMIER",
+  "LUXURIOUS",
+  "PALATIAL",
+] as const;
+
+export type BankTier = (typeof BANK_TIERS)[number];
+
+export const MUSEUM_MILESTONES = 25;
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
@@ -165,7 +179,10 @@ export interface ProfileSummary {
   newProfile: boolean;
   purse: number;
   bank?: number;
+  bankTier: BankTier;
+  bankLimit: number;
   personalBank?: number;
+  personalBankLimit?: number;
   firstJoin?: number;
   fairySouls: number;
   maxFairySouls?: number;
@@ -414,6 +431,8 @@ export interface StatValue {
   value: number;
 }
 
+export const PET_SKIN_PREFIX = "PET_SKIN_";
+
 // Prices are per unit.
 export type PriceEntry =
   | { coins: number; source: "bin"; listings: number }
@@ -440,6 +459,8 @@ export interface ItemCost {
   coins: number;
 }
 
+export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
+
 export interface PowerStat {
   name: string;
   color: string;
@@ -454,8 +475,12 @@ export interface ItemView {
   rarity?: Rarity;
   texture: ItemTexture;
   reforge?: string;
+  recombobulated: boolean;
   // An accessory's enrichment is its stat id.
   enrichment?: string;
+  perfectGems?: number;
+  // Counters are keyed by API key, like runic_kills.
+  counters?: Record<string, number>;
 }
 
 export type ItemTexture =
@@ -467,7 +492,8 @@ export type ItemRequirement =
   | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
 
 export interface ItemsResource {
-  museum: Record<string, string>;
+  // An item or armor set → its museum entry.
+  museum: Record<string, { category: string; xp: number; upgrade?: string }>;
   items: Record<
     string,
     {

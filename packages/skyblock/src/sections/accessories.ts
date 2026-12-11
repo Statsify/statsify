@@ -8,6 +8,7 @@
 
 import { ACCESSORY_UPGRADES, ATTRIBUTE_SHARDS, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
+import { prettify } from "@statsify/util";
 import { decodeInventory } from "#nbt";
 import { getAttributeLevel } from "./attributes.ts";
 import { getHotmLevel } from "./hotm.ts";
@@ -15,16 +16,21 @@ import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
 import { resourceTexture } from "#textures";
 import { toItemView } from "#items";
-import type {
-  ItemCost,
-  ItemTexture,
-  ItemView,
-  ItemsResource,
-  PlayerStat,
-  PowerStat,
-  PriceMap,
-  Rarity,
-  Slots,
+import { toSkyBlockLevel } from "#leveling";
+import {
+  PLAYER_STATS,
+  RARITIES,
+  type ItemCost,
+  type ItemTexture,
+  type ItemView,
+  type ItemsResource,
+  type PlayerStat,
+  type PowerStat,
+  type PriceMap,
+  type Rarity,
+  type Slots,
+  type Stats,
+  type TierUnit,
 } from "#types";
 import type { APIData } from "@statsify/util";
 
@@ -35,9 +41,14 @@ export interface AccessoriesSection {
   tuningPoints: number;
   tuningTotal?: number;
   enrichments: number;
+  // Only Legendary and higher accessories can take an enrichment.
+  unenriched: number;
+  recombobulated: number;
+  // unique counts one per chain, and a consumed Rift Prism.
+  unique: number;
+  chains: number;
   pricesAsOf: number;
   market: boolean;
-  activeCount: number;
   inactive: InactiveAccessory[];
   missing: MissingAccessory[];
 }
@@ -45,7 +56,7 @@ export interface AccessoriesSection {
 export type InactiveAccessory = ItemView &
   ({ reason: "duplicate" } | { reason: "replaced"; replacedBy: { id: string; name: string } });
 
-interface MissingAccessory {
+export interface MissingAccessory {
   id: string;
   name: string;
   rarity: Rarity;
@@ -55,6 +66,8 @@ interface MissingAccessory {
   cost?: ItemCost;
   coinsPerAccessoryPower?: number;
   texture: ItemTexture;
+  // nextTier is set for an in-place upgrade.
+  nextTier?: { unit: TierUnit; has: number; at: number };
 }
 
 export const TUNING: Record<string, [PlayerStat, number]> = {
@@ -79,10 +92,10 @@ const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
 
 interface Bag {
   accessoryPower: number;
-  activeCount: number;
   active: ItemView[];
   inactive: InactiveAccessory[];
   owned: Set<string>;
+  counted: Set<string>;
   contacts: number;
 }
 
@@ -112,10 +125,10 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
 }
 
 // The wiki's scaling of a Power's stats with accessory power.
-export const getPowerScale = (accessoryPower: number) =>
+const getPowerScale = (accessoryPower: number) =>
   29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
 
-export function getPowerStats(
+function getPowerStats(
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
   accessoryPower: number
 ) {
@@ -133,6 +146,109 @@ export function getPowerStats(
   }
 
   return scaled;
+}
+
+// Learned Powers' stats per unit of power scale, from the wiki's Powers page.
+const LEARNED_POWERS: Record<string, Stats> = {
+  fortuitous: {
+    health: 3.35,
+    defense: 1.2,
+    strength: 4.8,
+    crit_chance: 4.35,
+    crit_damage: 4.8,
+  },
+  pretty: {
+    health: 1.65,
+    defense: 1.2,
+    speed: 0.65,
+    strength: 4.8,
+    intelligence: 10.8,
+    crit_chance: 0.475,
+    crit_damage: 1.2,
+  },
+  protected: {
+    health: 11.75,
+    defense: 10.8,
+    strength: 2.4,
+    crit_chance: 0.475,
+    crit_damage: 1.2,
+  },
+  simple: {
+    health: 5.02,
+    defense: 3.6,
+    speed: 1.2,
+    strength: 3.6,
+    intelligence: 5.4,
+    crit_chance: 1.45,
+    crit_damage: 3.6,
+  },
+  warrior: {
+    health: 3.35,
+    defense: 1.2,
+    strength: 8.4,
+    crit_chance: 2.4,
+    crit_damage: 6,
+  },
+  commando: {
+    health: 5.02,
+    defense: 2.4,
+    strength: 8.4,
+    crit_chance: 0.475,
+    crit_damage: 8.4,
+  },
+  disciplined: {
+    health: 5.02,
+    defense: 2.4,
+    strength: 7.2,
+    crit_chance: 1.45,
+    crit_damage: 7.2,
+  },
+  inspired: {
+    health: 1.65,
+    defense: 1.2,
+    strength: 4.8,
+    intelligence: 16.2,
+    crit_chance: 0.95,
+    crit_damage: 3.6,
+  },
+  ominous: {
+    health: 5.02,
+    speed: 0.95,
+    strength: 3.6,
+    intelligence: 6.1,
+    crit_chance: 1.45,
+    crit_damage: 3.6,
+    attack_speed: 0.9,
+  },
+  prepared: {
+    health: 12.4,
+    defense: 11.3,
+    strength: 1.95,
+    crit_chance: 0.4,
+    crit_damage: 0.95,
+  },
+};
+
+const getLearnedPowerStats = (perUnit: Stats, accessoryPower: number) =>
+  PLAYER_STATS.filter(({ id }) => perUnit[id] !== undefined).map(
+    ({ id, color }): PowerStat => ({
+      name: prettify(id),
+      color,
+      value: perUnit[id]! * getPowerScale(accessoryPower),
+    })
+  );
+
+export function getSelectedPowerStats(
+  power: string | undefined,
+  accessoryPower: number
+): PowerStat[] | undefined {
+  if (!power) return undefined;
+
+  const stone = POWERS[power];
+  if (stone) return getPowerStats(stone, accessoryPower);
+
+  const learned = LEARNED_POWERS[power];
+  return learned && getLearnedPowerStats(learned, accessoryPower);
 }
 
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
@@ -214,20 +330,12 @@ export function readBag(member: APIData, items: ItemsResource): Bag | null {
         : hotmTier >= requirement.tier
     );
 
-  const eligible = active.filter(meetsRequirements);
   const accessoryPower = add(
-    ...eligible.map(({ power }) => power),
+    ...active.filter(meetsRequirements).map(({ power }) => power),
     hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
   );
 
-  return {
-    accessoryPower,
-    activeCount: eligible.length + Number(hasPrism),
-    active,
-    inactive,
-    owned,
-    contacts,
-  };
+  return { accessoryPower, active, inactive, owned, counted, contacts };
 }
 
 // An accessory in the inventory gives its stats but no accessory power.
@@ -321,6 +429,87 @@ function getSteps(
   return steps;
 }
 
+interface InPlaceUpgrade {
+  unit: TierUnit;
+  // The tiers are before a recombobulator.
+  tiers: Partial<Record<Rarity, number>>;
+  getProgress: (view: ItemView, member: APIData) => number;
+  // The others drop back a tier when recombobulated.
+  recombobulates?: boolean;
+}
+
+// An item has no counter until its first use.
+const IN_PLACE_UPGRADES: Record<string, InPlaceUpgrade> = {
+  BOOK_OF_PROGRESSION: {
+    unit: "level",
+    tiers: { UNCOMMON: 100, RARE: 200, EPIC: 300, LEGENDARY: 400, MYTHIC: 500 },
+    getProgress: (_, member) => toSkyBlockLevel(member.leveling?.experience ?? 0).level,
+  },
+  // The Codex follows the milestone claimed, which can lag the bestiary.
+  BEASTSLAYERS_CODEX: {
+    unit: "milestone",
+    tiers: { UNCOMMON: 100, RARE: 150, EPIC: 200, LEGENDARY: 250, MYTHIC: 300 },
+    getProgress: (_, member) => member.bestiary?.milestone?.last_claimed_milestone ?? 0,
+  },
+  PULSE_RING: {
+    unit: "charges",
+    tiers: { RARE: 150_000, EPIC: 1_000_000, LEGENDARY: 5_000_000 },
+    getProgress: ({ counters }) => counters?.thunder_charge ?? 0,
+    recombobulates: true,
+  },
+  POWER_RELIC: {
+    unit: "perfectGems",
+    tiers: { LEGENDARY: 12 },
+    getProgress: ({ perfectGems }) => perfectGems ?? 0,
+    recombobulates: true,
+  },
+  RUNEBOOK: {
+    unit: "runicKills",
+    tiers: { UNCOMMON: 1, RARE: 10, EPIC: 100, LEGENDARY: 1000 },
+    getProgress: ({ counters }) => counters?.runic_kills ?? 0,
+  },
+};
+
+function getInPlaceSteps({ active, contacts }: Bag, member: APIData, items: ItemsResource) {
+  const steps: MissingAccessory[] = [];
+
+  for (const view of active) {
+    const upgrade = IN_PLACE_UPGRADES[view.id];
+    const item = items.items[view.id];
+    const texture = item && resourceTexture(item);
+    if (!upgrade || !view.rarity || !texture) continue;
+
+    const recombobulated = Number(Boolean(upgrade.recombobulates && view.recombobulated));
+    const base = RARITIES.indexOf(view.rarity) - recombobulated;
+    const next = Object.entries(upgrade.tiers).find(
+      ([tier]) => RARITIES.indexOf(tier as Rarity) > base
+    );
+    if (!next) continue;
+
+    const [tier, at] = next;
+    const rarity = RARITIES[RARITIES.indexOf(tier as Rarity) + recombobulated];
+    const power =
+      getAccessoryPower(view.id, rarity, contacts) -
+      getAccessoryPower(view.id, view.rarity, contacts);
+
+    steps.push({
+      id: view.id,
+      name: item.name,
+      rarity,
+      accessoryPower: power,
+      outsideBag: false,
+      texture,
+      nextTier: {
+        unit: upgrade.unit,
+        has: upgrade.getProgress(view, member),
+        at,
+      },
+    });
+  }
+
+  return steps;
+}
+
 // The steps come sorted best first, and a tier lists every tier above it.
 export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   const best: T[] = [];
@@ -335,6 +524,20 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
 }
 
 const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute === "tuning_box")!;
+
+// Upgrades can link a chain's tiers and variants in any order.
+function countChains(ids: string[]) {
+  const roots = new Map(ids.map((id) => [id, id]));
+  const getRoot = (id: string): string => (roots.get(id) === id ? id : getRoot(roots.get(id)!));
+
+  for (const id of ids) {
+    for (const upgrade of getUpgrades(id)) {
+      if (roots.has(upgrade)) roots.set(getRoot(id), getRoot(upgrade));
+    }
+  }
+
+  return new Set(ids.map(getRoot)).size;
+}
 
 // Nothing lists what Tuning Box I to IX give.
 function getTuningTotal(
@@ -378,7 +581,10 @@ export function getAccessories(
   const bag = readBag(member, items);
   if (!bag) return null;
 
-  const steps = getSteps(bag, member, items, market ? prices : undefined).toSorted(
+  const steps = [
+    ...getSteps(bag, member, items, market ? prices : undefined),
+    ...getInPlaceSteps(bag, member, items),
+  ].toSorted(
     (a, b) =>
       Number(b.outsideBag) - Number(a.outsideBag) ||
       (a.coinsPerAccessoryPower ?? Infinity) - (b.coinsPerAccessoryPower ?? Infinity) ||
@@ -390,19 +596,40 @@ export function getAccessories(
   const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
   const tuningPoints = add(...Object.values(tuning));
   const enrichments = bag.active.filter((view) => view.enrichment).length;
-  const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
+  const listed = Object.keys(items.items).filter((id) => isBagAccessory(id, items.items[id]));
 
   return {
     accessoryPower: bag.accessoryPower,
     selectedPower: storage?.selected_power,
-    powerStats: stone && getPowerStats(stone, bag.accessoryPower),
+    powerStats: getSelectedPowerStats(storage?.selected_power, bag.accessoryPower),
     tuningPoints,
     tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
     enrichments,
+    unenriched: bag.active.filter(
+      (view) => !view.enrichment && RARITIES.indexOf(view.rarity!) >= RARITIES.indexOf("LEGENDARY")
+    ).length,
+    recombobulated: bag.active.filter((view) => view.recombobulated).length,
+    unique: bag.counted.size,
+    chains: countChains(listed),
     pricesAsOf: prices.asOf,
     market,
-    activeCount: bag.activeCount,
     inactive: bag.inactive,
     missing: keepBestPerChain(steps),
   };
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("countChains", () => {
+    it("should join an accessory's tiers and variants however their upgrades link them", () => {
+      const power = ["POWER_TALISMAN", "POWER_RING", "POWER_ARTIFACT", "POWER_RELIC"];
+      const dante = ["DANTE_TALISMAN", "DANTE_RING"];
+
+      expect(countChains([])).toBe(0);
+      expect(countChains(power)).toBe(1);
+      expect(countChains(["POWER_TALISMAN", "POWER_RELIC"])).toBe(1);
+      expect(countChains([...power, ...dante, "RUNEBOOK"])).toBe(3);
+    });
+  });
 }

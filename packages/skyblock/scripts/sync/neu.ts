@@ -165,7 +165,7 @@ function readPetItem(lore: string[]) {
   const flat: StatValue[] = [];
   for (const sentence of sentences) {
     if (!sentence.startsWith("Grants ")) continue;
-    if (/\b(?:when|while|for each|for every|per)\b/.test(sentence)) continue;
+    if (/\b(?:when|while|for each|for every|per|against|mobs)\b/.test(sentence)) continue;
 
     flat.push(
       ...parseStatRewards(sentence),
@@ -217,6 +217,12 @@ export function readPetItems(items: APIData[]) {
   return effects;
 }
 
+// No pet has base Magic Find since 0.27.3, though NEU still lists two.
+const readPetBaseStats = (statNums: Record<string, number>) =>
+  Object.fromEntries(
+    Object.entries(readNeuStats(statNums)).filter(([stat]) => stat !== "magic_find")
+  );
+
 // The 200-level dragons' stats run from level 101 to 200.
 export async function readPetnums(readJson: ReadJson) {
   const petnums = await readJson("constants/petnums.json");
@@ -228,8 +234,8 @@ export async function readPetnums(readJson: ReadJson) {
           ([rarity, { 1: first, 100: last, stats_levelling_curve: curve }]) => [
             rarity,
             {
-              first: readNeuStats(first.statNums),
-              last: readNeuStats(last.statNums),
+              first: readPetBaseStats(first.statNums),
+              last: readPetBaseStats(last.statNums),
               levels: curve?.split(":").slice(0, 2).map(Number),
             },
           ]
@@ -246,41 +252,16 @@ export async function readHoppity(readJson: ReadJson) {
   );
 }
 
-// The wiki gives these families a bracket and cap of their own.
-const WIKI_FAMILIES: Record<string, { bracket: string; cap: number }> = {
-  Beeheemoth: { bracket: "CRITTERS_4", cap: 50 },
-  Bogged: { bracket: "4", cap: 1000 },
-  "Cretan Bull": { bracket: "5", cap: 1000 },
-  Flipflopper: { bracket: "CRITTERS_2", cap: 100 },
-  "Grizzly Bear": { bracket: "CRITTERS_5", cap: 25 },
-  Honeyhog: { bracket: "CRITTERS_2", cap: 100 },
-  Lotum: { bracket: "CRITTERS_2", cap: 100 },
-  "Mithril Grubber": { bracket: "3", cap: 300 },
-  "Oasis Rabbit": { bracket: "3", cap: 300 },
-  "Oasis Sheep": { bracket: "3", cap: 300 },
-  "Queen Ant": { bracket: "2", cap: 50 },
-  "Stranded Nymph": { bracket: "5", cap: 1000 },
-  Tidetot: { bracket: "CRITTERS_4", cap: 50 },
-};
-
 // NEU's families leave out these kill ids, which the saves have.
 const MISSING_KILL_IDS: Record<string, string[]> = {
-  "Cretan Bull": ["cretan_bull_40", "cretan_bull_70", "cretan_bull_95"],
+  "Cretan Bull": ["cretan_bull_95"],
   "Emerald Slime": ["emerald_slime_15"],
-  "Minos Hunter": ["minos_hunter_25", "minos_hunter_80"],
-  "Rain Slime": ["slimey_slime_50"],
-  "Siamese Lynx": ["siamese_lynx_55"],
-  "Stranded Nymph": ["stranded_nymph_40", "stranded_nymph_70", "stranded_nymph_95"],
-  Zealot: ["zealot_special_enderman_55"],
+  "Minos Hunter": ["minos_hunter_80"],
+  "Stranded Nymph": ["stranded_nymph_95"],
 };
 
 function getBestiaryBrackets({ brackets, bracketSets }: APIData) {
-  const all: Record<string, number[]> = {
-    ...brackets,
-    // The wiki has 12, 16 and 20 kills for bracket 6's tiers 7 to 9.
-    6: [...brackets[6].slice(0, 6), 12, 16, 20, ...brackets[6].slice(9)],
-  };
-
+  const all: Record<string, number[]> = { ...brackets };
   for (const [set, tiers] of Object.entries<APIData>(bracketSets)) {
     for (const [n, kills] of Object.entries<number[]>(tiers)) all[`${set}_${n}`] = kills;
   }
@@ -310,13 +291,12 @@ function getFamilyBracket(
 function getBestiaryFamilies(brackets: Record<string, number[]>, mobs: APIData[] = []) {
   return mobs.map(({ name: formatted, mobs: ids, cap, bracket, bracketType }) => {
     const name = removeFormatting(formatted);
-    const wiki = WIKI_FAMILIES[name];
     const given = bracketType ? `${bracketType}_${bracket}` : String(bracket);
     return {
       name,
       ids: [...ids, ...(MISSING_KILL_IDS[name] ?? [])],
-      cap: wiki?.cap ?? cap,
-      bracket: wiki?.bracket ?? getFamilyBracket(brackets, { name, cap }, given),
+      cap,
+      bracket: getFamilyBracket(brackets, { name, cap }, given),
     };
   });
 }
@@ -429,6 +409,25 @@ export function readKuudraKeys(items: APIData[]) {
   }
 
   return keys;
+}
+
+// The items list every essence type, including ones the essence shops leave out.
+export function readEssenceTextures(items: APIData[]) {
+  const textures: Record<string, string> = {};
+  const headless: string[] = [];
+  for (const { internalname, nbttag } of items) {
+    if (!/^ESSENCE_\w+$/.test(internalname)) continue;
+
+    const hash = skullHash(nbttag);
+    if (hash) textures[internalname] = hash;
+    else headless.push(internalname);
+  }
+
+  if (headless.length > 0) {
+    throw new Error(`no essence head for ${headless.join(", ")}`);
+  }
+
+  return textures;
 }
 
 export async function readTrophyNames(readJson: ReadJson, items: APIData[]) {
