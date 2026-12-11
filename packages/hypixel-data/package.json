@@ -1,0 +1,21 @@
+{
+  "name": "@statsify/hypixel-data",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "generate": "node scripts/generate-minecraft-data.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
+  },
+  "dependencies": {
+    "@statsify/util": "workspace:^",
+    "prismarine-nbt": "2.8.0"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3"
+  }
+}
