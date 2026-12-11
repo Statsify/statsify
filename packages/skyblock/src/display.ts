@@ -22,6 +22,8 @@ import type { NetworthSection } from "./networth/index.ts";
 
 export {
   AUCTION_STATS,
+  COLLECTION_CATEGORIES,
+  type CollectionCategory,
   DUNGEON_CLASSES,
   JACOB_MEDALS,
   PLAYER_STATS,

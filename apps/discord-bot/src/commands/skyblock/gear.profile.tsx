@@ -37,6 +37,7 @@ export const SkyBlockGearProfile = ({ profile, t, icons, ...card }: SkyBlockProf
   const sidebar: SidebarItem[] = gear
     ? [
         [t("skyblock.wardrobeSets"), t(gear.wardrobeSets), "§b"],
+        [t("skyblock.equipmentSets"), t(gear.equipmentSets), "§b"],
         [t("skyblock.weapons"), t(gear.weapons.length), "§c"],
       ]
     : [];
