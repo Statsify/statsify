@@ -6,6 +6,8 @@ packages:
   - '!apps/site/.open-next'
 
 catalog:
+  '@discordjs/core': ^2.7.0
+  '@discordjs/ws': ^2.0.4
   '@orpc/client': 2.0.0-beta.54
   '@orpc/contract': 2.0.0-beta.54
   '@orpc/openapi': 2.0.0-beta.54
@@ -21,7 +23,6 @@ catalog:
   redis: ^6.4.0
   reflect-metadata: ^0.2.2
   skia-canvas: 4.0.0
-  tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
   turbo: 2.11.13
   typedi: ^0.10.0
   typescript: ^7.0.2

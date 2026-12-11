@@ -6,11 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { APIApplicationCommand } from "discord-api-types/v10";
+import { API } from "@discordjs/core/http-only";
+import { type APIApplicationCommand, Routes } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
-import { RestClient } from "tiny-discord";
 import { Service } from "typedi";
-import { parseDiscordResponse } from "#util/parse-discord-error";
 import { readFile, writeFile } from "node:fs/promises";
 import type { CommandResolvable } from "./command.resolvable.js";
 
@@ -18,10 +17,10 @@ import type { CommandResolvable } from "./command.resolvable.js";
 export class CommandPoster {
   readonly #logger = new Logger("CommandPoster");
 
-  readonly #rest: RestClient;
+  readonly #api: API;
 
-  constructor(rest: RestClient) {
-    this.#rest = rest;
+  constructor(api: API) {
+    this.#api = api;
   }
 
   async post(
@@ -44,11 +43,11 @@ export class CommandPoster {
   }
 
   async delete(id: string, applicationId: string, guildId?: string) {
-    const response = await this.#rest.delete(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands/${id}`
+    await this.#api.rest.delete(
+      guildId
+        ? Routes.applicationGuildCommand(applicationId, guildId, id)
+        : Routes.applicationCommand(applicationId, id)
     );
-
-    parseDiscordResponse(response);
   }
 
   async #postAll(
@@ -63,17 +62,12 @@ export class CommandPoster {
       return null;
     }
 
-    const response = await this.#rest.put(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands`,
-      commandsToPost
-    );
-
     let cmds: APIApplicationCommand[];
 
     try {
-      cmds = parseDiscordResponse<APIApplicationCommand[]>(response);
-      // A response could return a non-JSON error, like a 502 page
-      if (!cmds) throw new Error(`Discord responded with ${response.status}`);
+      cmds = (await this.#api.rest.put(this.#getCommandsRoute(applicationId, guildId), {
+        body: commandsToPost,
+      })) as APIApplicationCommand[];
     } catch (err) {
       this.#logger.error("Failed to post commands");
       this.#logger.error(err);
@@ -97,12 +91,9 @@ export class CommandPoster {
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand> {
-    const response = await this.#rest.post(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands/`,
-      command.toJSON()
-    );
-
-    return parseDiscordResponse(response);
+    return this.#api.rest.post(this.#getCommandsRoute(applicationId, guildId), {
+      body: command.toJSON(),
+    }) as Promise<APIApplicationCommand>;
   }
 
   async #shouldPost(commands: Map<string, CommandResolvable>, guildId?: string) {
@@ -124,7 +115,9 @@ export class CommandPoster {
     return false;
   }
 
-  #getGuildRoute(guildId?: string) {
-    return guildId ? `guilds/${guildId}` : "";
+  #getCommandsRoute(applicationId: string, guildId?: string) {
+    return guildId
+      ? Routes.applicationGuildCommands(applicationId, guildId)
+      : Routes.applicationCommands(applicationId);
   }
 }
