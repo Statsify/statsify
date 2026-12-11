@@ -30,6 +30,7 @@ export const sentryOptions = async (app: SentryApp<"Dsn">) => {
     tracesSampleRate: dsn
       ? await config(`sentry.${app}TracesSampleRate`, { default: 1 })
       : undefined,
+    tracePropagationTargets: [],
     environment: await config("environment"),
   } satisfies NodeOptions;
 };
