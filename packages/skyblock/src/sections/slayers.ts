@@ -22,22 +22,23 @@ export interface SlayersSection {
   bosses: Record<SlayerBoss, { level: Level; kills: number[] }>;
 }
 
+const SLAYER_COSTS = Object.fromEntries(
+  SLAYER_BOSSES.map((boss) => [boss, toLevelCosts(LEVELING.slayer_xp[boss])])
+) as Record<SlayerBoss, number[]>;
+
+export function getSlayerLevel(member: APIData, boss: SlayerBoss): Level {
+  const costs = SLAYER_COSTS[boss];
+  return getLevel(member.slayer?.slayer_bosses?.[boss]?.xp ?? 0, costs, costs.length);
+}
+
 export function getSlayers(member: APIData): SlayersSection {
   const bosses = SLAYER_BOSSES.map((boss) => {
-    const thresholds = LEVELING.slayer_xp[boss];
     const raw = member.slayer?.slayer_bosses?.[boss];
-    const xp = raw?.xp ?? 0;
     const kills = Array.from(
       { length: LEVELING.slayer_to_highest_tier[boss] },
       (_, i) => raw?.[`boss_kills_tier_${i}`] ?? 0
     );
-    return [
-      boss,
-      {
-        level: getLevel(xp, toLevelCosts(thresholds), thresholds.length),
-        kills,
-      },
-    ] as const;
+    return [boss, { level: getSlayerLevel(member, boss), kills }] as const;
   });
 
   return {
