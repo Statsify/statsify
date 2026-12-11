@@ -1,6 +1,67 @@
 name: statsify
 
+x-redis-conf: &redis-conf |
+  bind 127.0.0.1 -::1
+  save 1800 1
+  maxmemory 20gb
+  maxmemory-policy noeviction
+
 services:
+  mongo:
+    image: mongo:7.0.43@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b
+    command:
+      - --auth
+      - --bind_ip=127.0.0.1
+      - --wiredTigerCollectionBlockCompressor=zstd
+    restart: unless-stopped
+    network_mode: host
+    stop_grace_period: 2m
+    ulimits:
+      nofile: 64000
+      nproc: 64000
+    volumes:
+      - type: bind
+        source: /srv/statsify/mongo
+        target: /data/db
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+      options:
+        max-size: 25m
+        max-file: "40"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 1m
+      timeout: 10s
+      start_period: 3m
+      start_interval: 5s
+
+  redis:
+    image: redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    restart: unless-stopped
+    network_mode: host
+    stop_grace_period: 2m
+    configs:
+      - source: redis
+        target: /usr/local/etc/redis/redis.conf
+    labels:
+      statsify.redis-conf: *redis-conf
+    volumes:
+      - type: bind
+        source: /srv/statsify/redis
+        target: /data
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      start_period: 3m
+
   api:
     image: statsify-api:${TAG:-latest}
     build:
@@ -9,6 +70,11 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -73,6 +139,9 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -89,6 +158,9 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -106,6 +178,9 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      redis:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
@@ -116,6 +191,10 @@ services:
 
 volumes:
   media:
+
+configs:
+  redis:
+    content: *redis-conf
 
 secrets:
   config:

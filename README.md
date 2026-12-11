@@ -13,9 +13,7 @@ A Hypixel and Minecraft focused Discord Bot
 -   [`Rust`]: For skin rendering (`v1.89.0`)
 -   [`Wasm Pack`]: For skin rendering on the web (`v0.12.1`)
 -   [`pnpm`]: Installing packages and running scripts (`npm install -g pnpm`)
--   [`MongoDB`]: For Persistent data ([`Atlas`])
--   [`Redis`]: For Leaderboards ([`Redis Cloud`])
--   [`RediSearch`]: For Autocomplete *optional*
+-   [`Docker`]: Runs [`MongoDB`] for persistent data and [`Redis`] for leaderboards and autocomplete
 -   [`Hypixel API Key`]: For requesting Hypixel data, create an API Key on [developer.hypixel.net](https://developer.hypixel.net/dashboard)
 
 
@@ -27,6 +25,7 @@ A Hypixel and Minecraft focused Discord Bot
 * The codebase is split into apps and packages
 * Set up a `config.ts` file in the root of the project following the `config.schema.ts` file (copy paste it over and fill it in)
 * Pull the git submodules (`git submodule update --init`)
+* Start MongoDB and Redis with `docker compose -f compose.dev.yml up -d`
 * Use `pnpm build` to build all packages and apps,
 * Use `pnpm build:watch` to watch files and build them while you code
 * Use `pnpm {appName} start` to run an app, eg `pnpm api start` to run the API
@@ -85,7 +84,5 @@ $ pnpm typecheck
 [`mongodb`]: https://www.mongodb.com/
 [`hypixel api key`]: https://api.hypixel.net
 [`pnpm`]: https://pnpm.io/
-[`atlas`]: https://www.mongodb.com/cloud/atlas/register
-[`redis cloud`]: https://redis.com/try-free/
-[`redisearch`]: https://redis.io/docs/stack/search/quick_start/
+[`docker`]: https://docs.docker.com/get-started/get-docker/
 [`wasm pack`]: https://rustwasm.github.io/wasm-pack/
