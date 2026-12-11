@@ -8,6 +8,7 @@
     "#data": "./src/data.ts",
     "#leveling": "./src/leveling.ts",
     "#items": "./src/items.ts",
+    "#lore": "./src/lore.ts",
     "#nbt": "./src/nbt.ts",
     "#prices": "./src/prices.ts",
     "#price-keys": "./src/price-keys.ts",

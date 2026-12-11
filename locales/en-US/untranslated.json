@@ -122,6 +122,7 @@
     "ratios-walls": "$t(commands.ratios-command, { \"name\": \"Walls\" })",
     "ratios-warlords": "$t(commands.ratios-command, { \"name\": \"Warlords\" })",
     "ratios-woolgames": "$t(commands.ratios-command, { \"name\": \"WoolGames\" })",
+    "skyblock": "$t(commands.hypixel-command, { \"name\": \"SkyBlock\" })",
     "skywars": "$t(commands.hypixel-command, { \"name\": \"SkyWars\" })",
     "smashheroes": "$t(commands.hypixel-command, { \"name\": \"Smash Heroes\" })",
     "speeduhc": "$t(commands.hypixel-command, { \"name\": \"Speed UHC\" })",

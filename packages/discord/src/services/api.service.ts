@@ -17,6 +17,9 @@ import {
   GuildQuery,
   LeaderboardQuery,
   SessionNotFoundException,
+  type SkyBlockNotFoundException,
+  type SkyBlockSection,
+  type SkyBlockUnavailableException,
   ApiService as StatsifyApiService,
   StatusNotFoundException,
   SuccessResponse,
@@ -28,6 +31,30 @@ import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
+
+const getCacheLevel = (user: User | null) =>
+  User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE;
+
+function getSkyBlockNotFound(message: string, tag: string) {
+  switch (message) {
+    case "skyblock":
+      return new ErrorMessage("errors.skyblockNoProfiles");
+    case "profile":
+      return new ErrorMessage("errors.skyblockProfileNotFound");
+    case "item":
+      return new ErrorMessage(
+        (t) => t("errors.skyblockItemNotFound.title"),
+        (t) => t("errors.skyblockItemNotFound.description", { tag })
+      );
+    case "price":
+      return new ErrorMessage(
+        (t) => t("errors.skyblockNoPrice.title"),
+        (t) => t("errors.skyblockNoPrice.description", { tag })
+      );
+    default:
+      return undefined;
+  }
+}
 
 const apiClientRoute = await config("apiClient.route");
 const apiClientKey = await config("apiClient.key");
@@ -48,16 +75,14 @@ export class ApiService extends StatsifyApiService {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
-    return super
-      .getCachedPlayer(input, User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE)
-      .catch((err) => {
-        if (!err.response || !err.response.data) throw this.unknownError();
-        const error = err.response.data as ErrorResponse;
+    return super.getCachedPlayer(input, getCacheLevel(user)).catch((err) => {
+      if (!err.response || !err.response.data) throw this.unknownError();
+      const error = err.response.data as ErrorResponse;
 
-        if (error.message === "player") throw this.missingPlayer(type, tag);
+      if (error.message === "player") throw this.missingPlayer(type, tag);
 
-        throw this.unknownError();
-      });
+      throw this.unknownError();
+    });
   }
 
   override async getPlayerSession(tag: string, userUuid?: string, user: User | null = null) {
@@ -212,6 +237,58 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
+  /**
+   *
+   * @param tag Username, UUID, Discord ID, or nothing to fall back on the user.
+   * @param user User to use if no tag is provided.
+   * @returns The player's SkyBlock profiles, without any sections
+   */
+  async getSkyBlockProfiles(tag: string, user: User | null = null) {
+    const [formattedTag, type] = this.parseTag(tag);
+    const input = await this.resolveTag(formattedTag, type, user);
+
+    return super.getCachedSkyBlockProfiles(input, getCacheLevel(user)).catch((err) => {
+      throw this.#skyBlockError(err, type, tag);
+    });
+  }
+
+  getSkyBlockProfile(
+    uuid: string,
+    sections: SkyBlockSection[],
+    user: User | null = null,
+    profileId?: string
+  ) {
+    return super
+      .getCachedSkyBlockProfile(uuid, sections, getCacheLevel(user), profileId)
+      .catch((err) => {
+        throw this.#skyBlockError(err, "uuid", uuid);
+      });
+  }
+
+  /**
+   * @param item A price key, as autocomplete suggests, or the name typed without picking one
+   * @returns The price of the key, or of the closest item to the name
+   */
+  override async getSkyBlockPrice(item: string) {
+    const price = await super.getSkyBlockPrice(item).catch((err) => {
+      const error = err.response?.data as ErrorResponse | undefined;
+      if (error?.message === "item") return;
+      throw this.#skyBlockError(err, undefined, item);
+    });
+
+    if (price) return price;
+
+    const [match] = await super.getSkyBlockItems(item).catch((err) => {
+      throw this.#skyBlockError(err);
+    });
+
+    if (!match) throw getSkyBlockNotFound("item", item);
+
+    return super.getSkyBlockPrice(match.id).catch((err) => {
+      throw this.#skyBlockError(err, undefined, match.name);
+    });
+  }
+
   override async deletePlayerSession(id: string): Promise<SuccessResponse> {
     return super.deletePlayerSession(id).catch(() => {
       throw new ErrorMessage("verification.requiredVerification");
@@ -298,6 +375,31 @@ export class ApiService extends StatsifyApiService {
 
   unknownError() {
     return new ErrorMessage("errors.unknown");
+  }
+
+  #skyBlockError(err: ApiRequestError, type?: PlayerTag, tag = "") {
+    if (!err.response?.data) return this.unknownError();
+
+    const error = err.response.data as ErrorResponse;
+
+    if (error.statusCode === 503) {
+      const { reason, retryAfter } = error as ErrorResponse<SkyBlockUnavailableException["data"]>;
+
+      return new ErrorMessage(
+        (t) => t("errors.skyblockUnavailable.title"),
+        (t) => {
+          const description = t("errors.skyblockUnavailable.description", { context: reason });
+          if (retryAfter === undefined) return description;
+
+          const time = Math.ceil((Date.now() + retryAfter) / 1000);
+          return `${description} ${t("errors.skyblockUnavailable.retry", { time })}`;
+        }
+      );
+    }
+
+    if (error.message === "player" && type) return this.missingPlayer(type, tag);
+    const { itemName } = error as ErrorResponse<SkyBlockNotFoundException["data"]>;
+    return getSkyBlockNotFound(String(error.message), itemName ?? tag) ?? this.unknownError();
   }
 
   #isDiscordId(tag: string) {
