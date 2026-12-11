@@ -9,11 +9,12 @@
 import {
   ARCADE_MODES,
   ARENA_BRAWL_MODES,
+  type ApiSubModeForMode,
   BEDWARS_MODES,
   BLITZSG_MODES,
-  BlitzSGKit,
   COPS_AND_CRIMS_MODES,
   DUELS_MODES,
+  type GameMode,
   type GameModeWithSubModes,
   type GameModes,
   LEADERBOARD_RATIOS,
@@ -24,7 +25,6 @@ import {
   Player,
   PlayerStats,
   QUAKE_MODES,
-  Ratio,
   SKYWARS_MODES,
   SMASH_HEROES_MODES,
   SPEED_UHC_MODES,
@@ -42,11 +42,14 @@ import {
   paginate,
   PlayerArgument,
   SubCommand,
+  type SubPage,
 } from "@statsify/discord";
 import { Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
-import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
+import { RatiosProfile, type RatiosProfileProps, type RatioWithStats } from "./ratios.profile.js";
+import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
+import { formatDuelsMode } from "../duels/duels.profile.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -82,16 +85,7 @@ export class RatiosCommand {
 
   @SubCommand({ description: (t) => t("commands.ratios-blitzsg"), args })
   blitzsg(context: CommandContext) {
-    return this.#run(context, BLITZSG_MODES, (player, modes) => {
-      const { blitzsg } = player.stats;
-      const [overall, ...kits] = modes;
-
-      const filteredKits = kits
-        .sort((a, b) => (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp)
-        .slice(0, 24);
-
-      return [overall, ...filteredKits];
-    });
+    return this.#run(context, BLITZSG_MODES, { filterModes: filterBlitzKits });
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-copsandcrims"), args })
@@ -101,12 +95,12 @@ export class RatiosCommand {
 
   @SubCommand({ description: (t) => t("commands.ratios-duels"), args })
   duels(context: CommandContext) {
-    return this.#run(context, DUELS_MODES);
+    return this.#run(context, DUELS_MODES, { formatMode: formatDuelsMode });
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-megawalls"), args })
   megawalls(context: CommandContext) {
-    return this.#run(context, MEGAWALLS_MODES, filterMegaWallsKits);
+    return this.#run(context, MEGAWALLS_MODES, { filterModes: filterMegaWallsKits });
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-murdermystery"), args })
@@ -180,7 +174,13 @@ export class RatiosCommand {
   async #run<T extends GamesWithBackgrounds>(
     context: CommandContext,
     modes: GameModes<T>,
-    filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[]
+    {
+      filterModes,
+      formatMode = (mode) => `${mode.formatted} ${mode.submode.formatted}`,
+    }: {
+      filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[];
+      formatMode?: (mode: GameMode<any>) => string;
+    } = {}
   ) {
     const user = context.getUser();
     const player = await this.#apiService.getPlayer(context.option("player"), user);
@@ -195,20 +195,26 @@ export class RatiosCommand {
 
     if (!key) throw new Error("Add mode to MODES_TO_API");
 
-    const ratiosPerMode = this.#getRatiosPerMode(key, modes);
+    const gameClass = Reflect.getMetadata("design:type", PlayerStats.prototype, key);
+    const game = player.stats[key];
 
-    const allModes = ratiosPerMode.map(([mode]) => mode);
+    const allModes = modes.getModes();
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;
 
-    const pages: Page[] = displayedModes.map((mode, index) => ({
-      label: mode.formatted,
+    const getPage = (
+      mode: GameModeWithSubModes<T>,
+      ratios: RatioWithStats[],
+      submode?: GameModeWithSubModes<T>["submodes"][number]
+    ): SubPage => ({
+      label: (submode ?? mode).formatted,
       generator: async (t) => {
-        const background = await getBackground(...mapBackground(modes, mode.api));
-
-        const game = player.stats[key];
-        const stats = this.#getModeStats(game, mode);
-
-        const ratios = ratiosPerMode[index][1];
+        const background = await getBackground(
+          ...mapBackground(
+            modes,
+            mode.api,
+            submode?.api as ApiSubModeForMode<T, (typeof mode)["api"]>
+          )
+        );
 
         const props: RatiosProfileProps = {
           player,
@@ -218,14 +224,9 @@ export class RatiosCommand {
           t,
           user,
           badge,
-          mode: { ...mode, submode: mode.submodes.length === 0 ? undefined : mode.submodes[0] },
+          formattedMode: submode ? formatMode({ ...mode, submode }) : mode.formatted,
           gameName: MODES_TO_FORMATTED.get(modes)!,
-          ratios: ratios.map((r) => [
-            stats[r[0] as keyof typeof stats],
-            stats[r[1] as keyof typeof stats],
-            prettify(r[0]),
-            r[3],
-          ]),
+          ratios,
         };
 
         const canvas = render(<RatiosProfile {...props} />, getTheme(user));
@@ -236,51 +237,40 @@ export class RatiosCommand {
           attachments: [],
         };
       },
-    }));
+    });
+
+    const pages: Page[] = [];
+
+    for (const mode of displayedModes) {
+      const modeClass = this.#getModeClass(mode, gameClass);
+      const modeStats = this.#getModeStats(game, mode);
+
+      const subPages: SubPage[] = [];
+
+      for (const submode of mode.submodes) {
+        const ratios = this.#getRatios(
+          Reflect.getMetadata("design:type", modeClass.prototype, submode.api),
+          modeStats[submode.api]
+        );
+
+        if (ratios.length > 0) subPages.push(getPage(mode, ratios, submode));
+      }
+
+      if (subPages.length > 0) {
+        pages.push({ label: mode.formatted, subPages });
+        continue;
+      }
+
+      const ratios = this.#getRatios(modeClass, modeStats);
+      if (ratios.length > 0) pages.push(getPage(mode, ratios));
+    }
 
     return paginate(context, pages);
   }
 
   #getModeStats(game: PlayerStats[keyof PlayerStats], mode: GameModeWithSubModes<any>) {
-    if (mode.submodes.length > 0) {
-      const modeStats = game[mode.api as keyof typeof game];
-      return modeStats[mode.submodes[0].api as keyof typeof game] ?? modeStats;
-    }
-
     const stats = game[mode.api as keyof typeof game];
     return mode.api === "overall" ? stats || game : stats;
-  }
-
-  #getRatiosPerMode<T extends GamesWithBackgrounds>(key: keyof PlayerStats, modes: GameModes<T>) {
-    const gameClass = Reflect.getMetadata("design:type", PlayerStats.prototype, key);
-
-    const ratioModes: [mode: GameModeWithSubModes<T>, ratios: Ratio[]][] = [];
-    const gameModes = modes.getModes();
-
-    for (const mode of gameModes) {
-      if (!mode.api) continue;
-
-      const modeClass = this.#getModeClass(mode, gameClass);
-      if (!modeClass) continue;
-
-      const ratios = LEADERBOARD_RATIOS.filter(([numerator, denominator]) => {
-        const numeratorType = Reflect.getMetadata("design:type", modeClass.prototype, numerator);
-
-        const denominatorType = Reflect.getMetadata(
-          "design:type",
-          modeClass.prototype,
-          denominator
-        );
-
-        return numeratorType === Number && denominatorType === Number;
-      });
-
-      if (ratios.length === 0) continue;
-
-      ratioModes.push([mode, ratios]);
-    }
-
-    return ratioModes;
   }
 
   #getModeClass<T extends GamesWithBackgrounds>(
@@ -288,12 +278,26 @@ export class RatiosCommand {
     gameClass: Constructor<any>
   ) {
     const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
-    const modeType = mode.api === "overall" ? apiType || gameClass : apiType;
+    return mode.api === "overall" ? apiType || gameClass : apiType;
+  }
 
-    if (mode.submodes.length === 0) return modeType;
+  #getRatios(modeClass: Constructor<any> | undefined, stats: any): RatioWithStats[] {
+    if (!modeClass) return [];
 
-    const submode = mode.submodes[0].api;
-    const submodeType = Reflect.getMetadata("design:type", modeType.prototype, submode);
-    return submodeType ?? modeType;
+    const overallClass = Reflect.getMetadata("design:type", modeClass.prototype, "overall");
+    if (overallClass) return this.#getRatios(overallClass, stats.overall);
+
+    return LEADERBOARD_RATIOS.filter(([numerator, denominator]) => {
+      const numeratorType = Reflect.getMetadata("design:type", modeClass.prototype, numerator);
+
+      const denominatorType = Reflect.getMetadata("design:type", modeClass.prototype, denominator);
+
+      return numeratorType === Number && denominatorType === Number;
+    }).map(([numerator, denominator, , name]) => [
+      stats[numerator],
+      stats[denominator],
+      prettify(numerator),
+      name,
+    ]);
   }
 }
