@@ -17,6 +17,60 @@ const API_PERK_IDS: Record<string, string> = {
   eagle_advantage: "eagles_advantage",
 };
 
+// NEU keys milestones by crop name, but the Garden uses collection ids.
+const GARDEN_CROPS: Record<string, string> = {
+  CARROT: "CARROT_ITEM",
+  COCOA_BEANS: "INK_SACK:3",
+  MUSHROOM: "MUSHROOM_COLLECTION",
+  NETHER_WART: "NETHER_STALK",
+  POTATO: "POTATO_ITEM",
+  SUNFLOWER: "DOUBLE_PLANT",
+};
+
+const WHEAT_TIERS = { 21: 325_000, 23: 500_000 };
+
+const CANE_TIERS = { 21: 650_000, 23: 1_000_000 };
+
+const COCOA_TIERS = {
+  3: 250,
+  4: 500,
+  5: 1000,
+  6: 2000,
+  7: 4000,
+  9: 10_000,
+  11: 20_000,
+  12: 25_000,
+  14: 50_000,
+  15: 100_000,
+  17: 200_000,
+  19: 500_000,
+  21: 1_000_000,
+  22: 1_300_000,
+  23: 1_600_000,
+  24: 2_000_000,
+};
+
+// The wiki's Garden pages fix NEU's milestones, by tier.
+const MILESTONE_FIXES: Record<string, Record<number, number>> = {
+  WHEAT: WHEAT_TIERS,
+  PUMPKIN: WHEAT_TIERS,
+  MUSHROOM: WHEAT_TIERS,
+  SUNFLOWER: WHEAT_TIERS,
+  MOONFLOWER: WHEAT_TIERS,
+  SUGAR_CANE: CANE_TIERS,
+  CACTUS: CANE_TIERS,
+  WILD_ROSE: CANE_TIERS,
+  COCOA_BEANS: COCOA_TIERS,
+  NETHER_WART: COCOA_TIERS,
+  MELON: {
+    5: 1800,
+    20: 1_200_000,
+    21: 1_600_000,
+    23: 2_500_000,
+    24: 3_200_000,
+  },
+};
+
 export const skullHash = (nbt: string) => {
   const value = /Value:"([\w+/=]+)"/.exec(nbt)?.[1];
   return value && skinHash(value);
@@ -93,6 +147,27 @@ export async function readEssenceShops(readJson: ReadJson) {
     ),
     // The wiki gives the Sun Gecko shop's one perk, which NEU lacks.
     SUN_GECKO: { blessing_of_time: 3 },
+  };
+}
+
+export async function readGarden(readJson: ReadJson) {
+  const garden = await readJson("constants/garden.json");
+  return {
+    garden_exp: garden.garden_exp,
+    crop_milestones: Object.fromEntries(
+      Object.entries<number[]>(garden.crop_milestones).map(([crop, tiers]) => [
+        GARDEN_CROPS[crop] ?? crop,
+        tiers.map((amount, i) => MILESTONE_FIXES[crop]?.[i + 1] ?? amount),
+      ])
+    ),
+    plots: Object.keys(garden.plots).toSorted(),
+    crop_upgrades: garden.crop_upgrades.length,
+    composter_upgrades: Object.fromEntries(
+      Object.entries<APIData>(garden.composter_upgrades).map(([id, levels]) => [
+        id,
+        Object.keys(levels).length,
+      ])
+    ),
   };
 }
 
