@@ -12,7 +12,14 @@ import {
   SessionNotFoundException,
 } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
-import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
+import {
+  Player,
+  PlayerLayouts,
+  User,
+  createHistoricalPlayer,
+  deserialize,
+  serialize,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
@@ -40,7 +47,7 @@ export class SessionService {
    * @returns The flattened player data
    */
   async resetPlayer(player: Player) {
-    const flatPlayer = flatten(player);
+    const flatPlayer = flatten({ ...player, layouts: new PlayerLayouts({}) });
     flatPlayer.sessionReset = Math.round(Date.now() / 1000);
 
     const doc = serialize(Player, flatPlayer);
