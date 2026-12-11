@@ -20,7 +20,7 @@
   },
   "scripts": {
     "start": "node .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",

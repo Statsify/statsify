@@ -3,5 +3,15 @@
   "compilerOptions": {
     "jsx": "preserve"
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/api-client" },
+    { "path": "../../packages/assets" },
+    { "path": "../../packages/config" },
+    { "path": "../../packages/discord" },
+    { "path": "../../packages/logger" },
+    { "path": "../../packages/rendering" },
+    { "path": "../../packages/schemas" },
+    { "path": "../../packages/util" }
+  ]
 }

@@ -10,6 +10,7 @@ out
 .yarn/install-state.gz
 .yarn/build-state.yml
 *.tsbuildinfo
+.tsbuild
 *.zip
 *.tar
 *.tar.xz

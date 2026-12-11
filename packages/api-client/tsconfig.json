@@ -1,4 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"]
+  "compilerOptions": {
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../config" },
+    { "path": "../rendering" },
+    { "path": "../schemas" },
+    { "path": "../util" }
+  ]
 }

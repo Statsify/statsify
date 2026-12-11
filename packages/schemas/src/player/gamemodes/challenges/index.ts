@@ -59,7 +59,7 @@ export const CHALLENGE_MODES = new GameModes([
   { api: "WALLS", formatted: removeFormatting(FormattedGame.WALLS) },
   { api: "WARLORDS", formatted: removeFormatting(FormattedGame.WARLORDS) },
   { api: "WOOLGAMES", formatted: removeFormatting(FormattedGame.WOOLGAMES) },
-] as const);
+]);
 
 export type ChallengeModes = ExtractGameModes<typeof CHALLENGE_MODES>;
 
