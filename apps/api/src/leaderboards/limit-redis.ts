@@ -6,13 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { createRedisConnection } from "#redis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
-import { config } from "@statsify/config";
+import { redis } from "#redis";
 
 const logger = new Logger("Redis Limiter");
-const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const limit = async () => {
   for (const constructor of [Player, Guild]) {
@@ -60,5 +58,6 @@ const limit = async () => {
   }
 };
 
+await redis.connect();
 await limit();
 await redis.close();

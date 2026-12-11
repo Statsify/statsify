@@ -6,11 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { getCommandUsage, incrementCommandRuns } from "./commands.service.ts";
 import { authed } from "../orpc.ts";
 
 export const commandsRouter = authed.commands.router({
-  usage: authed.commands.usage.handler(async ({ context }) => {
-    const usage = await context.commandsService.getCommandUsage();
+  usage: authed.commands.usage.handler(async () => {
+    const usage = await getCommandUsage();
 
     return {
       success: true,
@@ -18,8 +19,8 @@ export const commandsRouter = authed.commands.router({
     };
   }),
 
-  run: authed.commands.run.handler(async ({ input: { query }, context }) => {
-    await context.commandsService.incrementCommandRun(query.command);
+  run: authed.commands.run.handler(async ({ input: { query } }) => {
+    await incrementCommandRuns(query.command);
 
     return { success: true };
   }),
