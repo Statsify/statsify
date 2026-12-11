@@ -7,14 +7,13 @@
  */
 
 import * as Sentry from "@sentry/node";
+import { discordSentryOptions } from "@statsify/discord/sentry";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
-import { profilingOptions, sentryOptions } from "@statsify/logger/sentry";
-import { redactInteractionTokens } from "@statsify/discord/sentry";
+import { profilingOptions } from "@statsify/logger/sentry";
 
 Sentry.init({
-  ...(await sentryOptions("discordBot")),
+  ...(await discordSentryOptions("discordBot")),
   ...(await profilingOptions("discordBot")),
-  ...redactInteractionTokens,
   integrations: [
     Sentry.httpIntegration({ ignoreIncomingRequests: () => true }),
     nodeProfilingIntegration(),

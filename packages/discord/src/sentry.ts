@@ -6,13 +6,17 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { sentryOptions } from "@statsify/logger/sentry";
 import type { NodeOptions } from "@sentry/node";
 
 const INTERACTION_TOKEN = /(?<=\/(?:interactions|webhooks)\/\d+\/)[^/?]+/;
 
 const redactInteractionToken = (url: string) => url.replace(INTERACTION_TOKEN, "[token]");
 
-export const redactInteractionTokens: Pick<NodeOptions, "beforeSendSpan" | "beforeBreadcrumb"> = {
+export const discordSentryOptions = async (
+  app: "discordBot" | "supportBot"
+): Promise<NodeOptions> => ({
+  ...(await sentryOptions(app)),
   beforeSendSpan: (span) => {
     for (const key of ["url.full", "url.path"]) {
       const value = span.attributes[key];
@@ -26,7 +30,7 @@ export const redactInteractionTokens: Pick<NodeOptions, "beforeSendSpan" | "befo
     if (typeof data?.url === "string") data.url = redactInteractionToken(data.url);
     return breadcrumb;
   },
-};
+});
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
