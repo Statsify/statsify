@@ -4,6 +4,7 @@
 **/.turbo
 **/.next
 **/*.tsbuildinfo
+**/.tsbuild
 **/.env
 **/commands.json
 /config.js
