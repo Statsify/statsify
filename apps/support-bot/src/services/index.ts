@@ -10,4 +10,3 @@ export * from "./ticket.service.js";
 export * from "./mongo-loader.service.js";
 export * from "./tag.service.js";
 export * from "./user.service.js";
-export * from "./font-loader.service.js";

@@ -22,12 +22,14 @@ body:
         - "@statsify/assets"
         - "@statsify/config"
         - "@statsify/discord"
+        - "@statsify/hypixel-data"
         - "@statsify/logger"
         - "@statsify/math"
         - "@statsify/rendering"
         - "@statsify/schemas"
         - "@statsify/skin-renderer"
         - "@statsify/skyblock"
+        - "@statsify/textures"
         - "@statsify/util"
     validations:
       required: true

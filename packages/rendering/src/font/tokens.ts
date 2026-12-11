@@ -85,3 +85,56 @@ export const tokens: Token[] = [
   strikethrough,
   obfuscated,
 ];
+
+export function lex(text: string, inputState: Partial<TextNode> = {}): TextNode[] {
+  const defaultState: Omit<TextNode, "text"> = {
+    bold: false,
+    italic: false,
+    underline: false,
+    strikethrough: false,
+    color: "#FFFFFF",
+    size: 2,
+    ...inputState,
+  };
+
+  if (!text) return [{ ...defaultState, text: "" }];
+
+  let state = Object.assign({}, defaultState);
+  const parts = (text.startsWith("§") ? text : `§f${text}`).split("§");
+
+  const nodes: TextNode[] = [];
+
+  for (const part of parts) {
+    if (part.length === 0) continue;
+
+    let token: Token | null = null;
+    let matches: RegExpMatchArray | null = null;
+
+    for (const matcher of tokens) {
+      matches = part.match(matcher.regex);
+
+      if (matches) {
+        token = matcher;
+        break;
+      }
+    }
+
+    const effect = token?.effect(part, matches as RegExpMatchArray, defaultState);
+    let text = effect?.text ?? part;
+
+    text = text.slice(matches ? matches[0].length : 1);
+
+    state = Object.assign({}, state, effect);
+
+    if (text.length === 0) continue;
+
+    const node: TextNode = {
+      ...state,
+      text,
+    };
+
+    nodes.push(node);
+  }
+
+  return nodes;
+}

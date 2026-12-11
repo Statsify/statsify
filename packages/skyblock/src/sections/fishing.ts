@@ -8,9 +8,11 @@
 
 import { SEA_CREATURES, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
+import { getTrophyFishTexture } from "#textures";
 import { prettify, type APIData } from "@statsify/util";
 import {
   type Catch,
+  type ItemTexture,
   TROPHY_HUNTER_RANKS,
   TROPHY_TIERS,
   type TrophyHunterRank,
@@ -49,6 +51,8 @@ interface TrophyFish {
   id: string;
   name: string;
   tiers: Record<TrophyTier, number>;
+  // The texture is the best tier caught, or bronze.
+  texture: ItemTexture;
 }
 
 interface TrophyFrog {
@@ -81,13 +85,14 @@ export function getFishing(member: APIData): FishingSection | null {
     .toSorted((a, b) => b.kills - a.kills);
 
   return {
-    trophyFish: Object.entries(TROPHY_FISH).map(([id, name]) => ({
-      id,
-      name,
-      tiers: Object.fromEntries(
+    trophyFish: Object.entries(TROPHY_FISH).map(([id, name]) => {
+      const tiers = Object.fromEntries(
         TROPHY_TIERS.map((tier) => [tier, caught(`${id.toLowerCase()}_${tier}`)])
-      ) as TrophyFish["tiers"],
-    })),
+      ) as TrophyFish["tiers"];
+      const best = TROPHY_TIERS.findLast((tier) => tiers[tier] > 0) ?? TROPHY_TIERS[0];
+
+      return { id, name, tiers, texture: getTrophyFishTexture(id, best) };
+    }),
     trophyFishCaught: caught("total_caught"),
     trophyFrogs: TROPHY_FROGS.map((id) => ({
       id,

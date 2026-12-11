@@ -110,7 +110,7 @@ const app = createApp(
     playerLeaderboardService,
     playerSearchService,
     sessionService: new SessionService(playerService),
-    skinService: new SkinService(),
+    skinService: new SkinService(redis),
     skyblockService,
     skyblockHeadsService: new SkyBlockHeadsService(redis),
     skyblockLeaderboardService,

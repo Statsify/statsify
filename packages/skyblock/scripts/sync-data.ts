@@ -14,6 +14,7 @@ import {
   readEssenceTextures,
   readGarden,
   readHoppity,
+  readItemModels,
   readKuudraKeys,
   readPetItems,
   readPetnums,
@@ -289,6 +290,7 @@ try {
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": await readTrophyNames(readJson, items),
     "pet-items.json": readPetItems(items),
+    "item-models.json": readItemModels(items, minecraftItems),
     "essence-textures.json": readEssenceTextures(items),
     "stats.json": await readStats(
       readJson,
