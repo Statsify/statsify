@@ -18,7 +18,7 @@ import {
   getLevelProgress,
   parseKit,
 } from "./util.js";
-import type { APIData } from "@statsify/util";
+import { type APIData, createLevelParser } from "@statsify/util";
 
 export const SKYWARS_MODES = new GameModes([
   { api: "overall" },
@@ -51,6 +51,7 @@ export class SkyWars {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getLevel(exp),
+      parser: createLevelParser(getLevel),
       additionalFields: ["this.overall.wins", "this.overall.kills", "this.overall.kdr"],
     },
     historical: {

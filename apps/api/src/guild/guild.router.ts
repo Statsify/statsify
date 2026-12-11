@@ -21,7 +21,7 @@ export const guildRouter = authed.guild.router({
   }),
 
   leaderboard: authed.guild.leaderboard.handler(
-    ({ input: { field, page, guild, position }, context }) => {
+    ({ input: { field, page, guild, position, value }, context }) => {
       let input: number | string;
       let type: LeaderboardQuery;
 
@@ -31,6 +31,9 @@ export const guildRouter = authed.guild.router({
       } else if (position) {
         input = position;
         type = LeaderboardQuery.POSITION;
+      } else if (value !== undefined) {
+        input = value;
+        type = LeaderboardQuery.VALUE;
       } else {
         input = page;
         type = LeaderboardQuery.PAGE;

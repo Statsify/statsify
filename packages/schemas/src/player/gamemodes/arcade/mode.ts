@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatRaceTime, formatTime } from "@statsify/util";
+import { type APIData, formatRaceTime, formatTime, parseTime } from "@statsify/util";
 import {
   EasterSimulator,
   GrinchSimulator,
@@ -415,7 +415,7 @@ export class Disasters {
   @Field()
   wlr: number;
 
-  @Field({ leaderboard: { formatter: formatTime } })
+  @Field({ leaderboard: { formatter: formatTime, parser: parseTime } })
   playtime: number;
 
   @Field({ leaderboard: { name: "" } })
@@ -460,7 +460,7 @@ export class DropperMap {
   @Field()
   completions: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   bestTime: number;
 
   constructor(map: APIData = {}) {
@@ -733,7 +733,7 @@ export class Dropper {
   @Field()
   flawlessGames: number;
 
-  @Field({ leaderboard: { formatter: formatTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatTime, parser: parseTime, sort: "ASC" } })
   bestTime: number;
 
   @Field({ leaderboard: { name: "Maps:" } })
@@ -1141,32 +1141,32 @@ export class PartyGames {
   workshopWins: number;
 
   // The goal of anvil spleef is to live the longest not the shortest so we sort in descending order
-  @Field({ leaderboard: { formatter: formatRaceTime } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime } })
   anvilSpleefBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   labEscapeBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   jigsawRushBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   theFloorIsLavaBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   chickenRingsBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   jungleJumpBestTime: number;
 
   // The goal of bombardment is to live the longest not the shortest so we sort in descending order
-  @Field({ leaderboard: { formatter: formatRaceTime } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime } })
   bombardmentBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   minecartRacingBestTime: number;
 
-  @Field({ leaderboard: { formatter: formatRaceTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatRaceTime, parser: parseTime, sort: "ASC" } })
   spiderMazeBestTime: number;
 
   @Field()
@@ -1364,6 +1364,7 @@ export class ZombiesMapDifficulty {
     leaderboard: {
       sort: "ASC",
       formatter: formatTime,
+      parser: parseTime,
       additionalFields: ["this.wins"],
       limit: 50_000,
     },

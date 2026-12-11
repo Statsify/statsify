@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatTime, parseTime } from "@statsify/util";
 import { Field } from "#metadata";
 import { add, ratio } from "@statsify/math";
 
@@ -47,7 +47,7 @@ export class MegaWallsKit {
   assists: number;
 
   @Field({
-    leaderboard: { limit: 10_000, formatter: formatTime },
+    leaderboard: { limit: 10_000, formatter: formatTime, parser: parseTime },
   })
   playtime: number;
 
@@ -124,7 +124,7 @@ export class MegaWallsOverall extends MegaWallsKit {
   @Field()
   declare assists: number;
 
-  @Field({ leaderboard: { formatter: formatTime } })
+  @Field({ leaderboard: { formatter: formatTime, parser: parseTime } })
   declare playtime: number;
 
   constructor(data: APIData) {

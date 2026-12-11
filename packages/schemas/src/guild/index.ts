@@ -15,7 +15,7 @@ import { GuildMember } from "./member.js";
 import { GuildRank } from "./rank.js";
 import { Progression } from "#progression";
 import { getLevel } from "./util.js";
-import type { APIData } from "@statsify/util";
+import { type APIData, createLevelParser } from "@statsify/util";
 
 const limit = 100_000;
 
@@ -39,7 +39,13 @@ export class Guild {
   createdAt: number;
 
   @Field({
-    leaderboard: { fieldName: "Level", hidden: true, additionalFields: ["level"], limit },
+    leaderboard: {
+      fieldName: "Level",
+      hidden: true,
+      additionalFields: ["level"],
+      limit,
+      parser: createLevelParser((exp) => getLevel(exp).level),
+    },
   })
   exp: number;
 

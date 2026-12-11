@@ -142,6 +142,104 @@ export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} 
 
 export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
+const NUMBER_SUFFIX_EXPONENTS: Record<string, number> = { k: 3, m: 6, b: 9 };
+
+const normalizeNumber = (input: string) => {
+  const number = input.replaceAll(/[\s'’]/g, "");
+  const lastSeparatorIndex = Math.max(number.lastIndexOf("."), number.lastIndexOf(","));
+  if (lastSeparatorIndex === -1) return number;
+
+  const separator = number[lastSeparatorIndex];
+  const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
+  const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
+
+  // Only times show three decimals
+  const isThousands = /^[1-9]\d{0,2}[.,]\d{3}$/.test(number);
+
+  if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
+
+  const integer = number.slice(0, lastSeparatorIndex).replaceAll(/[.,]/g, "");
+  return `${integer}.${number.slice(lastSeparatorIndex + 1)}`;
+};
+
+export const parseNumber = (input: string) => {
+  const match = /^(\d*\.?\d+)([kmb])?$/.exec(normalizeNumber(input));
+  if (!match) return Number.NaN;
+
+  const [, number, suffix] = match;
+  return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
+};
+
+const TIME_UNITS = [
+  { size: 1, names: ["ms", "millisecond", "milliseconds"] },
+  { size: MS, names: ["s", "sec", "secs", "second", "seconds"] },
+  { size: MS * SECONDS, names: ["m", "min", "mins", "minute", "minutes"] },
+  { size: MS * SECONDS * MINUTES, names: ["h", "hr", "hrs", "hour", "hours"] },
+  { size: MS * SECONDS * MINUTES * HOURS, names: ["d", "day", "days"] },
+  { size: MS * SECONDS * MINUTES * HOURS * MONTHS, names: ["mo", "month", "months"] },
+  {
+    size: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
+    names: ["y", "yr", "yrs", "year", "years"],
+  },
+] as const;
+
+const TIME_UNIT_SIZES: Record<string, number> = Object.fromEntries(
+  TIME_UNITS.flatMap(({ size, names }) => names.map((name) => [name, size] as const))
+);
+
+const CLOCK_TIME_REGEX = /^(?:\d+:)*\d*[.,]?\d+$/;
+const TIME_PART_REGEX = new RegExp(
+  String.raw`(\.?(?:\d+[.,])*\d+)\s*(${Object.keys(TIME_UNIT_SIZES).join("|")})(?![a-z])`,
+  "g"
+);
+const TIME_PART_SEPARATOR_REGEX = /^[\s,]*$/;
+const DOT_DECIMAL_REGEX = /^\d*\.\d+$/;
+
+export const parseTime = (input: string) => {
+  if (CLOCK_TIME_REGEX.test(input)) {
+    const seconds = input
+      .replace(",", ".")
+      .split(":")
+      .reduce((total, part) => total * 60 + Number(part), 0);
+
+    return Math.round(seconds * MS);
+  }
+
+  const parts = [...input.matchAll(TIME_PART_REGEX)];
+  const rest = input.replaceAll(TIME_PART_REGEX, "");
+  if (parts.length === 0 || !TIME_PART_SEPARATOR_REGEX.test(rest)) return Number.NaN;
+
+  const time = parts.reduce((total, [, number, unit]) => {
+    const decimal = DOT_DECIMAL_REGEX.test(number) ? number : normalizeNumber(number);
+    return total + Number(decimal) * TIME_UNIT_SIZES[unit];
+  }, 0);
+
+  return Math.round(time);
+};
+
+const LEVEL_SYMBOL_REGEX = /\p{S}+$/u;
+
+/**
+ * @param getLevel Must never drop as the exp rises
+ * @returns A parser that reads a level like `500✫` into the lowest exp at that level
+ */
+export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
+  const level = parseNumber(input.replace(LEVEL_SYMBOL_REGEX, ""));
+  let low = 0;
+  let high = Number.MAX_SAFE_INTEGER;
+
+  if (Number.isNaN(level) || getLevel(high) < level) return Number.NaN;
+
+  while (low < high) {
+    const mid = low + Math.floor((high - low) / 2);
+
+    if (getLevel(mid) < level) low = mid + 1;
+    else high = mid;
+  }
+
+  return low;
+};
+
 export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
 
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
@@ -307,6 +405,21 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+  });
+
+  suite("createLevelParser", () => {
+    const parseLevel = createLevelParser((exp) => Math.min(exp / 100, 50));
+
+    it("should return the lowest exp at a level", () => {
+      expect(parseLevel("5")).toBe(500);
+      expect(parseLevel("2.5")).toBe(250);
+      expect(parseLevel("50✫")).toBe(5000);
+    });
+
+    it("should return NaN past the max level or for unreadable input", () => {
+      expect(parseLevel("51")).toBeNaN();
+      expect(parseLevel("level")).toBeNaN();
     });
   });
 }
