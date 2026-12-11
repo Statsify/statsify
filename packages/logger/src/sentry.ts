@@ -18,7 +18,7 @@ const INTERACTION_TOKEN = /(?<=\/(?:interactions|webhooks)\/\d+\/)[^/?]+/;
 
 const redactInteractionToken = (url: string) => url.replace(INTERACTION_TOKEN, "[token]");
 
-export const redactInteractionTokens = {
+export const redactInteractionTokens: Pick<NodeOptions, "beforeSendSpan" | "beforeBreadcrumb"> = {
   beforeSendSpan: (span) => {
     for (const key of ["url.full", "url.path"]) {
       const value = span.attributes[key];
@@ -32,7 +32,7 @@ export const redactInteractionTokens = {
     if (typeof data?.url === "string") data.url = redactInteractionToken(data.url);
     return breadcrumb;
   },
-} satisfies NodeOptions;
+};
 
 export const sentryOptions = async (app: SentryApp<"Dsn">) =>
   ({
