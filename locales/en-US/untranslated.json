@@ -13,6 +13,7 @@
     "copsandcrims": "$t(commands.hypixel-command, { \"name\": \"Cops and Crims\" })",
     "duels": "$t(commands.hypixel-command, { \"name\": \"Duels\" })",
     "events": "$t(commands.hypixel-command, { \"name\": \"Events\" })",
+    "fishing": "$t(commands.hypixel-command, { \"name\": \"Fishing\" })",
     "general": "$t(commands.hypixel-command, { \"name\": \"General\" })",
     "guild-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"Guild\" })",
     "leaderboard-challenges": "$t(commands.leaderboard-command, { \"name\": \"Challenges\" })",
