@@ -3,5 +3,6 @@
   "compilerOptions": {
     "jsx": "preserve"
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "include": ["src", "tests", "vitest.config.ts", "positions.json", "sizes.json"],
+  "references": [{ "path": "../.." }, { "path": "../util" }]
 }

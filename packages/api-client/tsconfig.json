@@ -1,4 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    { "path": "../config" },
+    { "path": "../rendering" },
+    { "path": "../schemas" },
+    { "path": "../util" }
+  ]
 }

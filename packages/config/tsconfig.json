@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "../..",
     "types": ["node", "vitest/importMeta"]
   },
-  "include": ["src", "../../config.schema.ts"]
+  "include": ["src", "../../config.schema.ts"],
+  "references": [{ "path": "../util" }]
 }
