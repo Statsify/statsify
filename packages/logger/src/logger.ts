@@ -45,6 +45,8 @@ const SentryLogByLogLevel: Record<LogLevel, typeof Sentry.logger.info> = {
 
 const isProduction = (await config("environment")) === "prod";
 
+const SPAN_STATUS_ERROR = 2;
+
 const isErrorLevel = (level: LogLevel) => level === "error" || level === "fatal";
 
 const format = (message: unknown) => {
@@ -54,7 +56,7 @@ const format = (message: unknown) => {
 };
 
 export class Logger {
-  private static lastTimeStampAt?: number;
+  static #lastTimeStampAt?: number;
 
   readonly #context: string;
 
@@ -91,7 +93,9 @@ export class Logger {
 
     if (message instanceof Error && isErrorLevel(level)) {
       const span = Sentry.getActiveSpan();
-      if (span) Sentry.getRootSpan(span).setStatus({ code: 2, message: "internal_error" });
+      if (span) {
+        Sentry.getRootSpan(span).setStatus({ code: SPAN_STATUS_ERROR, message: "internal_error" });
+      }
 
       Sentry.captureException(message);
     }
@@ -118,14 +122,8 @@ export class Logger {
     if (isProduction) return formatDate(new Date(), "h:mma");
 
     const now = Date.now();
-
-    if (!Logger.lastTimeStampAt) {
-      Logger.lastTimeStampAt = now;
-      return 0;
-    }
-
-    const diff = now - Logger.lastTimeStampAt;
-    Logger.lastTimeStampAt = now;
+    const diff = now - (Logger.#lastTimeStampAt ?? now);
+    Logger.#lastTimeStampAt = now;
 
     return diff;
   }
@@ -138,9 +136,6 @@ if (import.meta.vitest) {
     suite(`logging of ${logLevel}`, () => {
       it(`should ${logLevel}`, () => {
         const logger = new Logger(logLevel);
-
-        Logger["lastTimeStampAt"] = 0;
-
         const mock = vi.fn();
 
         process.stdout.write = mock;
