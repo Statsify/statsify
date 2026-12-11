@@ -18,9 +18,11 @@ import { SessionService } from "#session";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
 import {
+  SkyBlockCopiesService,
   SkyBlockHeadsService,
   SkyBlockLeaderboardService,
   SkyBlockPricesService,
+  SkyBlockResourcesService,
   SkyBlockSearchService,
   SkyBlockService,
 } from "#skyblock";
@@ -69,16 +71,23 @@ const hypixelService = new HypixelService();
 const playerSearchService = new PlayerSearchService(redis);
 const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
 const skyblockSearchService = new SkyBlockSearchService(redis);
+const skyblockCopiesService = new SkyBlockCopiesService(redis);
 const skyblockPricesService = new SkyBlockPricesService(
   hypixelService,
   skyblockSearchService,
+  skyblockCopiesService,
   redis
+);
+const skyblockResourcesService = new SkyBlockResourcesService(
+  hypixelService,
+  skyblockCopiesService
 );
 const skyblockLeaderboardService = new SkyBlockLeaderboardService(() => playerService, redis);
 const skyblockService = new SkyBlockService(
   () => playerService,
   hypixelService,
   skyblockPricesService,
+  skyblockResourcesService,
   skyblockLeaderboardService,
   redis
 );
@@ -106,6 +115,7 @@ const app = createApp(
     skyblockHeadsService: new SkyBlockHeadsService(redis),
     skyblockLeaderboardService,
     skyblockPricesService,
+    skyblockResourcesService,
     skyblockSearchService,
     userService: new UserService(),
   },

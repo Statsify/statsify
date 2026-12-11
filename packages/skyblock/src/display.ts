@@ -38,6 +38,7 @@ export {
   WHISPERS,
 } from "#types";
 export { RIFT_TOTALS } from "./sections/rift.ts";
+export { getNextEvents, getTerm, toSkyBlockDate, type SkyBlockEvent } from "./calendar.ts";
 
 export const RARITY_COLORS: Record<Rarity, string> = {
   COMMON: "§f",

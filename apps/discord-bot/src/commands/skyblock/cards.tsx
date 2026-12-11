@@ -291,13 +291,15 @@ export const SKYBLOCK_CARDS = {
 
 export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 
+export const getSkyBlockHeading = (title: string) => `§l${FormattedGame.SKYBLOCK} §f${title}`;
+
 export function getSkyBlockTitle(
   t: LocalizeFunction,
   profile: SkyBlockProfileView,
   card: SkyBlockCard
 ) {
   // The Header puts the profile on its own line only where that's narrower.
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}\n§r(${formatProfileName(profile)}§r)`;
+  return `${getSkyBlockHeading(card.title(t))}\n§r(${formatProfileName(profile)}§r)`;
 }
 
 export function getSkyBlockBackground() {

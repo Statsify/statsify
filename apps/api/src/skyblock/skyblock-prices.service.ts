@@ -16,14 +16,15 @@ import {
   parseItemsResource,
   toPriceView,
 } from "@statsify/skyblock";
-import { type HypixelService, HypixelUnavailableError, SKYBLOCK_TIMEOUT } from "#hypixel";
+import { type HypixelService, SKYBLOCK_TIMEOUT } from "#hypixel";
 import { Logger } from "@statsify/logger";
 import { SkyBlockNotFoundException, SkyBlockUnavailableException } from "@statsify/api-client";
 import { Worker } from "node:worker_threads";
-import { gunzipJson, gzipJson } from "./zip.ts";
+import { gunzipJson } from "./zip.ts";
 import type { RebuildRequest, RebuildResult } from "./skyblock-prices.worker.ts";
 import type { APIData } from "@statsify/util";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
+import type { Copy, SkyBlockCopiesService } from "./skyblock-copies.service.ts";
 import type { SkyBlockSearchService } from "./search/skyblock-search.service.ts";
 
 const PRICES_KEY = "skyblock:prices";
@@ -36,21 +37,9 @@ const PRICES_MAX_AGE = 15 * 60_000;
 const BAZAAR_MAX_AGE = 60_000;
 const ITEMS_MAX_AGE = 12 * 60 * 60_000;
 const PRICES_LOCK_TIMEOUT = 300_000;
-export const FAILURE_BACKOFF = 60_000;
-
-export const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 
 const binCount = (map: PriceMap) =>
   Object.values(map.entries).filter(({ source }) => source === "bin").length;
-
-interface Copy<T> {
-  value: T;
-  fetchedAt: number;
-}
-
-function isCurrent<T>(copy: Copy<T> | undefined, maxAge: number) {
-  return copy !== undefined && Date.now() - copy.fetchedAt <= maxAge;
-}
 
 interface LoadedItems {
   raw: APIData;
@@ -72,16 +61,19 @@ export class SkyBlockPricesService {
 
   readonly #hypixelService: HypixelService;
   readonly #searchService: SkyBlockSearchService;
+  readonly #copiesService: SkyBlockCopiesService;
   readonly #redis: RedisClient;
   readonly #buffers: BufferRedisClient;
 
   constructor(
     hypixelService: HypixelService,
     searchService: SkyBlockSearchService,
+    copiesService: SkyBlockCopiesService,
     redis: RedisClient
   ) {
     this.#hypixelService = hypixelService;
     this.#searchService = searchService;
+    this.#copiesService = copiesService;
     this.#redis = redis;
     this.#buffers = withBuffers(redis);
   }
@@ -101,7 +93,7 @@ export class SkyBlockPricesService {
   }
 
   async getItems(): Promise<LoadedItems | undefined> {
-    this.#items = await this.#getCopy(
+    this.#items = await this.#copiesService.get(
       ITEMS_KEY,
       ITEMS_MAX_AGE,
       () => this.#fetchItems(),
@@ -135,7 +127,7 @@ export class SkyBlockPricesService {
   }
 
   async #getBazaar(): Promise<Bazaar | undefined> {
-    this.#bazaar = await this.#getCopy(
+    this.#bazaar = await this.#copiesService.get(
       BAZAAR_KEY,
       BAZAAR_MAX_AGE,
       () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
@@ -217,51 +209,5 @@ export class SkyBlockPricesService {
 
       worker.postMessage(request);
     });
-  }
-
-  async #getCopy<T>(
-    key: string,
-    maxAge: number,
-    fetch: () => Promise<T>,
-    last?: Copy<T>
-  ): Promise<Copy<T> | undefined> {
-    const copy = (await this.#readNewer<T>(key, last?.fetchedAt)) ?? last;
-    if (isCurrent(copy, maxAge)) return copy;
-
-    const claimed = await this.#redis.set(getFailureKey(key), "1", {
-      condition: "NX",
-      expiration: { type: "PX", value: FAILURE_BACKOFF },
-    });
-    if (claimed === null) return copy;
-
-    const refetch = fetch().then(async (value) => {
-      const fetched = { value, fetchedAt: Date.now() };
-      await this.#redis.hSet(key, { data: await gzipJson(value), fetchedAt: fetched.fetchedAt });
-      return fetched;
-    });
-
-    if (copy) {
-      void refetch.catch((error) => this.#logger.error(error));
-      return copy;
-    }
-
-    try {
-      return await refetch;
-    } catch (error) {
-      if (!(error instanceof HypixelUnavailableError)) throw error;
-
-      this.#logger.error(error);
-      return undefined;
-    }
-  }
-
-  async #readNewer<T>(key: string, since = 0): Promise<Copy<T> | undefined> {
-    const fetchedAt = Number(await this.#redis.hGet(key, "fetchedAt"));
-    if (!(fetchedAt > since)) return;
-
-    const data = await this.#buffers.hGet(key, "data");
-    if (!data) return;
-
-    return { value: await gunzipJson<T>(data), fetchedAt };
   }
 }
