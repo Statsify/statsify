@@ -12,7 +12,14 @@ import {
   getInactiveIcons,
   getMissingIcons,
 } from "./accessories.profile.js";
-import { SkyBlockStatsProfile } from "./stats.profile.js";
+import { SkyBlockAttributesProfile, SkyBlockStatsProfile } from "./stats.profile.js";
+import {
+  SkyBlockBestiaryProfile,
+  SkyBlockCollectionsProfile,
+  SkyBlockMinionsProfile,
+  getCollectionIcons,
+  getMinionIcons,
+} from "./collections.profile.js";
 import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
@@ -33,7 +40,8 @@ import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
-import { formatProfileName } from "@statsify/skyblock/display";
+import { prettify } from "@statsify/util";
+import { COLLECTION_CATEGORIES, formatProfileName } from "@statsify/skyblock/display";
 import { getBackground } from "@statsify/assets";
 import type {
   ItemTexture,
@@ -188,6 +196,31 @@ export const SKYBLOCK_CARDS = {
     settings: [],
     profile: SkyBlockHotfProfile,
   },
+  collections: {
+    title: (t) => t("skyblock.titles.collections"),
+    sections: ["collections"],
+    settings: ["collections"],
+    profile: COLLECTION_CATEGORIES.map((category) => ({
+      label: () => prettify(category),
+      profile: (props: SkyBlockProfileProps) => (
+        <SkyBlockCollectionsProfile {...props} category={category} />
+      ),
+      icons: getCollectionIcons(category),
+    })),
+  },
+  minions: {
+    title: (t) => t("skyblock.titles.minions"),
+    sections: ["minions"],
+    settings: [],
+    icons: getMinionIcons,
+    profile: SkyBlockMinionsProfile,
+  },
+  bestiary: {
+    title: (t) => t("skyblock.titles.bestiary"),
+    sections: ["bestiary"],
+    settings: [],
+    profile: SkyBlockBestiaryProfile,
+  },
   stats: {
     title: (t) => t("skyblock.titles.stats"),
     sections: ["stats"],
@@ -206,6 +239,12 @@ export const SKYBLOCK_CARDS = {
         profile: (props) => <SkyBlockStatsProfile {...props} page="misc" />,
       },
     ],
+  },
+  attributes: {
+    title: (t) => t("skyblock.titles.attributes"),
+    sections: ["attributes"],
+    settings: [],
+    profile: SkyBlockAttributesProfile,
   },
   gear: {
     title: (t) => t("skyblock.titles.gear"),

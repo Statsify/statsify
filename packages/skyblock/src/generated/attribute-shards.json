@@ -1,0 +1,2298 @@
+{
+  "levels": {
+    "COMMON": [1, 3, 5, 6, 7, 8, 10, 14, 18, 24],
+    "EPIC": [1, 1, 2, 2, 3, 3, 4, 4, 5, 7],
+    "LEGENDARY": [1, 1, 1, 2, 2, 2, 3, 3, 4, 5],
+    "RARE": [1, 2, 3, 3, 4, 4, 5, 6, 8, 12],
+    "UNCOMMON": [1, 2, 3, 4, 5, 6, 7, 8, 12, 16]
+  },
+  "shards": [
+    {
+      "attribute": "nature_elemental",
+      "attributeName": "Nature Elemental",
+      "grants": [
+        {
+          "stat": "health",
+          "value": 2
+        }
+      ],
+      "id": "GROVE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "fog_elemental",
+      "attributeName": "Fog Elemental",
+      "grants": [
+        {
+          "stat": "intelligence",
+          "value": 1
+        }
+      ],
+      "id": "MIST",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "light_elemental",
+      "attributeName": "Light Elemental",
+      "grants": [
+        {
+          "stat": "strength",
+          "value": 1
+        }
+      ],
+      "id": "FLASH",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "nocturnal_animal",
+      "attributeName": "Nocturnal Animal",
+      "id": "PHANPYRE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "cheapstake",
+      "attributeName": "Cheapstake",
+      "id": "COD",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "animal_resistance",
+      "attributeName": "Animal Resistance",
+      "id": "HOWLING_SPIRIT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "moonglade_mastery",
+      "attributeName": "Moonglade Mastery",
+      "grants": [
+        {
+          "stat": "fig_fortune",
+          "value": 10
+        },
+        {
+          "stat": "mangrove_fortune",
+          "value": 10
+        }
+      ],
+      "id": "PHANFLARE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "aquatic_resistance",
+      "attributeName": "Aquatic Resistance",
+      "id": "DUMPSTER_DIVER",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "experience",
+      "attributeName": "Experience",
+      "id": "LAPIS_ZOMBIE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "mossy_box",
+      "attributeName": "Mossy Box",
+      "grants": [
+        {
+          "stat": "block_fortune",
+          "value": 5
+        }
+      ],
+      "id": "HIDEONLEAF",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "forest_fishing",
+      "attributeName": "Forest Fishing",
+      "id": "VERDANT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "skeletal_ruler",
+      "attributeName": "Skeletal Ruler",
+      "id": "CHILL",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "fortunate_farmer",
+      "attributeName": "Fortunate Farmer",
+      "grants": [
+        {
+          "stat": "farming_fortune",
+          "value": 2.5
+        }
+      ],
+      "id": "FLY",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "hunter",
+      "attributeName": "Creature Fisher",
+      "grants": [
+        {
+          "stat": "sea_creature_chance",
+          "value": 0.5
+        }
+      ],
+      "id": "SEA_ARCHER",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "arachno_resistance",
+      "attributeName": "Arthropod Resistance",
+      "id": "VORACIOUS_SPIDER",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "happy_box",
+      "attributeName": "Happy Box",
+      "id": "HIDEONGIFT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "yummy",
+      "attributeName": "Yummy",
+      "id": "BIRRIES",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "undead_resistance",
+      "attributeName": "Undead Resistance",
+      "id": "TANK_ZOMBIE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "fig_sharpening",
+      "attributeName": "Fig Sharpening",
+      "id": "CROW",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "unity_is_strength",
+      "attributeName": "Unity is Strength",
+      "id": "TADGANG",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "ender_resistance",
+      "attributeName": "Ender Resistance",
+      "id": "ZEALOT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "hitman_cooldown",
+      "attributeName": "Hitman Cooldown",
+      "id": "RABBIT_MAFIOSO",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "bucket_lover",
+      "attributeName": "Bucket Lover",
+      "id": "CORALOT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "tree_lurker",
+      "attributeName": "Tree Lurker",
+      "id": "HARPY",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "visitor_bait",
+      "attributeName": "Visitor Bait",
+      "id": "MUDWORM",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "lotus_trophy",
+      "attributeName": "Lotus Trophy",
+      "id": "LOTUS_FISH",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "midas_touch",
+      "attributeName": "Midas Touch",
+      "id": "GOLDEN_GHOUL",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "crop_speed",
+      "attributeName": "Crop Speed",
+      "id": "LOCUST",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "forest_strength",
+      "attributeName": "Forest Strength",
+      "id": "AZURE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "blazing_resistance",
+      "attributeName": "Blazing Resistance",
+      "id": "BEZAL",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "woodland_resistance",
+      "attributeName": "Woodland Resistance",
+      "id": "STAG_BEETLE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "fisherman",
+      "attributeName": "Fisherman",
+      "id": "NIGHT_SQUID",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "yog_membrane",
+      "attributeName": "Yog Membrane",
+      "grants": [
+        {
+          "stat": "heat_resistance",
+          "value": 1
+        }
+      ],
+      "id": "YOG",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "owl_friend",
+      "attributeName": "Owl Friend",
+      "id": "BOREAL_OWL",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "decent_karma",
+      "attributeName": "Decent Karma",
+      "id": "NEWT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "rotten_pickaxe",
+      "attributeName": "Rotten Pickaxe",
+      "grants": [
+        {
+          "stat": "mining_speed",
+          "value": 3
+        }
+      ],
+      "id": "MINER_ZOMBIE",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "fortunate_miner",
+      "attributeName": "Fortunate Miner",
+      "grants": [
+        {
+          "stat": "mining_fortune",
+          "value": 2.5
+        }
+      ],
+      "id": "FLITTER",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "lake_fishing",
+      "attributeName": "Lake Fishing",
+      "id": "TEPID",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "mythological_resistance",
+      "attributeName": "Mythological Resistance",
+      "id": "CRETAN_BULL",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "queen_tracker",
+      "attributeName": "Queen Tracker",
+      "id": "ANT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "cave_fishing",
+      "attributeName": "Cave Fishing",
+      "id": "CAVERNFISH",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "frozen_resistance",
+      "attributeName": "Frozen Resistance",
+      "id": "STRONGARM",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "gold_box",
+      "attributeName": "Gold Box",
+      "grants": [
+        {
+          "stat": "ore_fortune",
+          "value": 5
+        }
+      ],
+      "id": "HIDEONSUN",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "skeletal_resistance",
+      "attributeName": "Skeletal Resistance",
+      "id": "HAGGARD",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "honey_speed",
+      "attributeName": "Honey Speed",
+      "id": "HONEYHOG",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "subterranean_resistance",
+      "attributeName": "Subterranean Resistance",
+      "id": "SHYWORM",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "arcane_resistance",
+      "attributeName": "Arcane Resistance",
+      "id": "BRINELING",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "rabbit_youth",
+      "attributeName": "Rabbit Youth",
+      "id": "CHOCOBUN",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "foraging_speed",
+      "attributeName": "Foraging Speed",
+      "id": "FOXTROT",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "torrhus_mastery",
+      "attributeName": "Torrhus Mastery",
+      "grants": [
+        {
+          "stat": "helix_fortune",
+          "value": 10
+        }
+      ],
+      "id": "FIREFOX",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "diurnal_animal",
+      "attributeName": "Diurnal Animal",
+      "id": "GROUNDHOG",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "torrhus_diver",
+      "attributeName": "Torrhus Diver",
+      "id": "TIMIL",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "airborne_resistance",
+      "attributeName": "Airborne Resistance",
+      "id": "BLUE_JAY",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "chocolate_speed",
+      "attributeName": "Chocolate Speed",
+      "id": "BUNBUN",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "honey_haul",
+      "attributeName": "Honey Haul",
+      "id": "HONEYBUZZ",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "honey_luck",
+      "attributeName": "Honey Luck",
+      "id": "POLLENDART",
+      "rarity": "COMMON"
+    },
+    {
+      "attribute": "earth_elemental",
+      "attributeName": "Earth Elemental",
+      "grants": [
+        {
+          "stat": "health",
+          "value": 2
+        }
+      ],
+      "id": "TERRA",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "frost_elemental",
+      "attributeName": "Frost Elemental",
+      "grants": [
+        {
+          "stat": "intelligence",
+          "value": 1
+        }
+      ],
+      "id": "CRYO",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "wind_elemental",
+      "attributeName": "Wind Elemental",
+      "grants": [
+        {
+          "stat": "strength",
+          "value": 1
+        }
+      ],
+      "id": "AERO",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "foraging_wisdom",
+      "attributeName": "Foraging Wisdom",
+      "grants": [
+        {
+          "stat": "foraging_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "PANDARAI",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "excellent_karma",
+      "attributeName": "Excellent Karma",
+      "id": "LEVIATHAN",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "echo_of_resistance",
+      "attributeName": "Echo of Resistance",
+      "id": "ALLIGATOR",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "berry_mogul",
+      "attributeName": "Berry Mogul",
+      "id": "FENLORD",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "pickaxe_cooldown",
+      "attributeName": "Pickaxe Cooldown",
+      "id": "ABYSSAL_MINER",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "hunters_suppress",
+      "attributeName": "Hunter's Suppress",
+      "id": "BASILISK",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "echo_of_atomized",
+      "attributeName": "Echo of Atomized",
+      "id": "IGUANA",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "lucky_rod",
+      "attributeName": "Lucky Rod",
+      "id": "MORAY_EEL",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "special_upgrades",
+      "attributeName": "Special Upgrades",
+      "id": "SPECIAL_ZEALOT",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "lunar_power",
+      "attributeName": "Lunar Power",
+      "id": "LUNAR_MOTH",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "trophy_hunter",
+      "attributeName": "Trophy Hunter",
+      "grants": [
+        {
+          "stat": "trophy_chance",
+          "value": 2
+        }
+      ],
+      "id": "FIRE_EEL",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "deep_technique",
+      "attributeName": "Deep Technique",
+      "id": "BAL",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "sack_size",
+      "attributeName": "Sack Size",
+      "id": "HIDEONSACK",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "fishing_speed",
+      "attributeName": "Fishing Speed",
+      "grants": [
+        {
+          "stat": "fishing_speed",
+          "value": 3
+        }
+      ],
+      "id": "WATER_HYDRA",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "blazing",
+      "attributeName": "Infernal Ruler",
+      "id": "FLARE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "sky_high",
+      "attributeName": "Sky High",
+      "id": "MURDERWING",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "fishing_experience",
+      "attributeName": "Sea Wisdom",
+      "grants": [
+        {
+          "stat": "fishing_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "SEA_EMPEROR",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "reborn",
+      "attributeName": "Reborn",
+      "id": "PRINCE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "echo_of_essence",
+      "attributeName": "Echo of Essence",
+      "id": "KOMODO_DRAGON",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "outstanding_fisher",
+      "attributeName": "Outstanding Fisher",
+      "id": "BLUE_CRAB",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "faker",
+      "attributeName": "Faker",
+      "id": "MIMIC",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "slayer_progress",
+      "attributeName": "Slayer Progress",
+      "id": "WOLVERINE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "shell",
+      "attributeName": "Shell",
+      "id": "SHELLWISE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "warrior",
+      "attributeName": "Warrior",
+      "id": "BARBARIAN_DUKE_X",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "why_not_more",
+      "attributeName": "Why Not More",
+      "id": "TOUCAN",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "echo_of_ruler",
+      "attributeName": "Echo of Ruler",
+      "id": "CAIMAN",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "solar_power",
+      "attributeName": "Solar Power",
+      "id": "FIREFLY",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "echo_of_hunter",
+      "attributeName": "Echo of Hunter",
+      "id": "SEA_SERPENT",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "veil",
+      "attributeName": "Veil",
+      "grants": [
+        {
+          "stat": "true_defense",
+          "value": 1
+        }
+      ],
+      "id": "GHOST",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "mana_regeneration",
+      "attributeName": "Mana Regeneration",
+      "id": "XYZ",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "hunt_wisdom",
+      "attributeName": "Hunt Wisdom",
+      "grants": [
+        {
+          "stat": "hunting_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "LEATHERBACK",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "cavern_wisdom",
+      "attributeName": "Cavern Wisdom",
+      "grants": [
+        {
+          "stat": "mining_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "CAVERNSHADE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "garden_wisdom",
+      "attributeName": "Garden Wisdom",
+      "grants": [
+        {
+          "stat": "farming_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "DRAGONFLY",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "big_game_hunter",
+      "attributeName": "Mythological Tracker",
+      "id": "SPHINX",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "king_of_greed",
+      "attributeName": "King of Greed",
+      "id": "KING_MINOS",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "ghastly_distraction",
+      "attributeName": "Ghastly Distraction",
+      "id": "DIVE_GHAST",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "foragers_fortune",
+      "attributeName": "Forager's Fortune",
+      "id": "SILKBREEZE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "devouring_spread",
+      "attributeName": "Devouring Spread",
+      "grants": [
+        {
+          "stat": "gemstone_spread",
+          "value": 0.25
+        }
+      ],
+      "id": "GEMZIE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "divine_rabbit_luck",
+      "attributeName": "Divine Rabbit Luck",
+      "id": "RABBIT_GODMOTHER",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "fishers_fortune",
+      "attributeName": "Fisher's Fortune",
+      "id": "GIANT_ISOPOD",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "attack_speed",
+      "attributeName": "Attack Speed",
+      "grants": [
+        {
+          "stat": "attack_speed",
+          "value": 1
+        }
+      ],
+      "id": "BURNINGSOUL",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "honey_refill",
+      "attributeName": "Honey Refill",
+      "id": "QUEEN_BEE",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "catacombs_explorer",
+      "attributeName": "Catacombs Explorer",
+      "id": "BONZO",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "lathering_greed",
+      "attributeName": "Lathering Greed",
+      "id": "BEEHEEMOTH",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "catacombs_graduate",
+      "attributeName": "Catacombs Graduate",
+      "id": "SCARF",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "dominance",
+      "attributeName": "Dominance",
+      "id": "THORN",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "social_wisdom",
+      "attributeName": "Social Wisdom",
+      "grants": [
+        {
+          "stat": "social_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "MOUNTAIN_GOAT",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "glossy_fortune",
+      "attributeName": "Glossy Fortune",
+      "id": "SCATHA",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "royal_riches",
+      "attributeName": "Royal Riches",
+      "id": "NILBOG",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "freezing_spread",
+      "attributeName": "Freezing Spread",
+      "id": "LITTLEFOOT",
+      "rarity": "EPIC"
+    },
+    {
+      "attribute": "shadow_elemental",
+      "attributeName": "Shadow Elemental",
+      "grants": [
+        {
+          "stat": "health",
+          "value": 2
+        }
+      ],
+      "id": "TENEBRIS",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "snow_elemental",
+      "attributeName": "Snow Elemental",
+      "grants": [
+        {
+          "stat": "intelligence",
+          "value": 1
+        }
+      ],
+      "id": "BLIZZARD",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "storm_elemental",
+      "attributeName": "Storm Elemental",
+      "grants": [
+        {
+          "stat": "strength",
+          "value": 1
+        }
+      ],
+      "id": "TEMPEST",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "reptiloid",
+      "attributeName": "Reptiloid",
+      "id": "CHAMELEON",
+      "rarity": "LEGENDARY",
+      "unconsumable": true
+    },
+    {
+      "attribute": "loch_hook",
+      "attributeName": "Loch Hook",
+      "id": "NESSIE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "echo_of_echoes",
+      "attributeName": "Echo of Echoes",
+      "id": "TIAMAT",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "echo_of_wisdom",
+      "attributeName": "Echo of Wisdom",
+      "id": "WYVERN",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "cloak_improvement",
+      "attributeName": "Cloak Improvement",
+      "id": "TORTOISE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "fortitude",
+      "attributeName": "Unlimited Fortitude",
+      "id": "ENDSTONE_PROTECTOR",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "egg_finder",
+      "attributeName": "Egg Finder",
+      "id": "RABBIT_GODFATHER",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "charmed",
+      "attributeName": "Charmed",
+      "grants": [
+        {
+          "stat": "charm_chance",
+          "value": 0.05
+        }
+      ],
+      "id": "NAGA",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "book_wisdom",
+      "attributeName": "Book Wisdom",
+      "grants": [
+        {
+          "stat": "enchanting_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "LAPIS_CREEPER",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "wart_eater",
+      "attributeName": "Wart Eater",
+      "id": "WARTYBUG",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "payback",
+      "attributeName": "Payback",
+      "id": "SPIKE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "mending",
+      "attributeName": "Vitality",
+      "grants": [
+        {
+          "stat": "vitality",
+          "value": 1
+        }
+      ],
+      "id": "KRAKEN",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "maximal_torment",
+      "attributeName": "Unlimited Torment",
+      "id": "TAURUS",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "pity",
+      "attributeName": "Pity",
+      "id": "DAEMON",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "star_bait",
+      "attributeName": "Star Bait",
+      "id": "MOLTENFISH",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "echo_of_tracking",
+      "attributeName": "Echo of Tracking",
+      "id": "DOOMSPIRAL",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "splendor",
+      "attributeName": "Splendor",
+      "id": "MACAW",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "life_regeneration",
+      "attributeName": "Help From Above",
+      "grants": [
+        {
+          "stat": "health_regen",
+          "value": 1.25
+        }
+      ],
+      "id": "SHINYFISH",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "wings_of_destiny",
+      "attributeName": "Wings of Destiny",
+      "id": "ANANKE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "tuning_box",
+      "attributeName": "Tuning Box",
+      "id": "HIDEONBOX",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "double_hook",
+      "attributeName": "Crimson Hook",
+      "id": "LORD_JAWBUS",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "matriarch_cubs",
+      "attributeName": "Matriarch Cubs",
+      "id": "HELLWISP",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "magic_find",
+      "attributeName": "Magic Find",
+      "grants": [
+        {
+          "stat": "magic_find",
+          "value": 0.5
+        }
+      ],
+      "id": "CINDER_BAT",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "hunter_karma",
+      "attributeName": "Hunter's Karma",
+      "grants": [
+        {
+          "stat": "hunting_fortune",
+          "value": 1
+        }
+      ],
+      "id": "MEGALITH",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "elite",
+      "attributeName": "Elite",
+      "id": "POWER_DRAGON",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "pet_wisdom",
+      "attributeName": "Pet Wisdom",
+      "grants": [
+        {
+          "stat": "taming_wisdom",
+          "value": 0.5
+        }
+      ],
+      "id": "CONDOR",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "starborn",
+      "attributeName": "Starborn",
+      "id": "SUN_FISH",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "veteran",
+      "attributeName": "Veteran",
+      "grants": [
+        {
+          "stat": "combat_wisdom",
+          "value": 1
+        }
+      ],
+      "id": "APEX_DRAGON",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "rare_bird",
+      "attributeName": "Tracking",
+      "grants": [
+        {
+          "stat": "tracking",
+          "value": 0.5
+        }
+      ],
+      "id": "DODO",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "queenly_echo",
+      "attributeName": "Queenly Echo",
+      "id": "QUEEN_SNAKE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "unlimited_power",
+      "attributeName": "Unlimited Power",
+      "id": "JORMUNG",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "treasure_fisher",
+      "attributeName": "Treasure Fisher",
+      "grants": [
+        {
+          "stat": "treasure_chance",
+          "value": 0.1
+        }
+      ],
+      "id": "GHOST_CRAB",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "unlimited_energy",
+      "attributeName": "Unlimited Energy",
+      "id": "ETHERDRAKE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "tough_claws",
+      "attributeName": "Tough Claws",
+      "id": "GRIZZLY_BEAR",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "ultimate_dna",
+      "attributeName": "Ultimate DNA",
+      "grants": [
+        {
+          "stat": "mining_fortune",
+          "value": 1
+        },
+        {
+          "stat": "farming_fortune",
+          "value": 1
+        },
+        {
+          "stat": "foraging_fortune",
+          "value": 1
+        }
+      ],
+      "id": "GALAXY_FISH",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "almighty",
+      "attributeName": "Almighty",
+      "id": "MOLTHORN",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "echo_of_elemental",
+      "attributeName": "Echo of Elemental",
+      "id": "STARBORN",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "cocoon_chance",
+      "attributeName": "Cocoon Chance",
+      "id": "PRIMORDIAL",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "groovy_radar",
+      "attributeName": "Groovy Radar",
+      "id": "COCOALEECH",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "bayou_biter",
+      "attributeName": "Bayou Hook",
+      "id": "TITANOBOA",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "miracle_chance",
+      "attributeName": "Miracle Chance",
+      "id": "RAINBUG",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "flora",
+      "attributeName": "Unique Bonus",
+      "id": "FLORA",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "slayer_discount",
+      "attributeName": "Slayer Discount",
+      "id": "PARAGON",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "greenhouse_speed",
+      "attributeName": "Greenhouse Speed",
+      "id": "TIMESTALK_CLONE",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "cold_resistance",
+      "attributeName": "Cold Resistance",
+      "grants": [
+        {
+          "stat": "cold_resistance",
+          "value": 0.5
+        }
+      ],
+      "id": "WUMPA",
+      "rarity": "LEGENDARY"
+    },
+    {
+      "attribute": "forest_elemental",
+      "attributeName": "Forest Elemental",
+      "grants": [
+        {
+          "stat": "health",
+          "value": 2
+        }
+      ],
+      "id": "SYLVAN",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "torrent_elemental",
+      "attributeName": "Torrent Elemental",
+      "grants": [
+        {
+          "stat": "intelligence",
+          "value": 1
+        }
+      ],
+      "id": "CASCADE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "lightning_elemental",
+      "attributeName": "Lightning Elemental",
+      "grants": [
+        {
+          "stat": "strength",
+          "value": 1
+        }
+      ],
+      "id": "BOLT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "animal_expertise",
+      "attributeName": "Animal Expertise",
+      "grants": [
+        {
+          "stat": "foraging_fortune",
+          "value": 10
+        }
+      ],
+      "id": "BAMBLOOM",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "frog_legs",
+      "attributeName": "Frog Legs",
+      "id": "TOAD",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "ice_essence",
+      "attributeName": "Essence of Ice",
+      "id": "GLACITE_WALKER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "beacon_zealot",
+      "attributeName": "Beacon Zealot",
+      "id": "BEACONMITE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "great_karma",
+      "attributeName": "Great Karma",
+      "id": "LIZARD_KING",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "hunters_pressure",
+      "attributeName": "Hunter's Pressure",
+      "id": "PYTHON",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "fancy_visit",
+      "attributeName": "Fancy Visit",
+      "id": "INVISIBUG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "moonglade_serendipity",
+      "attributeName": "Moonglade Serendipity",
+      "id": "PIRANHA",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "catacomb_box",
+      "attributeName": "Catacombs Box",
+      "id": "HIDEONGEON",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "bone_font",
+      "attributeName": "Bone Font",
+      "id": "LAPIS_SKELETON",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "crop_bug",
+      "attributeName": "Crop Bug",
+      "grants": [
+        {
+          "stat": "overbloom",
+          "value": 1
+        }
+      ],
+      "id": "CROPEETLE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "humanoid_ruler",
+      "attributeName": "Undead Fortune",
+      "id": "DROWNED",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "helix_sharpening",
+      "attributeName": "Helix Sharpening",
+      "id": "VULTURE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "atomized_mithril",
+      "attributeName": "Atomized Mithril",
+      "id": "STAR_SENTRY",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "kuudra_box",
+      "attributeName": "Kuudra's Box",
+      "id": "HIDEONDRA",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "dwarven_serendipity",
+      "attributeName": "Dwarven Serendipity",
+      "id": "ABYSSAL_LANTERN",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "spider_essence",
+      "attributeName": "Essence of Arthropods",
+      "id": "ARACHNE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "cookie_eater",
+      "attributeName": "Cookie Eater",
+      "id": "BITBUG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "crimson_essence",
+      "attributeName": "Essence of Crimson",
+      "id": "LAVA_LEECH",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "undead_essence",
+      "attributeName": "Essence of Unliving",
+      "id": "REVENANT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "catacombs_cap",
+      "attributeName": "Catacombs Cap",
+      "id": "FOLF",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "crystal_serendipity",
+      "attributeName": "Crystal Serendipity",
+      "id": "SILENTDEPTH",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "deadeye",
+      "attributeName": "Deadeye",
+      "id": "SKELETOR",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "atomized_crystals",
+      "attributeName": "Atomized Crystals",
+      "id": "THYST",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "diamond_frog",
+      "attributeName": "Diamond Frog",
+      "id": "SEA_SHINE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "quartz_speed",
+      "attributeName": "Quartz Speed",
+      "id": "QUARTZFANG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "accessory_size",
+      "attributeName": "Accessory Size",
+      "id": "HIDEONRING",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "winter_serendipity",
+      "attributeName": "Winter's Serendipity",
+      "id": "SNOWFIN",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "lifeline",
+      "attributeName": "Lifeline",
+      "id": "KADA_KNIGHT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "chop",
+      "attributeName": "Chop",
+      "id": "HUMMINGBIRD",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "rabbit_crew",
+      "attributeName": "Rabbit Crew",
+      "id": "CARROT_KING",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "breeze",
+      "attributeName": "Breeze",
+      "id": "WITHER_SPECTER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "battle_tracker",
+      "attributeName": "Battle Tracker",
+      "id": "BADGER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "ignition",
+      "attributeName": "Ignition",
+      "id": "MATCHO",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "pretty_clothes",
+      "attributeName": "Pretty Clothes",
+      "id": "LADYBUG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "extreme_pressure",
+      "attributeName": "Extreme Pressure",
+      "grants": [
+        {
+          "stat": "pressure_resistance",
+          "value": 1
+        }
+      ],
+      "id": "LUMISQUID",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "pure_reptile",
+      "attributeName": "Pure Reptile",
+      "id": "CROCODILE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "animal_fortune",
+      "attributeName": "Animal Fortune",
+      "id": "WILD_HOG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "berry_enjoyer",
+      "attributeName": "Berry Enjoyer",
+      "id": "BULLFROG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "forest_essence",
+      "attributeName": "Essence of the Forest",
+      "id": "DREADWING",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "deep_diving",
+      "attributeName": "Deep Diving",
+      "grants": [
+        {
+          "stat": "respiration",
+          "value": 1
+        }
+      ],
+      "id": "JOYDIVE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "atomized_glacite",
+      "attributeName": "Atomized Glacite",
+      "id": "STALAGMIGHT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "fungy_luck",
+      "attributeName": "Fungy Luck",
+      "id": "FUNGLOOM",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "eelastic",
+      "attributeName": "Eelastic",
+      "id": "EEL",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "hunters_grasp",
+      "attributeName": "Hunter's Grasp",
+      "id": "KING_COBRA",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "critter_fortune",
+      "attributeName": "Critter Fortune",
+      "id": "HEWVER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "blazing_fortune",
+      "attributeName": "Blazing Fortune",
+      "id": "LAVA_FLAME",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "dragon_essence",
+      "attributeName": "Essence of Dragons",
+      "id": "DRACONIC",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "battle_experience",
+      "attributeName": "Battle Experience",
+      "id": "FALCON",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "crimson_serendipity",
+      "attributeName": "Crimson Serendipity",
+      "id": "INFERNO_KOI",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "wither_essence",
+      "attributeName": "Essence of Wither",
+      "id": "WITHER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "echo_of_sharpening",
+      "attributeName": "Echo of Sharpening",
+      "id": "GECKO",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "construct_fortune",
+      "attributeName": "Construct Fortune",
+      "id": "WIKI_TIKI",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "mythological_fortune",
+      "attributeName": "Mythological Fortune",
+      "id": "MINOTAUR",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "cubic_fortune",
+      "attributeName": "Cubic Fortune",
+      "id": "HIVETHIEF",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "boot_fisher",
+      "attributeName": "Boot Fisher",
+      "id": "MAGGOT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "sleepy_spread",
+      "attributeName": "Sleepy Spread",
+      "grants": [
+        {
+          "stat": "mining_spread",
+          "value": 1
+        }
+      ],
+      "id": "SNOOZLE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "flying_fortune",
+      "attributeName": "Flying Fortune",
+      "id": "PARAKEET",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "thunder_speed",
+      "attributeName": "Thunder Speed",
+      "id": "THUNDER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "cavernous_tracker",
+      "attributeName": "Cavernous Tracker",
+      "id": "ROCKMITE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "floor_fortune",
+      "attributeName": "Floor Fortune",
+      "id": "ANTEATER",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "scrap_chance",
+      "attributeName": "Scrap Chance",
+      "id": "SCRAPPY",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "elusive_fortune",
+      "attributeName": "Elusive Fortune",
+      "id": "HIDEYHO",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "great_treasure",
+      "attributeName": "Great Treasure",
+      "id": "MANTIS_SHRIMP",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "subterranean_fortune",
+      "attributeName": "Subterranean Fortune",
+      "id": "CHUCKWALLA",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "woodland_fortune",
+      "attributeName": "Woodland Fortune",
+      "id": "HIDEONFLOOR",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "greedy_goblin",
+      "attributeName": "Greedy Goblin",
+      "id": "GIMMIEGOLD",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "frozen_fortune",
+      "attributeName": "Frozen Fortune",
+      "id": "BILLYGOAT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "arcane_fortune",
+      "attributeName": "Arcane Fortune",
+      "id": "HIDEONWALL",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "underwater_tracker",
+      "attributeName": "Underwater Tracker",
+      "id": "NOZZLENOSE",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "refined_luck",
+      "attributeName": "Refined Luck",
+      "id": "STONEWORM",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "foraging_tracker",
+      "attributeName": "Foraging Tracker",
+      "id": "FLUFFLING",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "torrhus_serendipity",
+      "attributeName": "Torrhus Serendipity",
+      "id": "STINGRAY",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "mutation_serendipity",
+      "attributeName": "Mutation Serendipity",
+      "id": "ZOMBUDDY",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "forest_serendipity",
+      "attributeName": "Forest Serendipity",
+      "id": "PUCK",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "essence_of_fossils",
+      "attributeName": "Essence of Fossils",
+      "id": "TROODON",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "arthropod_fortune",
+      "attributeName": "Arthropod Fortune",
+      "id": "BLACK_WIDOW",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "atomized_whispers",
+      "attributeName": "Atomized Whispers",
+      "id": "PANGOLIN",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "aquatic_fortune",
+      "attributeName": "Aquatic Fortune",
+      "id": "GIANT_WATER_BUG",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "rekindle",
+      "attributeName": "Rekindle",
+      "id": "MURKBAT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "echo_of_buckets",
+      "attributeName": "Echo of Buckets",
+      "id": "GOLDOLOT",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "mythic_rabbit_luck",
+      "attributeName": "Mythic Rabbit Luck",
+      "id": "RABBIT_NEIGHBOR",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "first_sweep",
+      "attributeName": "First Sweep",
+      "id": "TORRID",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "axe_cooldown",
+      "attributeName": "Axe Cooldown",
+      "id": "DRYBARK",
+      "rarity": "RARE"
+    },
+    {
+      "attribute": "wood_elemental",
+      "attributeName": "Wood Elemental",
+      "grants": [
+        {
+          "stat": "health",
+          "value": 2
+        }
+      ],
+      "id": "BRAMBLE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "pest_cooldown",
+      "attributeName": "Pest Cooldown",
+      "id": "MOTH",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "enchanted_farmer",
+      "attributeName": "Enchanted Farmer",
+      "id": "MOSQUITO",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "legendary_rabbit_luck",
+      "attributeName": "Legendary Rabbit Luck",
+      "id": "RABBIT_CAT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "water_elemental",
+      "attributeName": "Water Elemental",
+      "grants": [
+        {
+          "stat": "intelligence",
+          "value": 1
+        }
+      ],
+      "id": "TIDE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "stone_elemental",
+      "attributeName": "Stone Elemental",
+      "grants": [
+        {
+          "stat": "strength",
+          "value": 1
+        }
+      ],
+      "id": "QUAKE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "fig_collector",
+      "attributeName": "Fig Collector",
+      "id": "SPARROW",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "gold_bait",
+      "attributeName": "Gold Bait",
+      "id": "GOLDFIN",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "mountain_climber",
+      "attributeName": "Mountain Climber",
+      "id": "TROGLOBYTE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "bigger_box",
+      "attributeName": "Bigger Box",
+      "id": "HIDEONCAVE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "good_karma",
+      "attributeName": "Good Karma",
+      "id": "SALAMANDER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "echo_of_boxes",
+      "attributeName": "Echo of Boxes",
+      "id": "CUBOA",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "pest_luck",
+      "attributeName": "Pest Luck",
+      "id": "PEST",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "forest_trap",
+      "attributeName": "Forest Trap",
+      "id": "MOSSYBIT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "mana_steal",
+      "attributeName": "Mana Steal",
+      "id": "RAIN_SLIME",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "humanoid_ruler_new",
+      "attributeName": "Humanoid Ruler",
+      "id": "WETWING",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "dragon_shortbow_improvement",
+      "attributeName": "Dragon Shortbow Improvement",
+      "id": "SEER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "mangrove_sharpening",
+      "attributeName": "Mangrove Sharpening",
+      "id": "HERON",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "witchs_fortune",
+      "attributeName": "Witch's Fortune",
+      "id": "SEA_WITCH",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "speed",
+      "attributeName": "Speed",
+      "grants": [
+        {
+          "stat": "speed",
+          "value": 1
+        }
+      ],
+      "id": "OBSIDIAN_DEFENDER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "pest_fortune",
+      "attributeName": "Pest Fortune",
+      "id": "CRICKET",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "lost_and_found",
+      "attributeName": "Lost and Found",
+      "id": "SALMON",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "hunters_fangs",
+      "attributeName": "Hunter's Fang",
+      "id": "VIPER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "insect_power",
+      "attributeName": "Pest Ruler",
+      "id": "PRAYING_MANTIS",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "lily_tracker",
+      "attributeName": "Lily Tracker",
+      "id": "LOTUM",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "undead",
+      "attributeName": "Undead Ruler",
+      "id": "ZOMBIE_SOLDIER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "strong_arms",
+      "attributeName": "Strong Arms",
+      "id": "BAMBULEAF",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "dwarven_training",
+      "attributeName": "Dwarven Training",
+      "id": "TREASURE_HOARDER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "life_recovery",
+      "attributeName": "Life Recovery",
+      "id": "SYCOPHANT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "mangrove_collector",
+      "attributeName": "Mangrove Collector",
+      "id": "SEAGULL",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "spirit_axe",
+      "attributeName": "Woodland Ruler",
+      "id": "ENT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "combo",
+      "attributeName": "Combo",
+      "id": "SOUL_OF_THE_ALPHA",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "strong_legs",
+      "attributeName": "Strong Legs",
+      "id": "MOCHIBEAR",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "infection",
+      "attributeName": "Infection",
+      "id": "MAGMA_SLUG",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "arachno",
+      "attributeName": "Arthropod Ruler",
+      "id": "FLAMING_SPIDER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "kat_favorite",
+      "attributeName": "Kat's Favorite",
+      "id": "KIWI",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "ender",
+      "attributeName": "Ender Ruler",
+      "id": "BRUISER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "magmatic_ruler",
+      "attributeName": "Magmatic Ruler",
+      "id": "STRIDER_SURFER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "battle_frog",
+      "attributeName": "Battle Frog",
+      "id": "RANA",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "infiltration",
+      "attributeName": "Infiltration",
+      "id": "TERMITE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "golden_frog",
+      "attributeName": "Golden Frog",
+      "id": "FLIP_FLOPPER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "frozen_ruler",
+      "attributeName": "Frozen Ruler",
+      "id": "POLARIS",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "foraging_frog",
+      "attributeName": "Foraging Frog",
+      "id": "TREEFROG",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "compost_speed",
+      "attributeName": "Compost Speed",
+      "id": "BAYOU_SLUDGE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "battle_arachnid",
+      "attributeName": "Battle Arachnid",
+      "id": "AREITA",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "airborne_ruler",
+      "attributeName": "Airborne Ruler",
+      "id": "BLUEBIRD",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "flexible_fisher",
+      "attributeName": "Flexible Fisher",
+      "id": "OSEDAX",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "arcane_ruler",
+      "attributeName": "Arcane Ruler",
+      "id": "DUPLICO",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "buckle_fisher",
+      "attributeName": "Buckle Fisher",
+      "id": "LITTERBUG",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "titanoboa_tracker",
+      "attributeName": "Titanoboa Tracker",
+      "id": "WATER_SNAKE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "zealot_tracker",
+      "attributeName": "Zealot Tracker",
+      "id": "GAZER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "visitor_honey",
+      "attributeName": "Visitor Honey",
+      "id": "HONEYBUG",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "yeti_tracker",
+      "attributeName": "Yeti Tracker",
+      "id": "SHUDDERSQUID",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "soul_snatcher",
+      "attributeName": "Soul Snatcher",
+      "id": "SOLSNATCHER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "bucket_greed",
+      "attributeName": "Bucket Greed",
+      "id": "SEPIALOT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "honey_serendipity",
+      "attributeName": "Honey Serendipity",
+      "id": "HONEY_BADGER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "subterranean_ruler",
+      "attributeName": "Subterranean Ruler",
+      "id": "DRIFTLING",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "lily_puncher",
+      "attributeName": "Lily Puncher",
+      "id": "TEWTIL",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "mythological_ruler",
+      "attributeName": "Mythological Ruler",
+      "id": "MINOS_HUNTER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "builder_discount",
+      "attributeName": "Builder Discount",
+      "id": "WOODCHUCKER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "starlyn_training",
+      "attributeName": "Starlyn Training",
+      "id": "SOLAR",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "visitor_compost",
+      "attributeName": "Visitor Compost",
+      "id": "PARCHED",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "bartender_discount",
+      "attributeName": "Bartender Discount",
+      "id": "BLOODBAT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "combat_trap",
+      "attributeName": "Combat Trap",
+      "id": "DUSTYBIT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "visitor_cheese",
+      "attributeName": "Visitor Cheese",
+      "id": "WOODLOUSE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "galatea_training",
+      "attributeName": "Galatea Training",
+      "id": "EMBER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "bayou_treasure",
+      "attributeName": "Bayou Treasure",
+      "id": "CHEEKY_TIKI",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "visitor_plant",
+      "attributeName": "Visitor Plant",
+      "id": "RED_PANDA",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "animal_ruler",
+      "attributeName": "Animal Ruler",
+      "id": "SPRAWL",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "tiki_tracker",
+      "attributeName": "Tiki Tracker",
+      "id": "SNEAKY_TIKI",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "fiesta_fortune",
+      "attributeName": "Fiesta Fortune",
+      "id": "PACKRAT_SKULL",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "construct_ruler",
+      "attributeName": "Construct Ruler",
+      "id": "SHRIEKY_TIKI",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "forest_felling",
+      "attributeName": "Helix Timber",
+      "id": "WOODPECKER",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "mite_spawner",
+      "attributeName": "Mite Spawner",
+      "id": "HONEYMITE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "elusive_ruler",
+      "attributeName": "Elusive Ruler",
+      "id": "QUEEN_ANT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "helix_collector",
+      "attributeName": "Helix Collector",
+      "id": "HAWK",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "ticket_discount",
+      "attributeName": "Ticket Discount",
+      "id": "JUNE_BUG",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "visitor_dung",
+      "attributeName": "Visitor Dung",
+      "id": "DUNG_BEETLE",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "sprayonator_serendipity",
+      "attributeName": "Sprayonator Serendipity",
+      "id": "RAT",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "bonus_pest_chance",
+      "attributeName": "Bonus Pest Chance",
+      "grants": [
+        {
+          "stat": "bonus_pest_chance",
+          "value": 1
+        }
+      ],
+      "id": "KEELED_SLUG",
+      "rarity": "UNCOMMON"
+    },
+    {
+      "attribute": "filter_upgrade",
+      "attributeName": "Filter Upgrade",
+      "id": "MITE",
+      "rarity": "UNCOMMON"
+    }
+  ]
+}

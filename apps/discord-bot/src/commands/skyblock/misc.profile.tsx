@@ -11,7 +11,6 @@ import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
 import { getGridRows, formatProgress } from "./components/ItemGrid.js";
-import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const TOP = 9;
@@ -31,11 +30,11 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     [t("skyblock.giftsGiven"), t(misc.gifts.given), "§d"],
   ];
 
-  const top = (list: { id: string; count: number }[], color: string) =>
+  const top = (list: { name: string; count: number }[], color: string) =>
     list
       .slice(0, TOP)
-      .map(({ id, count }) => (
-        <Table.td title={prettify(id)} value={t(count)} color={color} size="small" />
+      .map(({ name, count }) => (
+        <Table.td title={name} value={t(count)} color={color} size="small" />
       ));
 
   const auctionNames: Record<keyof typeof misc.auctions, string> = {

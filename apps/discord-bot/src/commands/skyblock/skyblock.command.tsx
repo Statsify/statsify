@@ -227,12 +227,48 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
+    description: (t) => t("commands.skyblock-collections"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  collections(context: CommandContext) {
+    return this.#run(context, "collections");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-minions"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  minions(context: CommandContext) {
+    return this.#run(context, "minions");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-bestiary"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  bestiary(context: CommandContext) {
+    return this.#run(context, "bestiary");
+  }
+
+  @SubCommand({
     description: (t) => t("commands.skyblock-stats"),
     args: [PlayerArgument],
     group: "more",
   })
   stats(context: CommandContext) {
     return this.#run(context, "stats");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-attributes"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  attributes(context: CommandContext) {
+    return this.#run(context, "attributes");
   }
 
   @SubCommand({

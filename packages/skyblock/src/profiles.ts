@@ -43,14 +43,17 @@ function isNewProfile(member: APIData) {
   );
 }
 
-// A member who left keeps a deletion_notice, and an invitee is unconfirmed.
+const isPending = (member: APIData) => member.profile?.coop_invitation?.confirmed === false;
+
+// Co-op sums still count members who left.
+export const getCoopMembers = (profile: APIData) =>
+  Object.entries<APIData>(profile.members).filter(([, member]) => !isPending(member));
+
+// A member who left keeps a deletion_notice.
 export function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
-  return (
-    member.profile?.deletion_notice === undefined &&
-    member.profile?.coop_invitation?.confirmed !== false
-  );
+  return member.profile?.deletion_notice === undefined && !isPending(member);
 }
 
 export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {

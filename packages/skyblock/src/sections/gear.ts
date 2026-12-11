@@ -12,12 +12,20 @@ import type { ItemView, Slots } from "#types";
 
 const ARMOR_PIECES = ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"] as const;
 
+const EQUIPMENT_PIECES = [
+  "EQUIPMENT_SLOT_1",
+  "EQUIPMENT_SLOT_2",
+  "EQUIPMENT_SLOT_3",
+  "EQUIPMENT_SLOT_4",
+] as const;
+
 export interface GearSection {
   // Armor goes from helmet to boots.
   armor: Slots;
   // Equipment goes necklace, cloak, belt, then gloves.
   equipment: Slots;
   wardrobeSets: number;
+  equipmentSets: number;
   weapons: ItemView[];
 }
 
@@ -27,18 +35,22 @@ const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 export const isWeapon = (item: ItemView) =>
   WEAPON_LINE.test(removeFormatting(item.lore.at(-1) ?? "").trim());
 
+function countSavedSets(
+  { equipped_set: wornSlot, ...saved }: APIData,
+  pieces: typeof ARMOR_PIECES | typeof EQUIPMENT_PIECES,
+  worn: Slots
+) {
+  return Object.entries<APIData>(saved).filter(([slot, set]) =>
+    // The worn set's pieces are on the player, not in its slot.
+    Number(slot) === wornSlot
+      ? worn.some(Boolean)
+      : pieces.some((piece) => set[piece] && decodeSlots(set[piece])[0])
+  ).length;
+}
+
 function countWardrobeSets(member: APIData, worn: Slots) {
   const loadout = member.loadout?.armor;
-
-  if (loadout) {
-    const { equipped_set: wornSlot, ...sets } = loadout;
-    return Object.entries<APIData>(sets).filter(([slot, set]) =>
-      // The worn set's pieces are on the player, not in its slot.
-      Number(slot) === wornSlot
-        ? worn.some(Boolean)
-        : ARMOR_PIECES.some((piece) => set[piece] && decodeSlots(set[piece])[0])
-    ).length;
-  }
+  if (loadout) return countSavedSets(loadout, ARMOR_PIECES, worn);
 
   const contents = member.inventory?.wardrobe_contents;
   if (!contents) return 0;
@@ -63,12 +75,15 @@ export function getGear(member: APIData): GearSection | null {
     ? decodeSlots(inventory.inv_armor).toReversed()
     : [null, null, null, null];
 
+  const equipment = inventory.equipment_contents
+    ? decodeSlots(inventory.equipment_contents)
+    : [null, null, null, null];
+
   return {
     armor,
-    equipment: inventory.equipment_contents
-      ? decodeSlots(inventory.equipment_contents)
-      : [null, null, null, null],
+    equipment,
     wardrobeSets: countWardrobeSets(member, armor),
+    equipmentSets: countSavedSets(member.loadout?.equipment ?? {}, EQUIPMENT_PIECES, equipment),
     weapons: decodeSlots(inventory.inv_contents).filter(
       (item): item is ItemView => item !== null && isWeapon(item)
     ),
