@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+// Player's @ModelOptions copies whichever global options exist when it decorates.
+import "@statsify/schemas";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 
 // Removes the _id fields created from sub classes of documents
