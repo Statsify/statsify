@@ -12,11 +12,11 @@ import type {
   CanvasRenderingContext2D,
   CanvasTexture,
 } from "skia-canvas";
-import type { FontRenderer } from "#font";
+import type { Font } from "#font";
 import type { IntrinsicElement, IntrinsicRenders } from "./instrinsics.ts";
 
 export interface BaseThemeContext {
-  renderer: FontRenderer;
+  font: Font;
 }
 
 export interface ComputedThemeContext extends BaseThemeContext {
