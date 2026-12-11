@@ -8,6 +8,10 @@ use crate::model::Part;
 const SNEAK_DROP: f32 = 3.2;
 
 #[cfg_attr(not(target_arch = "wasm32"), napi(string_enum = "lowercase"))]
+#[cfg_attr(
+  target_arch = "wasm32",
+  expect(dead_code, reason = "the viewer draws only the standing pose")
+)]
 #[derive(Clone, Copy, Default)]
 pub enum Pose {
   #[default]
