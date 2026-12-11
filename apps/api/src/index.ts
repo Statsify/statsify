@@ -24,7 +24,6 @@ import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
 
 const logger = new Logger("api");
-const handleError = logger.error.bind(logger);
 
 const mediaRoot = await config("api.mediaRoot");
 
@@ -76,5 +75,5 @@ app.listen({ host, port }, () => {
   logger.log(`Listening on http://${host}:${port}`);
 });
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));

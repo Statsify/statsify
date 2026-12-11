@@ -20,8 +20,6 @@ import { readFileSync } from "node:fs";
 
 const logger = new Logger("verify-server");
 
-const handleError = logger.error.bind(logger);
-
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
   let expireTime = time.getTime() + 300 * 1000;
@@ -77,8 +75,8 @@ const server = createServer({
 
 await once(server, "listening");
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));
 
 logger.log("Server Started");
 
