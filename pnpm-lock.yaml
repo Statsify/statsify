@@ -247,6 +247,9 @@ catalogs:
       specifier: ^4.1.5
       version: 4.6.7
 
+patchedDependencies:
+  skyhelper-networth@2.11.1: dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698
+
 importers:
 
   .:
@@ -756,6 +759,9 @@ importers:
       prismarine-nbt:
         specifier: 2.8.0
         version: 2.8.0
+      skyhelper-networth:
+        specifier: 2.11.1
+        version: 2.11.1(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
 
   packages/util: {}
 
@@ -3967,6 +3973,10 @@ packages:
   aes-js@3.1.2:
     resolution: {integrity: sha512-e5pEa2kBnBOgR4Y/p20pskXI74UEz7de8ZGVo58asOtvSVG5YAbJeELPZxOmt+Bnz3rX753YKhfIn4X4l1PPRQ==}
 
+  agent-base@6.0.2:
+    resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
+    engines: {node: '>= 6.0.0'}
+
   agent-base@9.0.0:
     resolution: {integrity: sha512-TQf59BsZnytt8GdJKLPfUZ54g/iaUL2OWDSFCCvMOhsHduDQxO8xC4PNeyIkVcA5KwL2phPSv0douC0fgWzmnA==}
     engines: {node: '>= 20'}
@@ -4012,6 +4022,9 @@ packages:
 
   aws4fetch@1.0.20:
     resolution: {integrity: sha512-/djoAN709iY65ETD6LKCtyyEI04XIBP5xVvfmNxsEP0uJB5tyaGBztSryRr4HqMStr9R06PisQE7m9zDTXKu6g==}
+
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   b4a@1.9.1:
     resolution: {integrity: sha512-wQ4kgHP47WD4hWCOU8O5F+uqRpalCJLHxWmuY8KSjg2TttSIe7UP/MRvXHQi7jiV5B6N0aVWnMEZed0rDYtGdg==}
@@ -4670,6 +4683,10 @@ packages:
   http2-wrapper@2.2.4:
     resolution: {integrity: sha512-y5jx4isTOKEC5Hu1lswc+IxytGlqDmwF1qJtk9qIS8l1KVxuHO5g522UfmErt1H2pMcH/xq+KiFQUB8aVWIABA==}
     engines: {node: '>=10.19.0'}
+
+  https-proxy-agent@5.0.1:
+    resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
+    engines: {node: '>= 6'}
 
   https-proxy-agent@9.1.0:
     resolution: {integrity: sha512-ag87y7cJJ9/3+GxFr8Oy4O5faDsGRGnBGsJj/YjOSsSx/5eadKLYTMPlzuR6obgoCDDm0abAAZitXXQkMOPSpA==}
@@ -5784,6 +5801,9 @@ packages:
   skia-canvas@4.0.0:
     resolution: {integrity: sha512-Y4K2xKy1nxj6fhT/ZTHQ+KJnSqV/oOXqbgjML8ie2Jj8eJ3satsiz9y/L8OWYclpNhEAvBSOIurdZ9hDs6fsGA==}
     engines: {node: '>=18'}
+
+  skyhelper-networth@2.11.1:
+    resolution: {integrity: sha512-wDVwu6UD9KcozNRxElX/F40L2nAgguc7rre/KduMKo0ppYK8WX/NJ+mN3kfaIwd4vfhzdhWwbxkhPUd1wB+HGw==}
 
   slash@3.0.0:
     resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
@@ -9267,6 +9287,12 @@ snapshots:
 
   aes-js@3.1.2: {}
 
+  agent-base@6.0.2(supports-color@10.2.2):
+    dependencies:
+      debug: 4.4.3(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - supports-color
+
   agent-base@9.0.0: {}
 
   agentkeepalive@4.6.0:
@@ -9299,6 +9325,15 @@ snapshots:
   asynckit@0.4.0: {}
 
   aws4fetch@1.0.20: {}
+
+  axios@1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
+    dependencies:
+      follow-redirects: 1.16.3(debug@4.4.3(supports-color@10.2.2))
+      form-data: 4.0.6
+      https-proxy-agent: 5.0.1(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - debug
+      - supports-color
 
   b4a@1.9.1: {}
 
@@ -9994,6 +10029,13 @@ snapshots:
     dependencies:
       quick-lru: 5.1.1
       resolve-alpn: 1.2.1
+
+  https-proxy-agent@5.0.1(supports-color@10.2.2):
+    dependencies:
+      agent-base: 6.0.2(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - supports-color
 
   https-proxy-agent@9.1.0(supports-color@10.2.2):
     dependencies:
@@ -11008,6 +11050,14 @@ snapshots:
     transitivePeerDependencies:
       - debug
       - kerberos
+      - supports-color
+
+  skyhelper-networth@2.11.1(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
+    dependencies:
+      axios: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      prismarine-nbt: 2.8.0
+    transitivePeerDependencies:
+      - debug
       - supports-color
 
   slash@3.0.0: {}

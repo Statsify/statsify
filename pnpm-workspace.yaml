@@ -34,3 +34,6 @@ allowBuilds:
   sharp: true
   skia-canvas: true
   workerd: false
+
+patchedDependencies:
+  skyhelper-networth@2.11.1: patches/skyhelper-networth@2.11.1.patch

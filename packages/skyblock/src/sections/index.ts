@@ -9,18 +9,24 @@
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
+import { getSkyBlockLevel, type SkyBlockLevelSection } from "./level.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
-import type { ApiSettings, ItemsResource } from "#types";
+import { hasMarket } from "../profiles.ts";
+import type { ApiSettings, ItemsResource, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
+import type { NetworthSection } from "../networth/index.ts";
 
-type SectionNeed = "items";
+type SectionNeed = "museum" | "prices" | "items";
 
 export interface SectionInput {
   profile: APIData;
   member: APIData;
+  museum?: APIData;
+  prices?: PriceMap;
   items?: ItemsResource;
+  rawItems?: APIData;
 }
 
 // A null section is one the player's API settings hide.
@@ -32,22 +38,30 @@ export interface MemberView {
   hotm?: HotmSection;
   dungeons?: DungeonsSection;
   slayers?: SlayersSection;
+  networth?: NetworthSection;
+  level?: SkyBlockLevelSection;
 }
 
-interface Section<K extends keyof MemberView> {
+export interface Section<K extends keyof MemberView> {
   needs: SectionNeed[];
   compute(input: SectionInput): Promise<MemberView[K]>;
 }
 
 export const SECTIONS: {
-  [K in Exclude<keyof MemberView, "apiSettings">]: Section<K>;
+  [K in Exclude<keyof MemberView, "apiSettings" | "networth">]: Section<K>;
 } = {
   accessories: {
-    needs: ["items"],
-    compute: async ({ member, items }) => getAccessories(member, items!),
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, items, prices }) =>
+      getAccessories(member, items!, prices!, hasMarket(profile)),
   },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
+  level: {
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, items, prices }) =>
+      getSkyBlockLevel(member, items!, prices!, hasMarket(profile)),
+  },
   pets: {
     needs: [],
     compute: async ({ member, items }) => getPets(member, items),
