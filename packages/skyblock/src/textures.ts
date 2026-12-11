@@ -12,6 +12,13 @@ import type { APIData } from "@statsify/util";
 
 const DYE_COLOR_MASK = 0xf8_f8_f8;
 
+const NEAREST_RARITIES = Object.fromEntries(
+  RARITIES.map((rarity, index) => {
+    const distance = (candidate: Rarity) => Math.abs(RARITIES.indexOf(candidate) - index);
+    return [rarity, RARITIES.toSorted((a, b) => distance(a) - distance(b))];
+  })
+) as Record<Rarity, Rarity[]>;
+
 export function skinHash(value: string): string | undefined {
   const { textures } = JSON.parse(Buffer.from(value, "base64").toString("utf8"));
   return textures?.SKIN?.url?.split("/").at(-1);
@@ -41,11 +48,9 @@ export function getPetTexture(
   if (skin) return { kind: "head", skin };
 
   const textures = PET_TEXTURES.pets[pet.type] ?? {};
-  const distance = (candidate: Rarity) =>
-    Math.abs(RARITIES.indexOf(candidate) - RARITIES.indexOf(rarity));
-  const hash = RARITIES.toSorted((a, b) => distance(a) - distance(b))
-    .map((candidate) => textures[candidate])
-    .find(Boolean);
+  const hash =
+    textures[rarity] ??
+    NEAREST_RARITIES[rarity].map((candidate) => textures[candidate]).find(Boolean);
 
   return hash ? { kind: "head", skin: hash } : { kind: "item", id: 397, damage: 3 };
 }

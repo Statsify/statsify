@@ -57,7 +57,7 @@ export function getPets(member: APIData, items?: ItemsResource): PetsSection {
       best.set(type, { points, level });
   }
 
-  const pets = views.toSorted(
+  const pets = views.sort(
     (a, b) =>
       Number(b.active) - Number(a.active) ||
       RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
