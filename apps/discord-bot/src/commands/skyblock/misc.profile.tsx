@@ -10,12 +10,17 @@ import { AUCTION_STATS, RIFT_TOTALS } from "@statsify/skyblock/display";
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
-import { getGridRows, formatProgress } from "./components/ItemGrid.js";
+import { ItemGrid, getGridRows, formatProgress } from "./components/ItemGrid.js";
+import { formatTime } from "@statsify/util";
+import type { MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const TOP = 9;
 
-export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
+export const getConsumableIcons = ({ misc }: MemberView) =>
+  misc?.consumables.map(({ texture }) => texture).filter((texture) => texture !== undefined) ?? [];
+
+export const SkyBlockMiscProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const misc = profile.member.misc!;
   const none = t("skyblock.none");
 
@@ -57,6 +62,34 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     />
   ));
 
+  const { dragons } = misc;
+  const dragonCells = [
+    <Table.td
+      title={t("skyblock.dragonsSummoned")}
+      value={t(dragons.summoned)}
+      color="§5"
+      size="small"
+    />,
+    <Table.td
+      title={t("skyblock.eyesPlaced")}
+      value={t(dragons.eyesPlaced)}
+      color="§5"
+      size="small"
+    />,
+    <Table.td
+      title={t("skyblock.fastestKill")}
+      value={dragons.fastestKill ? formatTime(dragons.fastestKill) : none}
+      color="§5"
+      size="small"
+    />,
+    <Table.td
+      title={t("skyblock.mostDamage")}
+      value={dragons.mostDamage ? t(Math.floor(dragons.mostDamage)) : none}
+      color="§5"
+      size="small"
+    />,
+  ];
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
@@ -67,7 +100,22 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
           {getGridRows(top(misc.topDeaths, "§c"), 3, { spreadLastRow: true })}
         </Table.ts>
         <Table.ts title={`§6${t("skyblock.auctionHouse")}`}>{getGridRows(auctions, 4)}</Table.ts>
+        <Table.ts title={`§5${t("skyblock.dragons")}`}>{getGridRows(dragonCells, 4)}</Table.ts>
       </Table.table>
+      {misc.consumables.length > 0 ? (
+        <ItemGrid
+          items={misc.consumables.map(({ texture, name, used, max }) => ({
+            texture,
+            name: `§f${name}`,
+            value: formatProgress(t, used, max),
+          }))}
+          icons={icons}
+          columns={2}
+          spreadLastRow
+        />
+      ) : (
+        <></>
+      )}
     </Card>
   );
 };

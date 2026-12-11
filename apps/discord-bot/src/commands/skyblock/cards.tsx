@@ -27,6 +27,7 @@ import {
   SkyBlockExperimentsProfile,
   SkyBlockMiscProfile,
   SkyBlockRiftProfile,
+  getConsumableIcons,
 } from "./misc.profile.js";
 import { SkyBlockFishingProfile } from "./fishing.profile.js";
 import { SkyBlockGearProfile, SkyBlockMuseumProfile, getGearIcons } from "./gear.profile.js";
@@ -275,6 +276,7 @@ export const SKYBLOCK_CARDS = {
     title: (t) => t("skyblock.titles.misc"),
     sections: ["misc"],
     settings: [],
+    icons: getConsumableIcons,
     profile: SkyBlockMiscProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
