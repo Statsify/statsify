@@ -180,7 +180,7 @@ export interface SkyBlockProfileView extends PlayerRef, Freshness, ProfileSummar
 
 export type Slots = (ItemView | null)[];
 
-const INVENTORIES = [
+export const INVENTORIES = [
   "inventory",
   "enderChest",
   "backpacks",
