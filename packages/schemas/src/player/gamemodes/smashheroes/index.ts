@@ -37,7 +37,7 @@ export const SMASH_HEROES_MODES = new GameModes([
 
   { hypixel: "1v1_normal", formatted: "1v1" },
   { hypixel: "friends_normal", formatted: "Friends" },
-] as const);
+]);
 
 export type SmashHeroesModes = ExtractGameModes<typeof SMASH_HEROES_MODES>;
 

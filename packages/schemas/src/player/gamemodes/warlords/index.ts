@@ -30,7 +30,7 @@ export const WARLORDS_MODES = new GameModes([
   { api: "warrior" },
   { api: "paladin" },
   { api: "shaman" },
-] as const);
+]);
 
 export type WarlordsModes = ExtractGameModes<typeof WARLORDS_MODES>;
 

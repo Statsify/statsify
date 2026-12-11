@@ -64,7 +64,7 @@ export const BLITZSG_MODES = new GameModes([
 
   { hypixel: "solo_normal", formatted: "Solo" },
   { hypixel: "teams_normal", formatted: "Doubles" },
-] as const);
+]);
 
 const prefixes: GamePrefix[] = [
   { fmt: (n) => `§f[§7${n}§f]`, req: 0 },
