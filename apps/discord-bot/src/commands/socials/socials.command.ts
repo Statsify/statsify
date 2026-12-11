@@ -75,7 +75,7 @@ export class SocialsCommand {
     if (url) return (t) => `[\`${t("here")}\`](${url})`;
 
     const text = social?.replaceAll("`", "").trim();
-    return `\`${text || "N/A"}\``;
+    return (t) => `\`${text || t("stats.notAvailable")}\``;
   }
 }
 
