@@ -8,11 +8,20 @@
 
 import { ORPCError } from "@orpc/server";
 import { authed, png } from "../orpc.ts";
+import {
+  deleteBadge,
+  getBadge,
+  getUser,
+  unverifyUser,
+  updateBadge,
+  updateUser,
+  verifyUser,
+} from "./user.service.ts";
 import type { User } from "@statsify/schemas";
 
 export const userRouter = authed.user.router({
-  get: authed.user.get.handler(async ({ input: { tag }, context }) => {
-    const user = await context.userService.get(tag);
+  get: authed.user.get.handler(async ({ input: { tag } }) => {
+    const user = await getUser(tag);
 
     return {
       success: !!user,
@@ -20,8 +29,8 @@ export const userRouter = authed.user.router({
     };
   }),
 
-  update: authed.user.update.handler(async ({ input: { query, body }, context }) => {
-    const user = await context.userService.update(query.tag, body as Partial<User>);
+  update: authed.user.update.handler(async ({ input: { query, body } }) => {
+    const user = await updateUser(query.tag, body as Partial<User>);
 
     return {
       success: !!user,
@@ -29,21 +38,19 @@ export const userRouter = authed.user.router({
     };
   }),
 
-  badge: authed.user.badge.handler(async ({ input: { tag }, context }) =>
-    png(await context.userService.getBadge(tag))
-  ),
+  badge: authed.user.badge.handler(async ({ input: { tag } }) => png(await getBadge(tag))),
 
-  setBadge: authed.user.setBadge.handler(async ({ input: { query, body }, context }) => {
-    await context.userService.updateBadge(query.tag, Buffer.from(await body.arrayBuffer()));
+  setBadge: authed.user.setBadge.handler(async ({ input: { query, body } }) => {
+    await updateBadge(query.tag, Buffer.from(await body.arrayBuffer()));
     return { success: true };
   }),
 
-  deleteBadge: authed.user.deleteBadge.handler(async ({ input: { query }, context }) => {
-    await context.userService.deleteBadge(query.tag);
+  deleteBadge: authed.user.deleteBadge.handler(async ({ input: { query } }) => {
+    await deleteBadge(query.tag);
     return { success: true };
   }),
 
-  verify: authed.user.verify.handler(async ({ input: { query }, context }) => {
+  verify: authed.user.verify.handler(async ({ input: { query } }) => {
     const { code, uuid, id } = query;
     let input: string;
 
@@ -55,7 +62,7 @@ export const userRouter = authed.user.router({
       throw new ORPCError("BAD_REQUEST", { message: "No code or uuid provided" });
     }
 
-    const user = await context.userService.verifyUser(input, id);
+    const user = await verifyUser(input, id);
 
     return {
       success: !!user,
@@ -63,8 +70,8 @@ export const userRouter = authed.user.router({
     };
   }),
 
-  unverify: authed.user.unverify.handler(async ({ input: { query }, context }) => {
-    const user = await context.userService.unverifyUser(query.tag);
+  unverify: authed.user.unverify.handler(async ({ input: { query } }) => {
+    const user = await unverifyUser(query.tag);
 
     return {
       success: !!user,

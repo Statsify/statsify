@@ -7,22 +7,21 @@
  */
 
 import { authed, png } from "../orpc.ts";
+import { getHead, getRender, getSkin } from "./skin.service.ts";
 
 export const skinRouter = authed.skin.router({
-  head: authed.skin.head.handler(async ({ input: { uuid, size }, context }) =>
-    png(await context.skinService.getHead(uuid, size))
+  head: authed.skin.head.handler(async ({ input: { uuid, size } }) =>
+    png(await getHead(uuid, size))
   ),
 
-  render: authed.skin.render.handler(async ({ input: { uuid }, context }) =>
-    png(await context.skinService.getRender(uuid, false))
+  render: authed.skin.render.handler(async ({ input: { uuid } }) => png(await getRender(uuid))),
+
+  extrudedRender: authed.skin.extrudedRender.handler(async ({ input: { uuid } }) =>
+    png(await getRender(uuid, { extruded: true }))
   ),
 
-  extrudedRender: authed.skin.extrudedRender.handler(async ({ input: { uuid }, context }) =>
-    png(await context.skinService.getRender(uuid, true))
-  ),
-
-  textures: authed.skin.textures.handler(async ({ input: { player }, context }) => {
-    const skin = await context.skinService.getSkin(player);
+  textures: authed.skin.textures.handler(async ({ input: { player } }) => {
+    const skin = await getSkin(player);
     return { success: !!skin, skin };
   }),
 });
