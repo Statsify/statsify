@@ -40,7 +40,7 @@ const HEADS: [(&str, &str, bool); 4] = [
   ("zombie", "entity/zombie/zombie", true),
 ];
 
-const DEFAULT_SKIN: &str = "entity/player/wide/steve";
+pub(crate) const DEFAULT_SKIN: &str = "entity/player/wide/steve";
 
 const HEAD: (Vec3, Vec3) = ([-4.0, -8.0, -4.0], [8.0, 8.0, 8.0]);
 

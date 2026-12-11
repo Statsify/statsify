@@ -64,6 +64,20 @@ export declare class Textures {
   tooltipLines(item: ItemStack): TextComponent[]
   /** Whether the item looks different from tick to tick, from its glint or animated textures. */
   animates(item: ItemStack): boolean
+  /**
+   * Draws every item the packs define into one PNG: flat icons at scale 1 and the rest at each of
+   * `scales`, with the textures a page needs to draw dyed and potion items, player heads, banners
+   * and shields itself.
+   */
+  atlas(scales: Array<number>): Promise<AtlasFiles>
+}
+
+export interface AtlasFiles {
+  png: Buffer
+  /** Where each icon and texture sits in the PNG, for the caller to add the PNG's name to. */
+  json: string
+  /** The items left out, each with the error that stopped it. */
+  skipped: Array<string>
 }
 
 export interface BannerLayer {
@@ -111,3 +125,6 @@ export interface PotionEffect {
   id: string
   amplifier?: number
 }
+
+/** A file in a zip or jar, or null when it has none at that path. */
+export declare function readZipFile(zip: Uint8Array, path: string): Buffer | null
