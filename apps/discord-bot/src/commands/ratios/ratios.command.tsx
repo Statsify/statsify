@@ -46,6 +46,7 @@ import {
 import { Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
+import { all } from "better-all";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -183,13 +184,22 @@ export class RatiosCommand {
     filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[]
   ) {
     const user = context.getUser();
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
+    const tag = context.option<string>("player");
 
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-    ]);
+    const apiService = this.#apiService;
+    const { player, logo, skin, badge } = await all({
+      player: () => apiService.getPlayer(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
+      logo: () => getLogo(user),
+      async skin() {
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
+      },
+      async badge() {
+        return apiService.getUserBadge(await this.$.uuid);
+      },
+    });
 
     const key = MODES_TO_API.get(modes);
 

@@ -53,6 +53,7 @@ import {
 import { ButtonStyle } from "discord-api-types/v10";
 import { type GamesWithBackgrounds, mapBackground } from "#constants";
 import { RankingsProfile } from "./rankings.profile.js";
+import { all } from "better-all";
 import { arrayGroup } from "@statsify/util";
 import { games } from "./games.js";
 import { getBackground, getLogo } from "@statsify/assets";
@@ -308,8 +309,7 @@ export class RankingsCommand {
   ) {
     const user = context.getUser();
     const t = context.t();
-
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
+    const tag = context.option<string>("player");
 
     const isGameNotAll = game !== "all";
 
@@ -317,23 +317,36 @@ export class RankingsCommand {
       ? fields.filter((f) => f.startsWith(`stats.${game}`))
       : fields;
 
-    const rankings = await this.#apiService.getPlayerRankings(filteredFields, player.uuid);
+    const apiService = this.#apiService;
+    const { player, rankings, skin, badge, logo, background } = await all({
+      player: () => apiService.getPlayer(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
+      async rankings() {
+        const player = await this.$.player;
+        const rankings = await apiService.getPlayerRankings(filteredFields, player.uuid);
 
-    if (rankings.length === 0)
-      throw new ErrorMessage(
-        (t) => t("errors.noRankings.title"),
-        (t) =>
-          t("errors.noRankings.description", {
-            displayName: this.#apiService.emojiDisplayName(t, player.displayName),
-          })
-      );
+        if (rankings.length === 0)
+          throw new ErrorMessage(
+            (t) => t("errors.noRankings.title"),
+            (t) =>
+              t("errors.noRankings.description", {
+                displayName: apiService.emojiDisplayName(t, player.displayName),
+              })
+          );
 
-    const [skin, badge, logo, background] = await Promise.all([
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-      getLogo(user),
-      getBackground(...mapBackground(modes, modes.getApiModes()[0])),
-    ]);
+        return rankings;
+      },
+      async skin() {
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.rankings);
+      },
+      async badge() {
+        return apiService.getUserBadge(await this.$.uuid);
+      },
+      logo: () => getLogo(user),
+      background: () => getBackground(...mapBackground(modes, modes.getApiModes()[0])),
+    });
 
     const groups = arrayGroup(
       rankings.sort((a, b) => a.rank - b.rank),

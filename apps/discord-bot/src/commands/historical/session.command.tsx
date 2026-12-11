@@ -77,6 +77,7 @@ import { VampireZProfile } from "../vampirez/vampirez.profile.js";
 import { WallsProfile } from "../walls/walls.profile.js";
 import { WarlordsProfile } from "../warlords/warlords.profile.js";
 import { WoolGamesProfile } from "../woolgames/woolgames.profile.js";
+import { all } from "better-all";
 import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { fromUnixTime } from "date-fns";
@@ -394,18 +395,22 @@ export class SessionCommand {
     ): ModeEmoji[];
   }) {
     const user = context.getUser();
+    const tag = context.option<string>("player");
 
-    const player = await this.#apiService.getPlayerSession(
-      context.option("player"),
-      user?.uuid,
-      user
-    );
-
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-    ]);
+    const apiService = this.#apiService;
+    const { player, logo, skin, badge } = await all({
+      player: () => apiService.getPlayerSession(tag, user?.uuid, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
+      logo: () => getLogo(user),
+      async skin() {
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
+      },
+      async badge() {
+        return apiService.getUserBadge(await this.$.uuid);
+      },
+    });
 
     const allModes = modes.getModes();
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;
