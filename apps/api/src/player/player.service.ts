@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import { type APIData, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
 import { Player, deserialize, serialize } from "@statsify/schemas";

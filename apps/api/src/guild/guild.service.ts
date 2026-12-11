@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import {
   CacheLevel,
   GuildNotFoundException,

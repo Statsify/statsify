@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";

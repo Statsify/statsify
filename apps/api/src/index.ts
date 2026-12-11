@@ -6,8 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-// Sets Typegoose's global options, which each model reads when it's built
-import "./typegoose.ts";
 import * as Sentry from "@sentry/node";
 import mongoose from "mongoose";
 import { Logger } from "@statsify/logger";
