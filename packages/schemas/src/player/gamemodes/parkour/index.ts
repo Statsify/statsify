@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatPreciseTime } from "@statsify/util";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { Field } from "#metadata";
 
@@ -16,7 +16,7 @@ export type ParkourModes = ExtractGameModes<typeof PARKOUR_MODES>;
 
 const fieldOptions = {
   sort: "ASC",
-  formatter: formatTime,
+  formatter: formatPreciseTime,
   fieldName: "Time",
   limit: 50_000,
 };
