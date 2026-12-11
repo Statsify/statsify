@@ -12,6 +12,7 @@ import {
   ApplicationCommandOptionType,
   GatewayDispatchEvents,
   InteractionResponseType,
+  MessageFlags,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
@@ -148,9 +149,10 @@ export abstract class AbstractCommandListener {
       if (typeof response !== "object") return;
       transaction?.finish();
 
-      const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
+      const isPrivate = command.ephemeral || response?.ephemeral;
+      const tip = response instanceof ErrorMessage || isPrivate ? undefined : message;
 
-      context.reply({
+      await context.reply({
         ...tip,
         ...response,
         content: response?.content ?? tip?.content,
@@ -164,6 +166,8 @@ export abstract class AbstractCommandListener {
       this.logger.error(`An error occurred when running "${commandName}"`);
       this.logger.error(err);
       transaction?.finish();
+
+      return context.reply(new ErrorMessage("errors.unknown"));
     }
   }
 
@@ -241,6 +245,16 @@ export abstract class AbstractCommandListener {
 
     if (res && !(res instanceof Promise)) return res;
 
+    res?.catch(async (err) => {
+      if (err instanceof Message) return interaction.sendFollowup({ ...err, ephemeral: true });
+
+      await interaction
+        .sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true })
+        .catch(() => null);
+
+      throw err;
+    });
+
     return { type: InteractionResponseType.DeferredMessageUpdate };
   }
 
@@ -282,8 +296,27 @@ export abstract class AbstractCommandListener {
 
   async #onInteraction(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
     if (interaction.isCommandInteraction()) {
-      this.onCommand(interaction);
-      return { type: InteractionResponseType.DeferredChannelMessageWithSource };
+      const parentData = interaction.getData();
+      const parentCommand = this.commands.get(parentData.name);
+
+      if (!parentCommand) {
+        interaction
+          .editReply(new ErrorMessage("errors.unknown"))
+          .catch((err) => this.logger.error(err));
+        return { type: InteractionResponseType.DeferredChannelMessageWithSource };
+      }
+
+      const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
+      this.onCommand(interaction, command, data, commandName, parentCommand).catch((err) => {
+        this.logger.error("An error occurred when handling a command interaction");
+        this.logger.error(err);
+      });
+
+      // Discord only takes a reply's visibility from the defer
+      return {
+        type: InteractionResponseType.DeferredChannelMessageWithSource,
+        data: command.ephemeral ? { flags: MessageFlags.Ephemeral } : undefined,
+      };
     }
 
     if (interaction.isAutocompleteInteraction()) return this.onAutocomplete(interaction);
@@ -341,5 +374,11 @@ export abstract class AbstractCommandListener {
     });
   }
 
-  protected abstract onCommand(interaction: Interaction): Promise<void> | void;
+  protected abstract onCommand(
+    interaction: Interaction,
+    command: CommandResolvable,
+    data: any,
+    commandName: string,
+    parentCommand: CommandResolvable
+  ): Promise<void>;
 }
