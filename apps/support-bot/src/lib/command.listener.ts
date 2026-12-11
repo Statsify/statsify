@@ -68,6 +68,10 @@ export class CommandListener extends AbstractCommandListener {
     return this.executeCommand({ commandName, command, context, preconditions });
   }
 
+  protected getUser(id: string) {
+    return this.#apiService.getUser(id);
+  }
+
   static create(
     client: WebsocketShard,
     rest: RestClient,

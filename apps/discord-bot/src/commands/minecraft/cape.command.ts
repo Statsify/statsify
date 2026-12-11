@@ -15,6 +15,7 @@ import {
   paginate,
 } from "@statsify/discord";
 import type { Image } from "skia-canvas";
+import { getProfileCustomId } from "#commands/profile.route";
 import { createCanvas, loadImage } from "@statsify/rendering";
 import type { Skin } from "@statsify/schemas";
 
@@ -44,20 +45,31 @@ export class CapeCommand {
       this.#getMojangCape(player),
     ]);
 
-    const pages = capes
-      .filter((c) => !!c.image)
-      .map((c) => ({
-        label: c.label,
-        generator: () => this.#renderCape(c.image as Image),
-      }));
+    const loaded = capes.filter((c) => !!c.image);
 
-    if (pages.length === 0)
+    if (loaded.length === 0)
       return new ErrorMessage(
         (t) => t("errors.noCape.title"),
         (t) => t("errors.noCape.description", { username: player.username })
       );
 
-    return paginate(context, pages);
+    // A click's page index counts both capes, which its first run found
+    const shown = context.getInteraction().isMessageComponentInteraction() ? capes : loaded;
+
+    const pages = shown.map(({ label, image }) => ({
+      label,
+      generator: () => {
+        if (!image)
+          throw new ErrorMessage(
+            (t) => t("errors.capeNotLoaded.title"),
+            (t) => t("errors.capeNotLoaded.description", { username: player.username, cape: label })
+          );
+
+        return this.#renderCape(image);
+      },
+    }));
+
+    return paginate(context, pages, getProfileCustomId(context, player.uuid));
   }
 
   async #getOptifineCape(username: string) {

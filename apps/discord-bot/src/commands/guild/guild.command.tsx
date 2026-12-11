@@ -17,6 +17,7 @@ import {
   PlayerArgument,
   SubCommand,
 } from "@statsify/discord";
+import { getGuildCustomId } from "./guild.route.js";
 import { GuildListProfile, GuildListProfileProps } from "./guild-list.profile.js";
 import { GuildMember } from "@statsify/schemas";
 import { GuildMemberProfile } from "./guild-member.profile.js";
@@ -66,24 +67,28 @@ export class GuildCommand extends GuildTopSubCommand {
       gameIcons,
     };
 
-    return paginate(context, [
-      {
-        label: t("overall"),
-        generator: () => render(<GuildProfile {...props} page="overall" />, getTheme(user)),
-      },
-      {
-        label: t("stats.guild.gexp"),
-        generator: () => render(<GuildProfile {...props} page="gexp" />, getTheme(user)),
-      },
-      {
-        label: t("stats.guild.gexpPerGame"),
-        generator: () => render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
-      },
-      {
-        label: t("stats.guild.misc"),
-        generator: () => render(<GuildProfile {...props} page="misc" />, getTheme(user)),
-      },
-    ]);
+    return paginate(
+      context,
+      [
+        {
+          label: t("overall"),
+          generator: () => render(<GuildProfile {...props} page="overall" />, getTheme(user)),
+        },
+        {
+          label: t("stats.guild.gexp"),
+          generator: () => render(<GuildProfile {...props} page="gexp" />, getTheme(user)),
+        },
+        {
+          label: t("stats.guild.gexpPerGame"),
+          generator: () => render(<GuildProfile {...props} page="expPerGame" />, getTheme(user)),
+        },
+        {
+          label: t("stats.guild.misc"),
+          generator: () => render(<GuildProfile {...props} page="misc" />, getTheme(user)),
+        },
+      ],
+      getGuildCustomId(context, guild.id)
+    );
   }
 
   @SubCommand({ description: (t) => t("commands.guild-list"), args: GuildArgument })
