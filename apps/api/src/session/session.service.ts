@@ -14,7 +14,7 @@ import {
 import { ORPCError } from "@orpc/server";
 import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { flatten } from "@statsify/util";
+import { flatten, unflatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 class Session extends Player {}
@@ -45,7 +45,10 @@ export class SessionService {
 
     const doc = serialize(Player, flatPlayer);
 
-    await this.#sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
+    await this.#sessionModel
+      .replaceOne({ uuid: doc.uuid }, unflatten(doc), { upsert: true })
+      .lean()
+      .exec();
 
     return deserialize(Player, flatPlayer);
   }
