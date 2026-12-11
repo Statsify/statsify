@@ -20,11 +20,13 @@ export class TextArgument extends AbstractArgument {
   constructor(
     name = "content",
     description: LocalizationString = (t) => t("arguments.text"),
-    required = true
+    required = true,
+    max_length?: number
   ) {
     super();
     this.name = name;
     this.description = description;
     this.required = required;
+    this.max_length = max_length;
   }
 }

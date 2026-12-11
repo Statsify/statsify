@@ -19,11 +19,13 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ChannelService,
-  EmbedBuilder,
+  ContainerBuilder,
   ErrorMessage,
   Interaction,
   MessageService,
   ModalBuilder,
+  SectionBuilder,
+  TextDisplayBuilder,
   TextInputBuilder,
 } from "@statsify/discord";
 import { CommandListener } from "#lib";
@@ -32,6 +34,8 @@ import { STATUS_COLORS } from "@statsify/logger";
 import { Ticket } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import type { ReturnModelType } from "@typegoose/typegoose";
+
+const ISSUE_MAX_LENGTH = 3800;
 
 @Service()
 export class TicketService {
@@ -68,6 +72,7 @@ export class TicketService {
           new TextInputBuilder()
             .label("Briefly describe the issue you are facing?")
             .placeholder("I am experience an issue where...")
+            .maxLength(ISSUE_MAX_LENGTH)
             .required(true)
             .style(TextInputStyle.Paragraph)
         )
@@ -139,13 +144,6 @@ export class TicketService {
       { upsert: true }
     );
 
-    const embed = new EmbedBuilder()
-      .color(STATUS_COLORS.info)
-      .title("Support")
-      .description("Thank you for reaching out for support! Staff will be with you shortly.")
-      .field("Username", `\`${username}\``)
-      .field("Issue", issue);
-
     const closeTicketButton = new ButtonBuilder()
       .label("Close Ticket")
       .style(ButtonStyle.Success)
@@ -164,12 +162,18 @@ export class TicketService {
 
     listener.addHook(copyUsernameButton.getCustomId(), this.#copyUsername.bind(this));
 
+    const container = new ContainerBuilder([
+      new TextDisplayBuilder(
+        "## Support\nThank you for reaching out for support! Staff will be with you shortly."
+      ),
+      new SectionBuilder([`**Username**\n\`${username}\``], copyUsernameButton),
+      new TextDisplayBuilder(`**Issue**\n${issue}`),
+      new ActionRowBuilder([closeTicketButton]),
+    ]).accentColor(STATUS_COLORS.info);
+
     await this.#messageService.send(channel.id, {
-      content: `<@${user.id}>`,
-      embeds: [embed],
-      components: [
-        new ActionRowBuilder().component(closeTicketButton).component(copyUsernameButton),
-      ],
+      components: [new TextDisplayBuilder(`<@${user.id}>`), container],
+      mentions: { users: [user.id] },
     });
   }
 
@@ -210,22 +214,21 @@ export class TicketService {
       if (!m.author.bot) participants.add(`<@${m.author.id}>`);
     }
 
-    const embed = new EmbedBuilder()
-      .title("Ticket Resolved")
-      .color(STATUS_COLORS.info)
-      .description(
-        [
-          `Owner: <@${ticket.owner}>`,
-          `Closer: <@${userId}>`,
-          `Participants: ${[...participants].join(", ")}`,
-          `Reason: ${reason}`,
-        ]
-          .map((m) => `\`•\` ${m}`)
-          .join("\n")
-      );
+    const details = [
+      `Owner: <@${ticket.owner}>`,
+      `Closer: <@${userId}>`,
+      `Participants: ${[...participants].join(", ")}`,
+      `Reason: ${reason}`,
+    ]
+      .map((m) => `\`•\` ${m}`)
+      .join("\n");
+
+    const container = new ContainerBuilder([
+      new TextDisplayBuilder(`## Ticket Resolved\n${details}`),
+    ]).accentColor(STATUS_COLORS.info);
 
     await this.#messageService.send(await config("supportBot.ticketLogsChannel"), {
-      embeds: [embed],
+      components: [container],
     });
 
     return true;
@@ -239,8 +242,9 @@ export class TicketService {
     const error = new ErrorMessage("errors.ticketAlreadyExists");
 
     await this.#messageService.send(ticket.channel, {
-      content: `<@${userId}>`,
       ...error,
+      components: [new TextDisplayBuilder(`<@${userId}>`), ...(error.components ?? [])],
+      mentions: { users: [userId] },
     });
 
     return true;
