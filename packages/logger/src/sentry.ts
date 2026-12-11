@@ -42,6 +42,7 @@ export const sentryOptions = async (app: SentryApp<"Dsn">) =>
       cookies: false,
       httpHeaders: { request: { deny: ["ip", "forwarded"] } },
       httpBodies: [],
+      urlQueryParams: false,
       databaseQueryData: false,
     },
     normalizeDepth: 3,
