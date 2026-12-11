@@ -15,7 +15,13 @@ import {
 import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
+import {
+  SkyBlockExperimentsProfile,
+  SkyBlockMiscProfile,
+  SkyBlockRiftProfile,
+} from "./misc.profile.js";
 import { SkyBlockFishingProfile } from "./fishing.profile.js";
+import { SkyBlockGearProfile, SkyBlockMuseumProfile, getGearIcons } from "./gear.profile.js";
 import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockJacobProfile, getJacobIcons } from "./jacob.profile.js";
@@ -172,6 +178,37 @@ export const SKYBLOCK_CARDS = {
     sections: ["hotf"],
     settings: [],
     profile: SkyBlockHotfProfile,
+  },
+  gear: {
+    title: (t) => t("skyblock.titles.gear"),
+    sections: ["gear"],
+    settings: ["inventory"],
+    icons: getGearIcons,
+    profile: SkyBlockGearProfile,
+  },
+  museum: {
+    title: (t) => t("skyblock.titles.museum"),
+    sections: ["museum"],
+    settings: [],
+    profile: SkyBlockMuseumProfile,
+  },
+  rift: {
+    title: (t) => t("skyblock.titles.rift"),
+    sections: ["rift"],
+    settings: [],
+    profile: SkyBlockRiftProfile,
+  },
+  experiments: {
+    title: (t) => t("skyblock.titles.experiments"),
+    sections: ["experiments"],
+    settings: [],
+    profile: SkyBlockExperimentsProfile,
+  },
+  misc: {
+    title: (t) => t("skyblock.titles.misc"),
+    sections: ["misc"],
+    settings: [],
+    profile: SkyBlockMiscProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 

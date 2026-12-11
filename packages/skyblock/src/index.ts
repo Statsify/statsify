@@ -28,7 +28,7 @@ export {
 } from "./sections/crimson.ts";
 export type { InactiveAccessory } from "./sections/accessories.ts";
 export { getFishing, type FishingSection } from "./sections/fishing.ts";
-export { getGear } from "./sections/gear.ts";
+export { getGear, type GearSection } from "./sections/gear.ts";
 export { getHotf, type HotfSection } from "./sections/hotf.ts";
 export { getJacob, type JacobSection, type JacobBracket } from "./sections/jacob.ts";
 export { getMuseum } from "./sections/museum.ts";

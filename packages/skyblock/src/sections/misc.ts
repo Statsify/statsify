@@ -23,7 +23,8 @@ const TOP_COUNT_LIMIT = 20;
 
 const getTopCounts = (counts: Record<string, number> = {}) =>
   Object.entries(counts)
-    .filter(([id]) => id !== "total")
+    // Hypixel counts what it can't name under "unknown".
+    .filter(([id]) => id !== "total" && id !== "unknown")
     .toSorted((a, b) => b[1] - a[1])
     .slice(0, TOP_COUNT_LIMIT)
     .map(([id, count]) => ({ id, count }));

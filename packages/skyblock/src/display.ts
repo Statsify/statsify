@@ -31,6 +31,7 @@ export {
   TROPHY_TIERS,
   WHISPERS,
 } from "#types";
+export { RIFT_TOTALS } from "./sections/rift.ts";
 
 export const RARITY_COLORS: Record<Rarity, string> = {
   COMMON: "§f",

@@ -216,6 +216,51 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
+    description: (t) => t("commands.skyblock-gear"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  gear(context: CommandContext) {
+    return this.#run(context, "gear");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-museum"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  museum(context: CommandContext) {
+    return this.#run(context, "museum");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-rift"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  rift(context: CommandContext) {
+    return this.#run(context, "rift");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-experiments"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  experiments(context: CommandContext) {
+    return this.#run(context, "experiments");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-misc"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  misc(context: CommandContext) {
+    return this.#run(context, "misc");
+  }
+
+  @SubCommand({
     description: (t) => t("commands.skyblock-price"),
     args: [new ItemArgument()],
   })
