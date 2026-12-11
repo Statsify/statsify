@@ -30,6 +30,48 @@ import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
 import { loadImage } from "@statsify/rendering";
+import { OpenAPILink } from "@orpc/openapi/fetch";
+import { contract } from "@statsify/contract";
+import { createORPCClient, isDefinedError, safe } from "@orpc/client";
+import type { RouterContractClient } from "@orpc/contract";
+
+const link = new OpenAPILink(contract, {
+  origin: "https://api.example.com",
+  url: "/api",
+  headers: ({ context }) => ({
+    "x-api-key": "test"
+  }),
+  interceptors: [
+    async ({ next, path }) => {
+      console.time(path.join("."));
+
+      try {
+        return await next();
+      } finally {
+        console.timeEnd(path.join("."));
+      }
+    },
+  ],
+  plugins: [],
+  fetch: (url, init) => {
+    // <- only available in fetch adapter
+    return globalThis.fetch(url, {
+      ...init,
+      credentials: "include", // Include cookies on cross-origin requests
+    });
+  },
+});
+
+const client: RouterContractClient<typeof contract> = createORPCClient(link);
+
+const [error, data] = await safe(client.players.get({headers }));
+
+if (isDefinedError(error)) {
+  error.data.kind;
+} else if (error) {
+} else {
+  data.length;
+}
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 

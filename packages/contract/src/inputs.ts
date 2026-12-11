@@ -6,26 +6,60 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CacheLevel } from "@statsify/api-client";
 import { getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
 import type { Constructor } from "@statsify/util";
 
-export const PlayerInput = z.object({
-  player: z.string().min(1).max(36).meta({
-    example: "j4cobi",
-    description: "The player's username or uuid",
-  }),
-});
+const UuidSchema = z.string().min(32).max(36);
+const HypixelUsernameSchema = z.string().min(1).max(16);
+const DiscordIdSchema = z
+  .string()
+  .min(17)
+  .max(20)
+  .regex(/^\d{17,20}$/);
+// Guild Name is optional: ^[A-Za-z0-9_'# ]{1,32}$
+const GuildNameSchema = z
+  .string()
+  .min(0)
+  .max(32)
+  .regex(/^[A-Za-z0-9_'# ]{0,32}$/);
+const GuildIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/);
 
-export const UuidInput = z.object({ uuid: z.string().min(32).max(36) });
+export const PlayerSearchBy = {
+  ID: "ID",
+  NAME: "NAME",
+} as const;
 
-export const CacheInput = z.object({
-  cache: z.enum(CacheLevel).meta({ id: "CacheLevel" }).default(CacheLevel.CACHE).meta({
-    example: CacheLevel.CACHE,
-    description: "Describes whether to return live data or cached data.",
-  }),
-});
+export type PlayerSearchBy = (typeof PlayerSearchBy)[keyof typeof PlayerSearchBy];
+
+export const PlayerSlug = z.union([
+  UuidSchema.transform((id) => ({ kind: PlayerSearchBy.ID, id })),
+  HypixelUsernameSchema.transform((name) => ({ kind: PlayerSearchBy.NAME, name })),
+]);
+
+export const GuildSearchBy = {
+  ID: "ID",
+  NAME: "NAME",
+  PLAYER: "PLAYER",
+} as const;
+
+export type GuildSearchBy = (typeof GuildSearchBy)[keyof typeof GuildSearchBy];
+
+export const GuildInput = z.discriminatedUnion("by", [
+  z.object({ by: z.literal(GuildSearchBy.ID), slug: GuildIdSchema }),
+  z.object({ by: z.literal(GuildSearchBy.NAME), slug: GuildNameSchema }),
+  z.object({ by: z.literal(GuildSearchBy.PLAYER), slug: PlayerSlug }),
+]);
+
+export const CacheLevel = {
+  CACHE: "CACHE",
+  CACHE_ONLY: "CACHE_ONLY",
+  LIVE: "LIVE",
+} as const;
+
+export type CacheLevel = (typeof CacheLevel)[keyof typeof CacheLevel];
+
+export const CacheLevelSchema = z.enum(CacheLevel).default(CacheLevel.CACHE);
 
 export const leaderboardField = (constructor: Constructor<unknown>) =>
   z.enum(

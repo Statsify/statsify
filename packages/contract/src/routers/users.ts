@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AuthRole, authMeta } from "./auth.ts";
-import { UuidInput } from "./inputs.ts";
+import { AuthRole, auth } from "../auth.ts";
+import { UuidInput } from "../inputs.ts";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -18,11 +18,11 @@ export const UserIdInput = z.object({ id: z.string().min(17).max(20).describe("D
 
 const UserInput = z.object({ tag: z.string().min(17).max(36).describe("Discord ID or UUID") });
 
-const admin = oc.meta(authMeta({ role: AuthRole.ADMIN }));
+const admin = oc.meta(auth({ role: AuthRole.ADMIN }));
 
 const userResponse = type<{ success: boolean; user: User | null }>();
 
-export const user = {
+export const users = {
   get: admin
     .meta(openapi({ method: "GET", path: "/user" }))
     .input(UserInput)

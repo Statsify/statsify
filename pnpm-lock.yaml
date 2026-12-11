@@ -583,12 +583,21 @@ importers:
       '@orpc/client':
         specifier: 'catalog:'
         version: 2.0.0-beta.54
+      '@orpc/contract':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.54
+      '@orpc/openapi':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.54
       '@sentry/node':
         specifier: 'catalog:'
         version: 7.120.4
       '@statsify/config':
         specifier: workspace:^
         version: link:../config
+      '@statsify/contract':
+        specifier: workspace:^
+        version: link:../contract
       '@statsify/rendering':
         specifier: workspace:^
         version: link:../rendering

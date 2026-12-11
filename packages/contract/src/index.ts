@@ -6,26 +6,31 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { auth } from "./auth.ts";
-import { commands } from "./commands.ts";
-import { guild } from "./guild.ts";
-import { hypixelResources } from "./hypixel-resources.ts";
-import { player } from "./player.ts";
-import { session } from "./session.ts";
-import { skin } from "./skin.ts";
-import { user } from "./user.ts";
-import { home } from "./home.ts";
+import { commands } from "./routers/commands.ts";
+import { guilds } from "./routers/guilds.ts";
+import { home } from "./routers/home.ts";
+import { hypixelResources } from "./routers/hypixel-resources.ts";
+import { leaderboards } from "./routers/leaderboards.ts";
+import { players } from "./routers/players.ts";
+import { search } from "./routers/search.ts";
+import { sessions } from "./routers/sessions.ts";
+import { skins } from "./routers/skins.ts";
+import { users } from "./routers/users.ts";
 
 export const contract = {
-  auth,
   commands,
-  guild,
-  hypixelResources,
-  player,
-  session,
-  skin,
-  user,
+  guilds,
   home,
+  hypixelResources,
+  leaderboards: {
+    players: leaderboards("/players"),
+    guilds: leaderboards("/guilds"),
+  },
+  players,
+  search,
+  sessions,
+  skins,
+  users,
 };
 
 export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
