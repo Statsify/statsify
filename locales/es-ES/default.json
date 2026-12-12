@@ -19,7 +19,6 @@
     "available": "Comprueba la disponibilidad de un nombre de usuario de Minecraft",
     "badge": "Change your badge for every profile",
     "badge-reset": "Restablece tu insignia de perfil",
-    "badge-set": "Sube una nueva insignia de perfil",
     "badge-view": "Ve tu insignia de perfil actual",
     "cape": "Ve las capas de Minecraft y Optifine de alguien",
     "quests-command": "Ve tus misiones estadísticas de {{name}}",

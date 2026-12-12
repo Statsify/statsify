@@ -1,6 +1,7 @@
 {
   "arguments": {
     "choice": "Choose an option",
+    "emoji": "An emoji or a server emoji",
     "file": "Upload a file",
     "gtbhelper": "The current hint",
     "guild-query": "A guild name or guild member",
@@ -18,8 +19,9 @@
   "commands": {
     "available": "Check the availability of a Minecraft username",
     "badge": "Change your badge for every profile",
+    "badge-emoji": "Use an emoji as your profile badge",
+    "badge-image": "Upload a new profile badge",
     "badge-reset": "Reset your profile badge",
-    "badge-set": "Upload a new profile badge",
     "badge-view": "View your current profile badge",
     "cape": "View someone's Minecraft and Optifine capes",
     "quests-command": "View your {{name}} questing stats",
@@ -190,6 +192,10 @@
     "higherTierRequiredForIcon": {
       "description": "You need to purchase a higher premium tier to unlock this icon!",
       "title": "Higher Tier Required"
+    },
+    "invalidBadgeEmoji": {
+      "description": "The emoji you provided could not be loaded!",
+      "title": "Invalid Emoji"
     },
     "invalidGuild": {
       "description_id": "A guild with the id of `{{tag}}` could not be found!",

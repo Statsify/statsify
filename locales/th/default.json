@@ -19,7 +19,6 @@
     "available": "ตรวจสอบความพร้อมใช้งานของชื่อผู้ใช้ Minecraft",
     "badge": "Change your badge for every profile",
     "badge-reset": "รีเซ็ตตราโปรไฟล์ของคุณ",
-    "badge-set": "อัปโหลดป้ายโปรไฟล์ใหม่",
     "badge-view": "ดูตราสัญลักษณ์โปรไฟล์ปัจจุบันของคุณ",
     "cape": "ดู Minecraft และเสื้อคลุม Optifine ของใครบางคน",
     "quests-command": "ดูสถิติภารกิจของคุณ {{name}}",
