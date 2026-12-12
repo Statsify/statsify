@@ -9,9 +9,12 @@
 import { Guild } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { authed } from "../orpc.ts";
+import { setRequestAttributes } from "@statsify/logger";
 
 export const guildRouter = authed.guild.router({
   get: authed.guild.get.handler(async ({ input: { guild: tag, type, cache }, context }) => {
+    setRequestAttributes({ "statsify.guild.tag": tag, "statsify.cache.level": cache });
+
     const guild = await context.guildService.get(tag, type, cache);
 
     return {

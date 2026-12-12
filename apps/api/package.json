@@ -26,10 +26,12 @@
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
     "api-key": "node ./src/auth/api-key.ts",
-    "limit-redis": "node ./src/leaderboards/limit-redis.ts"
+    "limit-redis": "node --import ./src/leaderboards/limit-redis.instrument.ts ./src/leaderboards/limit-redis.ts"
   },
   "dependencies": {
+    "@opentelemetry/instrumentation": "^0.302.0",
     "@orpc/openapi": "catalog:",
+    "@orpc/opentelemetry": "catalog:",
     "@orpc/server": "catalog:",
     "@sentry/node": "catalog:",
     "@sentry/profiling-node": "catalog:",

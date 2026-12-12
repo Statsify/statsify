@@ -9,6 +9,7 @@ catalog:
   '@orpc/client': 2.0.0-beta.54
   '@orpc/contract': 2.0.0-beta.54
   '@orpc/openapi': 2.0.0-beta.54
+  '@orpc/opentelemetry': 2.0.0-beta.54
   '@orpc/server': 2.0.0-beta.54
   '@sentry/node': ^11.23.0
   '@sentry/profiling-node': ^11.23.0

@@ -26,6 +26,12 @@ import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
+import {
+  captureRequestError,
+  isRetryableStatus,
+  setErrorAttributes,
+  setRequestAttributes,
+} from "@statsify/logger";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
 
@@ -48,24 +54,27 @@ export class ApiService extends StatsifyApiService {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
-    return super
+    const player = await super
       .getCachedPlayer(input, User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE)
       .catch((err) => {
-        if (!err.response || !err.response.data) throw this.unknownError();
+        if (!err.response || !err.response.data) throw this.unknownError(err);
         const error = err.response.data as ErrorResponse;
 
         if (error.message === "player") throw this.missingPlayer(type, tag);
 
-        throw this.unknownError();
+        throw this.unknownError(err);
       });
+
+    setRequestAttributes({ "statsify.player": player.uuid });
+    return player;
   }
 
   override async getPlayerSession(tag: string, userUuid?: string, user: User | null = null) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
-    return super.getPlayerSession(input, userUuid).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+    const player = await super.getPlayerSession(input, userUuid).catch((err) => {
+      if (!err.response || !err.response.data) throw this.unknownError(err);
       const error = err.response.data as ErrorResponse;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
@@ -82,8 +91,11 @@ export class ApiService extends StatsifyApiService {
         );
       }
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
+
+    setRequestAttributes({ "statsify.player": player.uuid });
+    return player;
   }
 
   /**
@@ -96,8 +108,8 @@ export class ApiService extends StatsifyApiService {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
-    return super.getStatus(input).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+    const status = await super.getStatus(input).catch((err) => {
+      if (!err.response || !err.response.data) throw this.unknownError(err);
       const error = err.response.data as ErrorResponse;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
@@ -114,8 +126,11 @@ export class ApiService extends StatsifyApiService {
         );
       }
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
+
+    setRequestAttributes({ "statsify.player": status.uuid });
+    return status;
   }
 
   override async getGuild(tag: string, type?: GuildQuery, user: User | null = null) {
@@ -144,8 +159,8 @@ export class ApiService extends StatsifyApiService {
       input = tag;
     }
 
-    return super.getGuild(input, resolvedType).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+    const guild = await super.getGuild(input, resolvedType).catch((err) => {
+      if (!err.response || !err.response.data) throw this.unknownError(err);
 
       const error = err.response.data as ErrorResponse;
 
@@ -174,8 +189,11 @@ export class ApiService extends StatsifyApiService {
 
       if (error.message === "player") throw this.missingPlayer(playerType, input);
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
+
+    setRequestAttributes({ "statsify.guild": guild.id });
+    return guild;
   }
 
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
@@ -203,12 +221,12 @@ export class ApiService extends StatsifyApiService {
     const input = await this.resolveTag(formattedTag, type, user);
 
     return super.getPlayerSkinTextures(input).catch((err) => {
-      if (!err.response || !err.response.data) throw this.unknownError();
+      if (!err.response || !err.response.data) throw this.unknownError(err);
 
       const error = err.response.data as ErrorResponse;
       if (error.message === "player") throw this.missingPlayer(type, tag);
 
-      throw this.unknownError();
+      throw this.unknownError(err);
     });
   }
 
@@ -296,7 +314,14 @@ export class ApiService extends StatsifyApiService {
     );
   }
 
-  unknownError() {
+  unknownError(error: unknown) {
+    const isHttpError = error instanceof ApiRequestError;
+    const status = isHttpError ? error.response?.status : undefined;
+    const details = { code: status, retryable: isHttpError && isRetryableStatus(status) };
+
+    if (status === undefined) captureRequestError(error, details);
+    else setErrorAttributes(error, details);
+
     return new ErrorMessage("errors.unknown");
   }
 
