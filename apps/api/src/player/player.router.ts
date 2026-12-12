@@ -75,6 +75,6 @@ export const playerRouter = authed.player.router({
   ),
 
   rankings: authed.player.rankings.handler(({ input: { fields, uuid }, context }) =>
-    context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid)
+    context.playerLeaderboardService.getRankings(fields, uuid)
   ),
 });
