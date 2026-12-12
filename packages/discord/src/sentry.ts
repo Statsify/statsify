@@ -18,7 +18,7 @@ export const discordSentryOptions = async (
   app: "discordBot" | "supportBot"
 ): Promise<NodeOptions> => ({
   ...(await sentryOptions(app)),
-  tracePropagationTargets: [await config("apiClient.route")],
+  tracePropagationTargets: [new RegExp(`^${RegExp.escape(await config("apiClient.route"))}`)],
   beforeSendSpan: (span) => {
     for (const key of ["url.full", "url.path"]) {
       const value = span.attributes[key];

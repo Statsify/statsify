@@ -316,7 +316,9 @@ export abstract class AbstractCommandListener {
 
     if (!command) return defaultResponse;
 
-    [command, data] = this.getCommandAndData(command, data);
+    let commandName: string;
+    [command, data, commandName] = this.getCommandAndData(command, data);
+    setRequestAttributes({ "discord.command": commandName });
 
     const focusedOption = data.options.find((opt: any) => opt.focused);
     if (!focusedOption) return defaultResponse;
