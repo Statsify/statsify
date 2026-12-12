@@ -1,5 +1,6 @@
 [workspace]
 members = ["packages/skin-renderer"]
+exclude = ["packages/minecraft-font"]
 resolver = "3"
 
 [profile.release]
