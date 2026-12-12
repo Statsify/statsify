@@ -12,13 +12,17 @@ import type { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
+import { Logger } from "@statsify/logger";
 import { getModelForClass } from "@typegoose/typegoose";
+import { setImmediate } from "node:timers/promises";
 
 export class PlayerService {
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
   readonly #playerSearchService: PlayerSearchService;
   readonly #playerModel = getModelForClass(Player);
+  readonly #logger = new Logger("PlayerService");
+  readonly #pendingSaves = new Map<string, Promise<void>>();
 
   constructor(
     hypixelService: HypixelService,
@@ -63,12 +67,9 @@ export class PlayerService {
       player.sessionReset = mongoPlayer?.sessionReset;
       player.guildId = mongoPlayer?.guildId;
 
-      if (mongoPlayer && mongoPlayer.username !== player.username)
-        await this.#playerSearchService.delete(mongoPlayer.username);
-
-      const flatPlayer = await this.saveOne(player, true);
-
+      const flatPlayer = flatten(player);
       flatPlayer.isNew = !mongoPlayer;
+      this.#queueSave(flatPlayer, mongoPlayer?.username);
 
       return deserialize(Player, flatPlayer);
     } else if (mongoPlayer) {
@@ -86,13 +87,16 @@ export class PlayerService {
       guildId: true,
     });
 
-    if (mongoPlayer && mongoPlayer.username !== player.username)
-      await this.#playerSearchService.delete(mongoPlayer.username);
-
     player.guildId = mongoPlayer?.guildId;
     player.expiresAt = Date.now() + 120_000;
 
-    return this.saveOne(player, false);
+    const flatPlayer = flatten(player);
+    await this.#saveOne(flatPlayer, { previousUsername: mongoPlayer?.username });
+    return flatPlayer;
+  }
+
+  waitForSaves(uuids: string[]) {
+    return Promise.all(uuids.map((uuid) => this.#pendingSaves.get(uuid)));
   }
 
   getPlayers(start: number, end: number) {
@@ -149,14 +153,39 @@ export class PlayerService {
     return true;
   }
 
-  async saveOne(player: Player, registerAutocomplete: boolean) {
-    // Serialize and flatten the player
-    const flatPlayer = flatten(player);
+  #queueSave(player: Flatten<Player>, previousUsername?: string) {
+    const keys = [player.uuid, player.usernameToLower];
+    if (previousUsername && previousUsername !== player.username)
+      keys.push(previousUsername.toLowerCase());
+
+    const previous = this.#pendingSaves.get(player.uuid);
+    const save = Promise.all([previous, setImmediate()])
+      .then(() => this.#saveOne(player, { previousUsername, registerAutocomplete: true }))
+      .catch((error) => this.#logger.error(error))
+      .finally(() => {
+        for (const key of keys) {
+          if (this.#pendingSaves.get(key) === save) this.#pendingSaves.delete(key);
+        }
+      });
+
+    for (const key of keys) this.#pendingSaves.set(key, save);
+  }
+
+  async #saveOne(
+    flatPlayer: Flatten<Player>,
+    {
+      previousUsername,
+      registerAutocomplete,
+    }: { previousUsername?: string; registerAutocomplete?: boolean }
+  ) {
+    if (previousUsername && previousUsername !== flatPlayer.username)
+      await this.#playerSearchService.delete(previousUsername);
+
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
     const promises = [
       this.#playerModel
-        .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
+        .replaceOne({ uuid: flatPlayer.uuid }, serializedPlayer, { upsert: true })
         .exec(),
       this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
@@ -164,8 +193,12 @@ export class PlayerService {
     if (registerAutocomplete)
       promises.push(this.#playerSearchService.add(flatPlayer as RedisPlayer));
 
-    await Promise.all(promises);
-    return flatPlayer;
+    const results = await Promise.allSettled(promises);
+    const errors = results
+      .filter((result) => result.status === "rejected")
+      .map((result) => result.reason);
+    if (errors.length === 1) throw errors[0];
+    if (errors.length > 1) throw new AggregateError(errors, "Player save failed");
   }
 
   async #findMongoDocument(
@@ -173,11 +206,13 @@ export class PlayerService {
     selector: Record<string, boolean> = {}
   ): Promise<Flatten<Player> | null> {
     const type = tag.length > 16 ? "uuid" : "usernameToLower";
+    const key = tag.replaceAll("-", "").toLowerCase();
+    await this.#pendingSaves.get(key);
 
     const mongoPlayer: Player | null = await this.#playerModel
       .findOne()
       .where(type)
-      .equals(tag.replaceAll("-", "").toLowerCase())
+      .equals(key)
       .select(selector)
       .lean()
       .exec();
