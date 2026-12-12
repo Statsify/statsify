@@ -10,24 +10,24 @@ catalog:
   '@orpc/contract': 2.0.0-beta.54
   '@orpc/openapi': 2.0.0-beta.54
   '@orpc/server': 2.0.0-beta.54
-  '@sentry/node': ^11.23.0
-  '@sentry/profiling-node': ^11.23.0
-  '@swc/helpers': ^0.5.23
-  '@typegoose/typegoose': ^12.6.0
-  '@types/node': ^26.6.11
+  '@sentry/node': ^11.26.0
+  '@sentry/profiling-node': ^11.26.0
+  '@swc/helpers': ^0.5.24
+  '@typegoose/typegoose': ^12.23.0
+  '@types/node': ^26.6.12
   chalk: ^6.0.1
-  date-fns: ^4.1.0
-  discord-api-types: ^0.38.22
-  mongoose: ^8.18.0
+  date-fns: ^4.4.0
+  discord-api-types: ^0.38.62
+  mongoose: ^8.24.13
   redis: ^6.4.0
   reflect-metadata: ^0.2.2
-  skia-canvas: 4.0.0
+  skia-canvas: 4.0.2
   tiny-discord: https://github.com/timotejroiko/tiny-discord.git#d10ed4c4dff53c9bb0c24846457afaffbadb2776
   turbo: 2.11.13
   typedi: ^0.10.0
   typescript: ^7.0.2
-  undici: ^8.14.0
-  zod: ^4.1.5
+  undici: ^8.14.1
+  zod: ^4.6.7
 
 allowBuilds:
   "@sentry/node-cpu-profiler": false
