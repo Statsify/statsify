@@ -33,6 +33,9 @@ const ASCII = new Set(
   positions.flat().map((hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
 );
 
+const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+const LETTER = /\p{L}/u;
+
 const GRADIENT_TOP = "rgb(255 255 255 / 0.85)";
 const GRADIENT_BOTTOM = "rgb(0 0 0 / 0.60)";
 
@@ -136,16 +139,24 @@ function split(text: string) {
   return parts;
 }
 
-// A right-to-left sentence has to reach the shaper as one run, spaces included.
+// A right-to-left sentence has to reach the shaper whole, digits and punctuation included.
 function splitByAscii(text: string) {
-  const parts: Part[] = [];
+  const parts: (Part & { rightToLeft: boolean })[] = [];
 
   for (const character of text) {
     const ascii = ASCII.has(character);
+    const rightToLeft = RIGHT_TO_LEFT.test(character);
     const part = parts.at(-1);
 
-    if (part && (part.ascii === ascii || character === " ")) part.text += character;
-    else parts.push({ text: character, ascii });
+    if (
+      part &&
+      (part.ascii === ascii || character === " " || (part.rightToLeft && !LETTER.test(character)))
+    ) {
+      part.text += character;
+      part.rightToLeft ||= rightToLeft;
+    } else {
+      parts.push({ text: character, ascii, rightToLeft });
+    }
   }
 
   return parts;
@@ -218,4 +229,25 @@ function fillRun(
     ctx.fillStyle = color;
     ctx.fillRect(lineX, lineTop + 3 * size, width, size);
   }
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  const partTexts = (text: string) => splitByAscii(text).map((part) => part.text);
+
+  suite("splitByAscii", () => {
+    it("should keep digits, spaces and punctuation in a right-to-left run", () => {
+      expect(partTexts("שלום 123 עולם")).toEqual(["שלום 123 עולם"]);
+      expect(partTexts("مرحبا، 2,450!")).toEqual(["مرحبا، 2,450!"]);
+    });
+
+    it("should split latin letters out of a right-to-left run", () => {
+      expect(partTexts("שלום 12 abc")).toEqual(["שלום 12 ", "abc"]);
+    });
+
+    it("should split digits from other symbols", () => {
+      expect(partTexts("[2,450✫] ❤")).toEqual(["[2,450", "✫", "] ", "❤"]);
+    });
+  });
 }

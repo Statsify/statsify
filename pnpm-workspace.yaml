@@ -10,7 +10,8 @@ catalog:
   '@orpc/contract': 2.0.0-beta.54
   '@orpc/openapi': 2.0.0-beta.54
   '@orpc/server': 2.0.0-beta.54
-  '@sentry/node': ^7.118.0
+  '@sentry/node': ^11.23.0
+  '@sentry/profiling-node': ^11.23.0
   '@swc/helpers': ^0.5.23
   '@typegoose/typegoose': ^12.6.0
   '@types/node': ^26.6.11
@@ -29,6 +30,7 @@ catalog:
   zod: ^4.1.5
 
 allowBuilds:
+  "@sentry/node-cpu-profiler": false
   "@swc/core": true
   esbuild: true
   sharp: true

@@ -21,7 +21,7 @@ export const UHC_MODES = new GameModes([
   { api: "overall" },
   { api: "solo", hypixel: "SOLO" },
   { api: "teams", hypixel: "TEAMS" },
-] as const);
+]);
 
 const prefixes: GamePrefix[] = titleScores.map((level) => ({
   fmt: formatLevel,

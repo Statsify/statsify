@@ -126,7 +126,7 @@ RUN mkdir -p /media && chown statsify:statsify /media
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify
-CMD ["node", "."]
+CMD ["node", "--run", "start"]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
@@ -134,7 +134,7 @@ COPY --from=fonts /app/packages/rendering/fonts packages/rendering/fonts
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
-CMD ["node", "--enable-source-maps", "."]
+CMD ["node", "--run", "start"]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
@@ -142,13 +142,13 @@ COPY --from=fonts /app/packages/rendering/fonts/default packages/rendering/fonts
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify
-CMD ["node", "--enable-source-maps", "."]
+CMD ["node", "--run", "start"]
 
 FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
-CMD ["node", "."]
+CMD ["node", "--run", "start"]
 
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic

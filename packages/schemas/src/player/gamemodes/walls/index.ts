@@ -19,7 +19,7 @@ import { Progression } from "#progression";
 import { ratio } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
-export const WALLS_MODES = new GameModes([{ api: "overall" }] as const);
+export const WALLS_MODES = new GameModes([{ api: "overall" }]);
 
 export type WallsModes = ExtractGameModes<typeof WALLS_MODES>;
 

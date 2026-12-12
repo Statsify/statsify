@@ -31,8 +31,8 @@ use crate::outline::{Style, outline};
 
 const PIXEL: i16 = UNITS_PER_PIXEL as i16;
 const UNITS_PER_EM: u16 = 16 * PIXEL as u16;
-const ASCENDER: i16 = 8 * PIXEL;
-const DESCENDER: i16 = -PIXEL;
+const ASCENDER: i16 = 7 * PIXEL;
+const DESCENDER: i16 = -2 * PIXEL;
 const LOWEST_READABLE_PPEM: u16 = 16;
 const VERSION: &str = "Version 1.000";
 const DESIGNER: &str = "Jacob Koshy";

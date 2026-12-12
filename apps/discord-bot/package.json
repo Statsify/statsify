@@ -27,9 +27,9 @@
     }
   },
   "scripts": {
-    "start": "node --enable-source-maps .",
+    "start": "node --enable-source-maps --import ./dist/instrument.js .",
     "build": "swc src --out-dir dist --strip-leading-paths",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@sentry/node": "catalog:",
+    "@sentry/profiling-node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",

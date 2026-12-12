@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import { CommandListener } from "#lib";
 import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
 import { Container } from "typedi";
@@ -23,21 +22,8 @@ import "reflect-metadata";
 const directory = import.meta.dirname;
 
 const logger = new Logger("support-bot");
-const handleError = logger.error.bind(logger);
 
 setGlobalOptions({ schemaOptions: { _id: false } });
-
-const sentryDsn = await config("sentry.supportBotDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [new Sentry.Integrations.Http({ tracing: false, breadcrumbs: true })],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
 
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);
@@ -74,5 +60,5 @@ Container.get(TicketService).init();
 
 await listener.listen();
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));
