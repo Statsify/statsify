@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "types": ["node", "vitest/importMeta"],
     "verbatimModuleSyntax": true
   },
   "include": ["src", "vitest.config.ts"],
