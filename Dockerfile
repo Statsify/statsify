@@ -94,7 +94,6 @@ FROM supercronic-${TARGETARCH} AS supercronic
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
 ENV FORCE_COLOR=3
-ENV TINI_KILL_PROCESS_GROUP=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     fontconfig \
