@@ -20,6 +20,22 @@ import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
+const getDepthBucket = (position: number) => {
+  let bucket = 10;
+  while (bucket < position) bucket *= 10;
+  return bucket;
+};
+
+export function countRankingsDemand(fields: string[]) {
+  const game = fields[0]?.split(".")[1];
+  const isOneGame =
+    game !== undefined && fields.every((field) => field.startsWith(`stats.${game}.`));
+
+  Sentry.metrics.count("leaderboard.demand", 1, {
+    attributes: { request: "rankings", game: isOneGame ? game : "all" },
+  });
+}
+
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 export abstract class LeaderboardService {
@@ -108,6 +124,14 @@ export abstract class LeaderboardService {
         break;
       }
     }
+
+    Sentry.metrics.count("leaderboard.demand", 1, {
+      attributes: {
+        request: "page",
+        field: `${constructor.name.toLowerCase()}.${field}`,
+        depth: getDepthBucket((highlight ?? top) + 1),
+      },
+    });
 
     const leaderboard = await this.getLeaderboardFromRedis(
       constructor,
