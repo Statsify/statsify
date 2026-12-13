@@ -10,7 +10,6 @@ import { Command, CommandContext, ErrorMessage, IMessage } from "@statsify/disco
 import {
   SERVER_REQUEST_TIMEOUT,
   type Server,
-  type ServerMappingsServer,
   getServerBackground,
   getServerMappings,
 } from "./server.util.js";
@@ -27,15 +26,6 @@ const SERVER_STATUS_API_URL = "https://api.mcsrvstat.us/3/";
   args: [ServerArgument],
 })
 export class ServerCommand {
-  #mappings: ServerMappingsServer[];
-
-  constructor() {
-    getServerMappings().then((mappings) => {
-      this.#mappings = mappings;
-      return undefined;
-    });
-  }
-
   async run(context: CommandContext): Promise<IMessage> {
     const t = context.t();
     const user = context.getUser();
@@ -61,7 +51,9 @@ export class ServerCommand {
     tag = tag.toLowerCase();
     const [hostname] = tag.split(":");
 
-    const mappedServer = this.#mappings.find(
+    const mappings = await getServerMappings().catch(() => []);
+
+    const mappedServer = mappings.find(
       (s) =>
         s.name.toLowerCase() === tag ||
         s.addresses.some((address) => hostname === address || hostname.endsWith(`.${address}`))
