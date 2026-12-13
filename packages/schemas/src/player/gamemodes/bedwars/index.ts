@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BedWarsMode, BedWarsModeChallenges, DreamsBedWarsMode } from "./mode.js";
+import { BedWarsMode, BedWarsModeChallenges, CoreBedWarsMode, DreamsBedWarsMode } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
@@ -127,34 +127,34 @@ export class BedWars {
   fours: BedWarsMode;
 
   @Field()
-  core: BedWarsMode;
+  core: CoreBedWarsMode;
 
   @Field()
   "4v4": BedWarsMode;
 
   @Field()
-  armed: BedWarsMode;
+  armed: DreamsBedWarsMode;
 
   @Field()
   castle: BedWarsMode;
 
   @Field()
-  lucky: BedWarsMode;
+  lucky: DreamsBedWarsMode;
 
   @Field()
-  rush: BedWarsMode;
+  rush: DreamsBedWarsMode;
 
   @Field()
-  swap: BedWarsMode;
+  swap: DreamsBedWarsMode;
 
   @Field()
-  ultimate: BedWarsMode;
+  ultimate: DreamsBedWarsMode;
 
   @Field()
-  underworld: BedWarsMode;
+  underworld: DreamsBedWarsMode;
 
   @Field()
-  voidless: BedWarsMode;
+  voidless: DreamsBedWarsMode;
 
   @Field()
   oneBlock: BedWarsMode;
