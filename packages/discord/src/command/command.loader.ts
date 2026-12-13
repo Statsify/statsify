@@ -13,7 +13,7 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandResolvable } from "./command.resolvable.js";
 import type { Constructor } from "@statsify/util";
-import { scanCommands } from "./command.builder.js";
+import { scanCommands, scanContextMenu } from "./command.builder.js";
 import { pathToFileURL } from "node:url";
 
 const logger = new Logger("CommandLoader");
@@ -39,22 +39,25 @@ export function isCommandClass(value: unknown): value is Constructor<object> {
 
 async function importCommand(file: string) {
   const command = await import(file);
+  const commands: (CommandResolvable | undefined)[] = [];
 
-  return Object.keys(command)
+  const keys = Object.keys(command)
     .filter((key) => key !== "default")
-    .filter((key) => isCommandClass(command[key]))
-    .map((key) => {
-      try {
-        const constructor = command[key];
-        const instance = Container.get<object>(constructor);
+    .filter((key) => isCommandClass(command[key]));
 
-        return scanCommands(instance, constructor);
-      } catch (err) {
-        logger.error(`Failed to load command in ${file} with import ${key}`);
-        logger.error(err);
-        return undefined;
-      }
-    });
+  for (const key of keys) {
+    try {
+      const constructor = command[key];
+      const instance = Container.get<object>(constructor);
+
+      commands.push(scanCommands(instance, constructor), scanContextMenu(instance, constructor));
+    } catch (err) {
+      logger.error(`Failed to load command in ${file} with import ${key}`);
+      logger.error(err);
+    }
+  }
+
+  return commands;
 }
 
 async function getCommandFileUrls(dir: string): Promise<string[]> {

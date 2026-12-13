@@ -13,7 +13,10 @@ import { Command } from "@statsify/discord";
 import { BedWarsChallengesProfile } from "./bedwars-challenges.profile.js";
 import { BedWarsPracticeProfile } from "./bedwars-practice.profile.js";
 
-@Command({ description: (t) => t("commands.bedwars") })
+@Command({
+  description: (t) => t("commands.bedwars"),
+  contextMenu: (t) => t("commands.bedwars-context-menu"),
+})
 export class BedWarsCommand extends BaseHypixelCommand<BedWarsModes> {
   constructor() {
     super(BEDWARS_MODES);
