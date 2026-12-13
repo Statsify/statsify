@@ -1,4 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src", "scripts", "vitest.config.ts"]
+  "include": ["src", "src/generated/*.json", "scripts", "vitest.config.ts"],
+  "references": [{ "path": "../.." }, { "path": "../math" }, { "path": "../util" }]
 }
