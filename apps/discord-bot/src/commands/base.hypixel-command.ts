@@ -90,13 +90,12 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
 
     const player = await this.apiService.getPlayer(context.option("player"), user);
 
-    const [logo, skin, badge] = await Promise.all([
+    const [logo, skin, badge, data] = await Promise.all([
       getLogo(user),
       this.apiService.getPlayerSkin(player.uuid, user),
       this.apiService.getUserBadge(player.uuid),
+      this.getPreProfileData?.(player) as K | Promise<K>,
     ]);
-
-    const data = (await this.getPreProfileData?.(player)) as K;
 
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes) ?? allModes;
