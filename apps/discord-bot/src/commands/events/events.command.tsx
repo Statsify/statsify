@@ -15,6 +15,7 @@ import {
 } from "@statsify/discord";
 import { EVENT_TYPES, GENERAL_MODES } from "@statsify/schemas";
 import { EventsProfile } from "./events.profile.js";
+import { all } from "better-all";
 import { arrayGroup } from "@statsify/util";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -32,14 +33,22 @@ export class EventsCommand {
   async run(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
+    const tag = context.option<string>("player");
 
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
-
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-    ]);
+    const apiService = this.#apiService;
+    const { player, logo, skin, badge } = await all({
+      player: () => apiService.getPlayer(tag, user),
+      async uuid() {
+        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
+      },
+      logo: () => getLogo(user),
+      async skin() {
+        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
+      },
+      async badge() {
+        return apiService.getUserBadge(await this.$.uuid);
+      },
+    });
 
     return scrollingPagination(
       context,
