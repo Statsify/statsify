@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatTime, parseTime } from "@statsify/util";
 import { Field } from "#metadata";
 import { add, ratio, sub } from "@statsify/math";
 
@@ -36,7 +36,7 @@ export class SkyWarsMini implements SkyWarsMode {
   assists: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, limit: 50_000 },
+    leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 },
   })
   playtime: number;
 
@@ -92,7 +92,7 @@ export class SkyWarsMode {
   assists: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, limit: 50_000 },
+    leaderboard: { formatter: formatTime, parser: parseTime, limit: 50_000 },
   })
   playtime: number;
 

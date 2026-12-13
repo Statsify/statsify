@@ -55,7 +55,7 @@ export const playerRouter = authed.player.router({
   }),
 
   leaderboard: authed.player.leaderboard.handler(
-    ({ input: { field, page, player, position }, context }) => {
+    ({ input: { field, page, player, position, value }, context }) => {
       let input: number | string;
       let type: LeaderboardQuery;
 
@@ -65,6 +65,9 @@ export const playerRouter = authed.player.router({
       } else if (position) {
         input = position;
         type = LeaderboardQuery.POSITION;
+      } else if (value !== undefined) {
+        input = value;
+        type = LeaderboardQuery.VALUE;
       } else {
         input = page;
         type = LeaderboardQuery.PAGE;

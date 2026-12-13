@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime, prettify } from "@statsify/util";
+import { type APIData, formatTime, parseTime, prettify } from "@statsify/util";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { ratio } from "@statsify/math";
@@ -101,6 +101,7 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
     leaderboard: {
       sort: "ASC",
       formatter: formatTime,
+      parser: parseTime,
       limit: 50_000,
     },
   })
@@ -110,6 +111,7 @@ export class ClassicMurderMysteryMode extends StandardMurderMysteryMode {
     leaderboard: {
       sort: "ASC",
       formatter: formatTime,
+      parser: parseTime,
       limit: 50_000,
     },
   })

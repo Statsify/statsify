@@ -24,7 +24,7 @@ import {
   SCHEME_MAP,
   STAR_MAP,
 } from "./util.js";
-import { findScore, type APIData } from "@statsify/util";
+import { createLevelParser, findScore, type APIData } from "@statsify/util";
 
 export const BEDWARS_MODES = new GameModes([
   { api: "overall" },
@@ -82,6 +82,7 @@ export class BedWars {
       fieldName: "Level",
       hidden: true,
       formatter: (exp: number) => getIntendedFormattedLevel(Math.floor(getLevel(exp))),
+      parser: createLevelParser(getLevel),
       additionalFields: ["this.overall.wins", "this.overall.finalKills", "this.overall.fkdr"],
     },
     historical: {

@@ -100,6 +100,7 @@ export const getLeaderboardMetadata = (
       formatter: leaderboardOptions?.formatter,
       limit: leaderboardOptions?.limit ?? getDefaultLeaderboardLimit(propertyKey),
       resetEvery: leaderboardOptions?.resetEvery,
+      parser: leaderboardOptions?.parser,
     };
   }
 
