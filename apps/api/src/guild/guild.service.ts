@@ -20,6 +20,13 @@ import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
+type MemberName = Pick<Player, "username" | "displayName" | "guildId">;
+
+const isNameCached = (cachedMember?: GuildMember) =>
+  !!cachedMember && Date.now() < cachedMember.expiresAt;
+
+const byDayDescending = ([a]: [string, number], [b]: [string, number]) => (a < b ? 1 : -1);
+
 export class GuildService {
   readonly #logger = new Logger("GuildService");
 
@@ -71,10 +78,16 @@ export class GuildService {
     const guildExpHistory: Record<string, number> = {};
     const requireGuildId: string[] = [];
 
+    const memberNames = await this.#getMemberNames(
+      guild.members
+        .filter((member) => !isNameCached(memberMap[member.uuid]))
+        .map((member) => member.uuid)
+    );
+
     const fetchMembers = guild.members.map(async (member) => {
       const cacheMember = memberMap[member.uuid];
 
-      await this.#getMemberName(member, cacheMember);
+      await this.#getMemberName(member, cacheMember, memberNames.get(member.uuid));
 
       // These members will need their player document updated with the correct guild id
       if (member.guildId !== guild.id) {
@@ -97,11 +110,8 @@ export class GuildService {
       };
 
       // Add all the days to the guild total exp history
-      for (const [index, [day, exp]] of Object.entries(combinedExpHistory)
-        .toSorted()
-        .toReversed()
-        .slice(0, 30)
-        .entries()) {
+      const memberDays = Object.entries(combinedExpHistory).toSorted(byDayDescending).slice(0, 30);
+      for (const [index, [day, exp]] of memberDays.entries()) {
         member.expHistory[index] = exp;
         member.expHistoryDays[index] = day;
         guildExpHistory[day] = guildExpHistory[day] ? guildExpHistory[day] + exp : exp;
@@ -121,11 +131,8 @@ export class GuildService {
       .exec();
 
     // Get scaled gexp
-    for (const [index, [day, exp]] of Object.entries(guildExpHistory)
-      .toSorted()
-      .toReversed()
-      .slice(0, 30)
-      .entries()) {
+    const guildDays = Object.entries(guildExpHistory).toSorted(byDayDescending).slice(0, 30);
+    for (const [index, [day, exp]] of guildDays.entries()) {
       const scaled = this.#scaleGexp(exp);
 
       guild.expHistory[index] = exp;
@@ -216,8 +223,20 @@ export class GuildService {
     return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
 
-  async #getMemberName(member: GuildMember, cachedMember?: GuildMember) {
-    if (cachedMember && Date.now() < cachedMember.expiresAt) {
+  async #getMemberNames(uuids: string[]): Promise<Map<string, MemberName>> {
+    if (uuids.length === 0) return new Map();
+
+    const players = await this.#playerModel
+      .find({ uuid: { $in: uuids } })
+      .select({ uuid: true, username: true, displayName: true, guildId: true })
+      .lean()
+      .exec();
+
+    return new Map(players.map((player) => [player.uuid, player]));
+  }
+
+  async #getMemberName(member: GuildMember, cachedMember?: GuildMember, memberName?: MemberName) {
+    if (cachedMember && isNameCached(cachedMember)) {
       member.displayName = cachedMember.displayName;
       member.username = cachedMember.username;
       member.expiresAt = cachedMember.expiresAt;
@@ -225,13 +244,16 @@ export class GuildService {
       return;
     }
 
-    const player = await this.#playerService
-      .get(member.uuid, CacheLevel.CACHE_ONLY, {
-        username: true,
-        displayName: true,
-        guildId: true,
-      })
-      .catch(() => null);
+    // CACHE_ONLY falls back to Hypixel for players Mongo doesn't have
+    const player =
+      memberName ??
+      (await this.#playerService
+        .get(member.uuid, CacheLevel.CACHE_ONLY, {
+          username: true,
+          displayName: true,
+          guildId: true,
+        })
+        .catch(() => null));
 
     if (player) {
       member.username = player.username;
@@ -243,15 +265,13 @@ export class GuildService {
       return;
     }
 
-    if (!member.username) {
-      this.#logger.error(`Could not get username data for: ${member.uuid}`);
+    this.#logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
-      member.displayName = member.username;
+    member.username = cachedMember?.username ?? `ERROR ${member.uuid}`;
+    member.displayName = cachedMember?.displayName ?? member.username;
 
-      // Try again in 10 minutes
-      member.expiresAt = Date.now() + 600_000;
-    }
+    // Try again in 10 minutes
+    member.expiresAt = Date.now() + 600_000;
   }
 
   #scaleGexp(exp: number) {
