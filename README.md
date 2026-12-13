@@ -9,13 +9,12 @@ A Hypixel and Minecraft focused Discord Bot
 
 ## 💻 Developing
 ### ⚒️ Requirements
--   [`Node.js`]: For running code (`24.7.0`)
--   [`Rust`]: For skin rendering (`v1.89.0`)
--   [`Wasm Pack`]: For skin rendering on the web (`v0.12.1`)
--   [`pnpm`]: Installing packages and running scripts (`npm install -g pnpm`)
--   [`MongoDB`]: For Persistent data ([`Atlas`])
--   [`Redis`]: For Leaderboards ([`Redis Cloud`])
--   [`RediSearch`]: For Autocomplete *optional*
+-   [`Node.js`]: For running code (`26.14.0`, which pnpm downloads for you)
+-   [`Rust`]: For skin rendering (`1.100`)
+-   [`Wasm Pack`]: For skin rendering on the web (`0.15.1`)
+-   [`pnpm`]: Installing packages and running scripts (`12.16.1`)
+-   [`MongoDB`]: For Persistent data (locally with `compose.dev.yml`)
+-   [`Redis`]: For Leaderboards and Autocomplete (locally with `compose.dev.yml`)
 -   [`Hypixel API Key`]: For requesting Hypixel data, create an API Key on [developer.hypixel.net](https://developer.hypixel.net/dashboard)
 
 
@@ -26,7 +25,8 @@ A Hypixel and Minecraft focused Discord Bot
 ### 🚀 Running
 * The codebase is split into apps and packages
 * Set up a `config.ts` file in the root of the project following the `config.schema.ts` file (copy paste it over and fill it in)
-* Pull the git submodules (`git submodule update --init`)
+* Start MongoDB and Redis with `docker compose -f compose.dev.yml up -d`
+* Maintainers only: pull the private assets submodule (`git submodule update --init`). Without it, the code uses `assets/public`
 * Use `pnpm build` to build all packages and apps,
 * Use `pnpm build:watch` to watch files and build them while you code
 * Use `pnpm {appName} start` to run an app, eg `pnpm api start` to run the API
@@ -34,10 +34,13 @@ A Hypixel and Minecraft focused Discord Bot
 ### 🤖 Other Important commands
 ```bash
 # Change things in a package/app
-$ pnpm workspace {app or package name} {command}
+$ pnpm --filter {app or package name} {command}
 
 # Example: Adding a dependency
-$ pnpm workspace {app or package name} add {dependency}
+$ pnpm --filter {app or package name} add {dependency}
+
+# Formatting
+$ pnpm fmt
 
 # Linting
 $ pnpm lint
@@ -85,7 +88,4 @@ $ pnpm typecheck
 [`mongodb`]: https://www.mongodb.com/
 [`hypixel api key`]: https://api.hypixel.net
 [`pnpm`]: https://pnpm.io/
-[`atlas`]: https://www.mongodb.com/cloud/atlas/register
-[`redis cloud`]: https://redis.com/try-free/
-[`redisearch`]: https://redis.io/docs/stack/search/quick_start/
-[`wasm pack`]: https://rustwasm.github.io/wasm-pack/
+[`wasm pack`]: https://wasm-bindgen.github.io/wasm-pack/
