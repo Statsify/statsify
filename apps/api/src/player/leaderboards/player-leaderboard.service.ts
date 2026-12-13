@@ -27,6 +27,11 @@ export class PlayerLeaderboardService extends LeaderboardService {
     return this.#getPlayerService();
   }
 
+  async getRankings(fields: string[], uuid: string) {
+    await this.#playerService.waitForSaves([uuid]);
+    return this.getLeaderboardRankings(Player, fields, uuid);
+  }
+
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (input.length <= 16) {
       const player = await this.#playerService.get(input, CacheLevel.CACHE_ONLY, {
@@ -37,7 +42,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
       input = player.uuid;
     }
 
-    const ranking = await this.getLeaderboardRankings(Player, [field], input);
+    const ranking = await this.getRankings([field], input);
 
     if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
 
@@ -59,6 +64,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
     selector.displayName = true;
     selector.uuid = true;
 
+    await this.#playerService.waitForSaves(ids);
     const players = await this.#playerModel
       .find({ uuid: { $in: ids } })
       .select(selector)
