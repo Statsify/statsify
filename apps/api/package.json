@@ -45,7 +45,7 @@
     "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
     "date-fns": "catalog:",
-    "inquirer": "^14.3.0",
+    "inquirer": "^15.0.0",
     "mongoose": "catalog:",
     "redis": "catalog:",
     "skia-canvas": "catalog:",
