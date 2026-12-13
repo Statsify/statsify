@@ -121,8 +121,8 @@ export class TagService {
 
     if (!tag) throw new ErrorMessage("errors.tagNotFound");
 
-    await this.delete(originalName);
     await this.create(newName, tag.content, tag.attachment);
+    await this.delete(originalName);
   }
 
   #validateName(name: string) {
