@@ -18,12 +18,10 @@ import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import { PlayerService } from "#player";
-import type { RedisClient } from "#redis";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 const GUILD_CACHE_DURATION = 600_000;
-const guildlessKey = (uuid: string) => `guildless:${uuid}`;
 
 export class GuildService {
   readonly #logger = new Logger("GuildService");
@@ -31,20 +29,17 @@ export class GuildService {
   readonly #hypixelService: HypixelService;
   readonly #playerService: PlayerService;
   readonly #guildLeaderboardService: GuildLeaderboardService;
-  readonly #redis: RedisClient;
   readonly #guildModel = getModelForClass(Guild);
   readonly #playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
     playerService: PlayerService,
-    guildLeaderboardService: GuildLeaderboardService,
-    redis: RedisClient
+    guildLeaderboardService: GuildLeaderboardService
   ) {
     this.#hypixelService = hypixelService;
     this.#playerService = playerService;
     this.#guildLeaderboardService = guildLeaderboardService;
-    this.#redis = redis;
   }
 
   async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
@@ -60,15 +55,6 @@ export class GuildService {
       this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)
     ) {
       return this.#fromCache(cachedGuild);
-    }
-
-    if (
-      type === GuildQuery.PLAYER &&
-      !cachedGuild &&
-      cache !== CacheLevel.LIVE &&
-      (await this.#redis.exists(guildlessKey(tag))) > 0
-    ) {
-      throw new GuildNotFoundException(displayName);
     }
 
     // When we find a cachedGuild by name, query Hypixel by its id instead.
@@ -95,11 +81,6 @@ export class GuildService {
     }
 
     if (!guild) {
-      if (type === GuildQuery.PLAYER) {
-        await this.#redis.set(guildlessKey(tag), 1, {
-          expiration: { type: "PX", value: GUILD_CACHE_DURATION },
-        });
-      }
       await this.#handleGuildNotFound(cachedGuild, tag, type);
       throw new GuildNotFoundException(displayName);
     }
