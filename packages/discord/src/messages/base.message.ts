@@ -11,7 +11,6 @@ import {
   ActionRowBuilder,
   type ContainerBuilder,
   type ContainerComponent,
-  TextDisplayBuilder,
 } from "./components/index.js";
 import { EmbedBuilder } from "./embed.js";
 import { InteractionAttachment, InteractionContent } from "#interaction";
@@ -68,26 +67,18 @@ export class Message {
     if (data.ephemeral && !edit) flags |= MessageFlags.Ephemeral;
     if (v2) flags |= MessageFlags.IsComponentsV2;
 
-    let { content, components } = data;
-
-    // Discord rejects `content` on a components v2 message
-    if (v2 && content) {
-      components = [new TextDisplayBuilder(content).build(locale), ...(components ?? [])];
-      content = undefined;
-    }
-
     // Discord rejects an edit to components v2 that doesn't reset `content` and `embeds`
     const v2Edit = v2 && edit;
 
     const res = {
-      content: v2Edit ? null : content,
+      content: v2Edit ? null : data.content,
       tts: data.tts,
       flags: flags === 0 ? undefined : flags,
       // Unlike embeds, text displays ping what they mention
       allowed_mentions: data.mentions ?? (v2 ? { parse: [] } : undefined),
       embeds: v2Edit ? [] : data.embeds,
       attachments: data.attachments,
-      components,
+      components: data.components,
     };
 
     if (data.files)
