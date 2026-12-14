@@ -14,7 +14,7 @@ import {
   Interaction,
 } from "@statsify/discord";
 import { ApiService } from "@statsify/api-client";
-import type { User } from "@statsify/schemas";
+import { type User, UserTier } from "@statsify/schemas";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 
@@ -68,7 +68,7 @@ export class CommandListener extends AbstractCommandListener {
       user = await this.#apiService.getUser(id);
     } catch (error) {
       this.logger.error(error);
-      if (command.tier) return context.reply(new ErrorMessage("errors.unknown"));
+      if (command.tier !== UserTier.NONE) return context.reply(new ErrorMessage("errors.unknown"));
     }
 
     context.setUser(user);

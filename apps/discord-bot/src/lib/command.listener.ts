@@ -76,7 +76,7 @@ export class CommandListener extends AbstractCommandListener {
           Sentry.setUser(sentryUser);
           this.logger.error(error);
 
-          if (command.tier) return context.reply(this.#apiService.unknownError());
+          if (command.tier !== UserTier.NONE) return context.reply(this.#apiService.unknownError());
         }
 
         Sentry.setUser({
