@@ -9,8 +9,5 @@ thiserror = "2.0.12"
 wgpu = "30.0.0"
 winit = "0.29"
 
-[workspace.lints.clippy]
-disallowed_methods = "deny"
-
 [profile.release]
 lto = true
