@@ -3,5 +3,6 @@
   "compilerOptions": {
     "types": ["vitest/importMeta", "node"]
   },
-  "include": ["src", "scripts", "vitest.config.ts"]
+  "include": ["src", "scripts", "vitest.config.ts", "data/*.json"],
+  "references": [{ "path": "../.." }, { "path": "../util" }]
 }

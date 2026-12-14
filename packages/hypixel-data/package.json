@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   "scripts": {
     "generate": "node scripts/generate-minecraft-data.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
