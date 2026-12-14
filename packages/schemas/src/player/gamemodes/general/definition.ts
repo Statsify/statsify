@@ -128,7 +128,7 @@ const CASUAL_EASY = [
   { property: "creepShow", key: "Arcadecreepshow" },
   { property: "theThing", key: "Bbthething" },
   { property: "homeRun", key: "Arcademanywinseasy" },
-] as const satisfies readonly Objective[];
+] as const;
 
 const PVP_EASY = [
   { property: "elfish", key: "Skywarsholidayrefill" },
@@ -147,7 +147,7 @@ const PVP_EASY = [
   { property: "eggstraterrestrial", key: "Duelsfarmerkit" },
   { property: "areaSecured", key: "Wwplacewool" },
   { property: "treasureHunter", key: "Skywarsopenchests" },
-] as const satisfies readonly Objective[];
+] as const;
 
 const CLASSIC_EASY = [
   { property: "countingDown", key: "Blitzcountingdown" },
@@ -166,7 +166,7 @@ const CLASSIC_EASY = [
   { property: "witheringHeights", key: "Megawallswitheringheights" },
   { property: "youreIt", key: "Tnttagplayer" },
   { property: "tooStronk", key: "Smashthrowoff" },
-] as const satisfies readonly Objective[];
+] as const;
 
 const CASUAL_HARD = [
   { property: "deathDestructionDragons", key: "Arcadedragons" },
@@ -185,7 +185,7 @@ const CASUAL_HARD = [
   { property: "vengeance", key: "Murdervengeance" },
   { property: "survivorStreak", key: "Arcadesurvivorstreak" },
   { property: "moonlitEscape", key: "Arcademoonlitescape" },
-] as const satisfies readonly Objective[];
+] as const;
 
 const PVP_HARD = [
   { property: "sneaky", key: "Bedwarsinvisibility" },
@@ -204,7 +204,7 @@ const PVP_HARD = [
   { property: "renaissanceKiller", key: "Duelshardkillsacrossmodes" },
   { property: "headInTheClouds", key: "Duelsheadintheclouds" },
   { property: "expensiveSlaying", key: "Bedwarsdiamondsword" },
-] as const satisfies readonly Objective[];
+] as const;
 
 const CLASSIC_HARD = [
   { property: "multifaceted", key: "Cvcallaround" },
@@ -223,20 +223,20 @@ const CLASSIC_HARD = [
   { property: "notSoClose", key: "Smashtwolives" },
   { property: "catchMeIfYouCan", key: "Warlordscapture" },
   { property: "soulSiphoner", key: "Arenasoulsiphoner" },
-] as const satisfies readonly Objective[];
+] as const;
 
-const objective = () => s.number().leaderboard(false);
+const objectiveSchema = () => s.number().leaderboard(false);
 
 const BingoSchema = s.object({
   easy: s.object({
-    casual: s.object(s.keyed(CASUAL_EASY, objective)),
-    pvp: s.object(s.keyed(PVP_EASY, objective)),
-    classic: s.object(s.keyed(CLASSIC_EASY, objective)),
+    casual: s.object(s.keyed(CASUAL_EASY, objectiveSchema)),
+    pvp: s.object(s.keyed(PVP_EASY, objectiveSchema)),
+    classic: s.object(s.keyed(CLASSIC_EASY, objectiveSchema)),
   }),
   hard: s.object({
-    casual: s.object(s.keyed(CASUAL_HARD, objective)),
-    pvp: s.object(s.keyed(PVP_HARD, objective)),
-    classic: s.object(s.keyed(CLASSIC_HARD, objective)),
+    casual: s.object(s.keyed(CASUAL_HARD, objectiveSchema)),
+    pvp: s.object(s.keyed(PVP_HARD, objectiveSchema)),
+    classic: s.object(s.keyed(CLASSIC_HARD, objectiveSchema)),
   }),
   bucks: s.number(),
 });

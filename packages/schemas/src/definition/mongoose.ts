@@ -29,7 +29,7 @@ const getType = (field: AnySchema): unknown => {
   }
 };
 
-/** `id` gives the document an `_id` of its own, which `Model.create` needs */
+// `Model.create` needs an `_id`, which `id` adds
 export function toMongoose(schema: ObjectSchema, { id = false } = {}): Schema {
   const definition: SchemaDefinition = {};
 
@@ -47,7 +47,7 @@ export function toMongoose(schema: ObjectSchema, { id = false } = {}): Schema {
     };
   }
 
-  // Nested objects have never had an `_id`, and documents written with replaceOne get theirs from Mongo
+  // Nested objects never had an `_id`, and documents written with replaceOne get theirs from Mongo
   return new Schema(definition, { _id: id });
 }
 

@@ -74,9 +74,7 @@ export const prefixRequirementScores: Record<TitleRequirement, GamePrefix[]> = {
 export interface TitleOptions {
   score: number;
   mode: string;
-  /** Hypixel's `active_prefix_icon` */
   icon?: string;
-  /** Hypixel's `active_prefix_scheme` */
   scheme?: string;
   titleRequirement: TitleRequirement;
 }

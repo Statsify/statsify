@@ -14,7 +14,7 @@ import type { ObjectSchema, s } from "./s.ts";
 
 type Values = Record<string, any>;
 
-// Every API read deserializes a whole player, so each path is split once
+// Every API read deserializes a whole player, and each path is split only once
 const splitFields = new WeakMap<ObjectSchema, [Field, string[]][]>();
 
 function getSplitFields(schema: ObjectSchema) {
@@ -40,7 +40,6 @@ function getPath(source: Values, keys: string[]) {
   return value;
 }
 
-/** The flattened values to write: undefined and default values are left out */
 export function serialize<S extends ObjectSchema>(
   schema: S,
   flat: Flatten<s.infer<S>>
@@ -57,7 +56,6 @@ export function serialize<S extends ObjectSchema>(
   return serialized as Flatten<s.infer<S>>;
 }
 
-/** Reads flattened values back with defaults filled in, computed fields rebuilt and numbers rounded to two places */
 export function deserialize<S extends ObjectSchema>(
   schema: S,
   flat: Flatten<s.infer<S>>
