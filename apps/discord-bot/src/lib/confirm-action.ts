@@ -10,15 +10,10 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   type CommandContext,
-  ErrorMessage,
   type IMessage,
   type LocalizationString,
-  Message,
 } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
-import { Logger } from "@statsify/logger";
-
-const logger = new Logger("ConfirmAction");
 
 const CONFIRM_TIMEOUT = 300_000;
 
@@ -63,19 +58,19 @@ export function confirmAction(
 
   let answered = false;
 
-  const closeWith = (run: () => Promise<IMessage>) => () => {
+  const closeWith = (run: () => Promise<IMessage>) => async () => {
     if (answered) return;
     answered = true;
     clearTimeout(timeout);
 
-    return run()
-      .catch((error): IMessage => {
-        if (!(error instanceof Message)) logger.error(error);
-        const errorMessage = error instanceof Message ? error : new ErrorMessage("errors.unknown");
-        return { ...errorMessage, content: "", attachments: [] };
-      })
-      .then((message) => context.reply({ ...message, components: [] }))
-      .finally(removeHooks);
+    try {
+      await context.reply({ ...(await run()), components: [] });
+    } catch (error) {
+      await context.reply({ components: [] });
+      throw error;
+    } finally {
+      removeHooks();
+    }
   };
 
   listener.addHook(confirmButton.getCustomId(), closeWith(onConfirm));
