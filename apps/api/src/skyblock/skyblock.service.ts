@@ -249,10 +249,10 @@ export class SkyBlockService {
     this.#logger.warn(`Couldn't refetch ${key}: ${error.message}; ${fallback}`);
   }
 
-  async #compress(response: unknown, id: string) {
+  async #compress(response: unknown, key: string) {
     const data = await gzipJson(response);
     if (data.length > MAX_DOCUMENT_BYTES) {
-      this.#logger.warn(`Not storing ${id}'s SkyBlock response: ${data.length} bytes gzipped`);
+      this.#logger.warn(`Not storing SkyBlock ${key}: ${data.length} bytes gzipped`);
       return;
     }
 
