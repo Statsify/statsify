@@ -188,7 +188,7 @@ fn holds_assets(path: &str) -> bool {
 }
 
 /// A format value: a major alone takes `minor` as its minor.
-fn format_of(value: &Value, minor: f64) -> Option<Format> {
+fn parse_format(value: &Value, minor: f64) -> Option<Format> {
   match value {
     Value::Array(parts) => Some((
       parts.first()?.as_f64()?,
@@ -205,7 +205,7 @@ fn compare(a: Format, b: Format) -> std::cmp::Ordering {
 // A format without a minor is minor 0 as a lower bound and any minor as an upper one
 fn overlay_applies(entry: &Value) -> bool {
   let bounds = match (entry.get("min_format"), entry.get("max_format")) {
-    (Some(min), Some(max)) => format_of(min, 0.0).zip(format_of(max, f64::INFINITY)),
+    (Some(min), Some(max)) => parse_format(min, 0.0).zip(parse_format(max, f64::INFINITY)),
     _ => match entry.get("formats") {
       Some(Value::Array(range)) => range.first().and_then(Value::as_f64).map(|min| {
         let max = range.get(1).and_then(Value::as_f64).unwrap_or(min);
@@ -232,7 +232,7 @@ fn detect_layout(meta: Option<&Value>, files: &[(String, Vec<u8>)]) -> Layout {
   let pack = meta.and_then(|meta| meta.get("pack"));
 
   let format = match pack.and_then(|pack| pack.get("min_format")) {
-    Some(min) => format_of(min, 0.0).map(|(major, _)| major),
+    Some(min) => parse_format(min, 0.0).map(|(major, _)| major),
     None => pack
       .and_then(|pack| pack.get("pack_format"))
       .and_then(Value::as_f64),
@@ -270,7 +270,7 @@ impl PackStack {
     &self.packs
   }
 
-  pub fn pack_of(&self, path: &str) -> Option<&Pack> {
+  pub fn find_pack(&self, path: &str) -> Option<&Pack> {
     self.packs.iter().rev().find(|pack| pack.has(path))
   }
 
