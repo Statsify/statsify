@@ -15,7 +15,3 @@ export const VerifyCodeSchema = s.model("VerifyCode", {
 });
 
 export type VerifyCode = s.infer<typeof VerifyCodeSchema>;
-
-export function parseVerifyCode(uuid: string, code: string): s.input<typeof VerifyCodeSchema> {
-  return { uuid, code };
-}
