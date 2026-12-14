@@ -6,11 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { APIApplicationCommand } from "discord-api-types/v10";
+import { API } from "@discordjs/core/http-only";
+import type {
+  APIApplicationCommand,
+  RESTPostAPIChatInputApplicationCommandsJSONBody,
+} from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
-import { RestClient } from "tiny-discord";
 import { Service } from "typedi";
-import { parseDiscordResponse } from "#util/parse-discord-error";
 import { readFile, writeFile } from "node:fs/promises";
 import type { CommandResolvable } from "./command.resolvable.js";
 
@@ -18,10 +20,10 @@ import type { CommandResolvable } from "./command.resolvable.js";
 export class CommandPoster {
   readonly #logger = new Logger("CommandPoster");
 
-  readonly #rest: RestClient;
+  readonly #api: API;
 
-  constructor(rest: RestClient) {
-    this.#rest = rest;
+  constructor(api: API) {
+    this.#api = api;
   }
 
   async post(
@@ -44,11 +46,11 @@ export class CommandPoster {
   }
 
   async delete(id: string, applicationId: string, guildId?: string) {
-    const response = await this.#rest.delete(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands/${id}`
-    );
-
-    parseDiscordResponse(response);
+    if (guildId) {
+      await this.#api.applicationCommands.deleteGuildCommand(applicationId, guildId, id);
+    } else {
+      await this.#api.applicationCommands.deleteGlobalCommand(applicationId, id);
+    }
   }
 
   async #postAll(
@@ -56,24 +58,30 @@ export class CommandPoster {
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand[] | null> {
-    const commandsToPost = [...commands.values()];
+    const commandsToPost = [...commands.values()].map(
+      (command) => command.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody
+    );
 
     if (!(await this.#shouldPost(commands, guildId))) {
       this.#logger.log("No changes to commands, skipping");
       return null;
     }
 
-    const response = await this.#rest.put(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands`,
-      commandsToPost
-    );
-
     let cmds: APIApplicationCommand[];
 
     try {
-      cmds = parseDiscordResponse<APIApplicationCommand[]>(response);
-      // A response could return a non-JSON error, like a 502 page
-      if (!cmds) throw new Error(`Discord responded with ${response.status}`);
+      if (guildId) {
+        cmds = await this.#api.applicationCommands.bulkOverwriteGuildCommands(
+          applicationId,
+          guildId,
+          commandsToPost
+        );
+      } else {
+        cmds = await this.#api.applicationCommands.bulkOverwriteGlobalCommands(
+          applicationId,
+          commandsToPost
+        );
+      }
     } catch (err) {
       this.#logger.error("Failed to post commands");
       this.#logger.error(err);
@@ -97,12 +105,13 @@ export class CommandPoster {
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand> {
-    const response = await this.#rest.post(
-      `/applications/${applicationId}/${this.#getGuildRoute(guildId)}/commands/`,
-      command.toJSON()
-    );
+    const body = command.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody;
 
-    return parseDiscordResponse(response);
+    if (guildId) {
+      return this.#api.applicationCommands.createGuildCommand(applicationId, guildId, body);
+    }
+
+    return this.#api.applicationCommands.createGlobalCommand(applicationId, body);
   }
 
   async #shouldPost(commands: Map<string, CommandResolvable>, guildId?: string) {
@@ -122,9 +131,5 @@ export class CommandPoster {
     }
 
     return false;
-  }
-
-  #getGuildRoute(guildId?: string) {
-    return guildId ? `guilds/${guildId}` : "";
   }
 }

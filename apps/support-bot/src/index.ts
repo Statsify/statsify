@@ -6,13 +6,22 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { API } from "@discordjs/core/http-only";
+import { Client } from "@discordjs/core";
 import { CommandListener } from "#lib";
-import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
+import {
+  CommandPoster,
+  I18nLoaderService,
+  Interaction,
+  loadCommands,
+  loadEvents,
+} from "@statsify/discord";
 import { Container } from "typedi";
 import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
-import { GatewayIntentBits } from "discord-api-types/v10";
+import { GatewayDispatchEvents, GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
-import { RestClient, WebsocketShard } from "tiny-discord";
+import { REST } from "@discordjs/rest";
+import { WebSocketManager, WebSocketShardEvents } from "@discordjs/ws";
 import { config } from "@statsify/config";
 import { join } from "node:path";
 import { setGlobalOptions } from "@typegoose/typegoose";
@@ -24,8 +33,10 @@ const logger = new Logger("support-bot");
 
 setGlobalOptions({ schemaOptions: { _id: false } });
 
-const rest = new RestClient({ token: await config("supportBot.token") });
-Container.set(RestClient, rest);
+const token = await config("supportBot.token");
+const rest = new REST().setToken(token);
+const api = new API(rest);
+Container.set(API, api);
 
 await Promise.all(
   [I18nLoaderService, FontLoaderService, MongoLoaderService].map((service) =>
@@ -48,17 +59,29 @@ await poster.post(
   await config("supportBot.guild")
 );
 
-const websocket = new WebsocketShard({
-  token: await config("supportBot.token"),
+const gateway = new WebSocketManager({
+  token,
   intents:
     GatewayIntentBits.Guilds | GatewayIntentBits.GuildMessages | GatewayIntentBits.GuildMembers,
+  rest,
 });
 
-await loadEvents(websocket, join(directory, "./events"));
-const listener = CommandListener.create(websocket, rest, commands);
+const client = new Client({ rest, gateway });
+
+await loadEvents(client, join(directory, "./events"));
+const listener = CommandListener.create(commands);
 Container.get(TicketService).init();
 
-await listener.listen();
+client.on(GatewayDispatchEvents.InteractionCreate, ({ data }) =>
+  listener.onInteraction(new Interaction(api, data))
+);
+
+client.on(GatewayDispatchEvents.Ready, ({ data }) =>
+  logger.log(`Connected to the gateway as ${data.user.username}`)
+);
+
+gateway.on(WebSocketShardEvents.Error, (error) => logger.error(error));
+await gateway.connect();
 
 process.on("uncaughtException", (error) => logger.error(error));
 process.on("unhandledRejection", (reason) => logger.error(reason));
