@@ -85,7 +85,7 @@ export function deserialize<S extends ObjectSchema>(
 }
 
 if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
   const { s } = await import("./s.ts");
 
   const Tester = s.object({
@@ -104,27 +104,35 @@ if (import.meta.vitest) {
     },
   });
 
-  it("drops defaults on the way in, and fills them and recomputes on the way out", () => {
-    const serialized = serialize(Tester, {
-      title: "title",
-      count: 0,
-      unranked: 3,
-      cached: true,
-      "nested.count": undefined,
-      double: 0,
-      "tier.max": undefined,
+  suite("serialize", () => {
+    it("should drop defaults and fields it doesn't store", () => {
+      expect(
+        serialize(Tester, {
+          title: "title",
+          count: 0,
+          unranked: 3,
+          cached: true,
+          "nested.count": undefined,
+          double: 0,
+          "tier.max": undefined,
+        })
+      ).toEqual({ title: "title", unranked: 3 });
     });
+  });
 
-    expect(serialized).toEqual({ title: "title", unranked: 3 });
-
-    expect(deserialize(Tester, { ...serialized, count: 1.234_56, double: 99 })).toEqual({
-      title: "title",
-      count: 1.23,
-      unranked: 3,
-      cached: false,
-      nested: { count: 0 },
-      double: 2.47,
-      tier: { max: 0 },
+  suite("deserialize", () => {
+    it("should fill defaults and recompute computed fields", () => {
+      expect(
+        deserialize(Tester, { title: "title", unranked: 3, count: 1.234_56, double: 99 })
+      ).toEqual({
+        title: "title",
+        count: 1.23,
+        unranked: 3,
+        cached: false,
+        nested: { count: 0 },
+        double: 2.47,
+        tier: { max: 0 },
+      });
     });
   });
 }
