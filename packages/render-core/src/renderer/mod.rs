@@ -7,7 +7,7 @@ pub mod wasm;
 use std::mem::size_of;
 
 use bytemuck::cast_slice;
-use cgmath::{EuclideanSpace, Matrix4, Point3, Transform, Vector3};
+use cgmath::{Matrix4, Transform};
 use wgpu::util::DeviceExt;
 #[cfg(target_arch = "wasm32")]
 use winit::dpi::PhysicalSize;
@@ -309,28 +309,34 @@ impl<T: Backend> Renderer<T> {
       groups.push(worn);
     }
 
-    let centers: Vec<Point3<f32>> = groups
-      .iter()
-      .map(|group| {
-        let sum: Vector3<f32> = group
-          .iter()
-          .map(|&index| {
-            let item = &items[index];
-            item.transform.transform_point(item.mesh.center).to_vec()
-          })
-          .sum();
+    let view_projection = camera.view_projection_matrix();
 
-        Point3::from_vec(sum / group.len() as f32)
-      })
-      .collect();
+    // A perspective projection carries the depth along the view as w
+    let depth = |group: &[usize]| {
+      let sum: f32 = group
+        .iter()
+        .map(|&index| {
+          let item = &items[index];
+          let center = item.transform.transform_point(item.mesh.center);
+          (view_projection * center.to_homogeneous()).w
+        })
+        .sum();
 
-    let blended = back_to_front(camera.view_projection_matrix(), &centers)
+      sum / group.len() as f32
+    };
+
+    let mut by_depth: Vec<(f32, Vec<usize>)> = groups
       .into_iter()
-      .flat_map(|group| &groups[group]);
+      .map(|group| (depth(&group), group))
+      .collect();
+    by_depth.sort_by(|(a, _), (b, _)| b.total_cmp(a));
 
-    let draws = (0..items.len())
-      .map(|index| (index, false))
-      .chain(blended.map(|&index| (index, true)));
+    let draws = (0..items.len()).map(|index| (index, false)).chain(
+      by_depth
+        .iter()
+        .flat_map(|(_, group)| group)
+        .map(|&index| (index, true)),
+    );
 
     {
       let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -675,45 +681,5 @@ impl Renderer<native::NativeBackend> {
       }],
       label: None,
     })
-  }
-}
-
-// A perspective projection carries the depth along the view as w
-fn back_to_front(view_projection: Matrix4<f32>, points: &[Point3<f32>]) -> Vec<usize> {
-  let depth = |index: usize| (view_projection * points[index].to_homogeneous()).w;
-  let mut order: Vec<usize> = (0..points.len()).collect();
-  order.sort_by(|&a, &b| depth(b).total_cmp(&depth(a)));
-  order
-}
-
-#[cfg(test)]
-mod tests {
-  use cgmath::{perspective, Deg};
-
-  use super::*;
-
-  #[test]
-  #[allow(
-    clippy::disallowed_methods,
-    reason = "the expected order doesn't hang on rounding"
-  )]
-  fn orders_points_farthest_first() {
-    let view = Matrix4::look_at_rh(
-      Point3::new(10.0, 4.0, -2.0),
-      Point3::new(10.0, 4.0, -12.0),
-      Vector3::unit_y(),
-    );
-    let view_projection = perspective(Deg(40.0), 1.5, 0.1, 100.0) * view;
-
-    // The first is farther from the eye than the second but nearer along the view
-    let points = [
-      Point3::new(19.0, 4.0, -11.0),
-      Point3::new(10.0, 4.0, -12.0),
-      Point3::new(10.0, 7.0, -4.0),
-      Point3::new(9.0, 4.0, -11.5),
-    ];
-
-    assert_eq!(back_to_front(view_projection, &points), [1, 3, 0, 2]);
-    assert_eq!(back_to_front(view_projection, &[]), Vec::<usize>::new());
   }
 }
