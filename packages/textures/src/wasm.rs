@@ -107,17 +107,6 @@ impl Size {
   }
 }
 
-/// The rows and columns of a layout `<mc-inventory>` takes by name.
-#[wasm_bindgen]
-pub fn layout(name: &str) -> Option<Vec<u32>> {
-  match name {
-    "chest" => Some(vec![3, 9]),
-    "large-chest" | "shop" => Some(vec![6, 9]),
-    "hotbar" => Some(vec![1, 9]),
-    _ => None,
-  }
-}
-
 /// Where an inventory's title starts, x then y, in GUI pixels.
 #[wasm_bindgen(js_name = titleOrigin)]
 pub fn title_origin() -> Vec<u32> {
