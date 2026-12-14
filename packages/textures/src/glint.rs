@@ -9,6 +9,14 @@ pub(crate) const LEGACY_GLINT: &str = "misc/enchanted_item_glint";
 
 const MS_PER_TICK: f64 = 50.0;
 
+pub(crate) fn texture_id(legacy: bool) -> &'static str {
+  if legacy {
+    LEGACY_GLINT
+  } else {
+    GLINT
+  }
+}
+
 const TINT: [f64; 3] = [0.75; 3];
 const LEGACY_TINT: [f64; 3] = [128.0 / 255.0, 64.0 / 255.0, 204.0 / 255.0];
 
