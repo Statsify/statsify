@@ -6,12 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, KillsStats, WinsSchema, WinsStats } from "../common.js";
+import { AssistsSchema, CoinsSchema, KillsStats, WinsSchema, WinsStats } from "../common.ts";
 import { type GamePrefix, cycleColors } from "#prefixes";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import { formats } from "#definition/format";
-import { prefixFields } from "../prefix-fields.js";
+import { prefixFields } from "../prefix-fields.ts";
 import { type NumberSchema, type Refs, s } from "#definition/s";
 
 export const TNT_GAMES_MODES = new GameModes([

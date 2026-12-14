@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Progression, progression } from "../../../progression.definition.js";
+import { type Progression, progression } from "../../../progression.definition.ts";
 import { findScore } from "@statsify/util";
 
 const XP_TO_NEXT_LEVEL = [

@@ -7,7 +7,7 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { GameSchema } from "../game/definition.js";
+import { GameSchema } from "../game/definition.ts";
 import { s } from "#definition/s";
 
 function lastHeadTime(heads: { timestamp: number }[]) {

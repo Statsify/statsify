@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type GameCode, type GameId, GameIdMapping } from "./constants.js";
+import { type GameCode, type GameId, GameIdMapping } from "./constants.ts";
 import { s } from "#definition/s";
 
 export const GameSchema = s.object({

@@ -8,8 +8,8 @@
 
 import { type APIData, abbreviationNumber, prettify } from "@statsify/util";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { KillsStats, WinsSchema } from "../common.js";
-import { ProgressionSchema, progression } from "../../../progression.definition.js";
+import { KillsStats, WinsSchema } from "../common.ts";
+import { ProgressionSchema, progression } from "../../../progression.definition.ts";
 import { add } from "@statsify/math";
 import { cycleColors } from "#prefixes";
 import { formats } from "#definition/format";

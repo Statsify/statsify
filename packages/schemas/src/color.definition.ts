@@ -8,7 +8,7 @@
 
 import { minecraftColors } from "@statsify/util";
 import { s } from "#definition/s";
-import type { ColorCode, ColorHex, ColorId } from "./color.js";
+import type { ColorCode, ColorHex, ColorId } from "./color.ts";
 
 const COLORS = Object.fromEntries(minecraftColors.map((color) => [color.id, color])) as Record<
   ColorId,
