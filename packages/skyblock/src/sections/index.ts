@@ -7,8 +7,13 @@
  */
 
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
+import { getChocolate, type ChocolateSection } from "./chocolate.ts";
+import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
+import { getFishing, type FishingSection } from "./fishing.ts";
+import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
+import { getJacob, type JacobSection } from "./jacob.ts";
 import { getSkyBlockLevel, type SkyBlockLevelSection } from "./level.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
@@ -30,7 +35,7 @@ export interface SectionInput {
   rawItems?: APIData;
 }
 
-// A null section is one the player's API settings hide.
+// A null section is one the player's API settings hide or that they haven't started.
 export interface MemberView {
   accessories?: AccessoriesSection | null;
   skills?: SkillsSection | null;
@@ -40,6 +45,11 @@ export interface MemberView {
   slayers?: SlayersSection;
   networth?: NetworthSection;
   level?: SkyBlockLevelSection;
+  crimson?: CrimsonSection | null;
+  fishing?: FishingSection | null;
+  jacob?: JacobSection | null;
+  chocolate?: ChocolateSection | null;
+  hotf?: HotfSection | null;
 }
 
 export interface Section<K extends keyof MemberView> {
@@ -57,8 +67,19 @@ export const SECTIONS: {
     compute: async ({ profile, member, items, prices }) =>
       getAccessories(member, items!, prices!, hasMarket(profile)),
   },
+  chocolate: {
+    needs: [],
+    compute: async ({ member }) => getChocolate(member),
+  },
+  crimson: { needs: [], compute: async ({ member }) => getCrimson(member) },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
+  fishing: { needs: [], compute: async ({ member }) => getFishing(member) },
+  hotf: { needs: [], compute: async ({ member }) => getHotf(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
+  jacob: {
+    needs: ["items"],
+    compute: async ({ member, items }) => getJacob(member, items),
+  },
   level: {
     needs: ["prices", "items"],
     compute: async ({ profile, member, items, prices }) =>

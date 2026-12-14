@@ -8,7 +8,7 @@
 
 import { formatTime } from "@statsify/util";
 import type { LocalizeFunction } from "@statsify/discord";
-import type { Rarity } from "@statsify/skyblock";
+import type { JacobBracket, Rarity } from "@statsify/skyblock";
 
 export const RARITY_COLORS: Record<Rarity, string> = {
   COMMON: "§f",
@@ -22,6 +22,14 @@ export const RARITY_COLORS: Record<Rarity, string> = {
   VERY_SPECIAL: "§c",
   ULTIMATE: "§4",
   ADMIN: "§4",
+};
+
+export const MEDAL_COLORS: Record<JacobBracket, string> = {
+  bronze: "§c",
+  silver: "§f",
+  gold: "§6",
+  platinum: "§3",
+  diamond: "§b",
 };
 
 export const formatPriceAge = (t: LocalizeFunction, asOf: number) =>
