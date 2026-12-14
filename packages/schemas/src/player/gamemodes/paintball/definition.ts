@@ -85,7 +85,7 @@ function perks(data: APIData): s.input<typeof PaintballPerksSchema> {
     endurance: add(data.endurance, 1),
     fortune: add(data.fortune, 1),
     godfather: add(data.godfather, 1),
-    // The only perkSchema Hypixel doesn't return one level low
+    // The only perk Hypixel doesn't return one level low
     headstart: data.headstart,
     superluck: add(data.superluck, 1),
     transfusion: add(data.transfusion, 1),
