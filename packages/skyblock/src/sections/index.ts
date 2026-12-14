@@ -12,7 +12,7 @@ import { getHotm, type HotmSection } from "./hotm.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
-import type { ApiSettings, ItemsResource } from "#types";
+import type { ItemsResource } from "#types";
 import type { APIData } from "@statsify/util";
 
 type SectionNeed = "items";
@@ -25,7 +25,6 @@ export interface SectionInput {
 
 // A null section is one the player's API settings hide.
 export interface MemberView {
-  apiSettings: ApiSettings;
   accessories?: AccessoriesSection | null;
   skills?: SkillsSection | null;
   pets?: PetsSection;
@@ -39,9 +38,7 @@ interface Section<K extends keyof MemberView> {
   compute(input: SectionInput): Promise<MemberView[K]>;
 }
 
-export const SECTIONS: {
-  [K in Exclude<keyof MemberView, "apiSettings">]: Section<K>;
-} = {
+export const SECTIONS: { [K in keyof MemberView]: Section<K> } = {
   accessories: {
     needs: ["items"],
     compute: async ({ member, items }) => getAccessories(member, items!),
@@ -58,13 +55,3 @@ export const SECTIONS: {
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
 };
-
-export function getApiSettings(profile: APIData, member: APIData): ApiSettings {
-  return {
-    skills: member.player_data?.experience !== undefined,
-    // With the inventory API off, inventory can still hold the sacks bag.
-    inventory: member.inventory?.inv_contents !== undefined,
-    personalVault: member.inventory?.personal_vault_contents !== undefined,
-    banking: profile.banking !== undefined,
-  };
-}

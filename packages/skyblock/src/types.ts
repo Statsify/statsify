@@ -39,13 +39,6 @@ export interface ProfileSummary {
   personalBank?: number;
 }
 
-export interface ApiSettings {
-  skills: boolean;
-  inventory: boolean;
-  personalVault: boolean;
-  banking: boolean;
-}
-
 export interface Level {
   level: number;
   maxLevel: number;
