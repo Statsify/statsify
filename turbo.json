@@ -32,6 +32,14 @@
       "outputs": [],
       "dependsOn": ["^build"]
     },
+    "@statsify/textures#build:napi": {
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/textures#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
     "api#build": {
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
