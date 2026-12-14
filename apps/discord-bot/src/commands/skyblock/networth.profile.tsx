@@ -23,13 +23,13 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
   const sidebar: SidebarItem[] = [
     [t("skyblock.networth"), t(Math.floor(networth.total)), "§6"],
     [t("skyblock.unsoulbound"), t(Math.floor(networth.unsoulbound)), "§e"],
-    [t("skyblock.nonCosmetic"), t(Math.floor(networth.nonCosmetic.total)), "§a"],
+    [t("skyblock.nonCosmetic"), t(Math.floor(networth.nonCosmetic)), "§a"],
   ];
 
   const categories = Object.entries(networth.categories)
-    .filter(([, { total }]) => total > 0)
-    .toSorted(([, a], [, b]) => b.total - a.total)
-    .map(([name, { total }]) => (
+    .filter(([, total]) => total > 0)
+    .toSorted(([, a], [, b]) => b - a)
+    .map(([name, total]) => (
       <Table.td
         title={name === "enderchest" ? t("skyblock.enderChest") : prettify(name)}
         value={t(Math.floor(total))}

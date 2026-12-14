@@ -40,7 +40,7 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
           />
           <Table.td
             title={t("skyblock.nonCosmeticNetworth")}
-            value={t(Math.floor(networth!.nonCosmetic.total))}
+            value={t(Math.floor(networth!.nonCosmetic))}
             color="§e"
           />
         </Table.tr>

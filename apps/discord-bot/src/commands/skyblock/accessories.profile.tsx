@@ -57,8 +57,8 @@ export const SkyBlockAccessoriesProfile = ({
     .map(({ name, rarity, accessoryPower, outsideBag, cost, coinsPerAccessoryPower, texture }) => {
       const ap = t(accessoryPower);
       const price =
-        cost && coinsPerAccessoryPower !== undefined
-          ? `§6${t(Math.floor(cost.coins))} §7(${t("skyblock.perAp", { coins: t(Math.floor(coinsPerAccessoryPower)) })})`
+        cost !== undefined && coinsPerAccessoryPower !== undefined
+          ? `§6${t(Math.floor(cost))} §7(${t("skyblock.perAp", { coins: t(Math.floor(coinsPerAccessoryPower)) })})`
           : `§c${t("skyblock.noBinListing")}`;
 
       let value = `§d${t("skyblock.apGain", { ap })}`;

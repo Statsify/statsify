@@ -33,8 +33,8 @@ export const SkyBlockLevelProfile = ({ profile, t, icons, ...card }: SkyBlockPro
   const cheapest = sources.map(({ name, xp, outsideBag, cost, coinsPerXp, texture }) => {
     let value = `§3${t("skyblock.xpGain", { xp: t(xp) })}`;
     if (outsideBag) value = `§3${t("skyblock.xpOnceInBag", { xp: t(xp) })}`;
-    else if (cost && coinsPerXp !== undefined)
-      value += ` §8• §6${t(Math.floor(cost.coins))} §7(${t("skyblock.perXp", { coins: t(Math.floor(coinsPerXp)) })})`;
+    else if (cost !== undefined && coinsPerXp !== undefined)
+      value += ` §8• §6${t(Math.floor(cost))} §7(${t("skyblock.perXp", { coins: t(Math.floor(coinsPerXp)) })})`;
 
     return { texture, name: `§f${name}`, value };
   });
