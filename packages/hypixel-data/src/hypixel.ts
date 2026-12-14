@@ -13,13 +13,10 @@ import { type ItemStack, withNamespace } from "./item-stack.ts";
 import type { APIData } from "@statsify/util";
 import { gunzipSync } from "node:zlib";
 
-const base64Bytes = (base64: string) =>
-  Uint8Array.from(atob(base64), (char) => char.codePointAt(0)!);
-
 export const SKIN_HOST = "textures.minecraft.net";
 
 export function parseSkinUrl(value: string) {
-  const profile = JSON.parse(new TextDecoder().decode(base64Bytes(value)));
+  const profile = JSON.parse(Buffer.from(value, "base64").toString());
 
   const url = profile.textures?.SKIN?.url;
   if (url === undefined) return undefined;
