@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Guild } from "@statsify/schemas";
+import { GuildSchema } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { authed } from "../orpc.ts";
 
@@ -36,11 +36,11 @@ export const guildRouter = authed.guild.router({
         type = LeaderboardQuery.PAGE;
       }
 
-      return context.guildLeaderboardService.getLeaderboard(Guild, field, input, type);
+      return context.guildLeaderboardService.getLeaderboard(GuildSchema, field, input, type);
     }
   ),
 
   rankings: authed.guild.rankings.handler(({ input: { fields, id }, context }) =>
-    context.guildLeaderboardService.getLeaderboardRankings(Guild, fields, id)
+    context.guildLeaderboardService.getLeaderboardRankings(GuildSchema, fields, id)
   ),
 });

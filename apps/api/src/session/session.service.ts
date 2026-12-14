@@ -12,17 +12,22 @@ import {
   SessionNotFoundException,
 } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
-import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
+import {
+  type Player,
+  PlayerSchema,
+  UserSchema,
+  deserialize,
+  diff,
+  serialize,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
-import { getModelForClass } from "@typegoose/typegoose";
-
-class Session extends Player {}
+import { getModel } from "@statsify/schemas/mongoose";
 
 export class SessionService {
   readonly #playerService: PlayerService;
-  readonly #sessionModel = getModelForClass(Session, { schemaOptions: { collection: "session" } });
-  readonly #userModel = getModelForClass(User);
+  readonly #sessionModel = getModel(PlayerSchema, { name: "Session", collection: "session" });
+  readonly #userModel = getModel(UserSchema);
 
   constructor(playerService: PlayerService) {
     this.#playerService = playerService;
@@ -43,11 +48,11 @@ export class SessionService {
     const flatPlayer = flatten(player);
     flatPlayer.sessionReset = Math.round(Date.now() / 1000);
 
-    const doc = serialize(Player, flatPlayer);
+    const doc = serialize(PlayerSchema, flatPlayer);
 
     await this.#sessionModel.replaceOne({ uuid: doc.uuid }, doc, { upsert: true }).lean().exec();
 
-    return deserialize(Player, flatPlayer);
+    return deserialize(PlayerSchema, flatPlayer);
   }
 
   async get(tag: string, userUuid?: string): Promise<Player | null> {
@@ -73,13 +78,13 @@ export class SessionService {
     if (!newPlayer) throw new PlayerNotFoundException();
 
     if (oldPlayer) {
-      oldPlayer = deserialize(Player, flatten(oldPlayer));
+      oldPlayer = deserialize(PlayerSchema, flatten(oldPlayer));
     } else {
       oldPlayer = await this.resetPlayer(newPlayer);
       isNew = true;
     }
 
-    const merged = createHistoricalPlayer(oldPlayer, newPlayer);
+    const merged = diff(PlayerSchema, oldPlayer, newPlayer);
 
     merged.sessionReset = oldPlayer.sessionReset;
     merged.isNew = isNew;

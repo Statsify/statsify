@@ -7,18 +7,18 @@
  */
 
 import { ORPCError } from "@orpc/server";
-import { User, VerifyCode } from "@statsify/schemas";
+import { type User, UserSchema, UserTier, VerifyCodeSchema, hasTier } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
-import { getModelForClass } from "@typegoose/typegoose";
+import { getModel } from "@statsify/schemas/mongoose";
 import { readFile, rm, writeFile } from "node:fs/promises";
 
 const mediaRoute = await config("api.mediaRoot");
 
 export class UserService {
-  readonly #userModel = getModelForClass(User);
-  readonly #verifyCodeModel = getModelForClass(VerifyCode);
+  readonly #userModel = getModel(UserSchema);
+  readonly #verifyCodeModel = getModel(VerifyCodeSchema);
 
   get(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
@@ -42,7 +42,7 @@ export class UserService {
 
     let badgePath: string | undefined = undefined;
 
-    if (user.hasBadge && User.isGold(user)) {
+    if (user.hasBadge && hasTier(user, UserTier.GOLD)) {
       badgePath = getBadgePath(user.id);
     } else if (user.tier) {
       badgePath = getLogoPath(user);

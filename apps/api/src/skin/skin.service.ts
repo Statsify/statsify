@@ -10,18 +10,18 @@ import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
-import { Skin } from "@statsify/schemas";
+import { type Skin, SkinSchema, compute, skin as parseSkin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
+import { getModel } from "@statsify/schemas/mongoose";
 import { keepAliveAgent } from "#hypixel";
-import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
 export class SkinService {
-  readonly #skinModel = getModelForClass(Skin);
+  readonly #skinModel = getModel(SkinSchema);
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
@@ -133,7 +133,7 @@ export class SkinService {
 
     const body = (await response.json()) as APIData;
 
-    return new Skin(body);
+    return compute(SkinSchema, parseSkin(body));
   }
 }
 
