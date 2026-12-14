@@ -5,7 +5,8 @@ use rayon::prelude::*;
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
-use crate::{Resources, Result, SourceFont, modern, require};
+use crate::modern::{self, BitmapProvider};
+use crate::{Resources, Result, SourceFont, require};
 
 const ASCII: &str = "font/ascii.png";
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
@@ -38,36 +39,30 @@ pub fn load(
     );
   }
 
-  let ascii = positions
+  let chars = positions
     .iter()
     .map(|row| {
       row
         .iter()
-        .map(|hex| {
-          char::from_u32(u32::from_str_radix(hex, 16)?)
-            .ok_or_else(|| format!("{hex} in the ascii layout is not a character").into())
-        })
+        .map(|hex| Ok(char::try_from(u32::from_str_radix(hex, 16)?)?))
         .collect::<Result<String>>()
     })
     .collect::<Result<Vec<_>>>()?;
+  let ascii = BitmapProvider {
+    file: ASCII.to_string(),
+    height: TEXT_HEIGHT,
+    ascent: CELL_TOP / UNITS_PER_PIXEL,
+    chars,
+  };
 
   // 1.8.9's unicode pages draw most spaces as labeled boxes.
   let spaces = ('\0'..=char::MAX)
     .filter(|character| character.is_whitespace())
-    .map(|character| (character.to_string(), SPACE_WIDTH))
-    .collect();
+    .map(|character| (character, SPACE_WIDTH));
 
   let mut glyphs = BTreeMap::new();
-  modern::add_spaces(spaces, include, &mut glyphs)?;
-  modern::add_bitmap(
-    resources,
-    ASCII,
-    TEXT_HEIGHT,
-    CELL_TOP / UNITS_PER_PIXEL,
-    &ascii,
-    include,
-    &mut glyphs,
-  )?;
+  modern::add_spaces(spaces, include, &mut glyphs);
+  modern::add_bitmap(resources, &ascii, include, &mut glyphs)?;
 
   let pages = (0..=0xFFu32)
     .filter(|page| {
@@ -97,7 +92,7 @@ pub fn load(
         continue;
       };
 
-      if size == 0 || glyphs.contains_key(&character) || !include(character) {
+      if size == 0 || !modern::is_wanted(character, include, &glyphs) {
         continue;
       }
 

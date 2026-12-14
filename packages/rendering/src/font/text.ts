@@ -177,7 +177,8 @@ function fillRun(
   const glyphTop = top + glyphOffset;
   const baseline = glyphTop + 7 * size;
 
-  ctx.filter = shadow ? `brightness(${gradient ? 15 : 25}%)` : "none";
+  const shadowFilter = gradient ? "brightness(15%)" : "brightness(25%)";
+  ctx.filter = shadow ? shadowFilter : "none";
 
   if (emoji) {
     const height = EMOJI_HEIGHT * size;
