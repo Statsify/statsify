@@ -36,9 +36,8 @@ const PRICES_MAX_AGE = 15 * 60_000;
 const BAZAAR_MAX_AGE = 60_000;
 const ITEMS_MAX_AGE = 12 * 60 * 60_000;
 const PRICES_LOCK_TIMEOUT = 300_000;
+const WORKER_HEAP_LIMIT_MB = 128;
 export const FAILURE_BACKOFF = 60_000;
-
-export const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 
 const binCount = (map: PriceMap) =>
   Object.values(map.entries).filter(({ source }) => source === "bin").length;
@@ -108,7 +107,7 @@ export class SkyBlockPricesService {
     this.#items = await this.#getCopy(
       ITEMS_KEY,
       ITEMS_MAX_AGE,
-      () => this.#fetchItems(),
+      () => this.#hypixelService.getSkyBlockItems(),
       this.#items
     );
 
@@ -149,12 +148,6 @@ export class SkyBlockPricesService {
     return this.#bazaar?.value;
   }
 
-  async #fetchItems() {
-    const raw = await this.#hypixelService.getSkyBlockItems();
-    this.#loadedItems = { raw, parsed: parseItemsResource(raw) };
-    return raw;
-  }
-
   async #rebuild(reads: MarketReads) {
     const lock = await this.#redis.set(LOCK_KEY, "1", {
       condition: "NX",
@@ -162,44 +155,38 @@ export class SkyBlockPricesService {
     });
     if (lock === null) return;
 
-    try {
-      const [bazaar, loaded] = await Promise.all([
-        reads.bazaar ?? this.#getBazaar(),
-        reads.items ?? this.getItems(),
-      ]);
-      if (!bazaar || !loaded) {
-        throw new Error("no bazaar or items resource to build prices with");
-      }
-
-      const result = await this.#build({
-        timeout: SKYBLOCK_TIMEOUT,
-        bazaar,
-        items: loaded.parsed,
-      });
-      if ("error" in result) throw result.error;
-
-      const data = Buffer.from(result.data);
-      const map = await gunzipJson<PriceMap>(data);
-
-      const bins = binCount(map);
-      const previous = this.#map ? binCount(this.#map) : 0;
-      if (bins < previous / 2) {
-        throw new Error(`a rebuild priced ${bins} BIN keys, the last map ${previous}`);
-      }
-
-      await this.#redis.hSet(PRICES_KEY, { data, asOf: result.asOf });
-      this.#map = map;
-      await this.#searchService.update(map, loaded.parsed);
-    } finally {
-      await this.#redis.set(LOCK_KEY, "1", {
-        expiration: { type: "PX", value: PRICES_LOCK_TIMEOUT },
-      });
+    const [bazaar, loaded] = await Promise.all([
+      reads.bazaar ?? this.#getBazaar(),
+      reads.items ?? this.getItems(),
+    ]);
+    if (!bazaar || !loaded) {
+      throw new Error("no bazaar or items resource to build prices with");
     }
+
+    const result = await this.#build({
+      timeout: SKYBLOCK_TIMEOUT,
+      bazaar,
+      items: loaded.parsed,
+    });
+    if ("error" in result) throw result.error;
+
+    const data = Buffer.from(result.data);
+    const map = await gunzipJson<PriceMap>(data);
+
+    const bins = binCount(map);
+    const previous = this.#map ? binCount(this.#map) : 0;
+    if (bins < previous / 2) {
+      throw new Error(`a rebuild priced ${bins} BIN keys, the last map ${previous}`);
+    }
+
+    await this.#redis.hSet(PRICES_KEY, { data, asOf: result.asOf });
+    this.#map = map;
+    await this.#searchService.update(map, loaded.parsed);
   }
 
   #build(request: RebuildRequest): Promise<RebuildResult> {
     const worker = (this.#worker ??= new Worker(WORKER_URL, {
-      resourceLimits: { maxOldGenerationSizeMb: 128 },
+      resourceLimits: { maxOldGenerationSizeMb: WORKER_HEAP_LIMIT_MB },
     }));
     worker.unref();
 
@@ -232,7 +219,7 @@ export class SkyBlockPricesService {
     const copy = (await this.#readNewer<T>(key, last?.fetchedAt)) ?? last;
     if (isCurrent(copy, maxAge)) return copy;
 
-    const claimed = await this.#redis.set(getFailureKey(key), "1", {
+    const claimed = await this.#redis.set(`skyblock:refetch:${key}`, "1", {
       condition: "NX",
       expiration: { type: "PX", value: FAILURE_BACKOFF },
     });

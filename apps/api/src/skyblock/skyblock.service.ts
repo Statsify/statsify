@@ -12,11 +12,7 @@ import {
   SkyBlockNotFoundException,
   SkyBlockUnavailableException,
 } from "@statsify/api-client";
-import {
-  FAILURE_BACKOFF,
-  type SkyBlockPricesService,
-  getFailureKey,
-} from "./skyblock-prices.service.ts";
+import { FAILURE_BACKOFF, type SkyBlockPricesService } from "./skyblock-prices.service.ts";
 import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
@@ -55,6 +51,8 @@ function toUnavailable(error: HypixelUnavailableError) {
 }
 
 const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
+
+const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 
 interface StoredResponse {
   fetchedAt: number;
