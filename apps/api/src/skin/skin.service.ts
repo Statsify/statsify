@@ -28,6 +28,26 @@ const HEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 const PRONE_POSE_YAW = -0.9;
 
+const UNDYED_LEATHER = 0xa0_65_40;
+const MODERN_ARMOR: ArmorPieceInput["material"][] = ["copper", "netherite"];
+
+const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
+
+const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
+  readTexture("misc/enchanted_item_glint"),
+  readTexture("entity/skeleton/skeleton"),
+  readTexture("entity/skeleton/wither_skeleton"),
+  readTexture("entity/zombie/zombie"),
+  readTexture("entity/creeper/creeper"),
+]);
+
+const SKULL_TEXTURES: Record<Skull, Buffer> = {
+  skeleton,
+  wither_skeleton: witherSkeleton,
+  zombie,
+  creeper,
+};
+
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
   readonly #redis;
@@ -69,7 +89,9 @@ export class SkinService {
       cape && skin.capeUrl ? this.#requestTexture(skin.capeUrl) : undefined,
     ]);
 
-    return renderSkin(imageData(image), skin.slim ?? false, extruded, {
+    // This field is set by loadImage from `@statsify/rendering`
+    const { _data: buffer } = image as unknown as { _data: Buffer };
+    return renderSkin(buffer, skin.slim ?? false, extruded, {
       yaw: yaw ?? (pose === "swim" || pose === "fly" ? PRONE_POSE_YAW : undefined),
       pose,
       armor: resolvedArmor,
@@ -200,32 +222,6 @@ export class SkinService {
     return new Skin(body);
   }
 }
-
-// This field is set by loadImage from `@statsify/rendering`
-const imageData = (image: Image) => {
-  const { _data: data } = image as unknown as { _data: Buffer };
-  return data;
-};
-
-const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
-
-const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
-  readTexture("misc/enchanted_item_glint"),
-  readTexture("entity/skeleton/skeleton"),
-  readTexture("entity/skeleton/wither_skeleton"),
-  readTexture("entity/zombie/zombie"),
-  readTexture("entity/creeper/creeper"),
-]);
-
-const SKULL_TEXTURES: Record<Skull, Buffer> = {
-  skeleton,
-  wither_skeleton: witherSkeleton,
-  zombie,
-  creeper,
-};
-
-const UNDYED_LEATHER = 0xa0_65_40;
-const MODERN_ARMOR: ArmorPieceInput["material"][] = ["copper", "netherite"];
 
 const getArmorTexturePath = (material: ArmorPieceInput["material"], layer: 1 | 2) => {
   if (!MODERN_ARMOR.includes(material)) {
