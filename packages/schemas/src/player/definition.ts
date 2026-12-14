@@ -7,12 +7,12 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ColorSchema } from "../color.definition.js";
-import { PlayerStatsSchema, playerStats } from "./stats.definition.js";
-import { PlayerStatusSchema, playerStatus } from "./status.definition.js";
-import { getDisplayName, getPlayerRank, getPlusColor, getRankColor } from "./util.js";
+import { ColorSchema } from "../color.definition.ts";
+import { PlayerStatsSchema, playerStats } from "./stats.definition.ts";
+import { PlayerStatusSchema, playerStatus } from "./status.definition.ts";
+import { getDisplayName, getPlayerRank, getPlusColor, getRankColor } from "./util.ts";
 import { s } from "#definition/s";
-import type { ColorId } from "../color.js";
+import type { ColorId } from "../color.ts";
 
 const PlayerSocialsSchema = s.object({
   discord: s.string().optional(),

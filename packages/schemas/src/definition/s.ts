@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { Format } from "./format.js";
+import type { Format } from "./format.ts";
 import type { minecraftColors } from "@statsify/util";
 
 declare const TYPES: unique symbol;

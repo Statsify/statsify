@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, WinsStats } from "../common.js";
+import { CoinsSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { s } from "#definition/s";
 import { type APIData, prettify } from "@statsify/util";

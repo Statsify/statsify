@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { BedsStats, FinalKillsStats, KillsStats, WinsStats } from "../common.js";
+import { BedsStats, FinalKillsStats, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, type Ref, type Refs, type StringSchema, s } from "#definition/s";
-import { type TitleRequirement, getTitles, prefixRequirementScores } from "./util.js";
-import { prefixProgression } from "../prefix-fields.js";
+import { type TitleRequirement, getTitles, prefixRequirementScores } from "./util.ts";
+import { prefixProgression } from "../prefix-fields.ts";
 import { add, deepAdd } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 import { formats } from "#definition/format";

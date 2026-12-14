@@ -7,10 +7,10 @@
  */
 
 import { type APIData, minecraftColors } from "@statsify/util";
-import { CoinsSchema, WinsSchema } from "../common.js";
+import { CoinsSchema, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GameTitle, defaultPrefix, getFormattedPrefix } from "#prefixes";
-import { prefixProgression } from "../prefix-fields.js";
+import { prefixProgression } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const BUILD_BATTLE_MODES = new GameModes([

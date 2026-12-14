@@ -7,12 +7,12 @@
  */
 
 import { type ColorCode, type NumberSchema, s } from "#definition/s";
-import { ExpSchema } from "../common.js";
+import { ExpSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { ProgressionSchema, progression } from "../../../progression.definition.js";
+import { ProgressionSchema, progression } from "../../../progression.definition.ts";
 import type { APIData } from "@statsify/util";
 import { formats } from "#definition/format";
-import { getNetworkLevel } from "./util.js";
+import { getNetworkLevel } from "./util.ts";
 
 export const GENERAL_MODES = new GameModes([{ api: "overall" }]);
 export type GeneralModes = ExtractGameModes<typeof GENERAL_MODES>;

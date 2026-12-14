@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ColorCode, ColorId } from "../color.js";
-import { type Color, getColor } from "../color.definition.js";
+import type { ColorCode, ColorId } from "../color.ts";
+import { type Color, getColor } from "../color.definition.ts";
 import type { APIData } from "@statsify/util";
 
 export const RANK_MAP: Record<string, (color: string) => string> = {

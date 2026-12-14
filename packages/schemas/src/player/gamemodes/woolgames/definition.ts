@@ -13,12 +13,12 @@ import {
   KillsStats,
   WinsSchema,
   WinsStats,
-} from "../common.js";
+} from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { ProgressionSchema, expProgression } from "../../../progression.definition.js";
+import { ProgressionSchema, expProgression } from "../../../progression.definition.ts";
 import { add, sub } from "@statsify/math";
 import { formats } from "#definition/format";
-import { getExpReq, getFormattedLevel, getLevel } from "./util.js";
+import { getExpReq, getFormattedLevel, getLevel } from "./util.ts";
 import { type NumberSchema, s } from "#definition/s";
 import type { APIData } from "@statsify/util";
 

@@ -7,11 +7,11 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { CoinsSchema, KillsStats, WinsSchema } from "../common.js";
+import { CoinsSchema, KillsStats, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { prefixProgression } from "../prefix-fields.js";
+import { prefixProgression } from "../prefix-fields.ts";
 import { deepAdd } from "@statsify/math";
-import { getLevelIndex, titleScores } from "./util.js";
+import { getLevelIndex, titleScores } from "./util.ts";
 import { s } from "#definition/s";
 
 export const UHC_MODES = new GameModes([

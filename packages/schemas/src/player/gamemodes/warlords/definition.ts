@@ -14,11 +14,11 @@ import {
   KillsStats,
   WinsSchema,
   WinsStats,
-} from "../common.js";
+} from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GameTitle, cycleColors, defaultPrefix, getFormattedPrefix } from "#prefixes";
 import { add, sub } from "@statsify/math";
-import { prefixProgression } from "../prefix-fields.js";
+import { prefixProgression } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const WARLORDS_MODES = new GameModes([

@@ -7,12 +7,12 @@
  */
 
 import { type APIData, findScoreIndex } from "@statsify/util";
-import { ColorSchema } from "../color.definition.js";
+import { ColorSchema } from "../color.definition.ts";
 import { FormattedGame, type GameCode, GameCodeMapping, type GameId, GameIdMapping } from "#game";
 import { type NumberSchema, type Ref, s } from "#definition/s";
-import { ProgressionSchema, progression } from "../progression.definition.js";
+import { ProgressionSchema, progression } from "../progression.definition.ts";
 import { add } from "@statsify/math";
-import { getLevel } from "./util.js";
+import { getLevel } from "./util.ts";
 
 const limit = 100_000;
 

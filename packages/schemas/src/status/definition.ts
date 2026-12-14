@@ -7,8 +7,8 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { GameSchema } from "../game/definition.js";
-import { PlayerStatusSchema } from "../player/status.definition.js";
+import { GameSchema } from "../game/definition.ts";
+import { PlayerStatusSchema } from "../player/status.definition.ts";
 import { s } from "#definition/s";
 
 export const RecentGameSchema = s.object({

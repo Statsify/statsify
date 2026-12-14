@@ -7,8 +7,8 @@
  */
 
 import { prettify } from "@statsify/util";
-import type { AnySchema, Definition, ObjectSchema, RecordSchema, ResetEvery, s } from "./s.js";
-import type { Format } from "./format.js";
+import type { AnySchema, Definition, ObjectSchema, RecordSchema, ResetEvery, s } from "./s.ts";
+import type { Format } from "./format.ts";
 
 interface BaseLeaderboard {
   fieldName: string;
@@ -208,7 +208,7 @@ export function getLeaderboardFields(schema: ObjectSchema) {
 
 if (import.meta.vitest) {
   const { it, expect } = import.meta.vitest;
-  const { s } = await import("./s.js");
+  const { s } = await import("./s.ts");
   const { ratio } = await import("@statsify/math");
 
   const Mode = s.object({

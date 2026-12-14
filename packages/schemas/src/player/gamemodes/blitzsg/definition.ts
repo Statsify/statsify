@@ -14,12 +14,12 @@ import {
   KitKillsStats,
   KitWinsStats,
   WinsSchema,
-} from "../common.js";
+} from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { GamePrefix } from "#prefixes";
 import { add, sub } from "@statsify/math";
 import { formats } from "#definition/format";
-import { prefixFields } from "../prefix-fields.js";
+import { prefixFields } from "../prefix-fields.ts";
 import { type NumberSchema, s } from "#definition/s";
 
 export const BLITZSG_MODES = new GameModes([

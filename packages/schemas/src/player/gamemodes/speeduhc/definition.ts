@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.js";
+import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { prefixProgression } from "../prefix-fields.js";
-import { getLevelIndex, titleScores } from "./util.js";
+import { prefixProgression } from "../prefix-fields.ts";
+import { getLevelIndex, titleScores } from "./util.ts";
 import { s } from "#definition/s";
 import type { APIData } from "@statsify/util";
 

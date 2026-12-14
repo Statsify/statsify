@@ -2,38 +2,18 @@
   "name": "@statsify/schemas",
   "version": "0.0.0",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
+  "main": "src/index.ts",
   "imports": {
-    "#definition/*": {
-      "types": "./src/definition/*.ts",
-      "default": "./dist/definition/*.js"
-    },
-    "#game": {
-      "types": "./src/game/index.ts",
-      "default": "./dist/game/index.js"
-    },
-    "#color": {
-      "types": "./src/color.ts",
-      "default": "./dist/color.js"
-    },
-    "#prefixes": {
-      "types": "./src/player/gamemodes/prefixes.ts",
-      "default": "./dist/player/gamemodes/prefixes.js"
-    }
+    "#definition/*": "./src/definition/*.ts",
+    "#game": "./src/game/index.ts",
+    "#color": "./src/color.ts",
+    "#prefixes": "./src/player/gamemodes/prefixes.ts"
   },
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
-    },
-    "./mongoose": {
-      "types": "./src/definition/mongoose.ts",
-      "default": "./dist/definition/mongoose.js"
-    }
+    ".": "./src/index.ts",
+    "./mongoose": "./src/definition/mongoose.ts"
   },
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths --copy-files",
     "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -44,7 +24,6 @@
     "@date-fns/tz": "^1.5.0",
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "catalog:",
     "date-fns": "catalog:",
     "mongoose": "catalog:"
   }

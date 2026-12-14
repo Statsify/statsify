@@ -6,12 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, WinsStats } from "../common.js";
+import { CoinsSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GamePrefix, rainbow } from "#prefixes";
 import type { APIData } from "@statsify/util";
 import { deepAdd } from "@statsify/math";
-import { prefixFields } from "../prefix-fields.js";
+import { prefixFields } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const ARENA_BRAWL_MODES = new GameModes([

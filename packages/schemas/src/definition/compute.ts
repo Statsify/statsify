@@ -8,7 +8,7 @@
 
 import { isObject } from "@statsify/util";
 import { sub } from "@statsify/math";
-import type { AnySchema, Definition, Dependency, ObjectSchema, s } from "./s.js";
+import type { AnySchema, Definition, Dependency, ObjectSchema, s } from "./s.ts";
 
 type Values = Record<string, any>;
 
@@ -105,7 +105,7 @@ function subtract(schema: ObjectSchema, before: Values, after: Values) {
 
 if (import.meta.vitest) {
   const { it, expect } = import.meta.vitest;
-  const { s } = await import("./s.js");
+  const { s } = await import("./s.ts");
   const { deepAdd, ratio } = await import("@statsify/math");
 
   const Mode = s.object({

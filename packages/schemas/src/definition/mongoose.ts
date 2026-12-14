@@ -7,8 +7,8 @@
  */
 
 import mongoose, { type Model, Schema, type SchemaDefinition } from "mongoose";
-import { isStored } from "./fields.js";
-import type { AnySchema, ModelSchema, ObjectSchema, s } from "./s.js";
+import { isStored } from "./fields.ts";
+import type { AnySchema, ModelSchema, ObjectSchema, s } from "./s.ts";
 
 const getType = (field: AnySchema): unknown => {
   switch (field.kind) {

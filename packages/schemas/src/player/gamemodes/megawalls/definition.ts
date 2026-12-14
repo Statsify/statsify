@@ -15,7 +15,7 @@ import {
   KitKillsStats,
   KitWinsStats,
   WinsStats,
-} from "../common.js";
+} from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { add } from "@statsify/math";
 import { formats } from "#definition/format";

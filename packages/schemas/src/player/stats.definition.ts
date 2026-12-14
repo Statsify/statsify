@@ -6,32 +6,32 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ArcadeSchema, arcade } from "./gamemodes/arcade/definition.js";
-import { ArenaBrawlSchema, arenaBrawl } from "./gamemodes/arenabrawl/definition.js";
-import { BedWarsSchema, bedWars } from "./gamemodes/bedwars/definition.js";
-import { BlitzSGSchema, blitzSG } from "./gamemodes/blitzsg/definition.js";
-import { BuildBattleSchema, buildBattle } from "./gamemodes/buildbattle/definition.js";
-import { ChallengesSchema, challenges } from "./gamemodes/challenges/definition.js";
-import { CopsAndCrimsSchema, copsAndCrims } from "./gamemodes/copsandcrims/definition.js";
-import { DuelsSchema, duels } from "./gamemodes/duels/definition.js";
-import { GeneralSchema, general } from "./gamemodes/general/definition.js";
-import { MegaWallsSchema, megaWalls } from "./gamemodes/megawalls/definition.js";
-import { MurderMysterySchema, murderMystery } from "./gamemodes/murdermystery/definition.js";
-import { PaintballSchema, paintball } from "./gamemodes/paintball/definition.js";
-import { ParkourSchema, parkour } from "./gamemodes/parkour/definition.js";
-import { PitSchema, pit } from "./gamemodes/pit/definition.js";
-import { QuakeSchema, quake } from "./gamemodes/quake/definition.js";
-import { QuestsSchema, quests } from "./gamemodes/quests/definition.js";
-import { SkyWarsSchema, skyWars } from "./gamemodes/skywars/definition.js";
-import { SmashHeroesSchema, smashHeroes } from "./gamemodes/smashheroes/definition.js";
-import { SpeedUHCSchema, speedUHC } from "./gamemodes/speeduhc/definition.js";
-import { TNTGamesSchema, tntGames } from "./gamemodes/tntgames/definition.js";
-import { TurboKartRacersSchema, turboKartRacers } from "./gamemodes/turbokartracers/definition.js";
-import { UHCSchema, uhc } from "./gamemodes/uhc/definition.js";
-import { VampireZSchema, vampireZ } from "./gamemodes/vampirez/definition.js";
-import { WallsSchema, walls } from "./gamemodes/walls/definition.js";
-import { WarlordsSchema, warlords } from "./gamemodes/warlords/definition.js";
-import { WoolGamesSchema, woolGames } from "./gamemodes/woolgames/definition.js";
+import { ArcadeSchema, arcade } from "./gamemodes/arcade/definition.ts";
+import { ArenaBrawlSchema, arenaBrawl } from "./gamemodes/arenabrawl/definition.ts";
+import { BedWarsSchema, bedWars } from "./gamemodes/bedwars/definition.ts";
+import { BlitzSGSchema, blitzSG } from "./gamemodes/blitzsg/definition.ts";
+import { BuildBattleSchema, buildBattle } from "./gamemodes/buildbattle/definition.ts";
+import { ChallengesSchema, challenges } from "./gamemodes/challenges/definition.ts";
+import { CopsAndCrimsSchema, copsAndCrims } from "./gamemodes/copsandcrims/definition.ts";
+import { DuelsSchema, duels } from "./gamemodes/duels/definition.ts";
+import { GeneralSchema, general } from "./gamemodes/general/definition.ts";
+import { MegaWallsSchema, megaWalls } from "./gamemodes/megawalls/definition.ts";
+import { MurderMysterySchema, murderMystery } from "./gamemodes/murdermystery/definition.ts";
+import { PaintballSchema, paintball } from "./gamemodes/paintball/definition.ts";
+import { ParkourSchema, parkour } from "./gamemodes/parkour/definition.ts";
+import { PitSchema, pit } from "./gamemodes/pit/definition.ts";
+import { QuakeSchema, quake } from "./gamemodes/quake/definition.ts";
+import { QuestsSchema, quests } from "./gamemodes/quests/definition.ts";
+import { SkyWarsSchema, skyWars } from "./gamemodes/skywars/definition.ts";
+import { SmashHeroesSchema, smashHeroes } from "./gamemodes/smashheroes/definition.ts";
+import { SpeedUHCSchema, speedUHC } from "./gamemodes/speeduhc/definition.ts";
+import { TNTGamesSchema, tntGames } from "./gamemodes/tntgames/definition.ts";
+import { TurboKartRacersSchema, turboKartRacers } from "./gamemodes/turbokartracers/definition.ts";
+import { UHCSchema, uhc } from "./gamemodes/uhc/definition.ts";
+import { VampireZSchema, vampireZ } from "./gamemodes/vampirez/definition.ts";
+import { WallsSchema, walls } from "./gamemodes/walls/definition.ts";
+import { WarlordsSchema, warlords } from "./gamemodes/warlords/definition.ts";
+import { WoolGamesSchema, woolGames } from "./gamemodes/woolgames/definition.ts";
 import type { APIData } from "@statsify/util";
 import { s } from "#definition/s";
 
