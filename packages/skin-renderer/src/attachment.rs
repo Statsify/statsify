@@ -53,14 +53,14 @@ impl DisplayContext {
 }
 
 pub struct Wearer {
-  pub arm_width: f32,
+  pub kind: ModelKind,
   pub pose: Pose,
   pub held: Held,
 }
 
 pub fn bone_transform(bone: Bone, wearer: &Wearer) -> Matrix4<f32> {
   let pose = wearer.pose;
-  let joint = |part: Part| part.joint(wearer.arm_width, pose, wearer.held);
+  let joint = |part: Part| part.joint(wearer.kind.arm_width(), pose, wearer.held);
 
   let hand = |arm: Part| {
     let shift = |offset: Vector3<f32>| match arm {
@@ -68,10 +68,9 @@ pub fn bone_transform(bone: Bone, wearer: &Wearer) -> Matrix4<f32> {
       _ => Matrix4::from_translation(Vector3::new(-offset.x, offset.y, offset.z)),
     };
 
-    let held = if wearer.arm_width == ModelKind::Slim.arm_width() {
-      shift(SLIM_HAND_PIVOT) * joint(arm) * shift(SLIM_HAND)
-    } else {
-      joint(arm) * shift(HAND)
+    let held = match wearer.kind {
+      ModelKind::Slim => shift(SLIM_HAND_PIVOT) * joint(arm) * shift(SLIM_HAND),
+      ModelKind::Classic => joint(arm) * shift(HAND),
     };
 
     // A sneaking player's held item misses the body's drop, which the game makes up for down the
@@ -93,7 +92,7 @@ pub fn bone_transform(bone: Bone, wearer: &Wearer) -> Matrix4<f32> {
 
 pub fn root_transform(display: Option<DisplayContext>) -> Matrix4<f32> {
   let standing = Wearer {
-    arm_width: ModelKind::Classic.arm_width(),
+    kind: ModelKind::Classic,
     pose: Pose::Standing,
     held: Held::default(),
   };
@@ -160,7 +159,7 @@ mod tests {
   #[test]
   fn wears_models_on_the_head_like_the_game() {
     let standing = Wearer {
-      arm_width: 4.0,
+      kind: ModelKind::Classic,
       pose: Pose::Standing,
       held: Held::default(),
     };
@@ -199,7 +198,7 @@ mod tests {
     };
 
     let seated = Wearer {
-      arm_width: 4.0,
+      kind: ModelKind::Classic,
       pose: Pose::Sit,
       held: right,
     };
@@ -224,7 +223,7 @@ mod tests {
     );
 
     let standing = Wearer {
-      arm_width: 4.0,
+      kind: ModelKind::Classic,
       pose: Pose::Standing,
       held: right,
     };
@@ -242,7 +241,7 @@ mod tests {
 
     // A slim arm turns its item about (-4, 4.5, 0) and steps (-1, -7, -1) from there
     let slim = Wearer {
-      arm_width: 3.0,
+      kind: ModelKind::Slim,
       ..standing
     };
 
@@ -257,7 +256,7 @@ mod tests {
     );
 
     let sneaking = Wearer {
-      arm_width: 4.0,
+      kind: ModelKind::Classic,
       pose: Pose::Sneak,
       held: right,
     };
