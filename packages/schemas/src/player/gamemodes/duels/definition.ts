@@ -116,13 +116,11 @@ export type BaseDuelsGameMode = s.infer<typeof BaseSchema>;
 export type PVPBaseDuelsGameMode = s.infer<typeof PVPBaseSchema>;
 export type BowPVPBaseDuelsGameMode = s.infer<typeof BowPVPBaseSchema>;
 
-/** The prefix icon and scheme the player picked, which draw every mode's title */
 interface TitlePrefix {
   icon: Ref<StringSchema>;
   scheme: Ref<StringSchema>;
 }
 
-/** Builds a mode's title fields from the wins that earn them */
 const titleFields = (
   mode: string,
   titleRequirement: TitleRequirement,
@@ -147,7 +145,6 @@ const titleFields = (
 
 type Titles = ReturnType<typeof titleFields>;
 
-/** A mode's title fields, from the wins `score` picks out of the mode */
 const titleStats = <Mode>(titles: Titles, score: (mode: Mode) => Ref<NumberSchema>) => ({
   titleFormatted(this: Mode) {
     return titles.titleFormatted(score(this));
