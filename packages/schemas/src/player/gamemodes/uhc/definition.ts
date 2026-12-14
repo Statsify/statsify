@@ -9,9 +9,9 @@
 import type { APIData } from "@statsify/util";
 import { CoinsSchema, KillsStats, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { prefixProgression } from "../prefix-fields.ts";
+import { titleLevelFields } from "../prefix-fields.ts";
 import { deepAdd } from "@statsify/math";
-import { getLevelIndex, titleScores } from "./util.ts";
+import { titleScores } from "./util.ts";
 import { s } from "#definition/s";
 
 export const UHC_MODES = new GameModes([
@@ -22,7 +22,7 @@ export const UHC_MODES = new GameModes([
 
 export type UHCModes = ExtractGameModes<typeof UHC_MODES>;
 
-const formatLevel = (level: number) => `§6[${level}✫]`;
+const level = titleLevelFields(titleScores, (level) => `§6[${level}✫]`);
 
 const UHCModeSchema = s.object({
   wins: WinsSchema.color("§e"),
@@ -42,29 +42,21 @@ export const UHCSchema = s
     teams: UHCModeSchema,
     coins: CoinsSchema.color("§6"),
     level() {
-      return s
-        .number()
-        .computed((score) => getLevelIndex(score) + 1, [this.score])
-        .subtractInSessions()
-        .default(1)
-        .leaderboard(false);
+      return level.level(this.score);
     },
     levelFormatted() {
-      return s.string().computed(formatLevel, [this.level]).default(formatLevel(1));
+      return level.levelFormatted(this.level);
     },
     nextLevelFormatted() {
-      return s.string().computed((level) => formatLevel(Math.floor(level) + 1), [this.level]);
+      return level.nextLevelFormatted(this.level);
     },
     progression() {
-      return prefixProgression(titleScores, this.score);
+      return level.progression(this.score);
     },
     score: s.number().color("§b"),
     kit: s.string().default("none"),
     title() {
-      return s
-        .string()
-        .computed((score) => titleScores[getLevelIndex(score)].title, [this.score])
-        .default(titleScores[0].title);
+      return level.title(this.score);
     },
   })
   .leaderboard((uhc) => ({ fieldName: FormattedGame.UHC, extraDisplay: uhc.levelFormatted }));
