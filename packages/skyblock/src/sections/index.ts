@@ -65,7 +65,6 @@ export function getApiSettings(profile: APIData, member: APIData): ApiSettings {
     // With the inventory API off, inventory can still hold the sacks bag.
     inventory: member.inventory?.inv_contents !== undefined,
     personalVault: member.inventory?.personal_vault_contents !== undefined,
-    collections: member.collection !== undefined,
     banking: profile.banking !== undefined,
   };
 }

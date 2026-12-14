@@ -43,7 +43,6 @@ export interface ApiSettings {
   skills: boolean;
   inventory: boolean;
   personalVault: boolean;
-  collections: boolean;
   banking: boolean;
 }
 

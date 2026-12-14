@@ -10,6 +10,6 @@ export * from "./types.ts";
 export { toProfileSummary } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
 export { SECTIONS, getApiSettings, type MemberView, type SectionInput } from "./sections/index.ts";
-export { POWDERS, type HotmSection } from "./sections/hotm.ts";
+export { POWDERS } from "./sections/hotm.ts";
 export { SKILLS } from "./sections/skills.ts";
 export { SLAYER_BOSSES } from "./sections/slayers.ts";
