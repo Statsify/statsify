@@ -11,7 +11,6 @@ import init, {
   Pack,
   type Pixels,
   Textures,
-  layout,
   msPerTick,
   titleOrigin,
 } from "../pkg/statsify_textures.js";
@@ -29,6 +28,13 @@ export interface TooltipChange {
 
 const HIGHLIGHT = "rgba(255, 255, 255, 0.5)";
 const ICON_SIZE = 16;
+
+const LAYOUTS = {
+  chest: [3, 9],
+  "large-chest": [6, 9],
+  shop: [6, 9],
+  hotbar: [1, 9],
+} as const;
 
 // The site's Minecraft.ttf has this many GUI pixels to the em
 const FONT_SIZE = 16;
@@ -260,7 +266,11 @@ export class McInventory extends HTMLElement {
   }
 
   #size() {
-    const [rows, cols] = layout(this.getAttribute("layout") ?? "") ?? layout("chest")!;
+    const layout = this.getAttribute("layout");
+    const [rows, cols] =
+      layout !== null && Object.hasOwn(LAYOUTS, layout)
+        ? LAYOUTS[layout as keyof typeof LAYOUTS]
+        : LAYOUTS.chest;
 
     return new InventorySize(
       Number(this.getAttribute("rows") ?? rows),
