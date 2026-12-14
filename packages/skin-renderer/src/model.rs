@@ -14,6 +14,7 @@ use crate::geometry::{
 use crate::pose::{Held, PartPose, Pose};
 use crate::skin_loader::{load_cape_from_memory, load_skin_from_memory, CAPE_SIZE};
 
+#[derive(Clone, Copy)]
 pub enum ModelKind {
   Classic,
   Slim,

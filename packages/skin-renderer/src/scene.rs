@@ -302,7 +302,7 @@ fn draw_scene(
       let holds = |bone: Bone| scene.models.iter().any(|instance| instance.bone == bone);
 
       let wearer = Wearer {
-        arm_width: kind.arm_width(),
+        kind,
         pose: player.pose.unwrap_or_default(),
         held: Held {
           right: holds(Bone::RightHand),
