@@ -19,7 +19,7 @@ struct Pass {
 }
 
 pub(crate) struct Glint {
-  /// Squared, so adding it matches the game's src² + dst blending.
+  /// The game blends the glint as src² + dst.
   squared: RgbaImage,
   legacy: bool,
 }

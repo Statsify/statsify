@@ -63,7 +63,7 @@ pub(crate) enum TintSource {
   Constant(u32),
   Dye(u32),
   Potion(u32),
-  /// A component Hypixel's items never have, so always the default.
+  /// Hypixel's items never carry these components.
   Default(u32),
   Grass {
     temperature: f64,
