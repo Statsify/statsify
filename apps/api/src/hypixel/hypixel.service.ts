@@ -52,9 +52,9 @@ const isOutage = (cause: unknown) =>
 function toSkyBlockError(error: Error) {
   const { cause } = error;
   if (cause instanceof HypixelResponseError && cause.response.status === 429) {
-    const reset = Number(cause.response.headers.get("ratelimit-reset") ?? Number.NaN);
+    const reset = cause.response.headers.get("ratelimit-reset");
     return new HypixelThrottledError(
-      Number.isNaN(reset) ? undefined : secondsToMilliseconds(reset)
+      reset === null ? undefined : secondsToMilliseconds(Number(reset))
     );
   }
 
