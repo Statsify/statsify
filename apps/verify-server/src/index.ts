@@ -8,7 +8,7 @@
 
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { Logger } from "@statsify/logger";
-import { UserLogo, type VerifyCode, VerifyCodeSchema, parseVerifyCode } from "@statsify/schemas";
+import { UserLogo, type VerifyCode, VerifyCodeSchema } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
 import { connect, model } from "mongoose";
@@ -95,7 +95,7 @@ server.on("login", async (client) => {
       return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
 
     const code = await generateCode(verifyCodesModel);
-    const verifyCode = await verifyCodesModel.create(parseVerifyCode(uuid, code));
+    const verifyCode = await verifyCodesModel.create({ uuid, code });
 
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
   } catch (error) {
