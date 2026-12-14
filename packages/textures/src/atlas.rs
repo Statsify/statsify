@@ -146,7 +146,7 @@ impl ItemRenderer {
     };
 
     let item_layers = item_layers(self.stack(), id)?;
-    let layers = item_layers.of(&item);
+    let layers = item_layers.for_item(&item);
     let flat = layers
       .iter()
       .all(|layer| layer.model.generated && layer.special.is_none());
