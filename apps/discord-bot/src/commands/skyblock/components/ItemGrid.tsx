@@ -8,28 +8,8 @@
 
 import { type ItemIcons, ItemSlot } from "./ItemSlot.js";
 import { Table } from "#components";
-import { arrayGroup, formatTime } from "@statsify/util";
-import type { ItemTexture, Rarity } from "@statsify/skyblock";
-import type { LocalizeFunction } from "@statsify/discord";
-
-export const RARITY_COLORS: Record<Rarity, string> = {
-  COMMON: "§f",
-  UNCOMMON: "§a",
-  RARE: "§9",
-  EPIC: "§5",
-  LEGENDARY: "§6",
-  MYTHIC: "§d",
-  DIVINE: "§b",
-  SPECIAL: "§c",
-  VERY_SPECIAL: "§c",
-  ULTIMATE: "§4",
-  ADMIN: "§4",
-};
-
-export const formatPriceAge = (t: LocalizeFunction, asOf: number) =>
-  t("skyblock.pricesAsOf", {
-    time: formatTime(Date.now() - asOf, { entries: 1 }),
-  });
+import { arrayGroup } from "@statsify/util";
+import type { ItemTexture } from "@statsify/skyblock";
 
 // Table.tr splits its width by cell.
 const getGridRows = (cells: JSX.Element[], columns: number) =>

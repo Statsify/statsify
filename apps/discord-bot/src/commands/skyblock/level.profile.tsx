@@ -9,7 +9,8 @@
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
-import { ItemGrid, formatPriceAge } from "./components/ItemGrid.js";
+import { ItemGrid } from "./components/ItemGrid.js";
+import { formatPriceAge } from "./skyblock-format.js";
 import { LevelBar } from "./components/LevelBar.js";
 import { prettify } from "@statsify/util";
 import type { MemberView } from "@statsify/skyblock";
