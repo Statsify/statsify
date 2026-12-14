@@ -15,7 +15,7 @@ import {
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
-import { type IMessage, Message, type ModalBuilder } from "#messages";
+import { type IMessage, Message } from "#messages";
 import {
   COMPONENT_LIFETIME,
   type CustomId,
@@ -28,28 +28,17 @@ import { Logger } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
-import { setTimeout } from "node:timers/promises";
 import type { CommandResolvable } from "./command.resolvable.js";
 import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
-
-const MODAL_LOCALE_TIMEOUT = 1500;
 
 export type InteractionHook = (
   interaction: Interaction
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
 
-class PendingReply {
-  readonly reply: Promise<InteractionServer.InteractionReply>;
-
-  constructor(reply: Promise<InteractionServer.InteractionReply>) {
-    this.reply = reply;
-  }
-}
-
 export type ComponentRoute = (
   interaction: Interaction,
   customId: CustomId
-) => ReturnType<InteractionHook> | PendingReply;
+) => ReturnType<InteractionHook>;
 
 export type CommandPrecondition = () => void;
 
@@ -120,19 +109,6 @@ export abstract class AbstractCommandListener {
 
   addRoute(route: string, handler: ComponentRoute) {
     this.#routes.set(route, handler);
-  }
-
-  showModal(interaction: Interaction, ownerId: string, modal: ModalBuilder) {
-    // Discord can't open a modal after a defer and drops a click unanswered for 3 seconds
-    return new PendingReply(
-      Promise.race([
-        this.getUser(ownerId).catch(() => null),
-        setTimeout(MODAL_LOCALE_TIMEOUT, null),
-      ]).then((user) => {
-        if (user?.locale) interaction.setLocale(user.locale);
-        return { type: InteractionResponseType.Modal, data: modal.build(interaction.t()) };
-      })
-    );
   }
 
   async rerunCommand(
@@ -347,9 +323,7 @@ export abstract class AbstractCommandListener {
     }
   }
 
-  protected onMessageComponent(
-    interaction: Interaction
-  ): InteractionServer.InteractionReply | Promise<InteractionServer.InteractionReply> {
+  protected onMessageComponent(interaction: Interaction): InteractionServer.InteractionReply {
     const customId = interaction.getCustomId();
     const hook = this.hooks.get(customId);
 
@@ -362,15 +336,12 @@ export abstract class AbstractCommandListener {
       response = this.#routes.get(parsed.route)?.(interaction, parsed);
     }
 
-    if (response instanceof PendingReply) return response.reply;
     if (response && !(response instanceof Promise)) return response;
 
     return { type: InteractionResponseType.DeferredMessageUpdate };
   }
 
-  protected onModal(
-    interaction: Interaction
-  ): InteractionServer.InteractionReply | Promise<InteractionServer.InteractionReply> {
+  protected onModal(interaction: Interaction): InteractionServer.InteractionReply {
     // Currently the message component handler is the same implementation as the modal handler
     return this.onMessageComponent(interaction);
   }
