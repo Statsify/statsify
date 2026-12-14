@@ -15,7 +15,7 @@ const LEGACY_TURN: statsify_minecraft_models::Transform = statsify_minecraft_mod
   scale: [0.625; 3],
 };
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Model {
   pub generated: bool,
@@ -26,7 +26,7 @@ pub(crate) struct Model {
   pub gui_light: GuiLight,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(remote = "GuiLight", rename_all = "lowercase")]
 enum GuiLightName {
   Side,
@@ -34,7 +34,7 @@ enum GuiLightName {
 }
 
 /// A model 26.3 draws in code.
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Special {
   pub kind: String,
   /// A head's mob.
@@ -44,7 +44,7 @@ pub(crate) struct Special {
   pub transformation: Transformation,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Layer {
   pub model: Model,
   pub tints: Vec<TintSource>,
@@ -61,7 +61,7 @@ impl Layer {
 }
 
 /// An item's layers, or both sets when its definition starts with a `has_component` condition.
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum ItemLayers {
   Layers(Vec<Layer>),

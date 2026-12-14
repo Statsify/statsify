@@ -1,18 +1,20 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use image::{imageops, RgbaImage};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-use crate::glint;
-use crate::inventory::CHEST_SCREEN;
+use crate::canvas::{self, crop, draw_image, read_png};
+use crate::glint::{self, Glint};
+use crate::inventory::{background, draw_slots, CHEST_SCREEN};
 use crate::items::{item_layers, ItemLayers, Layer};
-use crate::pack::{namespaced, resource_id, without_namespace};
+use crate::pack::{namespaced, parse_json, resource_id, without_namespace};
 use crate::renderer::draw;
 use crate::special::DEFAULT_SKIN;
-use crate::textures::texture;
+use crate::textures::{texture, Source, Texture};
 use crate::tint::TintSource;
-use crate::tooltip::{load_names, name_keys};
-use crate::{Error, ItemRenderer, ItemStack, PackStack, Result, Skins};
+use crate::tooltip::{load_names, name_keys, tooltip_lines, Names};
+use crate::{Error, InventorySize, ItemRenderer, ItemStack, PackStack, Result, Skins};
 
 const ICON_SIZE: u32 = 16;
 
@@ -26,7 +28,7 @@ const PATTERN_FOLDERS: [(&str, &str); 2] = [
 /// A sprite's place in the atlas: x, y, width and height.
 type Rect = [u32; 4];
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AtlasMap {
   scales: Vec<u32>,
@@ -42,6 +44,138 @@ pub struct Atlas {
   pub image: RgbaImage,
   pub map: AtlasMap,
   pub skipped: Vec<String>,
+}
+
+/// Draws items and inventories from an atlas: most items as an icon cut from it, and those that
+/// look different from stack to stack from its layers and textures. An atlas has no font, so a
+/// page draws titles, counts and tooltips itself.
+pub struct AtlasRenderer {
+  image: RgbaImage,
+  icons: BTreeMap<String, Vec<Rect>>,
+  layers: BTreeMap<String, ItemLayers>,
+  textures: BTreeMap<String, Rect>,
+  names: Names,
+  chest_screen: RgbaImage,
+  glint: Glint,
+}
+
+impl AtlasRenderer {
+  /// Reads an atlas from the JSON and PNG the Node binding's `atlas` made.
+  pub fn load(json: &str, png: &[u8]) -> Result<Self> {
+    let AtlasMap {
+      legacy_glint,
+      icons,
+      layers,
+      textures,
+      names,
+      ..
+    } = parse_json(json.as_bytes(), "the atlas")?;
+
+    // Its pixels went through decode_png once already, and a second pass would round them again
+    let image = read_png(png)?;
+    let glint = sprite(&image, &textures, glint::texture_id(legacy_glint))?;
+
+    Ok(Self {
+      chest_screen: sprite(&image, &textures, CHEST_SCREEN)?,
+      glint: Glint::new(&glint, legacy_glint),
+      names: names.into_iter().collect(),
+      image,
+      icons,
+      layers,
+      textures,
+    })
+  }
+
+  /// Draws an item's icon as [`ItemRenderer::render`] does, though no texture animates.
+  pub fn render(
+    &self,
+    item: &ItemStack,
+    scale: u32,
+    tick: u32,
+    skins: &Skins,
+  ) -> Result<RgbaImage> {
+    let id = namespaced(item.item_model.as_deref().unwrap_or(&item.id));
+
+    let mut icon = match self.layers.get(&id) {
+      Some(layers) => draw(self, layers.for_item(item), item, scale, tick, skins)?,
+      None => self.icon(&id, scale)?,
+    };
+
+    if item.enchanted == Some(true) {
+      self.glint.draw(&mut icon, tick);
+    }
+
+    Ok(icon)
+  }
+
+  /// Whether the item looks different from tick to tick, which only a glint does here.
+  pub fn animates(&self, item: &ItemStack) -> bool {
+    item.enchanted == Some(true)
+  }
+
+  /// Draws an inventory as [`crate::InventoryRenderer::render`] does, without text.
+  pub fn render_inventory(
+    &self,
+    slots: &[Option<ItemStack>],
+    size: &InventorySize,
+    tick: u32,
+    skins: &Skins,
+  ) -> Result<RgbaImage> {
+    let mut canvas = background(None, Some(&self.chest_screen), size);
+    self.draw_slots(&mut canvas, slots, size, tick, skins)?;
+    Ok(canvas)
+  }
+
+  /// Draws slots over an inventory as [`crate::InventoryRenderer::draw_slots`] does.
+  pub fn draw_slots(
+    &self,
+    canvas: &mut RgbaImage,
+    slots: &[Option<ItemStack>],
+    size: &InventorySize,
+    tick: u32,
+    skins: &Skins,
+  ) -> Result<()> {
+    let icon = |item: &ItemStack| self.render(item, size.scale, tick, skins);
+    draw_slots(canvas, None, slots, size, icon)
+  }
+
+  pub fn tooltip_lines(&self, item: &ItemStack) -> Result<Vec<Value>> {
+    tooltip_lines(item, &self.names)
+  }
+
+  fn icon(&self, id: &str, scale: u32) -> Result<RgbaImage> {
+    let missing = || Error::NotInAtlas(id.to_string());
+    let rects = self.icons.get(id).ok_or_else(missing)?;
+    let side = ICON_SIZE * scale;
+
+    let [x, y, width, height] = rects
+      .iter()
+      .find(|rect| rect[2] == side)
+      .or(rects.last())
+      .copied()
+      .ok_or_else(missing)?;
+
+    let mut icon = RgbaImage::new(side, side);
+    let source = canvas::Rect::new(f64::from(x), f64::from(y), width, height);
+    let target = canvas::Rect::new(0.0, 0.0, side, side);
+    draw_image(&mut icon, source, target, |x, y| {
+      *self.image.get_pixel(x, y)
+    });
+
+    Ok(icon)
+  }
+}
+
+impl Source for AtlasRenderer {
+  fn texture(&self, id: &str) -> Result<Texture> {
+    Ok(sprite(&self.image, &self.textures, id)?.into())
+  }
+}
+
+fn sprite(image: &RgbaImage, textures: &BTreeMap<String, Rect>, id: &str) -> Result<RgbaImage> {
+  let id = namespaced(id);
+  let &[x, y, width, height] = textures.get(&id).ok_or(Error::NotInAtlas(id))?;
+  Ok(crop(image, i64::from(x), i64::from(y), width, height))
 }
 
 fn pattern_folder(kind: &str) -> Option<&'static str> {

@@ -7,7 +7,7 @@ use crate::canvas::channel;
 pub(crate) const GLINT: &str = "misc/enchanted_glint_item";
 pub(crate) const LEGACY_GLINT: &str = "misc/enchanted_item_glint";
 
-const MS_PER_TICK: f64 = 50.0;
+pub(crate) const MS_PER_TICK: f64 = 50.0;
 
 pub(crate) fn texture_id(legacy: bool) -> &'static str {
   if legacy {

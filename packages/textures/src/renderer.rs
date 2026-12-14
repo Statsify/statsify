@@ -9,7 +9,7 @@ use crate::items::{resolve, Layer, Model};
 use crate::pack::asset_path;
 use crate::raster::{rasterize, Quad};
 use crate::special::{self, Pass};
-use crate::textures::{texture, Frame, Texture};
+use crate::textures::{self, texture, Frame, Source, Texture};
 use crate::{ItemStack, PackStack, Result};
 
 /// Skin PNGs by the URL items give them under.
@@ -62,6 +62,23 @@ impl ItemRenderer {
     Ok(icon)
   }
 
+  /// Whether the item looks different from tick to tick, from its glint or animated textures.
+  pub fn animates(&self, item: &ItemStack) -> Result<bool> {
+    if item.enchanted == Some(true) {
+      return Ok(true);
+    }
+
+    for layer in resolve(&self.stack, item)? {
+      for id in layer.texture_ids() {
+        if textures::animates(&self.stack, id)? {
+          return Ok(true);
+        }
+      }
+    }
+
+    Ok(false)
+  }
+
   fn glint(&self) -> Result<&Glint> {
     self.glint.get_or_try_init(|| {
       let texture = texture(&self.stack, glint::texture_id(self.legacy_glint))?;
@@ -72,7 +89,7 @@ impl ItemRenderer {
 
 /// Draws an item's layers, without its glint.
 pub(crate) fn draw(
-  stack: &PackStack,
+  source: &impl Source,
   layers: &[Layer],
   item: &ItemStack,
   scale: u32,
@@ -83,7 +100,7 @@ pub(crate) fn draw(
 
   let layers = layers
     .iter()
-    .map(|layer| LoadedLayer::new(stack, layer, item, skins))
+    .map(|layer| LoadedLayer::new(source, layer, item, skins))
     .collect::<Result<Vec<_>>>()?;
 
   let paint = |tick: u64| {
@@ -116,20 +133,20 @@ struct LoadedLayer<'a> {
 }
 
 impl<'a> LoadedLayer<'a> {
-  fn new(stack: &PackStack, layer: &'a Layer, item: &ItemStack, skins: &Skins) -> Result<Self> {
+  fn new(source: &impl Source, layer: &'a Layer, item: &ItemStack, skins: &Skins) -> Result<Self> {
     let mut textures = Vec::new();
     let mut colors = Vec::new();
 
     for id in layer.texture_ids() {
-      textures.push(Texture::load(stack, id)?);
+      textures.push(source.texture(id)?);
     }
 
     for tint in &layer.tints {
-      colors.push(tint.color(stack, item)?);
+      colors.push(tint.color(source, item)?);
     }
 
     let passes = match &layer.special {
-      Some(special) => Some(special::passes(stack, special, item, skins)?),
+      Some(special) => Some(special::passes(source, special, item, skins)?),
       None => None,
     };
 
