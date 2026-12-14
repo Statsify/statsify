@@ -713,6 +713,8 @@ importers:
         specifier: workspace:^
         version: link:../util
 
+  packages/minecraft-font: {}
+
   packages/minecraft-models:
     devDependencies:
       '@statsify/render-core':
@@ -762,6 +764,9 @@ importers:
 
   packages/textures:
     devDependencies:
+      '@statsify/minecraft-font':
+        specifier: workspace:^
+        version: link:../minecraft-font
       '@statsify/minecraft-models':
         specifier: workspace:^
         version: link:../minecraft-models
