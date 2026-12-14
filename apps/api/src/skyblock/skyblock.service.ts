@@ -17,7 +17,7 @@ import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } f
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
 import { Logger } from "@statsify/logger";
-import { SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
+import { SkyBlockGarden, SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
 import { getProfileSummaries, hasMuseum, selectProfile } from "@statsify/skyblock";
 import { type ReturnModelType, getModelForClass, type types } from "@typegoose/typegoose";
 import { gunzipJson, gzipJson } from "./zip.ts";
@@ -37,6 +37,9 @@ const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
 const SECTION_VERSION = 4;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
+const STORED_COPIES = ["museum", "garden"] as const;
+
+type StoredCopy = (typeof STORED_COPIES)[number];
 
 const isFresh = (fetchedAt: number, cache: CacheLevel) =>
   cache === CacheLevel.CACHE_ONLY ||
@@ -72,7 +75,17 @@ const readStored = async <T>({ data, fetchedAt }: StoredResponse) => ({
 export class SkyBlockService {
   readonly #logger = new Logger("SkyBlockService");
   readonly #profilesModel = getModelForClass(SkyBlockProfiles);
-  readonly #museumModel = getModelForClass(SkyBlockMuseum);
+  readonly #copies = {
+    museum: {
+      model: getModelForClass(SkyBlockMuseum),
+      fetch: async (profileId: string): Promise<APIData> =>
+        (await this.#hypixelService.getSkyBlockMuseum(profileId)).members,
+    },
+    garden: {
+      model: getModelForClass(SkyBlockGarden),
+      fetch: (profileId: string) => this.#hypixelService.getSkyBlockGarden(profileId),
+    },
+  };
 
   readonly #playerService: PlayerService;
   readonly #hypixelService: HypixelService;
@@ -121,18 +134,23 @@ export class SkyBlockService {
       throw new SkyBlockUnavailableException("market");
     }
 
-    const museum =
+    const [museum, garden] = await Promise.all([
       needs.has("museum") && hasMuseum(profile)
-        ? await this.#getMuseum(profile.profile_id, cache, {
+        ? this.#getStoredCopy("museum", profile.profile_id, cache, {
             required: sections.includes("museum"),
           })
-        : undefined;
+        : undefined,
+      needs.has("garden")
+        ? this.#getStoredCopy("garden", profile.profile_id, cache, { required: true })
+        : undefined,
+    ]);
 
     const input: SectionInput = {
       uuid: player.uuid,
       profile,
       member,
       museum: museum?.value?.[player.uuid],
+      garden: garden?.value,
       prices,
       items: items?.parsed,
       rawItems: items?.raw,
@@ -140,7 +158,10 @@ export class SkyBlockService {
 
     const computed = await Promise.all(
       sections.map(async (name) => {
-        const section = await this.#getSection(name, input, fetchedAt, museum?.fetchedAt);
+        const section = await this.#getSection(name, input, fetchedAt, {
+          museum: museum?.fetchedAt,
+          garden: garden?.fetchedAt,
+        });
 
         return [name, section] as const;
       })
@@ -184,16 +205,16 @@ export class SkyBlockService {
     return { uuid, displayName };
   }
 
-  #getMuseum(profileId: string, cache: CacheLevel, { required }: { required: boolean }) {
-    const fetch = async (): Promise<APIData> =>
-      (await this.#hypixelService.getSkyBlockMuseum(profileId)).members;
+  #getStoredCopy(
+    copy: StoredCopy,
+    profileId: string,
+    cache: CacheLevel,
+    { required = false } = {}
+  ) {
+    const { model, fetch } = this.#copies[copy];
 
-    return this.#getStored(
-      this.#museumModel,
-      { profileId },
-      `museum:${profileId}`,
-      cache,
-      fetch
+    return this.#getStored(model, { profileId }, `${copy}:${profileId}`, cache, () =>
+      fetch(profileId)
     ).catch((error: unknown) => {
       if (!(error instanceof HypixelUnavailableError)) throw error;
       if (required) throw toUnavailable(error);
@@ -283,12 +304,13 @@ export class SkyBlockService {
     name: SkyBlockSection,
     input: SectionInput,
     fetchedAt: number,
-    museumFetchedAt = 0
+    copies: Partial<Record<StoredCopy, number>>
   ) {
     const section = ALL_SECTIONS[name];
-    const version = section.needs.includes("museum")
-      ? `${fetchedAt}:${museumFetchedAt}`
-      : fetchedAt;
+    const copyTimes = STORED_COPIES.filter((copy) => section.needs.includes(copy)).map(
+      (copy) => copies[copy] ?? 0
+    );
+    const version = [fetchedAt, ...copyTimes].join(":");
     const key = `skyblock:section:v${SECTION_VERSION}:${input.uuid}:${input.profile.profile_id}:${name}:${version}`;
 
     const cached = await this.#buffers.get(key);
