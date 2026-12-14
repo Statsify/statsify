@@ -16,6 +16,7 @@ import {
   MediaGalleryBuilder,
   ModalBuilder,
   TextInputBuilder,
+  withControls,
   withoutControls,
 } from "@statsify/discord";
 import { ButtonStyle, InteractionResponseType } from "discord-api-types/v10";
@@ -117,10 +118,7 @@ export class BaseLeaderboardCommand {
         currentMessage = message;
         const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
 
-        context.reply({
-          ...message,
-          components: [...(message.components ?? []), row],
-        });
+        context.reply(withControls(message, [row]));
       } else {
         interaction.sendFollowup({ ...message, ephemeral: true });
       }
@@ -236,7 +234,7 @@ export class BaseLeaderboardCommand {
     currentPage = page ?? currentPage;
     currentMessage = message;
 
-    return { ...message, components: [...(message.components ?? []), row] };
+    return withControls(message, [row]);
   }
 
   async #getLeaderboardMessage(

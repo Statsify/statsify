@@ -236,7 +236,7 @@ export async function scrollingPagination(
   return withControls(currentMessage, [new ActionRowBuilder(controller)]);
 }
 
-function withControls(message: Message, rows: ActionRowBuilder[]) {
+export function withControls(message: IMessage, rows: ActionRowBuilder[]) {
   return new Message({ ...message, components: [...(message.components ?? []), ...rows] });
 }
 

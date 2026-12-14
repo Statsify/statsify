@@ -17,6 +17,7 @@ import {
   SelectMenuBuilder,
   SelectMenuOptionBuilder,
   SubCommand,
+  withControls,
   withoutControls,
 } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
@@ -128,7 +129,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
           dropdown.activeOption(modeIndex);
 
           currentMessage = message;
-          context.reply({ ...message, components: [...message.components, ...components] });
+          context.reply(withControls(message, components));
         } else {
           interaction.sendFollowup({ ...message, ephemeral: true });
         }
@@ -172,7 +173,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
     currentMessage = message;
 
-    return { ...message, components: [...message.components, ...components] };
+    return withControls(message, components);
   }
 
   protected getGuild(context: CommandContext) {
