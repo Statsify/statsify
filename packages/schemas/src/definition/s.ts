@@ -199,8 +199,8 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
       leaderboard: {
         ...this.meta.leaderboard,
         ...options,
-        ...(additionalFields && { additionalFields: additionalFields.map(getRefPath) }),
-        ...(extraDisplay && { extraDisplay: getRefPath(extraDisplay) }),
+        ...(additionalFields ? { additionalFields: additionalFields.map(getRefPath) } : {}),
+        ...(extraDisplay ? { extraDisplay: getRefPath(extraDisplay) } : {}),
       },
     });
   }

@@ -41,9 +41,9 @@ export function toMongoose(schema: ObjectSchema, { id = false } = {}): Schema {
     definition[key] = {
       type: getType(field),
       required: !optional,
-      ...(index && { index: true, ...index }),
-      ...(lowercase && { lowercase }),
-      ...(defaultNow && { default: Date.now }),
+      ...(index ? { index: true, ...index } : {}),
+      ...(lowercase ? { lowercase } : {}),
+      ...(defaultNow ? { default: Date.now } : {}),
     };
   }
 
