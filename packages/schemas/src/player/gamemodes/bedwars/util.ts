@@ -382,25 +382,44 @@ export const getIntendedFormattedLevel = (level: number): string => {
   });
 };
 
-export const getPrestigeCosmetic = <M extends Record<string, any>>({
-  cosmetic,
-  packages,
-  favorites,
-  prefix,
-  map,
-  getDefault,
-}: {
+interface PrestigeCosmeticOptions<M> {
   cosmetic?: string;
   packages?: string[];
   prefix: string;
   favorites?: Record<string, string[] | undefined>;
   map: M;
-  getDefault: () => keyof M;
-}): M[keyof M] => {
-  const pickRandom = (items: (keyof M)[]) => {
-    if (items.length === 0) return map[getDefault()];
-    return map[items[Math.floor(Math.random() * items.length)]];
-  };
+}
+
+const RANDOM_COSMETICS = ["random_cosmetic", "random_favorite_cosmetic"];
+
+export const warnMissingCosmetic = <M extends Record<string, any>>({
+  cosmetic,
+  prefix,
+  map,
+}: PrestigeCosmeticOptions<M>) => {
+  if (!cosmetic || RANDOM_COSMETICS.includes(cosmetic)) return;
+
+  const cosmeticWithoutPrefix = cosmetic.slice(prefix.length + 1);
+  if (cosmeticWithoutPrefix && !(cosmeticWithoutPrefix in map))
+    console.warn(`Missing BedWars cosmetic: ${cosmetic}`);
+};
+
+export const pickRandomCosmetic = <M extends Record<string, any>>(
+  options: PrestigeCosmeticOptions<M>
+) =>
+  options.cosmetic && RANDOM_COSMETICS.includes(options.cosmetic)
+    ? pickPrestigeCosmetic(options)
+    : undefined;
+
+export const pickPrestigeCosmetic = <M extends Record<string, any>>({
+  cosmetic,
+  packages,
+  favorites,
+  prefix,
+  map,
+}: PrestigeCosmeticOptions<M>): keyof M | undefined => {
+  const pickRandom = (items: (keyof M)[]) =>
+    items.length === 0 ? undefined : items[Math.floor(Math.random() * items.length)];
 
   const filterValid = (items: string[]) =>
     items.filter((item) => item in map).map((item) => item as keyof M);
@@ -423,14 +442,5 @@ export const getPrestigeCosmetic = <M extends Record<string, any>>({
 
   // remove the prefix and the following underscore
   const cosmeticWithoutPrefix = cosmetic?.slice(prefix.length + 1);
-
-  if (cosmeticWithoutPrefix && cosmeticWithoutPrefix in map) {
-    return map[cosmeticWithoutPrefix];
-  }
-
-  if (cosmeticWithoutPrefix) {
-    console.warn(`Missing BedWars cosmetic: ${cosmetic}`);
-  }
-
-  return map[getDefault()];
+  return cosmeticWithoutPrefix && cosmeticWithoutPrefix in map ? cosmeticWithoutPrefix : undefined;
 };

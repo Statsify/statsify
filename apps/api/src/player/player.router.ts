@@ -7,7 +7,7 @@
  */
 
 import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
-import { Player } from "@statsify/schemas";
+import { PlayerSchema } from "@statsify/schemas";
 import { authed } from "../orpc.ts";
 
 export const playerRouter = authed.player.router({
@@ -70,11 +70,11 @@ export const playerRouter = authed.player.router({
         type = LeaderboardQuery.PAGE;
       }
 
-      return context.playerLeaderboardService.getLeaderboard(Player, field, input, type);
+      return context.playerLeaderboardService.getLeaderboard(PlayerSchema, field, input, type);
     }
   ),
 
   rankings: authed.player.rankings.handler(({ input: { fields, uuid }, context }) =>
-    context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid)
+    context.playerLeaderboardService.getLeaderboardRankings(PlayerSchema, fields, uuid)
   ),
 });

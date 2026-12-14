@@ -6,8 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { findScoreIndex } from "@statsify/util";
-
 export const titleScores = [
   { req: 0, title: "Recruit" },
   { req: 10, title: "Initiate" },
@@ -25,5 +23,3 @@ export const titleScores = [
   { req: 22_210, title: "Champion" },
   { req: 25_210, title: "High Champion" },
 ];
-
-export const getLevelIndex = (score: number): number => findScoreIndex(titleScores, score);

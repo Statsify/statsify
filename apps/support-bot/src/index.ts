@@ -15,14 +15,11 @@ import { Logger } from "@statsify/logger";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 import { join } from "node:path";
-import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
 
 const directory = import.meta.dirname;
 
 const logger = new Logger("support-bot");
-
-setGlobalOptions({ schemaOptions: { _id: false } });
 
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);

@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+// Container.get below needs Reflect.getMetadata, and tests load this file without the index
+import "reflect-metadata";
 import {
   APIApplicationCommandOptionChoice,
   ApplicationCommandOptionType,
