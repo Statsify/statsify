@@ -18,7 +18,7 @@ import {
 } from "./util.ts";
 import { AssistsSchema, ExpSchema, KillsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { ProgressionSchema, progression } from "../../../progression.definition.ts";
+import { ProgressionSchema, progression } from "#progression";
 import { add } from "@statsify/math";
 import { formats } from "#definition/format";
 import { type NumberSchema, s } from "#definition/s";

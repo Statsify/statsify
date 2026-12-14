@@ -15,7 +15,7 @@ import {
   WinsStats,
 } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { ProgressionSchema, expProgression } from "../../../progression.definition.ts";
+import { ProgressionSchema, expProgression } from "#progression";
 import { add, sub } from "@statsify/math";
 import { formats } from "#definition/format";
 import { getExpReq, getFormattedLevel, getLevel } from "./util.ts";

@@ -10,7 +10,7 @@ import { type APIData, findScoreIndex } from "@statsify/util";
 import { ColorSchema } from "../color.definition.ts";
 import { FormattedGame, type GameCode, GameCodeMapping, type GameId, GameIdMapping } from "#game";
 import { type NumberSchema, type Ref, s } from "#definition/s";
-import { ProgressionSchema, progression } from "../progression.definition.ts";
+import { ProgressionSchema, progression } from "#progression";
 import { add } from "@statsify/math";
 import { getLevel } from "./util.ts";
 
