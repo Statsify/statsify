@@ -15,7 +15,7 @@ import { getSlayerLevel } from "./slayers.ts";
 import { getResourceTexture } from "#textures";
 import { setImmediate } from "node:timers/promises";
 import { toItemView } from "#items";
-import type { ItemCost, ItemTexture, ItemView, ItemsResource, PriceMap, Rarity } from "#types";
+import type { ItemTexture, ItemView, ItemsResource, PriceMap, Rarity } from "#types";
 import type { APIData } from "@statsify/util";
 
 export interface AccessoriesSection {
@@ -34,7 +34,7 @@ interface MissingAccessory {
   // The power counts only what it adds over the tier in the bag it replaces.
   accessoryPower: number;
   outsideBag: boolean;
-  cost?: ItemCost;
+  cost?: number;
   coinsPerAccessoryPower?: number;
   texture: ItemTexture;
 }
@@ -172,9 +172,9 @@ async function getSteps(
 ) {
   const bestStored = new Map<string, { rarity?: Rarity; power: number }>();
   for (const { id, rarity } of await getStoredAccessories(member, items)) {
-    const kept = bestStored.get(id);
+    const best = bestStored.get(id);
     const power = getAccessoryPower(id, rarity, contacts);
-    if (!kept || power > kept.power) bestStored.set(id, { rarity, power });
+    if (!best || power > best.power) bestStored.set(id, { rarity, power });
   }
 
   const outsideBag = new Map(
@@ -218,7 +218,7 @@ async function getSteps(
       accessoryPower: gain,
       outsideBag: stored !== undefined,
       cost,
-      coinsPerAccessoryPower: cost && cost.coins / gain,
+      coinsPerAccessoryPower: cost === undefined ? undefined : cost / gain,
       texture,
     });
   }

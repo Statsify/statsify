@@ -8,7 +8,7 @@
 
 import { decodeInventory } from "#nbt";
 import { listingKey } from "#price-keys";
-import type { Bazaar, ItemCost, ItemsResource, PriceEntry, PriceMap } from "#types";
+import type { Bazaar, ItemsResource, PriceEntry, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
 
 export function parseBazaar(raw: APIData): Bazaar {
@@ -106,9 +106,9 @@ export async function buildPriceMap(
   return { asOf, entries: getPriceEntries(bins, bazaar, items) };
 }
 
-export function getItemCost(entry?: PriceEntry): ItemCost | undefined {
-  if (entry?.source === "bin") return { coins: entry.coins };
-  if (entry?.source === "bazaar" && entry.buy > 0) return { coins: entry.buy };
+export function getItemCost(entry?: PriceEntry): number | undefined {
+  if (entry?.source === "bin") return entry.coins;
+  if (entry?.source === "bazaar" && entry.buy > 0) return entry.buy;
 
   return undefined;
 }

@@ -26,9 +26,9 @@ export interface NetworthSection {
   total: number;
   unsoulbound: number;
   coins: number;
-  nonCosmetic: { total: number };
+  nonCosmetic: number;
   pricesAsOf: number;
-  categories: Record<string, { total: number }>;
+  categories: Record<string, number>;
   topItems: NetworthItem[];
   unpricedCount: number;
 }
@@ -126,10 +126,10 @@ export const NETWORTH: Section<"networth"> = {
       total: total.networth,
       unsoulbound: total.unsoulboundNetworth,
       coins: add(total.purse, total.bank, total.personalBank),
-      nonCosmetic: { total: nonCosmetic.networth },
+      nonCosmetic: nonCosmetic.networth,
       pricesAsOf: prices!.asOf,
       categories: Object.fromEntries(
-        Object.entries(total.types).map(([name, category]) => [name, { total: category.total }])
+        Object.entries(total.types).map(([name, category]) => [name, category.total])
       ),
       topItems: Object.values(total.types)
         .flatMap((category) => (category.items ?? []) as Priced[])

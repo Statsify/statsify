@@ -20,7 +20,7 @@ import { getItemCost } from "#prices";
 import { getPetKeyName, parsePetKey } from "#price-keys";
 import { getPetTexture } from "#textures";
 import { prettify, type APIData } from "@statsify/util";
-import type { ItemCost, ItemTexture, ItemsResource, Level, PriceMap } from "#types";
+import type { ItemTexture, ItemsResource, Level, PriceMap } from "#types";
 
 export interface SkyBlockLevelSection {
   level: Level;
@@ -32,7 +32,7 @@ export interface SkyBlockLevelSection {
     name: string;
     xp: number;
     outsideBag: boolean;
-    cost?: ItemCost;
+    cost?: number;
     coinsPerXp?: number;
     texture: ItemTexture;
   }[];
@@ -69,7 +69,7 @@ async function getAccessorySources(
       xp,
       outsideBag: step.outsideBag,
       cost: step.cost,
-      coinsPerXp: step.cost && step.cost.coins / xp,
+      coinsPerXp: step.cost === undefined ? undefined : step.cost / xp,
       texture: step.texture,
     };
   });
@@ -77,7 +77,9 @@ async function getAccessorySources(
   const ranked = candidates.filter(({ xp }) => xp > 0).toSorted(compareSources);
 
   // An unpriced step still wins its chain and hides the steps under it.
-  return keepBestPerChain(ranked).filter(({ outsideBag, cost }) => !market || outsideBag || cost);
+  return keepBestPerChain(ranked).filter(
+    ({ outsideBag, cost }) => !market || outsideBag || cost !== undefined
+  );
 }
 
 function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
@@ -115,7 +117,7 @@ function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
   for (const [key, entry] of Object.entries(prices.entries)) {
     const pet = parsePetKey(key);
     const cost = getItemCost(entry);
-    if (!pet || !cost || owned.has(pet.type)) continue;
+    if (!pet || cost === undefined || owned.has(pet.type)) continue;
 
     const maxed = pet.level === getPetMaxLevel(pet.type);
     const xp = getPetXp(getPetScorePoints(pet.rarity) + Number(maxed));
@@ -127,12 +129,12 @@ function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
       xp,
       outsideBag: false,
       cost,
-      coinsPerXp: cost.coins / xp,
+      coinsPerXp: cost / xp,
       texture: getPetTexture(pet.type, pet.rarity),
     };
 
-    const kept = best.get(pet.type);
-    if (!kept || compareSources(source, kept) < 0) best.set(pet.type, source);
+    const cheapest = best.get(pet.type);
+    if (!cheapest || compareSources(source, cheapest) < 0) best.set(pet.type, source);
   }
 
   return [...best.values()];

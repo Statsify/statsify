@@ -72,10 +72,6 @@ interface BazaarProduct {
 
 export type Bazaar = Record<string, BazaarProduct>;
 
-export interface ItemCost {
-  coins: number;
-}
-
 export interface ItemView {
   id: string;
   rarity?: Rarity;
