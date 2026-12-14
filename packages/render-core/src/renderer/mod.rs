@@ -25,11 +25,9 @@ use crate::mesh::{DrawMesh, Mesh};
 use crate::texture::Texture;
 
 pub enum Pipeline<'a> {
-  // Only fully opaque texels
-  Cutout,
-  // Cutout's texels, then the partly transparent ones sorted back to front
-  Translucent,
-  // Translucent for a player's skin, which sorts as one draw with what they wear
+  // Opaque texels, then a blending material's partly transparent ones sorted back to front
+  Model,
+  // Model for a player's skin, which sorts as one draw with what they wear
   Skin,
   // Skin for what a player wears, with both sides of each face and an enchanted piece's glint
   Worn(Option<&'a Material>),
@@ -302,7 +300,7 @@ impl<T: Backend> Renderer<T> {
 
     for (index, item) in items.iter().enumerate() {
       match item.pipeline {
-        Pipeline::Translucent if item.material.blends => groups.push(vec![index]),
+        Pipeline::Model if item.material.blends => groups.push(vec![index]),
         Pipeline::Skin | Pipeline::Worn(_) if item.material.blends => worn.push(index),
         _ => {}
       }
