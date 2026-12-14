@@ -45,19 +45,16 @@ impl Style {
 }
 
 pub fn outline(glyph: &Glyph, style: Style) -> Outline {
-  let bold = if style.is_bold() {
-    glyph.bold_offset
-  } else {
-    0
-  };
-  let factor = glyph.units_per_texel / gcd(glyph.units_per_texel, bold);
-  let texel = glyph.units_per_texel / factor;
-  let bitmap = upscale(&glyph.bitmap, factor as usize);
-  let shift = (bold / texel) as isize;
+  let bold = glyph.bold_offset * i32::from(style.is_bold());
+  let texel = gcd(glyph.units_per_texel, bold);
+  let factor = (glyph.units_per_texel / texel) as usize;
+  let shift = (bold / texel) as usize;
 
-  let styled = Bitmap::from_fn(bitmap.width() + shift as usize, bitmap.height(), |x, y| {
-    let (x, y) = (x as isize, y as isize);
-    bitmap.get(x, y) || (shift > 0 && bitmap.get(x - shift, y))
+  let bitmap = &glyph.bitmap;
+  let upscaled = |x: usize, y: usize| bitmap.get((x / factor) as isize, (y / factor) as isize);
+  let (width, height) = (bitmap.width() * factor, bitmap.height() * factor);
+  let styled = Bitmap::from_fn(width + shift, height, |x, y| {
+    upscaled(x, y) || (x >= shift && upscaled(x - shift, y))
   });
 
   let shear = i32::from(style.is_italic());
@@ -83,16 +80,6 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
     contours,
     advance: glyph.advance + if glyph.hang.is_some() { 0 } else { bold },
   }
-}
-
-fn upscale(bitmap: &Bitmap, factor: usize) -> Bitmap {
-  if factor == 1 {
-    return bitmap.clone();
-  }
-
-  Bitmap::from_fn(bitmap.width() * factor, bitmap.height() * factor, |x, y| {
-    bitmap.get((x / factor) as isize, (y / factor) as isize)
-  })
 }
 
 fn gcd(a: i32, b: i32) -> i32 {
@@ -150,7 +137,7 @@ fn trace(bitmap: &Bitmap) -> Vec<Vec<(i32, i32)>> {
 
   for start in 0..edges.len() {
     while edges[start] != 0 {
-      let start_direction = edges[start] & edges[start].wrapping_neg();
+      let start_direction = 1 << edges[start].trailing_zeros();
       let mut vertex = start;
       let mut direction = start_direction;
       let mut points = Vec::new();
