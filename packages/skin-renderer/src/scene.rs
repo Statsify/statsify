@@ -56,12 +56,10 @@ pub struct ModelInstance {
   pub model: String,
   /// What the model hangs from. On `root`, a display context wears it on an invisible armor stand
   /// where the player stands, which the game draws at 16/15 the player's size.
-  #[napi(ts_type = "'root' | 'head' | 'rightHand' | 'leftHand'")]
   pub bone: Bone,
   /// Which of the model's `display` transforms places it, with the game's chain for a worn
   /// (`head`) or held (`thirdperson`) item. Without one, the model is centered on the bone, a block
   /// to 16 pixels.
-  #[napi(ts_type = "'head' | 'thirdperson'")]
   pub display: Option<DisplayContext>,
   /// Moves the placed model in its bone's frame, in pixels (sixteenths of a block).
   pub translation: Option<(f64, f64, f64)>,

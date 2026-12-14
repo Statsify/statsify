@@ -35,6 +35,10 @@ export interface ArmorPiece {
   skull?: boolean
 }
 
+export type Bone = 'root' | 'head' | 'rightHand' | 'leftHand'
+
+export type DisplayContext = 'head' | 'thirdperson'
+
 export interface ModelInstance {
   /** Model name in the library, such as `block/furnace`. */
   model: string
@@ -42,13 +46,13 @@ export interface ModelInstance {
    * What the model hangs from. On `root`, a display context wears it on an invisible armor stand
    * where the player stands, which the game draws at 16/15 the player's size.
    */
-  bone: 'root' | 'head' | 'rightHand' | 'leftHand'
+  bone: Bone
   /**
    * Which of the model's `display` transforms places it, with the game's chain for a worn
    * (`head`) or held (`thirdperson`) item. Without one, the model is centered on the bone, a block
    * to 16 pixels.
    */
-  display?: 'head' | 'thirdperson'
+  display?: DisplayContext
   /** Moves the placed model in its bone's frame, in pixels (sixteenths of a block). */
   translation?: [number, number, number]
   /**
