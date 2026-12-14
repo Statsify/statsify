@@ -71,11 +71,11 @@ const TAG_PREFIXES: GamePrefix[] = [
   { fmt: (n) => tntgamesRainbow(`[${n}]`), req: 10_000 },
 ];
 
-const wins = (mode: Refs<{ wins: NumberSchema }>) => mode.wins;
+const getWins = (mode: Refs<{ wins: NumberSchema }>) => mode.wins;
 
-const runPrefix = prefixStats(prefixFields(RUN_PREFIXES, { abbreviation: false }), wins);
-const tagPrefix = prefixStats(prefixFields(TAG_PREFIXES, { abbreviation: false }), wins);
-const wizardsPrefix = prefixStats(prefixFields(TAG_PREFIXES), wins);
+const runPrefix = prefixStats(prefixFields(RUN_PREFIXES, { abbreviation: false }), getWins);
+const tagPrefix = prefixStats(prefixFields(TAG_PREFIXES, { abbreviation: false }), getWins);
+const wizardsPrefix = prefixStats(prefixFields(TAG_PREFIXES), getWins);
 
 const BowSpleefSchema = s.object({
   ...WinsStats,
