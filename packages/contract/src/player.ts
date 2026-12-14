@@ -14,7 +14,7 @@ import {
   leaderboardField,
   leaderboardFields,
 } from "./inputs.ts";
-import { Player } from "@statsify/schemas";
+import { type Player, PlayerSchema } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -76,7 +76,7 @@ export const player = {
     .input(
       z.object({
         player: PlayerInput.shape.player.nullish(),
-        field: leaderboardField(Player),
+        field: leaderboardField(PlayerSchema),
         page: z.coerce.number().int().min(0).default(0),
         position: z.coerce.number().int().min(1).optional(),
       })
@@ -86,6 +86,6 @@ export const player = {
   rankings: oc
     .meta(openapi({ method: "POST", path: "/player/leaderboards/rankings", successStatus: 201 }))
     .meta(authMeta({ weight: 5 }))
-    .input(UuidInput.extend({ fields: leaderboardFields(Player) }))
+    .input(UuidInput.extend({ fields: leaderboardFields(PlayerSchema) }))
     .output(type<PostLeaderboardRankingsResponse[]>()),
 };
