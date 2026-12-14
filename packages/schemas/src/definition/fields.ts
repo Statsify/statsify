@@ -126,9 +126,12 @@ function flatten(
     const path = join(base, key);
     const leaderboard = getLeaderboard(child, key, child.kind === "object" ? path : base);
     const name = [baseName, leaderboard.name].filter(Boolean).join(" ");
-    const dependencies = child.meta.computed?.dependencies.map(({ scope, path }) =>
-      join(scopes.get(scope)!, path)
-    );
+    const dependencies = child.meta.computed?.dependencies.map(({ scope, path }) => {
+      const scopePath = scopes.get(scope);
+      if (scopePath === undefined)
+        throw new Error(`"${path}" is read from an object that isn't around this one`);
+      return join(scopePath, path);
+    });
 
     if (child.kind !== "object") {
       fields.push({
@@ -295,5 +298,19 @@ if (import.meta.vitest) {
     expect(getFields(Commands).map((field) => field.path)).toEqual(["name"] satisfies s.path<
       typeof Commands
     >[]);
+  });
+
+  it("throws on a ref passed down to an object placed outside the one it came from", () => {
+    let mode!: ObjectSchema;
+
+    s.object({
+      icon: s.string(),
+      mode() {
+        mode = s.object({ title: s.string().computed((icon) => icon, [this.icon]) });
+        return mode;
+      },
+    });
+
+    expect(() => getFields(s.object({ mode }))).toThrow("isn't around this one");
   });
 }
