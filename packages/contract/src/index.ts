@@ -7,6 +7,7 @@
  */
 
 import { auth } from "./auth.ts";
+import { autocomplete } from "./autocomplete.ts";
 import { commands } from "./commands.ts";
 import { guild } from "./guild.ts";
 import { hypixelResources } from "./hypixel-resources.ts";
@@ -18,6 +19,7 @@ import { home } from "./home.ts";
 
 export const contract = {
   auth,
+  autocomplete,
   commands,
   guild,
   hypixelResources,

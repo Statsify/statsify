@@ -11,6 +11,7 @@ import { OpenAPIHandler } from "@orpc/openapi/node";
 import { RequestLimitHandlerPlugin } from "@orpc/server/plugins";
 import { STATUS_CODES, createServer } from "node:http";
 import { authRouter } from "#auth";
+import { autocompleteRouter } from "#autocomplete";
 import { commandsRouter } from "#commands";
 import { guildRouter } from "#guild";
 import { hypixelResourcesRouter } from "#hypixel-resources";
@@ -29,6 +30,7 @@ const KEEP_ALIVE_TIMEOUT = 72_000;
 
 const router = os.router({
   auth: authRouter,
+  autocomplete: autocompleteRouter,
   commands: commandsRouter,
   guild: guildRouter,
   hypixelResources: hypixelResourcesRouter,
