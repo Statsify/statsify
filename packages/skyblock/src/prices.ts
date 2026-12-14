@@ -132,12 +132,16 @@ function listingKey(item: APIData): string | undefined {
   return hatKey(id, attributes) ?? editionKey(id, attributes) ?? id;
 }
 
+const UNREADABLE_ITEM_ERRORS = ["Z_BUF_ERROR", "Z_DATA_ERROR", "PartialReadError"];
+
 function toListing(auction: APIData) {
   let item: APIData | null;
   try {
     [item] = decodeInventory(auction.item_bytes);
-  } catch {
-    return;
+  } catch (error) {
+    const { code, name } = error as NodeJS.ErrnoException;
+    if (UNREADABLE_ITEM_ERRORS.includes(code ?? name)) return;
+    throw error;
   }
 
   if (!item) return;
