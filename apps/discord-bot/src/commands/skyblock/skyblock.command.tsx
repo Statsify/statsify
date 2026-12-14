@@ -29,7 +29,7 @@ import {
 import { ItemArgument } from "./item.argument.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
-import { getItemIcon, setHeadSource } from "@statsify/skyblock/icons";
+import { getItemIcon } from "./icons.js";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -52,10 +52,10 @@ export interface SkyBlockProfileProps {
 @Command({ description: (t) => t("commands.skyblock"), cooldown: 10 })
 export class SkyBlockCommand {
   readonly #apiService: ApiService;
+  readonly #loadHead = (hash: string) => this.#apiService.getSkyBlockHead(hash);
 
   constructor(apiService: ApiService) {
     this.#apiService = apiService;
-    setHeadSource((hash) => apiService.getSkyBlockHead(hash));
   }
 
   @SubCommand({
@@ -139,7 +139,8 @@ export class SkyBlockCommand {
     const price = await this.#apiService.getSkyBlockPrice(context.option("item"));
 
     const [icon, logo, background] = await Promise.all([
-      price.texture && getItemIcon(price.texture, { size: PRICE_ICON_SIZE }),
+      price.texture &&
+        getItemIcon(price.texture, { size: PRICE_ICON_SIZE, loadHead: this.#loadHead }),
       getLogo(user),
       getSkyBlockBackground(),
     ]);
@@ -197,7 +198,7 @@ export class SkyBlockCommand {
 
     const generator = (id: string, Profile: SkyBlockProfile) => async (t: LocalizeFunction) => {
       const view = await getView(id);
-      const icons = await loadItemIcons(card.icons?.(view.member) ?? []);
+      const icons = await loadItemIcons(card.icons?.(view.member) ?? [], this.#loadHead);
       const title = getSkyBlockTitle(t, view, card);
 
       const canvas = render(

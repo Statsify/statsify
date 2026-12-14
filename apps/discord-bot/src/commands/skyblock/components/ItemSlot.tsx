@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { getItemIcon } from "@statsify/skyblock/icons";
+import { type HeadLoader, getItemIcon } from "../icons.js";
 import type { Canvas } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
@@ -14,9 +14,12 @@ export type ItemIcons = Map<ItemTexture, Canvas>;
 
 const ICON_SIZE = 32;
 
-export async function loadItemIcons(textures: ItemTexture[]): Promise<ItemIcons> {
+export async function loadItemIcons(
+  textures: ItemTexture[],
+  loadHead: HeadLoader
+): Promise<ItemIcons> {
   const canvases = await Promise.all(
-    textures.map((texture) => getItemIcon(texture, { size: ICON_SIZE }))
+    textures.map((texture) => getItemIcon(texture, { size: ICON_SIZE, loadHead }))
   );
 
   const icons: ItemIcons = new Map();
