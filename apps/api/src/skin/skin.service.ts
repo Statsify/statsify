@@ -71,7 +71,7 @@ export class SkinService {
     const uuid = isUsername ? await this.#getUuid(tag) : tag;
 
     if (cachedSkin?.uuid === uuid) {
-      this.#refresh(cachedSkin);
+      void this.#refresh(cachedSkin);
       return cachedSkin;
     }
 
