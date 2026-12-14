@@ -37,27 +37,6 @@ type PlayerTag = "username" | "uuid" | "discordId" | "none";
 const getCacheLevel = (user: User | null) =>
   User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE;
 
-function getSkyBlockNotFound(message: string, tag: string) {
-  switch (message) {
-    case "skyblock":
-      return new ErrorMessage("errors.skyblockNoProfiles");
-    case "profile":
-      return new ErrorMessage("errors.skyblockProfileNotFound");
-    case "item":
-      return new ErrorMessage(
-        (t) => t("errors.skyblockItemNotFound.title"),
-        (t) => t("errors.skyblockItemNotFound.description", { tag })
-      );
-    case "price":
-      return new ErrorMessage(
-        (t) => t("errors.skyblockNoPrice.title"),
-        (t) => t("errors.skyblockNoPrice.description", { tag })
-      );
-    default:
-      return undefined;
-  }
-}
-
 const apiClientRoute = await config("apiClient.route");
 const apiClientKey = await config("apiClient.key");
 
@@ -251,7 +230,9 @@ export class ApiService extends StatsifyApiService {
     return super
       .getCachedSkyBlockProfile(input, sections, getCacheLevel(user), profileId)
       .catch((err) => {
-        throw this.#skyBlockError(err, type, tag);
+        const error = err.response?.data as ErrorResponse | undefined;
+        if (error?.message === "player") throw this.missingPlayer(type, tag);
+        throw this.#skyBlockError(err, tag);
       });
   }
 
@@ -263,19 +244,19 @@ export class ApiService extends StatsifyApiService {
     const price = await super.getSkyBlockPrice(item).catch((err) => {
       const error = err.response?.data as ErrorResponse | undefined;
       if (error?.message === "item") return;
-      throw this.#skyBlockError(err, undefined, item);
+      throw this.#skyBlockError(err, item);
     });
 
     if (price) return price;
 
     const [match] = await super.getSkyBlockItems(item).catch((err) => {
-      throw this.#skyBlockError(err);
+      throw this.#skyBlockError(err, item);
     });
 
-    if (!match) throw getSkyBlockNotFound("item", item);
+    if (!match) throw this.#getSkyBlockNotFound("item", item);
 
     return super.getSkyBlockPrice(match.id).catch((err) => {
-      throw this.#skyBlockError(err, undefined, match.name);
+      throw this.#skyBlockError(err, match.name);
     });
   }
 
@@ -367,7 +348,7 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  #skyBlockError(err: ApiRequestError, type?: PlayerTag, tag = "") {
+  #skyBlockError(err: ApiRequestError, tag: string) {
     if (!err.response?.data) return this.unknownError();
 
     const error = err.response.data as ErrorResponse;
@@ -387,9 +368,29 @@ export class ApiService extends StatsifyApiService {
       );
     }
 
-    if (error.message === "player" && type) return this.missingPlayer(type, tag);
     const { itemName } = error as ErrorResponse<SkyBlockNotFoundException["data"]>;
-    return getSkyBlockNotFound(String(error.message), itemName ?? tag) ?? this.unknownError();
+    return this.#getSkyBlockNotFound(String(error.message), itemName ?? tag);
+  }
+
+  #getSkyBlockNotFound(message: string, tag: string) {
+    switch (message) {
+      case "skyblock":
+        return new ErrorMessage("errors.skyblockNoProfiles");
+      case "profile":
+        return new ErrorMessage("errors.skyblockProfileNotFound");
+      case "item":
+        return new ErrorMessage(
+          (t) => t("errors.skyblockItemNotFound.title"),
+          (t) => t("errors.skyblockItemNotFound.description", { tag })
+        );
+      case "price":
+        return new ErrorMessage(
+          (t) => t("errors.skyblockNoPrice.title"),
+          (t) => t("errors.skyblockNoPrice.description", { tag })
+        );
+      default:
+        return this.unknownError();
+    }
   }
 
   #isDiscordId(tag: string) {
