@@ -169,15 +169,15 @@ export function parseSuitPiece(
   if (value === undefined || value === `NO_${piece}`) return;
 
   const error = `Unknown ${piece.toLowerCase()} ${value}`;
-  const [item, dye, ...rest] = value.split(":");
-  if (!item.endsWith(`_${piece}`) || rest.length > 0)
+  const [item, ...dyes] = value.split(":");
+  if (!item.endsWith(`_${piece}`) || dyes.length > 1)
     throw new ORPCError("BAD_REQUEST", { message: error });
 
   const material = lookup(SUIT_MATERIALS, item.slice(0, -piece.length - 1), error);
-  if (dye === undefined) return { material };
+  if (dyes.length === 0) return { material };
   if (material !== "leather") throw new ORPCError("BAD_REQUEST", { message: error });
 
-  return { material, color: lookup(SUIT_DYES, dye, error) };
+  return { material, color: lookup(SUIT_DYES, dyes[0], error) };
 }
 
 if (import.meta.vitest) {
