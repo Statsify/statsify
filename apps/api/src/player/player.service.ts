@@ -82,17 +82,13 @@ export class PlayerService {
       return { player: deserialize(Player, mongoPlayer) };
     }
 
-    const uuid =
-      mongoPlayer && tag.length > 16
-        ? mongoPlayer.uuid
-        : await this.#resolveUuid(tag).catch((error) => {
-            if (!mongoPlayer || !(error instanceof MojangUnavailableException)) throw error;
-            return mongoPlayer.uuid;
-          });
+    if (tag.length <= 16) {
+      const uuid = await this.#resolveUuid(tag, mongoPlayer);
+      if (!uuid) return { player: null };
+      if (uuid !== mongoPlayer?.uuid) return this.getWithFallback(uuid, cacheLevel, selector);
+    }
 
-    if (!uuid) return { player: null };
-    if (tag.length <= 16 && uuid !== mongoPlayer?.uuid)
-      return this.getWithFallback(uuid, cacheLevel, selector);
+    const uuid = mongoPlayer?.uuid ?? tag;
 
     let player: Player | null;
 
@@ -243,13 +239,12 @@ export class PlayerService {
     return data.id;
   }
 
-  async #resolveUuid(tag: string): Promise<string | null> {
-    if (tag.length > 16) return tag;
-
+  async #resolveUuid(name: string, mongoPlayer: Flatten<Player> | null) {
     try {
-      return await this.getUuid(tag);
+      return await this.getUuid(name);
     } catch (error) {
       if (error instanceof PlayerNotFoundException) return null;
+      if (mongoPlayer && error instanceof MojangUnavailableException) return mongoPlayer.uuid;
       throw error;
     }
   }
