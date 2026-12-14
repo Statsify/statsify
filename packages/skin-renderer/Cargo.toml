@@ -26,9 +26,9 @@ tracing-wasm = "0.2.1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { version = "1.45.1", features = ["sync"] }
-napi = { version = "3.2.4", features = ["async"] }
-napi-derive = "3.2.4"
+napi = { workspace = true, features = ["async"] }
+napi-derive = { workspace = true }
 wgpu = { workspace = true }
 
 [build-dependencies]
-napi-build = "2.2.0"
+napi-build = { workspace = true }
