@@ -6,38 +6,30 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { RedisClient } from "#redis";
+import { redis } from "#redis";
 
 export interface RedisPlayer {
   username: string;
   uuid: string;
 }
 
-export class PlayerSearchService {
-  readonly #redis: RedisClient;
+export async function searchPlayers(query: string): Promise<string[]> {
+  const results = await redis.ft.sugGet("player:autocomplete", query, {
+    FUZZY: query.length > 2,
+    MAX: 25,
+  });
 
-  constructor(redis: RedisClient) {
-    this.#redis = redis;
-  }
+  return results ?? [];
+}
 
-  async get(query: string): Promise<string[]> {
-    const results = await this.#redis.ft.sugGet("player:autocomplete", query, {
-      FUZZY: query.length > 2,
-      MAX: 25,
-    });
+export async function addPlayerSuggestion(player: RedisPlayer) {
+  if (player.username.length < 3 || player.username.length > 16) return;
 
-    return results ?? [];
-  }
+  await redis.ft.sugAdd("player:autocomplete", player.username, 1, {
+    INCR: true,
+  });
+}
 
-  async add(player: RedisPlayer) {
-    if (player.username.length < 3 || player.username.length > 16) return;
-
-    await this.#redis.ft.sugAdd("player:autocomplete", player.username, 1, {
-      INCR: true,
-    });
-  }
-
-  delete(name: string) {
-    return this.#redis.ft.sugDel("player:autocomplete", name);
-  }
+export function deletePlayerSuggestion(username: string) {
+  return redis.ft.sugDel("player:autocomplete", username);
 }

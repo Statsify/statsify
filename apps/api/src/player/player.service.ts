@@ -6,186 +6,171 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import { type APIData, type Flatten, flatten } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
-import type { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
-import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
-import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
+import {
+  type RedisPlayer,
+  addPlayerSuggestion,
+  deletePlayerSuggestion,
+} from "./search/player-search.service.ts";
+import { addLeaderboards, getLeaderboardRange } from "#leaderboards";
+import { getHypixelPlayer, getHypixelStatus, getRecentGames, shouldCache } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
 
-export class PlayerService {
-  readonly #hypixelService: HypixelService;
-  readonly #playerLeaderboardService: PlayerLeaderboardService;
-  readonly #playerSearchService: PlayerSearchService;
-  readonly #playerModel = getModelForClass(Player);
+const playerModel = getModelForClass(Player);
 
-  constructor(
-    hypixelService: HypixelService,
-    playerLeaderboardService: PlayerLeaderboardService,
-    playerSearchService: PlayerSearchService
-  ) {
-    this.#hypixelService = hypixelService;
-    this.#playerLeaderboardService = playerLeaderboardService;
-    this.#playerSearchService = playerSearchService;
+/**
+ *
+ * @param tag UUID or username
+ * @param cacheLevel What type of data to return (cached/live)
+ * @param selector (optional) A mongo selector to select specific fields
+ */
+export async function getPlayer(
+  tag: string,
+  cacheLevel: CacheLevel,
+  selector?: Record<string, boolean>
+): Promise<Player | null> {
+  // ensure we have all the necessary data to replace the player document if we don't do a cache only request
+  if (selector && Object.keys(selector).length > 0) {
+    selector.uuid = true;
+    selector.username = true;
+    selector.guildId = true;
+    selector.sessionReset = true;
+    selector.expiresAt = true;
   }
 
-  /**
-   *
-   * @param tag UUID or username
-   * @param cacheLevel What type of data to return (cached/live)
-   * @param selector (optional) A mongo selector to select specific fields
-   */
-  async get(
-    tag: string,
-    cacheLevel: CacheLevel,
-    selector?: Record<string, boolean>
-  ): Promise<Player | null> {
-    // ensure we have all the necessary data to replace the player document if we don't do a cache only request
-    if (selector && Object.keys(selector).length > 0) {
-      selector.uuid = true;
-      selector.username = true;
-      selector.guildId = true;
-      selector.sessionReset = true;
-      selector.expiresAt = true;
-    }
+  const mongoPlayer = await findPlayerDocument(tag, selector);
 
-    const mongoPlayer = await this.#findMongoDocument(tag, selector);
-
-    if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
-      return deserialize(Player, mongoPlayer);
-    }
-
-    const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
-
-    if (player) {
-      player.expiresAt = Date.now() + 120_000;
-      player.sessionReset = mongoPlayer?.sessionReset;
-      player.guildId = mongoPlayer?.guildId;
-
-      if (mongoPlayer && mongoPlayer.username !== player.username)
-        await this.#playerSearchService.delete(mongoPlayer.username);
-
-      const flatPlayer = await this.saveOne(player, true);
-
-      flatPlayer.isNew = !mongoPlayer;
-
-      return deserialize(Player, flatPlayer);
-    } else if (mongoPlayer) {
-      return deserialize(Player, mongoPlayer);
-    }
-
-    return null;
+  if (mongoPlayer && shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
+    return deserialize(Player, mongoPlayer);
   }
 
-  async update(data: APIData) {
-    const player = new Player(data);
+  const player = await getHypixelPlayer(mongoPlayer?.uuid ?? tag);
 
-    const mongoPlayer = await this.#findMongoDocument(player.uuid, {
-      username: true,
-      guildId: true,
-    });
+  if (player) {
+    player.expiresAt = Date.now() + 120_000;
+    player.sessionReset = mongoPlayer?.sessionReset;
+    player.guildId = mongoPlayer?.guildId;
 
     if (mongoPlayer && mongoPlayer.username !== player.username)
-      await this.#playerSearchService.delete(mongoPlayer.username);
+      await deletePlayerSuggestion(mongoPlayer.username);
 
-    player.guildId = mongoPlayer?.guildId;
-    player.expiresAt = Date.now() + 120_000;
+    const flatPlayer = await savePlayer(player, { registerAutocomplete: true });
 
-    return this.saveOne(player, false);
+    flatPlayer.isNew = !mongoPlayer;
+
+    return deserialize(Player, flatPlayer);
+  } else if (mongoPlayer) {
+    return deserialize(Player, mongoPlayer);
   }
 
-  getPlayers(start: number, end: number) {
-    return this.#playerLeaderboardService["getLeaderboardFromRedis"](
-      Player,
-      "stats.general.networkExp",
-      start,
-      end
-    );
-  }
+  return null;
+}
 
-  async getStatus(tag: string) {
-    const player = await this.get(tag, CacheLevel.CACHE, {
-      uuid: true,
-      displayName: true,
-      prefixName: true,
-      status: true,
-    });
+export async function updatePlayer(data: APIData) {
+  const player = new Player(data);
 
-    if (!player) throw new PlayerNotFoundException();
+  const mongoPlayer = await findPlayerDocument(player.uuid, {
+    username: true,
+    guildId: true,
+  });
 
-    const [status, games] = await Promise.all([
-      this.#hypixelService.getStatus(player.uuid),
-      this.#hypixelService.getRecentGames(player.uuid),
-    ]);
+  if (mongoPlayer && mongoPlayer.username !== player.username)
+    await deletePlayerSuggestion(mongoPlayer.username);
 
-    if (!status) throw new StatusNotFoundException(player);
+  player.guildId = mongoPlayer?.guildId;
+  player.expiresAt = Date.now() + 120_000;
 
-    status.displayName = player.displayName;
-    status.prefixName = player.prefixName;
-    status.uuid = player.uuid;
-    status.actions = player.status;
-    status.recentGames = games;
+  return savePlayer(player, { registerAutocomplete: false });
+}
 
-    return status;
-  }
+export function getPlayers(start: number, end: number) {
+  return getLeaderboardRange(Player, "stats.general.networkExp", start, end);
+}
 
-  /**
-   *
-   * @param tag UUID or Username of the player
-   * @description Deletes a player from mongo and redis
-   */
-  async delete(tag: string) {
-    const player = await this.#findMongoDocument(tag, {});
+export async function getPlayerStatus(tag: string) {
+  const player = await getPlayer(tag, CacheLevel.CACHE, {
+    uuid: true,
+    displayName: true,
+    prefixName: true,
+    status: true,
+  });
 
-    if (!player) return false;
+  if (!player) throw new PlayerNotFoundException();
 
-    await Promise.all([
-      this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
-      this.#playerSearchService.delete(player.username),
-      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
-    ]);
+  const [status, games] = await Promise.all([
+    getHypixelStatus(player.uuid),
+    getRecentGames(player.uuid),
+  ]);
 
-    return true;
-  }
+  if (!status) throw new StatusNotFoundException(player);
 
-  async saveOne(player: Player, registerAutocomplete: boolean) {
-    // Serialize and flatten the player
-    const flatPlayer = flatten(player);
-    const serializedPlayer = serialize<Player>(Player, flatPlayer);
+  status.displayName = player.displayName;
+  status.prefixName = player.prefixName;
+  status.uuid = player.uuid;
+  status.actions = player.status;
+  status.recentGames = games;
 
-    const promises = [
-      this.#playerModel
-        .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
-        .exec(),
-      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
-    ];
+  return status;
+}
 
-    if (registerAutocomplete)
-      promises.push(this.#playerSearchService.add(flatPlayer as RedisPlayer));
+/**
+ *
+ * @param tag UUID or Username of the player
+ * @description Deletes a player from mongo and redis
+ */
+export async function deletePlayer(tag: string) {
+  const player = await findPlayerDocument(tag, {});
 
-    await Promise.all(promises);
-    return flatPlayer;
-  }
+  if (!player) return false;
 
-  async #findMongoDocument(
-    tag: string,
-    selector: Record<string, boolean> = {}
-  ): Promise<Flatten<Player> | null> {
-    const type = tag.length > 16 ? "uuid" : "usernameToLower";
+  await Promise.all([
+    playerModel.deleteOne({ uuid: player.uuid }).exec(),
+    deletePlayerSuggestion(player.username),
+    addLeaderboards(Player, player, "uuid", { remove: true }),
+  ]);
 
-    const mongoPlayer: Player | null = await this.#playerModel
-      .findOne()
-      .where(type)
-      .equals(tag.replaceAll("-", "").toLowerCase())
-      .select(selector)
-      .lean()
-      .exec();
+  return true;
+}
 
-    if (!mongoPlayer) return null;
+async function savePlayer(
+  player: Player,
+  { registerAutocomplete }: { registerAutocomplete: boolean }
+) {
+  // Serialize and flatten the player
+  const flatPlayer = flatten(player);
+  const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
-    mongoPlayer.cached = true;
+  const promises = [
+    playerModel.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
+    addLeaderboards(Player, flatPlayer, "uuid"),
+  ];
 
-    return flatten(mongoPlayer);
-  }
+  if (registerAutocomplete) promises.push(addPlayerSuggestion(flatPlayer as RedisPlayer));
+
+  await Promise.all(promises);
+  return flatPlayer;
+}
+
+async function findPlayerDocument(
+  tag: string,
+  selector: Record<string, boolean> = {}
+): Promise<Flatten<Player> | null> {
+  const type = tag.length > 16 ? "uuid" : "usernameToLower";
+
+  const mongoPlayer: Player | null = await playerModel
+    .findOne()
+    .where(type)
+    .equals(tag.replaceAll("-", "").toLowerCase())
+    .select(selector)
+    .lean()
+    .exec();
+
+  if (!mongoPlayer) return null;
+
+  mongoPlayer.cached = true;
+
+  return flatten(mongoPlayer);
 }

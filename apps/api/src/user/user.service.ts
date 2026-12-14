@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import "../typegoose.ts";
 import { ORPCError } from "@orpc/server";
 import { User, VerifyCode } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
@@ -16,117 +17,111 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 
 const mediaRoute = await config("api.mediaRoot");
 
-export class UserService {
-  readonly #userModel = getModelForClass(User);
-  readonly #verifyCodeModel = getModelForClass(VerifyCode);
+const userModel = getModelForClass(User);
+const verifyCodeModel = getModelForClass(VerifyCode);
 
-  get(idOrUuid: string): Promise<User | null> {
-    const [tag, type] = parseTag(idOrUuid);
-    return this.#userModel.findOne().where(type).equals(tag).lean().exec();
+export function getUser(idOrUuid: string): Promise<User | null> {
+  const [tag, type] = parseTag(idOrUuid);
+  return userModel.findOne().where(type).equals(tag).lean().exec();
+}
+
+export function updateUser(idOrUuid: string, user: Partial<User>): Promise<User | null> {
+  const [tag, type] = parseTag(idOrUuid);
+
+  return userModel
+    .findOneAndUpdate({ [type]: tag }, { $set: flatten(user) })
+    .lean()
+    .exec();
+}
+
+export async function getBadge(idOrUuid: string): Promise<Buffer> {
+  const user = await getUser(idOrUuid);
+
+  if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
+
+  let badgePath: string | undefined = undefined;
+
+  if (user.hasBadge && User.isGold(user)) {
+    badgePath = getBadgePath(user.id);
+  } else if (user.tier) {
+    badgePath = getLogoPath(user);
+  } else if (user.uuid) {
+    badgePath = getLogoPath("verified", 28);
   }
 
-  update(idOrUuid: string, user: Partial<User>): Promise<User | null> {
-    const [tag, type] = parseTag(idOrUuid);
+  if (!badgePath) throw new ORPCError("NOT_FOUND", { message: "badge" });
 
-    return this.#userModel
-      .findOneAndUpdate({ [type]: tag }, { $set: flatten(user) })
-      .lean()
-      .exec();
-  }
+  return readFile(badgePath);
+}
 
-  async getBadge(idOrUuid: string): Promise<Buffer> {
-    const [tag, type] = parseTag(idOrUuid);
-    const user = await this.#userModel.findOne().where(type).equals(tag).lean().exec();
+export async function updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
+  const user = await getUser(idOrUuid);
 
-    if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
+  if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
 
-    let badgePath: string | undefined = undefined;
+  await userModel.updateOne({ hasBadge: true }).where("id").equals(user.id).lean().exec();
 
-    if (user.hasBadge && User.isGold(user)) {
-      badgePath = getBadgePath(user.id);
-    } else if (user.tier) {
-      badgePath = getLogoPath(user);
-    } else if (user.uuid) {
-      badgePath = getLogoPath("verified", 28);
-    }
+  await writeFile(getBadgePath(user.id), badge);
+}
 
-    if (!badgePath) throw new ORPCError("NOT_FOUND", { message: "badge" });
+export async function deleteBadge(idOrUuid: string): Promise<void> {
+  const [tag, type] = parseTag(idOrUuid);
 
-    return readFile(badgePath);
-  }
+  const user = await userModel
+    .findOneAndUpdate({ [type]: tag }, { hasBadge: false })
+    .lean()
+    .exec();
 
-  async updateBadge(idOrUuid: string, badge: Buffer): Promise<void> {
-    const [tag, type] = parseTag(idOrUuid);
-    const user = await this.#userModel.findOne().where(type).equals(tag).lean().exec();
+  if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
 
-    if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
+  await rm(getBadgePath(user.id), { force: true });
+}
 
-    await this.#userModel.updateOne({ hasBadge: true }).where("id").equals(user.id).lean().exec();
+export async function verifyUser(uuidOrCode: string, id: string): Promise<User | null> {
+  const uuid =
+    uuidOrCode.length >= 32 ? uuidOrCode.replaceAll("-", "") : await getUuidFromCode(uuidOrCode);
 
-    await writeFile(getBadgePath(user.id), badge);
-  }
+  // Unverify anyone previously linked to this UUID
+  await userModel
+    .updateMany({ uuid }, { $unset: { uuid: "" } })
+    .lean()
+    .exec();
 
-  async deleteBadge(idOrUuid: string): Promise<void> {
-    const [tag, type] = parseTag(idOrUuid);
+  // Link the discord id to the UUID
+  const user = await userModel
+    .findOneAndUpdate({ id }, { id, uuid, verifiedAt: Date.now() }, { upsert: true, new: true })
+    .lean()
+    .exec();
 
-    const user = await this.#userModel
-      .findOneAndUpdate({ [type]: tag }, { hasBadge: false })
-      .lean()
-      .exec();
+  return user;
+}
 
-    if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
+export async function unverifyUser(idOrUuid: string): Promise<User | null> {
+  const [tag, type] = parseTag(idOrUuid);
 
-    await rm(getBadgePath(user.id), { force: true });
-  }
+  const user = await userModel
+    .findOneAndUpdate(
+      { [type]: tag },
+      { $unset: { uuid: "" }, unverifiedAt: Date.now() },
+      { new: true }
+    )
+    .lean()
+    .exec();
 
-  async verifyUser(uuidOrCode: string, id: string): Promise<User | null> {
-    const uuid =
-      uuidOrCode.length >= 32
-        ? uuidOrCode.replaceAll("-", "")
-        : await this.#getUuidFromCode(uuidOrCode);
+  return user;
+}
 
-    // Unverify anyone previously linked to this UUID
-    await this.#userModel
-      .updateMany({ uuid }, { $unset: { uuid: "" } })
-      .lean()
-      .exec();
+async function getUuidFromCode(code: string): Promise<string> {
+  const verifyCode = await verifyCodeModel
+    .findOneAndDelete()
+    .where("code")
+    .equals(code)
+    .lean()
+    .exec();
 
-    // Link the discord id to the UUID
-    const user = await this.#userModel
-      .findOneAndUpdate({ id }, { id, uuid, verifiedAt: Date.now() }, { upsert: true, new: true })
-      .lean()
-      .exec();
+  if (!verifyCode) throw new ORPCError("NOT_FOUND", { message: "verifyCode" });
 
-    return user;
-  }
-
-  async unverifyUser(idOrUuid: string): Promise<User | null> {
-    const [tag, type] = parseTag(idOrUuid);
-
-    const user = await this.#userModel
-      .findOneAndUpdate(
-        { [type]: tag },
-        { $unset: { uuid: "" }, unverifiedAt: Date.now() },
-        { new: true }
-      )
-      .lean()
-      .exec();
-
-    return user;
-  }
-
-  async #getUuidFromCode(code: string): Promise<string> {
-    const verifyCode = await this.#verifyCodeModel
-      .findOneAndDelete()
-      .where("code")
-      .equals(code)
-      .lean()
-      .exec();
-
-    if (!verifyCode) throw new ORPCError("NOT_FOUND", { message: "verifyCode" });
-
-    return verifyCode.uuid;
-  }
+  return verifyCode.uuid;
 }
 
 const parseTag = (tag: string): [tag: string, type: string] => {

@@ -6,8 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import mongoose from "mongoose";
 import { setTimeout } from "node:timers/promises";
 import { os } from "../orpc.ts";
+import { redis } from "#redis";
 
 const VERSION = process.env.SENTRY_RELEASE || "dev";
 
@@ -17,13 +19,13 @@ export const homeRouter = os.home.router({
     uptime: Math.floor(process.uptime()),
   })),
 
-  health: os.home.health.handler(async ({ context }) => {
-    const [mongo, redis] = await Promise.allSettled([
-      ping(() => context.mongo.db!.admin().ping()),
-      ping(() => context.redis.ping()),
+  health: os.home.health.handler(async () => {
+    const [mongoPing, redisPing] = await Promise.allSettled([
+      ping(() => mongoose.connection.db!.admin().ping()),
+      ping(() => redis.ping()),
     ]);
 
-    const isHealthy = mongo.status === "fulfilled" && redis.status === "fulfilled";
+    const isHealthy = mongoPing.status === "fulfilled" && redisPing.status === "fulfilled";
 
     if (isHealthy) {
       return {
@@ -35,8 +37,8 @@ export const homeRouter = os.home.router({
     return {
       status: 503,
       body: {
-        mongo: { status: mongo.status === "fulfilled" ? "up" : "down" },
-        redis: { status: redis.status === "fulfilled" ? "up" : "down" },
+        mongo: { status: mongoPing.status === "fulfilled" ? "up" : "down" },
+        redis: { status: redisPing.status === "fulfilled" ? "up" : "down" },
       },
     };
   }),
