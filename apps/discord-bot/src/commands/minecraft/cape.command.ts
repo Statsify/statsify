@@ -32,6 +32,7 @@ export class CapeCommand {
   }
 
   async run(context: CommandContext) {
+    const t = context.t();
     const user = context.getUser();
 
     const player = await this.#apiService.getPlayerSkinTextures(
@@ -48,7 +49,16 @@ export class CapeCommand {
       .filter((c) => !!c.image)
       .map((c) => ({
         label: c.label,
-        generator: () => this.#renderCape(c.image as Image),
+        generator: async () => ({
+          files: [
+            {
+              name: "cape.png",
+              data: await this.#renderCape(c.image as Image).toBuffer("png"),
+              type: "image/png",
+              description: t("altText.cape", { username: player.username, type: c.label }),
+            },
+          ],
+        }),
       }));
 
     if (pages.length === 0)
