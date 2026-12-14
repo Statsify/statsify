@@ -11,7 +11,7 @@ import { type NumberSchema, s } from "#definition/s";
 import { ExpSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, progression } from "#progression";
-import type { APIData } from "@statsify/util";
+import { type APIData, prettify } from "@statsify/util";
 import { formats } from "#definition/format";
 import { getNetworkLevel } from "./util.ts";
 
@@ -43,33 +43,52 @@ const eventSchema = (expRequirement: number, color: ColorCode) =>
     },
   });
 
-const SummerSchema = eventSchema(25_000, "§e");
-const HalloweenSchema = eventSchema(10_000, "§5");
-const ChristmasSchema = eventSchema(10_000, "§c");
-const EasterSchema = eventSchema(10_000, "§b");
+const EVENT_SCHEMAS = {
+  summer: eventSchema(25_000, "§e"),
+  halloween: eventSchema(10_000, "§5"),
+  christmas: eventSchema(10_000, "§c"),
+  easter: eventSchema(10_000, "§b"),
+};
 
-export type Event = s.infer<typeof SummerSchema>;
+export type Event = s.infer<typeof EVENT_SCHEMAS.summer>;
+export type EventPeriod = keyof typeof EVENT_SCHEMAS;
+
+const seasonalEvent = <const P extends EventPeriod, const Y extends number>(
+  period: P,
+  year: Y
+) => ({
+  property: `${period}${year}` as `${P}${Y}`,
+  period,
+  year,
+});
+
+// Oldest first, the order they're stored in
+const EVENTS = [
+  seasonalEvent("summer", 2022),
+  seasonalEvent("halloween", 2022),
+  seasonalEvent("christmas", 2022),
+  seasonalEvent("easter", 2023),
+  seasonalEvent("summer", 2023),
+  seasonalEvent("halloween", 2023),
+  seasonalEvent("christmas", 2023),
+  seasonalEvent("easter", 2024),
+  seasonalEvent("summer", 2024),
+  seasonalEvent("halloween", 2024),
+  seasonalEvent("christmas", 2024),
+  seasonalEvent("easter", 2025),
+  seasonalEvent("summer", 2025),
+  seasonalEvent("halloween", 2025),
+  seasonalEvent("christmas", 2025),
+  seasonalEvent("easter", 2026),
+  seasonalEvent("summer", 2026),
+  seasonalEvent("halloween", 2026),
+  seasonalEvent("christmas", 2026),
+];
 
 const EventsSchema = s.object({
-  summer2022: SummerSchema.leaderboard({ name: "Summer 2022" }),
-  halloween2022: HalloweenSchema.leaderboard({ name: "Halloween 2022" }),
-  christmas2022: ChristmasSchema.leaderboard({ name: "Christmas 2022" }),
-  easter2023: EasterSchema.leaderboard({ name: "Easter 2023" }),
-  summer2023: SummerSchema.leaderboard({ name: "Summer 2023" }),
-  halloween2023: HalloweenSchema.leaderboard({ name: "Halloween 2023" }),
-  christmas2023: ChristmasSchema.leaderboard({ name: "Christmas 2023" }),
-  easter2024: EasterSchema.leaderboard({ name: "Easter 2024" }),
-  summer2024: SummerSchema.leaderboard({ name: "Summer 2024" }),
-  halloween2024: HalloweenSchema.leaderboard({ name: "Halloween 2024" }),
-  christmas2024: ChristmasSchema.leaderboard({ name: "Christmas 2024" }),
-  easter2025: EasterSchema.leaderboard({ name: "Easter 2025" }),
-  summer2025: SummerSchema.leaderboard({ name: "Summer 2025" }),
-  halloween2025: HalloweenSchema.leaderboard({ name: "Halloween 2025" }),
-  christmas2025: ChristmasSchema.leaderboard({ name: "Christmas 2025" }),
-  easter2026: EasterSchema.leaderboard({ name: "Easter 2026" }),
-  summer2026: SummerSchema.leaderboard({ name: "Summer 2026" }),
-  halloween2026: HalloweenSchema.leaderboard({ name: "Halloween 2026" }),
-  christmas2026: ChristmasSchema.leaderboard({ name: "Christmas 2026" }),
+  ...s.keyed(EVENTS, ({ period, year }) =>
+    EVENT_SCHEMAS[period].leaderboard({ name: `${prettify(period)} ${year}` })
+  ),
   silver: s.number().color("§7"),
 });
 
@@ -81,29 +100,11 @@ export type EventType = {
   key: Exclude<keyof Events, "silver">;
 };
 
-export type EventPeriod = "summer" | "halloween" | "christmas" | "easter";
-
-export const EVENT_TYPES: EventType[] = [
-  { period: "christmas", year: 2026, key: "christmas2026" },
-  { period: "halloween", year: 2026, key: "halloween2026" },
-  { period: "summer", year: 2026, key: "summer2026" },
-  { period: "easter", year: 2026, key: "easter2026" },
-  { period: "christmas", year: 2025, key: "christmas2025" },
-  { period: "halloween", year: 2025, key: "halloween2025" },
-  { period: "summer", year: 2025, key: "summer2025" },
-  { period: "easter", year: 2025, key: "easter2025" },
-  { period: "christmas", year: 2024, key: "christmas2024" },
-  { period: "halloween", year: 2024, key: "halloween2024" },
-  { period: "summer", year: 2024, key: "summer2024" },
-  { period: "easter", year: 2024, key: "easter2024" },
-  { period: "christmas", year: 2023, key: "christmas2023" },
-  { period: "halloween", year: 2023, key: "halloween2023" },
-  { period: "summer", year: 2023, key: "summer2023" },
-  { period: "easter", year: 2023, key: "easter2023" },
-  { period: "christmas", year: 2022, key: "christmas2022" },
-  { period: "halloween", year: 2022, key: "halloween2022" },
-  { period: "summer", year: 2022, key: "summer2022" },
-];
+export const EVENT_TYPES: EventType[] = EVENTS.toReversed().map(({ property, period, year }) => ({
+  period,
+  year,
+  key: property,
+}));
 
 interface Objective {
   property: string;
@@ -289,31 +290,11 @@ export const GeneralSchema = s
 export type General = s.infer<typeof GeneralSchema>;
 export type Bingo = s.infer<typeof BingoSchema>;
 
-const event = (data: APIData = {}): s.input<typeof SummerSchema> => ({
-  exp: data.levelling?.experience ?? 0,
-});
-
 function events(data: APIData = {}): s.input<typeof EventsSchema> {
   return {
-    summer2022: event(data.summer?.["2022"]),
-    halloween2022: event(data.halloween?.["2022"]),
-    christmas2022: event(data.christmas?.["2022"]),
-    easter2023: event(data.easter?.["2023"]),
-    summer2023: event(data.summer?.["2023"]),
-    halloween2023: event(data.halloween?.["2023"]),
-    christmas2023: event(data.christmas?.["2023"]),
-    easter2024: event(data.easter?.["2024"]),
-    summer2024: event(data.summer?.["2024"]),
-    halloween2024: event(data.halloween?.["2024"]),
-    christmas2024: event(data.christmas?.["2024"]),
-    easter2025: event(data.easter?.["2025"]),
-    summer2025: event(data.summer?.["2025"]),
-    halloween2025: event(data.halloween?.["2025"]),
-    christmas2025: event(data.christmas?.["2025"]),
-    easter2026: event(data.easter?.["2026"]),
-    summer2026: event(data.summer?.["2026"]),
-    halloween2026: event(data.halloween?.["2026"]),
-    christmas2026: event(data.christmas?.["2026"]),
+    ...s.keyed(EVENTS, ({ period, year }) => ({
+      exp: data[period]?.[year]?.levelling?.experience ?? 0,
+    })),
     silver: data.silver,
   };
 }
