@@ -71,47 +71,8 @@ export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
   return armor;
 }
 
-const BUKKIT_COLORS: Record<string, number | undefined> = {
-  White: 0xff_ff_ff,
-  Silver: 0xc0_c0_c0,
-  Gray: 0x80_80_80,
-  Grey: 0x80_80_80,
-  Black: 0x00_00_00,
-  Red: 0xff_00_00,
-  Maroon: 0x80_00_00,
-  Yellow: 0xff_ff_00,
-  Olive: 0x80_80_00,
-  Lime: 0x00_ff_00,
-  Green: 0x00_80_00,
-  Aqua: 0x00_ff_ff,
-  Teal: 0x00_80_80,
-  Blue: 0x00_00_ff,
-  Navy: 0x00_00_80,
-  Fuchsia: 0xff_00_ff,
-  Purple: 0x80_00_80,
-  Orange: 0xff_a5_00,
-};
-
-export function parseLeatherColor(name: string) {
-  const dye = /^(\w+) Leather (?:Helmet|Chestplate|Leggings|Boots)$/.exec(name)?.[1];
-  if (dye === undefined) return undefined;
-
-  const color = BUKKIT_COLORS[dye];
-  if (color === undefined) throw new Error(`No leather color is named ${dye}`);
-  return color;
-}
-
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
-
-  suite("parseLeatherColor", () => {
-    it("should read the dye a leather piece's name gives", () => {
-      expect(parseLeatherColor("White Leather Chestplate")).toBe(0xff_ff_ff);
-      expect(parseLeatherColor("Gray Leather Boots")).toBe(0x80_80_80);
-      expect(parseLeatherColor("Leather Boots")).toBeUndefined();
-      expect(() => parseLeatherColor("Plaid Leather Boots")).toThrow();
-    });
-  });
 
   suite("findArmor", () => {
     it("should keep only armor, player heads and mob skulls", () => {

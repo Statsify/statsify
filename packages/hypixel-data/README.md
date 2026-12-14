@@ -70,9 +70,6 @@ menu it was picked in, so `mythicalMenu` (`normal` or `insane`) picks it; withou
 `pnpm generate <26.3 jar or pack zip>`, which maps minecraft-data's 1.8 ids to 26.3 names, checks
 them against the 26.3 pack and lists the Bukkit materials and potion effects Hypixel stores.
 
-Every other `data/*.json` comes from the game: open the layout editors, kit menus and shop menus with the
-StatsifyDump module running, then `node scripts/import-dump.ts <dump.json> …` with the last export
-of each dump session, and `pnpm fmt`. Open each kit's editor from its picker before moving anything:
-the picker shown next names the kit, and only an unsaved kit shows the default. Blitz's and Mega
-Walls' editors open from each kit's Upgrades or Class page, which gives the level. An item's
-`tooltip` holds the lines under its name as the game drew them.
+Every other `data/*.json` was dumped from the game's layout editors, kit menus and shop menus
+between October 26 and November 14, 2026. An item's `tooltip` holds the lines under its name as the
+game drew them.
