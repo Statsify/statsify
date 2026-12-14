@@ -1,0 +1,21 @@
+[package]
+name = "statsify-render-core"
+authors = ["Jacob Koshy <jababakoshy@gmail.com>"]
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bytemuck = { version = "1.23.0", features = ["derive"] }
+cgmath = { workspace = true }
+image = { workspace = true, default-features = false, features = ["png"] }
+thiserror = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wgpu = { workspace = true, features = ["webgl"] }
+winit = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wgpu = { workspace = true }
+
+[lints]
+workspace = true

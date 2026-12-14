@@ -2268,10 +2268,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
-name = "statsify-skin-renderer"
+name = "statsify-render-core"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "cgmath",
+ "image",
+ "thiserror 2.0.21",
+ "wgpu",
+ "winit",
+]
+
+[[package]]
+name = "statsify-skin-renderer"
+version = "0.1.0"
+dependencies = [
  "cgmath",
  "console_error_panic_hook",
  "futures-channel",
@@ -2279,7 +2290,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "once_cell",
+ "statsify-render-core",
  "strum",
  "thiserror 2.0.21",
  "tokio",

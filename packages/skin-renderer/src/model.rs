@@ -1,5 +1,8 @@
-use cgmath::{Deg, Matrix3, Matrix4, Rotation as _, Vector3};
+use cgmath::{Deg, Rotation as _, Vector3};
 use image::RgbaImage;
+use statsify_render_core::material::Material;
+use statsify_render_core::mesh::Mesh;
+use statsify_render_core::renderer::{Backend, DrawItem, Pipeline, Renderer};
 use strum::{EnumIter, IntoEnumIterator};
 
 use crate::armor::Armor;
@@ -8,11 +11,7 @@ use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{
   axis_angle, BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion,
 };
-use crate::instance::InstanceRaw;
-use crate::material::Material;
-use crate::mesh::{DrawMesh, Mesh};
 use crate::pose::{PartPose, Pose};
-use crate::renderer::{Backend, SkinRenderer};
 use crate::skin_loader::{load_cape_from_memory, load_skin_from_memory, CAPE_SIZE};
 
 pub enum ModelKind {
@@ -273,7 +272,7 @@ pub struct ModelOptions<'a> {
 
 impl Model {
   pub fn load<T: Backend>(
-    renderer: &SkinRenderer<T>,
+    renderer: &Renderer<T>,
     skin: &[u8],
     kind: ModelKind,
     outer_layer: ModelOuterLayer,
@@ -337,11 +336,12 @@ impl Model {
     Ok(model)
   }
 
+  #[cfg(not(target_arch = "wasm32"))]
   pub fn points(&self) -> &[Vector3<f32>] {
     &self.points
   }
 
-  fn attach_armor<T: Backend>(&mut self, renderer: &SkinRenderer<T>, armor: &Armor) -> Result<()> {
+  fn attach_armor<T: Backend>(&mut self, renderer: &Renderer<T>, armor: &Armor) -> Result<()> {
     for (piece, layer, parts) in armor.pieces() {
       let skull = piece.is_skull();
       let texture = piece.load_texture()?;
@@ -403,13 +403,9 @@ impl Model {
     Ok(())
   }
 
-  pub fn glint(&self) -> Option<&Material> {
-    self.glint.as_ref()
-  }
-
   fn attach_cape<T: Backend>(
     &mut self,
-    renderer: &SkinRenderer<T>,
+    renderer: &Renderer<T>,
     cape: &RgbaImage,
     chestplate: bool,
   ) {
@@ -454,7 +450,7 @@ impl Model {
 
   fn attach<T: Backend>(
     &mut self,
-    renderer: &SkinRenderer<T>,
+    renderer: &Renderer<T>,
     image: &RgbaImage,
     geometry: Geometry,
     enchanted: bool,
@@ -466,64 +462,36 @@ impl Model {
     });
   }
 
-  pub fn to_raw() -> InstanceRaw {
-    let position = Vector3::new(0.0, 0.0, 0.0);
-    let rotation = axis_angle(Vector3::unit_y(), Deg(0.0));
-
-    InstanceRaw {
-      model: (Matrix4::from_translation(position) * Matrix4::from(rotation)).into(),
-      normal: Matrix3::from(rotation).into(),
-    }
-  }
-}
-
-pub trait DrawModel<'a> {
-  fn draw_model(
-    &mut self,
-    model: &'a Model,
-    camera_bind_group: &'a wgpu::BindGroup,
-    light_bind_group: &'a wgpu::BindGroup,
-  );
-
-  fn draw_attachments(
-    &mut self,
-    model: &'a Model,
-    enchanted: bool,
-    camera_bind_group: &'a wgpu::BindGroup,
-    light_bind_group: &'a wgpu::BindGroup,
-  );
-}
-
-impl<'a> DrawModel<'a> for wgpu::RenderPass<'a> {
-  fn draw_model(
-    &mut self,
-    model: &'a Model,
-    camera_bind_group: &'a wgpu::BindGroup,
-    light_bind_group: &'a wgpu::BindGroup,
-  ) {
-    model.meshes.iter().for_each(|mesh| {
-      self.draw_mesh(mesh, &model.material, camera_bind_group, light_bind_group);
+  // Every pipeline blends and writes depth, which makes the draw order visible
+  pub fn draw_items(&self) -> Vec<DrawItem<'_>> {
+    let skin = self.meshes.iter().map(|mesh| DrawItem {
+      mesh,
+      material: &self.material,
+      pipeline: Pipeline::Main,
     });
-  }
 
-  fn draw_attachments(
-    &mut self,
-    model: &'a Model,
-    enchanted: bool,
-    camera_bind_group: &'a wgpu::BindGroup,
-    light_bind_group: &'a wgpu::BindGroup,
-  ) {
-    model
+    let attachments = self
       .attachments
       .iter()
-      .filter(|attachment| attachment.enchanted == enchanted)
-      .for_each(|attachment| {
-        self.draw_mesh(
-          &attachment.mesh,
-          &attachment.material,
-          camera_bind_group,
-          light_bind_group,
-        );
+      .filter(|attachment| !attachment.enchanted)
+      .map(|attachment| DrawItem {
+        mesh: &attachment.mesh,
+        material: &attachment.material,
+        pipeline: Pipeline::Attachment,
       });
+
+    let enchanted = self.glint.iter().flat_map(|glint| {
+      self
+        .attachments
+        .iter()
+        .filter(|attachment| attachment.enchanted)
+        .map(move |attachment| DrawItem {
+          mesh: &attachment.mesh,
+          material: &attachment.material,
+          pipeline: Pipeline::Enchanted(glint),
+        })
+    });
+
+    skin.chain(attachments).chain(enchanted).collect()
   }
 }
