@@ -60,7 +60,7 @@ impl<'a> OuterLayerGeometry<'a> {
     };
 
     // Use placeholder position for now which will be updated for each voxel
-    let mut prism = Prism::new(dimensions, face_position);
+    let mut prism = Prism::new(dimensions, face_position, 0.0);
 
     for x in x_min..x_max {
       for y in y_min..y_max {

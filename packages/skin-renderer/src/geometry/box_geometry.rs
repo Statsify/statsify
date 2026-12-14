@@ -16,7 +16,7 @@ pub struct BoxGeometry {
 impl BoxGeometry {
   pub fn create(self) -> Geometry {
     let mut geometry = Geometry::new(vec![], vec![]);
-    let prism = Prism::inflated(self.dimensions, self.position, self.inflation);
+    let prism = Prism::new(self.dimensions, self.position, self.inflation);
 
     Orientation::iter()
       .for_each(|face| geometry.combine(prism.vertices(&face, &self.texture_region)));
