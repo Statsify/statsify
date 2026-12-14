@@ -136,7 +136,7 @@ function flattenFields(
         schema: child,
         leaderboard: { ...leaderboard, name },
         store: getStore(child),
-        ...(dependencies && { dependencies }),
+        dependencies,
       });
 
       continue;
