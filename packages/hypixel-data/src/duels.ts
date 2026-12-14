@@ -7,7 +7,7 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ARMOR, INVENTORY_SIZE, getHypixelItem, inRange, kitKey } from "./kits.ts";
+import { ARMOR, INVENTORY_SIZE, getHypixelMaterial, inRange, kitKey } from "./kits.ts";
 import type { ItemStack } from "./item-stack.ts";
 import { getLegacyMaterialId } from "./legacy-items.ts";
 import { findArmor } from "./armor.ts";
@@ -98,9 +98,33 @@ function endingMaterial(token: string) {
 }
 
 const bukkitItem = (material: string) =>
-  DAMAGE_DEPENDENT.includes(material)
-    ? undefined
-    : getHypixelItem(getLegacyMaterialId(material.toUpperCase())!);
+  DAMAGE_DEPENDENT.includes(material) ? undefined : getHypixelMaterial(material.toUpperCase());
+
+const kitToken = (name: string | undefined, token: string) =>
+  name && token.startsWith(`${name}_`) ? token.slice(name.length + 1) : undefined;
+const tokenMaterial = (name: string | undefined, token: string) =>
+  withoutCopy(kitToken(name, token) ?? token);
+
+// A kit token's number follows its item's place in the picker's list
+function findKitItem(
+  kit: Kit,
+  name: string | undefined,
+  entries: [number, string][],
+  token: string
+) {
+  const isOwn = kitToken(name, token) !== undefined;
+  const material = tokenMaterial(name, token);
+  const same = kit.items.filter((candidate) => candidate.material === material);
+  const pool = same.filter((candidate) => Boolean(candidate.shared) !== isOwn);
+  const numbers = entries
+    .filter(
+      ([, other]) =>
+        (kitToken(name, other) !== undefined) === isOwn && tokenMaterial(name, other) === material
+    )
+    .map(([, other]) => copyNumber(other))
+    .toSorted((a, b) => a - b);
+  return (pool.length > 0 ? pool : same)[numbers.indexOf(copyNumber(token))]?.item;
+}
 
 export function fromDuelsKit(
   stored: APIData | null | undefined,
@@ -124,41 +148,20 @@ export function fromDuelsKit(
   for (const [slot, token] of Object.entries(layout))
     if (token && inRange(Number(slot), ARMOR.boots)) entries.push([Number(slot), token]);
 
-  const own = (token: string) =>
-    name && token.startsWith(`${name}_`) ? token.slice(name.length + 1) : undefined;
-  const material = (token: string) => withoutCopy(own(token) ?? token);
-
   for (const [slot, token] of entries) {
-    const tokenMaterial = material(token);
+    const material = tokenMaterial(name, token);
 
     // Layouts saved before the editor hid armor still hold it
-    const worn = armorSlot(tokenMaterial);
-    if (
-      worn !== undefined &&
-      !kit?.items.some((candidate) => candidate.material === tokenMaterial)
-    ) {
+    const worn = armorSlot(material);
+    if (worn !== undefined && !kit?.items.some((candidate) => candidate.material === material)) {
       const ending = endingMaterial(token);
       if (ending && kit?.armor === undefined) slots[worn] ??= bukkitItem(ending);
       continue;
     }
 
     let item: ItemStack | undefined = MODES[mode]?.[withoutCopy(token)];
-
-    if (!item && kit) {
-      // A kit token's number follows its item's place in the picker's list
-      const isOwn = own(token) !== undefined;
-      const same = kit.items.filter((candidate) => candidate.material === tokenMaterial);
-      const pool = same.filter((candidate) => Boolean(candidate.shared) !== isOwn);
-      const numbers = entries
-        .filter(
-          ([, other]) => (own(other) !== undefined) === isOwn && material(other) === tokenMaterial
-        )
-        .map(([, other]) => copyNumber(other))
-        .toSorted((a, b) => a - b);
-      item = (pool.length > 0 ? pool : same)[numbers.indexOf(copyNumber(token))]?.item;
-    }
-
-    item ??= SHARED[mode]?.get(tokenMaterial);
+    if (!item && kit) item = findKitItem(kit, name, entries, token);
+    item ??= SHARED[mode]?.get(material);
 
     if (!item) {
       const ending = endingMaterial(token);
