@@ -45,6 +45,7 @@ export class PlayerService {
     if (selector && Object.keys(selector).length > 0) {
       selector.uuid = true;
       selector.username = true;
+      selector.guildId = true;
       selector.sessionReset = true;
       selector.expiresAt = true;
     }
@@ -153,21 +154,10 @@ export class PlayerService {
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
-    // Mongoose doesn't cast update pipelines
-    const document = new this.#playerModel(unflatten(serializedPlayer), null, {
-      skipId: true,
-    }).toObject();
-
-    // Only guild refreshes write guildId
-    delete document.guildId;
-
     const promises = [
-      this.#playerModel.collection.updateOne(
-        { uuid: player.uuid },
-        // $literal keeps "$" strings from being read as field paths
-        [{ $replaceWith: { $mergeObjects: [{ $literal: document }, { guildId: "$guildId" }] } }],
-        { upsert: true }
-      ),
+      this.#playerModel
+        .replaceOne({ uuid: player.uuid }, unflatten(serializedPlayer), { upsert: true })
+        .exec(),
       this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 

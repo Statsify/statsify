@@ -15,10 +15,7 @@ import { PlayerStatus } from "./status.js";
 import { getDisplayName, getPlayerRank, getPlusColor, getRankColor } from "./util.js";
 import type { APIData } from "@statsify/util";
 
-@ModelOptions({
-  options: { allowMixed: Severity.ALLOW },
-  schemaOptions: { versionKey: false },
-})
+@ModelOptions({ options: { allowMixed: Severity.ALLOW } })
 export class Player {
   @Field({ mongo: { unique: true, index: true }, store: { required: true } })
   uuid: string;
