@@ -6,8 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, minecraftColors } from "@statsify/util";
+import type { APIData } from "@statsify/util";
 import { CoinsSchema, WinsSchema } from "../common.ts";
+import { getColor } from "../../../color.definition.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GameTitle, defaultPrefix, getFormattedPrefix } from "#prefixes";
 import { prefixProgression } from "../prefix-fields.ts";
@@ -58,14 +59,10 @@ const EMBLEM_MAP: Record<string, string> = {
 
 const formatTitle = (score: number) => getFormattedPrefix({ prefixes: titles, score });
 
-const WHITE = minecraftColors.find((c) => c.id === "WHITE")!;
+const WHITE = getColor("WHITE").code;
 
 const formatEmblem = (selectedColor: string, selectedIcon: string) => {
-  const { code } =
-    minecraftColors.find(
-      (c) => c.code === selectedColor || c.hex === selectedColor || c.id === selectedColor
-    ) ?? WHITE;
-
+  const { code = WHITE } = getColor(selectedColor);
   const icon = EMBLEM_MAP[selectedIcon];
 
   return `${code}${icon ?? ""}${icon ? " " : ""}`;
