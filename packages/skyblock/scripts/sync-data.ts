@@ -163,7 +163,6 @@ async function readAccessories(items: APIData[]) {
 try {
   const [archive, { skills, version: skillsVersion }] = await Promise.all([
     fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
-    // NEU's Runecrafting table is wrong at five levels.
     fetchOk(HYPIXEL_SKILLS).then((response) => response.json()),
   ]);
   await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await archive.arrayBuffer()));
@@ -181,7 +180,6 @@ try {
       repo: `https://github.com/${REPO}`,
       sha,
       skills: { url: HYPIXEL_SKILLS, version: skillsVersion },
-      syncedAt: new Date().toISOString(),
     },
   };
 

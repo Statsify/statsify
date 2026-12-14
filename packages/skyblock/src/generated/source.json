@@ -4,6 +4,5 @@
   "skills": {
     "url": "https://api.hypixel.net/v2/resources/skyblock/skills",
     "version": "0.27.2.21"
-  },
-  "syncedAt": "2026-10-30T22:40:40.442Z"
+  }
 }

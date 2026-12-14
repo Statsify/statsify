@@ -69,7 +69,7 @@ function getLevelCap(skill: Skill, member: APIData) {
     const miria = Number(data?.perks?.miria_power ?? 0);
     // Agatha's Milestone IV raises the cap by two, and Miria's IV and V by one.
     const shops = 2 * Number(agatha >= 4) + Number(miria >= 4) + Number(miria >= 5);
-    return Math.min(50 + unlocks + shops, max);
+    return Math.min(cap + unlocks + shops, max);
   }
 
   return cap;

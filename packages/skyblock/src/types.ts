@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { SlayerBoss } from "./sections/slayers.ts";
+export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
+
+export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
 
 export const RARITIES = [
   "COMMON",
