@@ -23,7 +23,7 @@ import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
 import { Logger } from "@statsify/logger";
 import { SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
 import { getProfileSummaries, hasMuseum, selectProfile } from "@statsify/skyblock";
-import { getModelForClass } from "@typegoose/typegoose";
+import { type ReturnModelType, getModelForClass, type types } from "@typegoose/typegoose";
 import { gunzipJson, gzipJson } from "./zip.ts";
 import type {
   MemberView,
@@ -56,13 +56,13 @@ function toUnavailable(error: HypixelUnavailableError) {
 
 const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
 
-const readProfiles = async ({ data, fetchedAt }: SkyBlockProfiles) => ({
-  profiles: await gunzipJson<APIData[] | null>(data),
-  fetchedAt,
-});
+interface StoredResponse {
+  fetchedAt: number;
+  data: Buffer;
+}
 
-const readMuseum = async ({ data, fetchedAt }: SkyBlockMuseum) => ({
-  museum: { members: await gunzipJson<APIData>(data) },
+const readStored = async <T>({ data, fetchedAt }: StoredResponse) => ({
+  value: await gunzipJson<T>(data),
   fetchedAt,
 });
 
@@ -127,7 +127,7 @@ export class SkyBlockService {
       uuid: player.uuid,
       profile,
       member,
-      museum: museum?.museum.members?.[player.uuid],
+      museum: museum?.value?.[player.uuid],
       prices,
       items: items?.parsed,
       rawItems: items?.raw,
@@ -151,10 +151,21 @@ export class SkyBlockService {
 
   async #getPlayerProfiles(tag: string, cache: CacheLevel) {
     const player = await this.#getPlayer(tag);
-    const { profiles, fetchedAt } = await this.#getStoredProfiles(player.uuid, cache);
-    if (!profiles) throw new SkyBlockNotFoundException("skyblock");
+    const { uuid } = player;
+    const fetch = () => this.#hypixelService.getSkyBlockProfiles(uuid);
+    const stored = await this.#getStored(
+      this.#profilesModel,
+      { uuid },
+      `profiles:${uuid}`,
+      cache,
+      fetch
+    ).catch((error: unknown) => {
+      if (error instanceof HypixelUnavailableError) throw toUnavailable(error);
+      throw error;
+    });
+    if (!stored?.value) throw new SkyBlockNotFoundException("skyblock");
 
-    return { player, profiles, fetchedAt };
+    return { player, profiles: stored.value, fetchedAt: stored.fetchedAt };
   }
 
   async #getPlayer(tag: string): Promise<PlayerRef> {
@@ -168,71 +179,54 @@ export class SkyBlockService {
     return { uuid, displayName };
   }
 
-  async #getStoredProfiles(uuid: string, cache: CacheLevel) {
-    const key = `profiles:${uuid}`;
-    const stored = await this.#profilesModel.findOne({ uuid }).exec();
+  #getMuseum(profileId: string, cache: CacheLevel) {
+    const fetch = async (): Promise<APIData> =>
+      (await this.#hypixelService.getSkyBlockMuseum(profileId)).members;
 
-    if (stored && isFresh(stored.fetchedAt, cache)) {
-      return readProfiles(stored);
-    }
-
-    if (cache === CacheLevel.CACHE_ONLY) {
-      throw new SkyBlockNotFoundException("skyblock");
-    }
-
-    if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
-      return readProfiles(stored);
-    }
-
-    try {
-      const profiles = await this.#hypixelService.getSkyBlockProfiles(uuid);
-      const fetchedAt = Date.now();
-
-      const data = await this.#compress(profiles, uuid);
-      if (data) {
-        await this.#profilesModel.replaceOne({ uuid }, { uuid, fetchedAt, data }, { upsert: true });
-      }
-
-      return { profiles, fetchedAt };
-    } catch (error) {
-      if (!(error instanceof HypixelUnavailableError)) throw error;
-
-      await this.#recordFailure(key, error, stored?.fetchedAt);
-      if (!stored) throw toUnavailable(error);
-      return readProfiles(stored);
-    }
+    return this.#getStored(
+      this.#museumModel,
+      { profileId },
+      `museum:${profileId}`,
+      cache,
+      fetch
+    ).catch((error: unknown) => {
+      if (error instanceof HypixelUnavailableError) return undefined;
+      throw error;
+    });
   }
 
-  async #getMuseum(profileId: string, cache: CacheLevel) {
-    const key = `museum:${profileId}`;
-    const stored = await this.#museumModel.findOne({ profileId }).exec();
+  async #getStored<C extends types.AnyParamConstructor<StoredResponse>, T>(
+    model: ReturnModelType<C>,
+    filter: Partial<InstanceType<C>>,
+    key: string,
+    cache: CacheLevel,
+    fetch: () => Promise<T>
+  ) {
+    const stored = await model.findOne(filter).exec();
 
-    if (stored && isFresh(stored.fetchedAt, cache)) return readMuseum(stored);
+    if (stored && isFresh(stored.fetchedAt, cache)) return readStored<T>(stored);
     if (cache === CacheLevel.CACHE_ONLY) return;
 
     if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
-      return readMuseum(stored);
+      return readStored<T>(stored);
     }
 
     try {
-      const museum = await this.#hypixelService.getSkyBlockMuseum(profileId);
+      const value = await fetch();
       const fetchedAt = Date.now();
 
-      const data = await this.#compress(museum.members, profileId);
+      const data = await this.#compress(value, key);
       if (data) {
-        await this.#museumModel.replaceOne(
-          { profileId },
-          { profileId, fetchedAt, data },
-          { upsert: true }
-        );
+        await model.replaceOne(filter, { ...filter, fetchedAt, data }, { upsert: true });
       }
 
-      return { museum, fetchedAt };
+      return { value, fetchedAt };
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
       await this.#recordFailure(key, error, stored?.fetchedAt);
-      return stored ? readMuseum(stored) : undefined;
+      if (!stored) throw error;
+      return readStored<T>(stored);
     }
   }
 
