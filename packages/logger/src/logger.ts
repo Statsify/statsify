@@ -63,7 +63,7 @@ export const failRootSpan = () => {
   }
 };
 
-export const captureError = (error: unknown) => {
+const captureError = (error: unknown) => {
   failRootSpan();
   Sentry.captureException(error);
 };
