@@ -20,11 +20,9 @@ import { findScoreIndex } from "@statsify/util";
 
 type Score = Ref<NumberSchema>;
 
-/** Progress from the requirement the score last reached to the next one */
 export const prefixProgression = (requirements: { req: number }[], score: Score) =>
   ProgressionSchema.computed((score) => createPrefixProgression(requirements, score), [score]);
 
-/** The fields a game with prefixes computes from the score that earns them */
 export const prefixFields = (
   prefixes: GamePrefix[],
   options: Pick<FormatPrefixOptions, "abbreviation"> = {}
@@ -63,7 +61,6 @@ export const prefixStats = <Scope>(
   },
 });
 
-/** The fields a game with titles, like Warlords' "Recruit", computes from the score that earns them */
 export const gameTitleFields = (titles: GameTitle[]) => ({
   title: (score: Score) =>
     s
@@ -77,7 +74,6 @@ export const gameTitleFields = (titles: GameTitle[]) => ({
   progression: (score: Score) => prefixProgression(titles, score),
 });
 
-/** The fields a game whose level is the index of the title its score reached computes */
 export const titleLevelFields = (
   titleScores: { req: number; title: string }[],
   formatLevel: (level: number) => string

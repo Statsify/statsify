@@ -12,10 +12,8 @@ import type { AnySchema, Definition, Dependency, ObjectSchema, s } from "./s.ts"
 
 type Values = Record<string, any>;
 
-/** Reads a path in each object around the one being computed, by its definition */
 type Scopes = Map<Definition, (path: string) => unknown>;
 
-/** Fills in every computed field from its dependencies, including ones that depend on other computed fields */
 export function compute<S extends ObjectSchema>(schema: S, input: s.input<S>): s.infer<S> {
   return computeWhere(schema, input, () => true, new Map()) as s.infer<S>;
 }
@@ -71,7 +69,6 @@ function computeWhere(
   return output;
 }
 
-/** The stats gained between two copies, as `/session` shows them */
 export function diff<S extends ObjectSchema>(
   schema: S,
   before: s.infer<S>,

@@ -28,7 +28,6 @@ export const PIT_MODES = new GameModes([{ api: "overall" }, { hypixel: "PIT", fo
 
 export type PitModes = ExtractGameModes<typeof PIT_MODES>;
 
-/** The level counting every prestige as 120 levels */
 const getTrueLevel = (exp: number) => {
   const prestige = getPrestige(exp);
   return prestige * 120 + getLevel(prestige, exp);

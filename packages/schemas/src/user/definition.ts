@@ -114,7 +114,6 @@ export const hasExtrudedSkins = (user: User | null) =>
 
 export const getTierLogo = (tier: UserTier) => TIER_LOGOS[tier];
 
-/** The footer icon the user picked, if their tier unlocks it, or else their tier's own */
 export function getUserLogo(user: User | null): UserLogo {
   if (user?.footer?.icon && (user.tier ?? 0) >= user.footer.icon) return user.footer.icon;
   return getTierLogo(user?.tier || UserTier.NONE);

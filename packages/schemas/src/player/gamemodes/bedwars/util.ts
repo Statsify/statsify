@@ -390,30 +390,28 @@ interface PrestigeCosmeticOptions<M> {
   map: M;
 }
 
-const RANDOM_COSMETICS = new Set(["random_cosmetic", "random_favorite_cosmetic"]);
+const RANDOM_COSMETICS = ["random_cosmetic", "random_favorite_cosmetic"];
 
-/** Logs a selected cosmetic the map doesn't have yet. Call it while parsing, since the lookup also runs on every read */
+// Call it while parsing, not on read
 export const warnMissingCosmetic = <M extends Record<string, any>>({
   cosmetic,
   prefix,
   map,
 }: PrestigeCosmeticOptions<M>) => {
-  if (!cosmetic || RANDOM_COSMETICS.has(cosmetic)) return;
+  if (!cosmetic || RANDOM_COSMETICS.includes(cosmetic)) return;
 
   const cosmeticWithoutPrefix = cosmetic.slice(prefix.length + 1);
   if (cosmeticWithoutPrefix && !(cosmeticWithoutPrefix in map))
     console.warn(`Missing BedWars cosmetic: ${cosmetic}`);
 };
 
-/** Where a random selection lands, or undefined when the selection isn't random */
 export const pickRandomCosmetic = <M extends Record<string, any>>(
   options: PrestigeCosmeticOptions<M>
 ) =>
-  options.cosmetic && RANDOM_COSMETICS.has(options.cosmetic)
+  options.cosmetic && RANDOM_COSMETICS.includes(options.cosmetic)
     ? pickPrestigeCosmetic(options)
     : undefined;
 
-/** The cosmetic a player picked, with random picks made, or undefined for their level's default */
 export const pickPrestigeCosmetic = <M extends Record<string, any>>({
   cosmetic,
   packages,

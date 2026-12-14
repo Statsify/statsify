@@ -136,7 +136,6 @@ const KNIFE_NAMES: Record<string, string> = {
 
 const MurderMysteryKnifeSchema = s.object({
   kind: s.string().default("none"),
-  /** The selected knife's exp, from `knifeSkinPrestiges.xp` */
   xp: s.number().leaderboard(false),
   name() {
     return s

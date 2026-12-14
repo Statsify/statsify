@@ -54,7 +54,6 @@ const titles: GameTitle[] = [
 
 const title = gameTitleFields(titles);
 
-/** Each class's attack, defense and healer specifications */
 export const WARLORDS_CLASSES = {
   mage: ["pyromancer", "cryomancer", "aquamancer"],
   warrior: ["berserker", "defender", "revenant"],
@@ -76,7 +75,11 @@ const WarlordsSpecificationSchema = s.object(SpecificationStats);
 
 export type WarlordsSpecification = s.infer<typeof WarlordsSpecificationSchema>;
 
-const warlordsClassSchema = ([attack, defense, healer]: readonly string[]) =>
+const warlordsClassSchema = ([
+  attack,
+  defense,
+  healer,
+]: (typeof WARLORDS_CLASSES)[WarlordsClassName]) =>
   s.object({
     ...SpecificationStats,
     specification: s.string().default("none"),

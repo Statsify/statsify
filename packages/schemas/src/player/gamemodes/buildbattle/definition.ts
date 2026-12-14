@@ -59,8 +59,6 @@ const EMBLEM_MAP: Record<string, string> = {
   FLORIN: "ƒ",
 };
 
-const formatTitle = (score: number) => getFormattedPrefix({ prefixes: titles, score });
-
 const WHITE = getColor("WHITE").code;
 
 const formatEmblem = (selectedColor: string, selectedIcon: string) => {
@@ -79,7 +77,6 @@ const BuildBattleSpeedBuildersSchema = s.object({
   perfectBuilds: s.number().color("§e"),
 });
 
-/** Hypixel's `emblem` object */
 const EmblemSchema = s.object({
   selectedColor: s.string(),
   selectedIcon: s.string(),
@@ -104,7 +101,7 @@ export const BuildBattleSchema = s
         .string()
         .computed(
           (selectedColor, selectedIcon, score) =>
-            `${formatEmblem(selectedColor, selectedIcon)}${formatTitle(score)}`,
+            `${formatEmblem(selectedColor, selectedIcon)}${getFormattedPrefix({ prefixes: titles, score })}`,
           [this.emblem.selectedColor, this.emblem.selectedIcon, this.score]
         )
         .default(defaultPrefix(titles));

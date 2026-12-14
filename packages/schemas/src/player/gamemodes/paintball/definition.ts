@@ -35,16 +35,16 @@ const prefixes: GamePrefix[] = [
 
 const prefix = prefixFields(prefixes);
 
-const perk = () => s.number().default(1).leaderboard(false);
+const perkSchema = () => s.number().default(1).leaderboard(false);
 
 const PaintballPerksSchema = s.object({
-  adrenaline: perk().color("§4"),
-  endurance: perk().color("§d"),
-  fortune: perk().color("§2"),
-  godfather: perk().color("§e"),
-  headstart: perk().color("§c"),
-  superluck: perk().color("§6"),
-  transfusion: perk().color("§b"),
+  adrenaline: perkSchema().color("§4"),
+  endurance: perkSchema().color("§d"),
+  fortune: perkSchema().color("§2"),
+  godfather: perkSchema().color("§e"),
+  headstart: perkSchema().color("§c"),
+  superluck: perkSchema().color("§6"),
+  transfusion: perkSchema().color("§b"),
 });
 
 export const PaintballSchema = s
@@ -85,7 +85,8 @@ function perks(data: APIData): s.input<typeof PaintballPerksSchema> {
     endurance: add(data.endurance, 1),
     fortune: add(data.fortune, 1),
     godfather: add(data.godfather, 1),
-    headstart: data.headstart, // Only one properly returned in API
+    // The only perkSchema Hypixel doesn't return one level low
+    headstart: data.headstart,
     superluck: add(data.superluck, 1),
     transfusion: add(data.transfusion, 1),
   };

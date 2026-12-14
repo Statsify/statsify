@@ -183,6 +183,7 @@ const singleBowPVPStats = (titles: Titles) =>
     shotsHit: s.number().color("§c"),
   });
 
+// oxlint-disable-next-line statsify-style/no-single-use-one-liner -- SingleDuelsGameMode's type
 const singleSchema = (titles: Titles) => s.object(singleStats(titles));
 const singlePVPSchema = (titles: Titles) => s.object(singlePVPStats(titles));
 const singleBowPVPSchema = (titles: Titles) => s.object(singleBowPVPStats(titles));
@@ -417,7 +418,7 @@ function baseMode(data: APIData, mode: string): BaseInput {
     winstreak: mode ? data[`current_winstreak_mode_${mode}`] : data.current_winstreak,
     wins: data[`${prefix}wins`],
     losses: data[`${prefix}losses`],
-    // Only the PVP modes read blocks placed, so the rest leave it unset
+    // Only the PVP modes read blocks placed
     blocksPlaced: undefined,
   };
 }

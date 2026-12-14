@@ -22,7 +22,6 @@ export function progression(current: number, max: number): Progression {
   return { current: current || 0, max, percent: ratio(current, max) };
 }
 
-/** Progress through the current level, for games whose level `n` takes `getExpReq(n)` exp */
 export const expProgression =
   (getExpReq: (level: number) => number) => (exp: number, level: number) => {
     const flooredLevel = Math.floor(level);

@@ -30,10 +30,8 @@ interface Types<Output, Input> {
   readonly [TYPES]: { output: Output; input: Input };
 }
 
-/**
- * Another field, read through `this` in an object's methods or given to an object's `.leaderboard()`.
- * A method can pass its refs on to the objects it builds, but only `.computed()` reads them from there
- */
+// Another field, read through `this` in an object's methods or given to its `.leaderboard()`.
+// A method can pass its refs to the objects it builds, but only `.computed()` reads them there
 export type Ref<S extends AnySchema = AnySchema> = Types<s.infer<S>, s.input<S>> & {
   readonly [REF]: true;
 };
@@ -49,12 +47,12 @@ type RefOf<E> =
 
 export type Refs<E> = { [K in keyof E]: RefOf<E[K]> };
 
-type Values<R extends readonly Ref[]> = { [I in keyof R]: R[I][typeof TYPES]["output"] };
+type Values<R extends Ref[]> = { [I in keyof R]: R[I][typeof TYPES]["output"] };
 
 const PATH = Symbol("path");
 const SCOPE = Symbol("scope");
 
-// Any property of a ref is a ref to that field, so `this.overall.wins` reads as "overall.wins"
+// Any property of a ref is a ref to that field: `this.overall.wins` reads as "overall.wins"
 const ref = (scope: Definition, path: string): any =>
   new Proxy(
     {},
@@ -67,18 +65,17 @@ const ref = (scope: Definition, path: string): any =>
     }
   );
 
-const pathOf = (field: Ref) => (field as unknown as Record<typeof PATH, string>)[PATH];
+const getRefPath = (field: Ref) => (field as unknown as Record<typeof PATH, string>)[PATH];
 
-const dependencyOf = (field: Ref): Dependency => ({
+const toDependency = (field: Ref): Dependency => ({
   scope: (field as unknown as Record<typeof SCOPE, Definition>)[SCOPE],
-  path: pathOf(field),
+  path: getRefPath(field),
 });
 
 interface LeaderboardOptions {
   enabled?: boolean;
-  /** The stat's own name, `Wins` */
   fieldName?: string;
-  /** Replaces `fieldName` in the full name, which joins every name on the path: `BedWars Overall Wins` */
+  // Replaces `fieldName` in the full name, which joins every name on the path
   name?: string;
   limit?: number;
   sort?: "ASC" | "DESC";
@@ -89,13 +86,13 @@ interface LeaderboardOptions {
   resetEvery?: ResetEvery;
 }
 
-/** On an object, the names join the path and the rest passes down to leaderboards that don't set their own */
+// An object's names join the path, and its other options pass down to boards that don't set theirs
 type ObjectLeaderboardOptions = Pick<
   LeaderboardOptions,
   "fieldName" | "name" | "extraDisplay" | "resetEvery"
 >;
 
-/** Paths relative to the object a field is written in, or for an object's own options, to the object */
+// Paths relative to the field's object, or for an object's own options, to the object
 type LeaderboardMetadata = Omit<LeaderboardOptions, "additionalFields" | "extraDisplay"> & {
   additionalFields?: string[];
   extraDisplay?: string;
@@ -107,7 +104,6 @@ interface IndexOptions {
   expires?: number;
 }
 
-/** A field in the object whose definition is `scope`, which is the field's own object or one around it */
 export interface Dependency {
   scope: Definition;
   path: string;
@@ -154,13 +150,12 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
   abstract readonly kind: string;
   readonly meta: Metadata = {};
 
-  /** Recomputed from `dependencies` whenever the value is built, so it can't go stale */
-  computed<const Dependencies extends readonly Ref[]>(
+  computed<const Dependencies extends Ref[]>(
     compute: (...values: Values<Dependencies>) => Output,
     dependencies: Dependencies
   ) {
     return this.with({
-      computed: { compute, dependencies: dependencies.map(dependencyOf) },
+      computed: { compute, dependencies: dependencies.map(toDependency) },
     }) as this & Computed;
   }
 
@@ -172,22 +167,20 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
     return this.with({ optional: true }) as this & Optional;
   }
 
-  /** Still required, but filled in after parsing, like a guild member's name, so `s.input` can leave it out */
+  // Required, but filled in after parsing, like a guild member's name
   setLater() {
     return this as this & SetLater;
   }
 
-  /** Can also be null, which a consumer sets to clear a saved choice, like a user's locale */
   nullable() {
     return this as this & Nullable;
   }
 
-  /** Never written to the database, like `cached` */
   store(store: false) {
     return this.with({ store });
   }
 
-  /** Written and read back as is, with no default dropped or filled in */
+  // Written and read back as is, with no default dropped or filled in
   raw() {
     return this.with({ raw: true });
   }
@@ -206,14 +199,14 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
       leaderboard: {
         ...this.meta.leaderboard,
         ...options,
-        ...(additionalFields && { additionalFields: additionalFields.map(pathOf) }),
-        ...(extraDisplay && { extraDisplay: pathOf(extraDisplay) }),
+        ...(additionalFields && { additionalFields: additionalFields.map(getRefPath) }),
+        ...(extraDisplay && { extraDisplay: getRefPath(extraDisplay) }),
       },
     });
   }
 }
 
-// Hypixel leaves out stats a player never earned, so an input can be undefined and reads back as 0
+// Hypixel leaves out stats a player never earned, and those read back as 0
 export class NumberSchema<T extends number = number> extends Schema<T, T | undefined> {
   readonly kind = "number";
 
@@ -229,7 +222,6 @@ export class NumberSchema<T extends number = number> extends Schema<T, T | undef
     return this.withLeaderboard(leaderboard === false ? { enabled: false } : leaderboard);
   }
 
-  /** A session shows how much this went up, instead of computing it again from what was gained */
   subtractInSessions() {
     return this.with({ subtractInSessions: true });
   }
@@ -254,7 +246,6 @@ export class BooleanSchema extends Schema<boolean> {
 export class DateSchema extends Schema<Date> {
   readonly kind = "date";
 
-  /** Mongo sets it to the time the document is created */
   defaultNow() {
     return this.with({ defaultNow: true }).setLater();
   }
@@ -270,7 +261,6 @@ export class ArraySchema<E extends AnySchema> extends Schema<s.infer<E>[], s.inp
   }
 }
 
-/** Any keys, each holding an `element`, stored as Mongo's Mixed type */
 export class RecordSchema<E extends AnySchema> extends Schema<
   Record<string, s.infer<E>>,
   Record<string, s.input<E>>
@@ -332,7 +322,7 @@ export type AnySchema =
 
 type Simplify<T> = { [K in keyof T]: T[K] } & {};
 
-// Any schema could be nullable, so a function taking any object, like toMongoose, takes one with nulls
+// Any schema could be nullable: a function taking any object, like toMongoose, takes nulls
 type Null<S> = [S] extends [Nullable] ? null : [AnySchema] extends [S] ? null : never;
 
 type OutputOf<D extends Definition> = Simplify<
@@ -353,11 +343,10 @@ type InputOf<D extends Definition> = Simplify<
   }
 >;
 
-/** Each entry is a schema, or a method that builds one with the other fields on `this` */
 type Entry = AnySchema | (() => AnySchema);
 
-// Constraining E to Entry would make TypeScript type `this` as the constraint, so E stays
-// loose and a bad entry instead becomes a missing key named after it
+// Constraining E to Entry would type `this` as the constraint. E stays loose, and a bad entry
+// becomes a missing key named after it instead
 type Entries<E extends Record<string, any>> = E &
   ThisType<Refs<E>> & {
     [K in keyof E as E[K] extends Entry ? K : `Error: "${K & string}" is not a schema`]-?: E[K];
@@ -367,7 +356,7 @@ type Resolve<E extends Record<string, any>> = {
   [K in keyof E]: E[K] extends (() => infer R extends AnySchema) ? R : Extract<E[K], AnySchema>;
 };
 
-// The definition is the refs' scope, so it's filled in place, and `with()` copies share it
+// The definition is the refs' scope: it's filled in place, and `with()` copies share it
 function resolve<E extends Record<string, any>>(entries: E) {
   const definition: Definition = {};
   const fields = ref(definition, "");
@@ -395,7 +384,6 @@ type PathOf<D extends Definition> = {
 export namespace s {
   export type infer<S extends AnySchema> = S[typeof TYPES]["output"];
   export type input<S extends AnySchema> = S[typeof TYPES]["input"];
-  /** The dotted path of every field that isn't an object, like `"overall.wins"`, as getFields lists them */
   export type path<S extends ObjectSchema> = S extends ObjectSchema<infer D> ? PathOf<D> : never;
 }
 
@@ -410,10 +398,9 @@ export const s = {
   object: <E extends Record<string, any>>(entries: Entries<E>) =>
     new ObjectSchema(resolve<E>(entries)),
 
-  /** Fields to spread into several objects, with `this` typed like it is inside `s.object` */
   fields: <E extends Record<string, any>>(entries: Entries<E>): E => entries,
 
-  /** An entry for each item in a list, named by the item or its `property`, like each kit's schema or parsed stats */
+  // oxlint-disable-next-line statsify-style/no-readonly-collection-types -- `as const` lists
   keyed: <const T extends Keyed, F>(items: readonly T[], field: (item: T) => F) =>
     Object.fromEntries(
       items.map((item) => [typeof item === "string" ? item : item.property, field(item)])

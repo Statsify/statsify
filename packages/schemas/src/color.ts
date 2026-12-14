@@ -10,7 +10,6 @@ import type { minecraftColors as colors } from "@statsify/util";
 
 export type MinecraftColorCode = (typeof colors)[number]["code"];
 
-/** A Minecraft color code like `§a`, or `§#` and a hex color like the bot's `§#ffd700` */
 export type ColorCode = MinecraftColorCode | `§#${string}`;
 
 export type ColorHex = (typeof colors)[number]["hex"];
