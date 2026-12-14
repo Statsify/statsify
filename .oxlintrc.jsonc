@@ -47,7 +47,10 @@
     "typescript/no-confusing-non-null-assertion": "error",
     "typescript/no-non-null-asserted-nullish-coalescing": "error",
     "typescript/no-import-type-side-effects": "error",
-    "typescript/no-empty-object-type": "error",
+    "typescript/no-empty-object-type": [
+      "error",
+      { "allowInterfaces": "with-single-extends" },
+    ],
     "typescript/no-dynamic-delete": "error",
     "typescript/ban-ts-comment": [
       "error",
