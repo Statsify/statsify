@@ -29,6 +29,28 @@ impl SkinFormat {
   }
 }
 
+pub const CAPE_SIZE: (u32, u32) = (64, 32);
+
+// Like the game, pad a cape from the top left to 64x32 or the next doubling that fits it
+pub fn load_cape_from_memory(cape: &[u8]) -> Result<RgbaImage> {
+  let cape = image::load_from_memory(cape)?.into_rgba8();
+  let (mut width, mut height) = CAPE_SIZE;
+
+  while width < cape.width() || height < cape.height() {
+    width *= 2;
+    height *= 2;
+  }
+
+  if cape.dimensions() == (width, height) {
+    return Ok(cape);
+  }
+
+  let mut padded = RgbaImage::new(width, height);
+  padded.copy_from(&cape, 0, 0)?;
+
+  Ok(padded)
+}
+
 pub fn load_skin_from_memory(skin: &[u8]) -> Result<RgbaImage> {
   let skin = image::load_from_memory(skin)?.into_rgba8();
   let format = SkinFormat::try_from_image(&skin).ok_or(Error::InvalidSkinTexture)?;
