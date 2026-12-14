@@ -67,7 +67,6 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
     mode: M,
     submodes: SubModeForMode<T, M>[]
   ): ModeEmoji[];
-  getModeDescriptions?(modes: GameModeWithSubModes<T>[]): LocalizationString[];
 }
 
 @Command({
@@ -102,12 +101,10 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes) ?? allModes;
     const emojis = this.getModeEmojis?.(filteredModes) ?? [];
-    const descriptions = this.getModeDescriptions?.(filteredModes) ?? [];
 
     const pages: Page[] = filteredModes.map((mode, index) => {
       const pageInput = {
         label: mode.formatted,
-        description: descriptions[index],
         emoji: emojis[index],
       };
 

@@ -38,7 +38,6 @@ import {
   ApiService,
   Command,
   CommandContext,
-  type LocalizationString,
   Page,
   paginate,
   PlayerArgument,
@@ -50,8 +49,6 @@ import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
-import { getArcadeModeDescriptions, getArcadeModeEmojis } from "../arcade/arcade.command.js";
-import type { ModeEmoji } from "#commands/base.hypixel-command";
 import { render } from "@statsify/rendering";
 
 const args = [PlayerArgument];
@@ -66,10 +63,7 @@ export class RatiosCommand {
 
   @SubCommand({ description: (t) => t("commands.ratios-arcade"), args })
   arcade(context: CommandContext) {
-    return this.#run(context, ARCADE_MODES, {
-      getModeEmojis: getArcadeModeEmojis,
-      getModeDescriptions: getArcadeModeDescriptions,
-    });
+    return this.#run(context, ARCADE_MODES);
   }
 
   @SubCommand({
@@ -88,17 +82,15 @@ export class RatiosCommand {
 
   @SubCommand({ description: (t) => t("commands.ratios-blitzsg"), args })
   blitzsg(context: CommandContext) {
-    return this.#run(context, BLITZSG_MODES, {
-      filterModes: (player, modes) => {
-        const { blitzsg } = player.stats;
-        const [overall, ...kits] = modes;
+    return this.#run(context, BLITZSG_MODES, (player, modes) => {
+      const { blitzsg } = player.stats;
+      const [overall, ...kits] = modes;
 
-        const filteredKits = kits
-          .sort((a, b) => (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp)
-          .slice(0, 24);
+      const filteredKits = kits
+        .sort((a, b) => (blitzsg[b.api] as BlitzSGKit).exp - (blitzsg[a.api] as BlitzSGKit).exp)
+        .slice(0, 24);
 
-        return [overall, ...filteredKits];
-      },
+      return [overall, ...filteredKits];
     });
   }
 
@@ -114,7 +106,7 @@ export class RatiosCommand {
 
   @SubCommand({ description: (t) => t("commands.ratios-megawalls"), args })
   megawalls(context: CommandContext) {
-    return this.#run(context, MEGAWALLS_MODES, { filterModes: filterMegaWallsKits });
+    return this.#run(context, MEGAWALLS_MODES, filterMegaWallsKits);
   }
 
   @SubCommand({ description: (t) => t("commands.ratios-murdermystery"), args })
@@ -188,15 +180,7 @@ export class RatiosCommand {
   async #run<T extends GamesWithBackgrounds>(
     context: CommandContext,
     modes: GameModes<T>,
-    {
-      filterModes,
-      getModeEmojis,
-      getModeDescriptions,
-    }: {
-      filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[];
-      getModeEmojis?(modes: GameModeWithSubModes<T>[]): ModeEmoji[];
-      getModeDescriptions?(modes: GameModeWithSubModes<T>[]): LocalizationString[];
-    } = {}
+    filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[]
   ) {
     const user = context.getUser();
     const player = await this.#apiService.getPlayer(context.option("player"), user);
@@ -215,13 +199,9 @@ export class RatiosCommand {
 
     const allModes = ratiosPerMode.map(([mode]) => mode);
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;
-    const modeEmojis = getModeEmojis ? getModeEmojis(displayedModes) : [];
-    const modeDescriptions = getModeDescriptions ? getModeDescriptions(displayedModes) : [];
 
     const pages: Page[] = displayedModes.map((mode, index) => ({
       label: mode.formatted,
-      description: modeDescriptions[index],
-      emoji: modeEmojis[index],
       generator: async (t) => {
         const background = await getBackground(...mapBackground(modes, mode.api));
 
