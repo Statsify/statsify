@@ -16,6 +16,3 @@ winit = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 wgpu = { workspace = true }
-
-[lints]
-workspace = true

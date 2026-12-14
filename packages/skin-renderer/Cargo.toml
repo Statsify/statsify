@@ -32,6 +32,3 @@ wgpu = { workspace = true }
 
 [build-dependencies]
 napi-build = "2.2.0"
-
-[lints]
-workspace = true
