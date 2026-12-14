@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type ColorCode, type NumberSchema, s } from "#definition/s";
+import type { ColorCode } from "#color";
+import { type NumberSchema, s } from "#definition/s";
 import { ExpSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, progression } from "../../../progression.definition.ts";
