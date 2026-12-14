@@ -66,7 +66,7 @@ export const PlayerSchema = s.model("Player", {
   guildId: s.string().optional(),
 });
 
-export type Player = s.infer<typeof PlayerSchema>;
+export interface Player extends s.infer<typeof PlayerSchema> {}
 
 function socials(data: APIData = {}): s.input<typeof PlayerSocialsSchema> {
   return {
