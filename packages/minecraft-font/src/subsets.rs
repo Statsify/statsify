@@ -119,7 +119,7 @@ impl Subset {
 
 pub struct Selection {
   ranges: Vec<RangeInclusive<u32>>,
-  symbols: HashSet<u32>,
+  symbols: HashSet<char>,
 }
 
 impl Selection {
@@ -129,14 +129,14 @@ impl Selection {
 
     Self {
       ranges,
-      symbols: HYPIXEL_SYMBOLS.chars().map(u32::from).collect(),
+      symbols: HYPIXEL_SYMBOLS.chars().collect(),
     }
   }
 
   pub fn contains(&self, character: char) -> bool {
     let codepoint = u32::from(character);
     is_text(character)
-      && (self.symbols.contains(&codepoint)
+      && (self.symbols.contains(&character)
         || self.ranges.iter().any(|range| range.contains(&codepoint)))
   }
 }
