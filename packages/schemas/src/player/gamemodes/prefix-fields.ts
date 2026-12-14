@@ -42,3 +42,21 @@ export const prefixFields = (
       s.string().computed((score) => format(score, { skip: true }), [score]),
   };
 };
+
+export const prefixStats = <Scope>(
+  prefix: ReturnType<typeof prefixFields>,
+  score: (scope: Scope) => Score
+) => ({
+  progression(this: Scope) {
+    return prefix.progression(score(this));
+  },
+  currentPrefix(this: Scope) {
+    return prefix.currentPrefix(score(this));
+  },
+  naturalPrefix(this: Scope) {
+    return prefix.naturalPrefix(score(this));
+  },
+  nextPrefix(this: Scope) {
+    return prefix.nextPrefix(score(this));
+  },
+});
