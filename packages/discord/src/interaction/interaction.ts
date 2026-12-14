@@ -131,13 +131,9 @@ export class Interaction {
           body: data,
         });
       }
-    } catch (err) {
-      this.#acknowledged.promise.catch(() => null);
-      this.#acknowledged.reject(err);
-      throw err;
+    } finally {
+      this.#acknowledged.resolve();
     }
-
-    this.#acknowledged.resolve();
   }
 
   async editReply(data: Message | IMessage) {

@@ -237,14 +237,11 @@ export abstract class AbstractCommandListener {
 
     if (res && !(res instanceof Promise)) return res;
 
-    res?.catch(async (err) => {
+    res?.catch((err) => {
       if (err instanceof Message) return interaction.sendFollowup({ ...err, ephemeral: true });
 
-      await interaction
-        .sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true })
-        .catch(() => null);
-
-      throw err;
+      this.logger.error(err);
+      return interaction.sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true });
     });
 
     return { type: InteractionResponseType.DeferredMessageUpdate };
