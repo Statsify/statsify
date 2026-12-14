@@ -43,9 +43,6 @@ export class KitArgument<T extends Mode[]> extends AbstractArgument {
 
     this.#fuse = new Fuse(this.#kits, {
       keys: ["name", "value"],
-      includeScore: false,
-      shouldSort: true,
-      isCaseSensitive: false,
       threshold: 0.3,
       ignoreLocation: true,
     });
