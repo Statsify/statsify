@@ -91,7 +91,6 @@ const achievementTier = (tiers: Tiers, score: number) =>
 const achievementProgression = (tiers: Tiers, score: number) =>
   progression(score, tiers[findScoreIndex(tiers, score) + 1]?.req);
 
-/** The prestige tiers count the guild's level, so the guild passes it down */
 const guildAchievementsSchema = (level: Ref<NumberSchema>) =>
   s
     .object({
@@ -148,34 +147,34 @@ const guildAchievementsSchema = (level: Ref<NumberSchema>) =>
     })
     .leaderboard({ fieldName: "Achievements -" });
 
-const gexp = (name: string) => s.number().leaderboard({ name, fieldName: "GEXP", limit });
+const gexpSchema = (name: string) => s.number().leaderboard({ name, fieldName: "GEXP", limit });
 
 const ExpByGameSchema = s
   .object({
-    ARCADE: gexp(FormattedGame.ARCADE),
-    ARENA_BRAWL: gexp(FormattedGame.ARENA_BRAWL),
-    BEDWARS: gexp(FormattedGame.BEDWARS),
-    BLITZSG: gexp(FormattedGame.BLITZSG),
-    BUILD_BATTLE: gexp(FormattedGame.BUILD_BATTLE),
-    COPS_AND_CRIMS: gexp(FormattedGame.COPS_AND_CRIMS),
-    DUELS: gexp(FormattedGame.DUELS),
-    HOUSING: gexp(FormattedGame.HOUSING),
-    MEGAWALLS: gexp(FormattedGame.MEGAWALLS),
-    MURDER_MYSTERY: gexp(FormattedGame.MURDER_MYSTERY),
-    PAINTBALL: gexp(FormattedGame.PAINTBALL),
-    PIT: gexp(FormattedGame.PIT),
-    PROTOTYPE: gexp(FormattedGame.PROTOTYPE),
-    QUAKE: gexp(FormattedGame.QUAKE),
-    SKYWARS: gexp(FormattedGame.SKYWARS),
-    SMASH_HEROES: gexp(FormattedGame.SMASH_HEROES),
-    SPEED_UHC: gexp(FormattedGame.SPEED_UHC),
-    TNT_GAMES: gexp(FormattedGame.TNT_GAMES),
-    TURBO_KART_RACERS: gexp(FormattedGame.TURBO_KART_RACERS),
-    UHC: gexp(FormattedGame.UHC),
-    VAMPIREZ: gexp(FormattedGame.VAMPIREZ),
-    WALLS: gexp(FormattedGame.WALLS),
-    WARLORDS: gexp(FormattedGame.WARLORDS),
-    WOOLGAMES: gexp(FormattedGame.WOOLGAMES),
+    ARCADE: gexpSchema(FormattedGame.ARCADE),
+    ARENA_BRAWL: gexpSchema(FormattedGame.ARENA_BRAWL),
+    BEDWARS: gexpSchema(FormattedGame.BEDWARS),
+    BLITZSG: gexpSchema(FormattedGame.BLITZSG),
+    BUILD_BATTLE: gexpSchema(FormattedGame.BUILD_BATTLE),
+    COPS_AND_CRIMS: gexpSchema(FormattedGame.COPS_AND_CRIMS),
+    DUELS: gexpSchema(FormattedGame.DUELS),
+    HOUSING: gexpSchema(FormattedGame.HOUSING),
+    MEGAWALLS: gexpSchema(FormattedGame.MEGAWALLS),
+    MURDER_MYSTERY: gexpSchema(FormattedGame.MURDER_MYSTERY),
+    PAINTBALL: gexpSchema(FormattedGame.PAINTBALL),
+    PIT: gexpSchema(FormattedGame.PIT),
+    PROTOTYPE: gexpSchema(FormattedGame.PROTOTYPE),
+    QUAKE: gexpSchema(FormattedGame.QUAKE),
+    SKYWARS: gexpSchema(FormattedGame.SKYWARS),
+    SMASH_HEROES: gexpSchema(FormattedGame.SMASH_HEROES),
+    SPEED_UHC: gexpSchema(FormattedGame.SPEED_UHC),
+    TNT_GAMES: gexpSchema(FormattedGame.TNT_GAMES),
+    TURBO_KART_RACERS: gexpSchema(FormattedGame.TURBO_KART_RACERS),
+    UHC: gexpSchema(FormattedGame.UHC),
+    VAMPIREZ: gexpSchema(FormattedGame.VAMPIREZ),
+    WALLS: gexpSchema(FormattedGame.WALLS),
+    WARLORDS: gexpSchema(FormattedGame.WARLORDS),
+    WOOLGAMES: gexpSchema(FormattedGame.WOOLGAMES),
   })
   .leaderboard({ fieldName: "GEXP -" });
 

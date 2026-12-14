@@ -455,7 +455,7 @@ export const getIntendedLevelFormatted = (level: number) => {
   );
 };
 
-/** Logs a selected scheme or emblem the maps don't have yet. Call it while parsing, since the formatting also runs on every read */
+// Call it while parsing, not on read
 export function warnMissingCosmetics(
   activeScheme: string | undefined,
   activeEmblem: string | undefined

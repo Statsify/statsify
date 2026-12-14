@@ -41,7 +41,7 @@ export type SmashHeroesModes = ExtractGameModes<typeof SMASH_HEROES_MODES>;
 
 const formatLevel = (level: number) => `§b${level}§6✶`;
 
-/** Each kit's key in Hypixel's `class_stats` and `active_class` */
+// Each kit's key in Hypixel's `class_stats` and `active_class`
 const KITS = [
   { property: "cakeMonster", key: "CAKE_MONSTER" },
   { property: "generalCluck", key: "GENERAL_CLUCK" },

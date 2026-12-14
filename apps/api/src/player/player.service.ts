@@ -57,7 +57,7 @@ export class PlayerService {
       selector.sessionReset = true;
       selector.expiresAt = true;
 
-      // Reading builds computed fields again, like displayName from rank, so it needs their inputs
+      // Reading rebuilds computed fields, like displayName from rank, and needs their inputs
       selector = Object.fromEntries(
         withDependencies(PlayerSchema, Object.keys(selector)).map((path) => [path, true])
       );

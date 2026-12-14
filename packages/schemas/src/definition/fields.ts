@@ -46,7 +46,6 @@ export interface Field {
   schema: Exclude<AnySchema, ObjectSchema | RecordSchema<any>>;
   leaderboard: Leaderboard;
   store: Store;
-  /** The stored paths a computed value, or the computed object it's in, is built from */
   dependencies?: string[];
 }
 
@@ -58,7 +57,7 @@ const getDefault = (schema: AnySchema): unknown => {
       return "";
     case "boolean":
       return false;
-    // Arrays have always read back as their element's default, so a missing string array is ""
+    // A missing array has always read back as its element's default, like "" for strings
     case "array":
       return getDefault(schema.element);
     default:
@@ -69,10 +68,9 @@ const getDefault = (schema: AnySchema): unknown => {
 const isRanked = (schema: AnySchema) =>
   schema.kind === "number" && schema.meta.leaderboard?.enabled !== false;
 
-// A ranked stat is always stored, whatever its store option says
 export const isStored = (schema: AnySchema) => isRanked(schema) || schema.meta.store !== false;
 
-const join = (base: string, path: string) => (base ? `${base}.${path}` : path);
+const joinPath = (base: string, path: string) => (base ? `${base}.${path}` : path);
 
 function getLeaderboard(schema: AnySchema, key: string, relativeTo: string): Leaderboard {
   const options = schema.meta.leaderboard ?? {};
@@ -81,8 +79,8 @@ function getLeaderboard(schema: AnySchema, key: string, relativeTo: string): Lea
   const base: BaseLeaderboard = {
     fieldName,
     name: options.name ?? fieldName,
-    additionalFields: options.additionalFields?.map((path) => join(relativeTo, path)) ?? [],
-    extraDisplay: options.extraDisplay && join(relativeTo, options.extraDisplay),
+    additionalFields: options.additionalFields?.map((path) => joinPath(relativeTo, path)) ?? [],
+    extraDisplay: options.extraDisplay && joinPath(relativeTo, options.extraDisplay),
     format: schema.meta.format,
     resetEvery: options.resetEvery,
   };
@@ -109,8 +107,7 @@ function getStore(schema: AnySchema): Store {
   };
 }
 
-/** `around` holds the path of each object around this one, by its definition */
-function flatten(
+function flattenFields(
   schema: ObjectSchema,
   base: string,
   baseName: string,
@@ -120,17 +117,17 @@ function flatten(
   const scopes = new Map(around).set(schema.definition, base);
 
   for (const [key, child] of Object.entries(schema.definition)) {
-    // Flattening splits a record into its own keys, so it has no field to list
+    // Flattening splits a record into its own keys, with no field of its own
     if (child.kind === "record") continue;
 
-    const path = join(base, key);
+    const path = joinPath(base, key);
     const leaderboard = getLeaderboard(child, key, child.kind === "object" ? path : base);
     const name = [baseName, leaderboard.name].filter(Boolean).join(" ");
     const dependencies = child.meta.computed?.dependencies.map(({ scope, path }) => {
       const scopePath = scopes.get(scope);
       if (scopePath === undefined)
         throw new Error(`"${path}" is read from an object that isn't around this one`);
-      return join(scopePath, path);
+      return joinPath(scopePath, path);
     });
 
     if (child.kind !== "object") {
@@ -145,7 +142,7 @@ function flatten(
       continue;
     }
 
-    for (const field of flatten(child, path, name, scopes)) {
+    for (const field of flattenFields(child, path, name, scopes)) {
       field.leaderboard.extraDisplay ??= leaderboard.extraDisplay;
       field.leaderboard.resetEvery ??= leaderboard.resetEvery;
       if (dependencies) field.dependencies = dependencies;
@@ -163,7 +160,7 @@ export function getFields(schema: ObjectSchema): Field[] {
   let fields = cache.get(schema);
 
   if (!fields) {
-    fields = flatten(schema, "", "");
+    fields = flattenFields(schema, "", "");
     cache.set(schema, fields);
   }
 
@@ -183,7 +180,6 @@ export function getField(schema: ObjectSchema, path: string): Field | undefined 
   return fields.get(path);
 }
 
-/** The paths to read so the computed fields under them can be built again, as deserialize does */
 export function withDependencies(schema: ObjectSchema, paths: string[]): string[] {
   const found = new Set<string>();
 

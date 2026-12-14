@@ -106,7 +106,7 @@ function quakeMode(data: APIData, mode: string): QuakeModeInput {
   };
 }
 
-// Hypixel spells the trigger out in seconds, so NINE_POINT_ZERO is 9.0
+// Hypixel spells the trigger out in seconds: NINE_POINT_ZERO is 9.0
 const parseTrigger = (trigger: string | undefined) =>
   Number(
     trigger

@@ -95,15 +95,18 @@ interface QuestNames {
 interface Quest extends QuestNames {
   property: string;
   key: string;
-  /** The names of the quest's overall count, the only one that's ranked */
+  // Only the overall count is ranked
   overall?: QuestNames;
 }
 
+// oxlint-disable-next-line statsify-style/no-readonly-collection-types -- QUESTS is `as const`
+type QuestList = readonly Quest[];
+
 interface GameQuests {
   game: keyof typeof FormattedGame;
-  daily: readonly Quest[];
-  weekly: readonly Quest[];
-  monthly?: readonly Quest[];
+  daily: QuestList;
+  weekly: QuestList;
+  monthly?: QuestList;
 }
 
 const QUESTS = [
@@ -439,7 +442,7 @@ const QUESTS = [
       { property: "woolConnoisseur", key: "wool_wars_weekly_shears" },
     ],
   },
-] as const satisfies readonly GameQuests[];
+] as const;
 
 const PERIODS = {
   daily: QuestTime.Daily,
@@ -451,13 +454,9 @@ const PERIODS = {
 type Period = keyof typeof PERIODS;
 type Game = (typeof QUESTS)[number]["game"];
 
-/** The properties of a game's quests during a period, where overall has every quest */
 type QuestKey<G extends Game, P extends Period> = {
   [T in Exclude<Period, "overall">]: P extends "overall" | T
-    ? Extract<(typeof QUESTS)[number], { game: G }> extends Record<
-        T,
-        infer Q extends readonly Quest[]
-      >
+    ? Extract<(typeof QUESTS)[number], { game: G }> extends Record<T, infer Q extends QuestList>
       ? Q[number]["property"]
       : never
     : never;

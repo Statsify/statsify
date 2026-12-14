@@ -44,12 +44,12 @@ export type ChallengeModes = ExtractGameModes<typeof CHALLENGE_MODES>;
 interface Challenge {
   property: string;
   key: string;
-  /** The leaderboard name, where prettifying the property gets it wrong */
   name?: string;
 }
 
 interface GameChallenges {
   game: keyof typeof FormattedGame;
+  // oxlint-disable-next-line statsify-style/no-readonly-collection-types -- `as const` list
   challenges: readonly Challenge[];
 }
 
@@ -261,7 +261,7 @@ const CHALLENGES = [
       { property: "captureTheWoolChallenge", key: "WOOL_GAMES__capture_the_wool_challenge" },
     ],
   },
-] as const satisfies readonly GameChallenges[];
+] as const;
 
 type Game = (typeof CHALLENGES)[number]["game"];
 

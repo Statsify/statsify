@@ -23,29 +23,29 @@ const time = (name: string) =>
     .optional()
     .raw();
 
-const lobby = (game: string) => time(`${game} Lobby`);
+const lobbySchema = (game: string) => time(`${game} Lobby`);
 
 export const ParkourSchema = s
   .object({
-    ARCADE: lobby(FormattedGame.ARCADE),
-    BEDWARS: lobby(FormattedGame.BEDWARS),
-    BLITZSG: lobby(FormattedGame.BLITZSG),
-    BUILD_BATTLE: lobby(FormattedGame.BUILD_BATTLE),
-    CLASSIC: lobby(FormattedGame.CLASSIC),
-    COPS_AND_CRIMS: lobby(FormattedGame.COPS_AND_CRIMS),
-    DUELS: lobby(FormattedGame.DUELS),
-    HOUSING: lobby(FormattedGame.HOUSING),
+    ARCADE: lobbySchema(FormattedGame.ARCADE),
+    BEDWARS: lobbySchema(FormattedGame.BEDWARS),
+    BLITZSG: lobbySchema(FormattedGame.BLITZSG),
+    BUILD_BATTLE: lobbySchema(FormattedGame.BUILD_BATTLE),
+    CLASSIC: lobbySchema(FormattedGame.CLASSIC),
+    COPS_AND_CRIMS: lobbySchema(FormattedGame.COPS_AND_CRIMS),
+    DUELS: lobbySchema(FormattedGame.DUELS),
+    HOUSING: lobbySchema(FormattedGame.HOUSING),
     MAIN_LOBBY: time(FormattedGame.MAIN_LOBBY),
-    MEGAWALLS: lobby(FormattedGame.MEGAWALLS),
-    MURDER_MYSTERY: lobby(FormattedGame.MURDER_MYSTERY),
-    PROTOTYPE: lobby(FormattedGame.PROTOTYPE),
-    SKYWARS: lobby(FormattedGame.SKYWARS),
-    SMASH_HEROES: lobby(FormattedGame.SMASH_HEROES),
-    TNT_GAMES: lobby(FormattedGame.TNT_GAMES),
+    MEGAWALLS: lobbySchema(FormattedGame.MEGAWALLS),
+    MURDER_MYSTERY: lobbySchema(FormattedGame.MURDER_MYSTERY),
+    PROTOTYPE: lobbySchema(FormattedGame.PROTOTYPE),
+    SKYWARS: lobbySchema(FormattedGame.SKYWARS),
+    SMASH_HEROES: lobbySchema(FormattedGame.SMASH_HEROES),
+    TNT_GAMES: lobbySchema(FormattedGame.TNT_GAMES),
     TOURNAMENT_LOBBY: time(FormattedGame.TOURNAMENT_LOBBY),
-    UHC: lobby(FormattedGame.UHC),
-    WARLORDS: lobby(FormattedGame.WARLORDS),
-    WOOLGAMES: lobby(FormattedGame.WOOLGAMES),
+    UHC: lobbySchema(FormattedGame.UHC),
+    WARLORDS: lobbySchema(FormattedGame.WARLORDS),
+    WOOLGAMES: lobbySchema(FormattedGame.WOOLGAMES),
   })
   .leaderboard({ fieldName: `${FormattedGame.PARKOUR} -` });
 

@@ -10,13 +10,13 @@ import { formatRaceTime, formatTime } from "@statsify/util";
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
-/** `key` names the message in a locale (`errors.parse.<key>`), filled in with `params` */
+// `key` names the locale message `errors.parse.<key>`, filled in with `params`
 export interface ParseError {
   key: "invalidNumber" | "invalidTime" | "unreachable";
   params: { input: string };
 }
 
-const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
+const okResult = <T>(value: T): Result<T, never> => ({ ok: true, value });
 
 const fail = (key: ParseError["key"], input: string): Result<never, ParseError> => ({
   ok: false,
@@ -24,9 +24,7 @@ const fail = (key: ParseError["key"], input: string): Result<never, ParseError> 
 });
 
 export interface Format {
-  /** A number is left for the consumer to localize, like a level shown beside other values */
   format(value: number, locale: string): string | number;
-  /** The value a leaderboard search like `1:23` or `500✫` ranks at */
   parse(input: string, locale: string): Result<number, ParseError>;
 }
 
@@ -57,7 +55,7 @@ export function parseNumber(input: string, locale: string): Result<number, Parse
   if (!match) return fail("invalidNumber", input);
 
   const [, number, suffix] = match;
-  return ok(Number(number) * (suffix ? SUFFIXES[suffix] : 1));
+  return okResult(Number(number) * (suffix ? SUFFIXES[suffix] : 1));
 }
 
 const MS_PER_UNIT: Record<string, number> = {
@@ -77,7 +75,7 @@ function parseTime(input: string): Result<number, ParseError> {
       ? units.reduce((total, [, number, unit]) => total + Number(number) * MS_PER_UNIT[unit], 0)
       : input.split(":").reduce((total, part) => total * 60 + Number(part), 0) * 1000;
 
-  return Number.isNaN(time) ? fail("invalidTime", input) : ok(Math.round(time));
+  return Number.isNaN(time) ? fail("invalidTime", input) : okResult(Math.round(time));
 }
 
 function lowestScore(toSearched: (score: number) => number, searched: number) {
@@ -99,7 +97,7 @@ function lowestScore(toSearched: (score: number) => number, searched: number) {
 const time: Format = { format: (value) => formatTime(value), parse: parseTime };
 const raceTime: Format = { format: (value) => formatRaceTime(value), parse: parseTime };
 
-/** A stat ranked by one value and searched by another that never goes down as it goes up, like exp and level */
+// The searched value must never go down as the ranked one goes up, like level for exp
 const searchedAs = (toSearched: (score: number) => number, format: Format["format"]): Format => ({
   format,
   parse: (input, locale) => {
@@ -107,7 +105,7 @@ const searchedAs = (toSearched: (score: number) => number, format: Format["forma
     if (!searched.ok) return searched;
 
     const score = lowestScore(toSearched, searched.value);
-    return score === undefined ? fail("unreachable", input) : ok(score);
+    return score === undefined ? fail("unreachable", input) : okResult(score);
   },
 });
 
@@ -117,22 +115,22 @@ if (import.meta.vitest) {
   const { it, expect } = import.meta.vitest;
 
   it("parses searches back into the values they format", () => {
-    expect(parseNumber("10k", "en-US")).toEqual(ok(10_000));
-    expect(parseNumber("1,234.5", "en-US")).toEqual(ok(1234.5));
-    expect(parseNumber("1.234,5", "de")).toEqual(ok(1234.5));
+    expect(parseNumber("10k", "en-US")).toEqual(okResult(10_000));
+    expect(parseNumber("1,234.5", "en-US")).toEqual(okResult(1234.5));
+    expect(parseNumber("1.234,5", "de")).toEqual(okResult(1234.5));
     expect(parseNumber("wins", "en-US")).toEqual(fail("invalidNumber", "wins"));
 
-    expect(formats.time.parse("1:23", "en-US")).toEqual(ok(83_000));
+    expect(formats.time.parse("1:23", "en-US")).toEqual(okResult(83_000));
     expect(formats.time.parse("1:2x", "en-US")).toEqual(fail("invalidTime", "1:2x"));
     expect(
       formats.raceTime.parse(String(formats.raceTime.format(12_345, "en-US")), "en-US")
-    ).toEqual(ok(12_345));
+    ).toEqual(okResult(12_345));
 
     const level = formats.searchedAs(
       (exp) => Math.min(exp / 100, 10),
       (exp) => `${exp / 100}✫`
     );
-    expect(level.parse("5✫", "en-US")).toEqual(ok(500));
+    expect(level.parse("5✫", "en-US")).toEqual(okResult(500));
     expect(level.parse("11✫", "en-US")).toEqual(fail("unreachable", "11✫"));
   });
 }

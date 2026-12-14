@@ -237,7 +237,7 @@ export const DROPPER_MAPS = [
   { property: "warportal", key: "warportal", name: "§eWarportal§f" },
   { property: "well", key: "well", name: "§aWell§f" },
   { property: "western", key: "western", name: "§eWestern§f" },
-] as const satisfies readonly { property: string; key: string; name: string }[];
+] as const;
 
 const DropperMapsSchema = s.object(
   s.keyed(DROPPER_MAPS, ({ name }) => DropperMapSchema.leaderboard({ name }))
@@ -345,7 +345,7 @@ const HypixelSaysStats = s.fields({
 
 const HypixelSaysModeSchema = s.object(HypixelSaysStats);
 
-// Santa Says is seasonal, so it counts toward Hypixel Says' boards without boards of its own
+// Santa Says is seasonal and counts toward Hypixel Says' boards, with none of its own
 const SantaSaysSchema = s.object({
   points: s.number().color("§e").leaderboard(false),
   roundsWon: s.number().color("§b").leaderboard(false),
