@@ -262,7 +262,6 @@ export class SkinService {
       throw error;
     });
 
-    // The armor waits on the library so a missing pack answers 503, not ENOENT
     const library = await this.#kartLibrary;
     return { library, armor: await resolvePackArmor(KART_PACK, suit) };
   }
