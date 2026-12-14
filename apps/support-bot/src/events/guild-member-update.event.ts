@@ -20,6 +20,12 @@ import { User, UserTier } from "@statsify/schemas";
 import { UserService } from "#services";
 import { config } from "@statsify/config";
 
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "statsify.premium.change"?: string[];
+  }
+}
+
 // Highest tier first, so findTier and findRoleTier pick the highest one a member has
 const PREMIUM_TIERS = [
   UserTier.NETHERITE,

@@ -12,10 +12,39 @@ import {
   emitRequestEvent,
   getRequestAttributes,
   setRequestAttributes,
+  tagRequestAttributes,
 } from "@statsify/logger";
 import { HEALTH_CHECK_PATH } from "./health-check.ts";
 import type { Context } from "../orpc.ts";
 import type { StandardHandlerRoutingInterceptor } from "@orpc/server/standard";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "hypixel.request.count"?: number;
+    "hypixel.request.duration_ms"?: number;
+    "hypixel.response.status_codes"?: number[];
+    "hypixel.ratelimit.remaining"?: number;
+    "statsify.api.client"?: string;
+    "statsify.api.role"?: string;
+    "statsify.api.ratelimit.limit"?: number;
+    "statsify.api.ratelimit.used"?: number;
+    "statsify.player.tag"?: string;
+    "statsify.guild.tag"?: string;
+    "statsify.guild.members.unresolved"?: number;
+    "statsify.cache.level"?: string;
+    "statsify.cache.hit"?: boolean;
+    "statsify.leaderboard.count"?: number;
+    "statsify.leaderboard.member_limit"?: number;
+  }
+}
+
+tagRequestAttributes([
+  "statsify.api.client",
+  "statsify.api.role",
+  "statsify.player.tag",
+  "statsify.guild.tag",
+  "statsify.cache.hit",
+]);
 
 const getOutcome = (status: number): RequestOutcome => {
   if (status >= 500) return "error";
@@ -23,11 +52,9 @@ const getOutcome = (status: number): RequestOutcome => {
   return "success";
 };
 
-export const requestEventInterceptor: StandardHandlerRoutingInterceptor<Context> = ({
-  context: { request, response },
-  next,
-}) => {
-  if (request.url?.startsWith(HEALTH_CHECK_PATH)) return next();
+export const requestEventInterceptor: StandardHandlerRoutingInterceptor<Context> = (options) => {
+  const { request, response } = options.context;
+  if (request.url?.startsWith(HEALTH_CHECK_PATH)) return options.next();
 
   // Sentry's http integration gives each request its own scope, but only when a DSN is set
   const scope = Sentry.isEnabled()
@@ -60,6 +87,6 @@ export const requestEventInterceptor: StandardHandlerRoutingInterceptor<Context>
       })
     );
 
-    return next();
+    return options.next();
   });
 };

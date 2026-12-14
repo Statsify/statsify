@@ -30,7 +30,7 @@ export async function loadEvents(websocket: WebsocketShard, dir: string) {
     const listener = eventsMap.get(event.t as GatewayDispatchEvents);
     if (!listener) return;
 
-    return withRequestEvent(
+    void withRequestEvent(
       () => {
         setRequestAttributes({ "discord.gateway.event": event.t });
         return Sentry.startSpan({ op: "gateway", name: event.t }, () => listener.onEvent(event.d));

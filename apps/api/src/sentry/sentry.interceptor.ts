@@ -13,12 +13,9 @@ import { recordError, setRequestAttributes } from "@statsify/logger";
 import type { Context } from "../orpc.ts";
 import type { StandardHandlerInterceptor } from "@orpc/server/standard";
 
-export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
-  context: { request },
-  procedure,
-  next,
-}) => {
-  const meta = getOpenAPIMeta(procedure);
+export const sentryInterceptor: StandardHandlerInterceptor<Context> = async (options) => {
+  const { request } = options.context;
+  const meta = getOpenAPIMeta(options.procedure);
   const route = meta?.path === undefined ? undefined : `${meta.prefix ?? ""}${meta.path}`;
 
   setRequestAttributes({ "http.route": route });
@@ -30,7 +27,7 @@ export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
   }
 
   try {
-    return await next();
+    return await options.next();
   } catch (err) {
     if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") throw err;
 

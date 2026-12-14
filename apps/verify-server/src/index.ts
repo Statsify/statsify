@@ -8,7 +8,12 @@
 
 import * as Sentry from "@sentry/node";
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
-import { Logger, setRequestAttributes, withRequestEvent } from "@statsify/logger";
+import {
+  Logger,
+  setRequestAttributes,
+  tagRequestAttributes,
+  withRequestEvent,
+} from "@statsify/logger";
 import { UserLogo, VerifyCode } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
@@ -18,6 +23,15 @@ import { getLogoPath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "statsify.player"?: string;
+    "statsify.verify.code"?: "existing" | "created";
+  }
+}
+
+tagRequestAttributes(["statsify.player"]);
 
 const logger = new Logger("verify-server");
 

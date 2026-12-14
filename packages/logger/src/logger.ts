@@ -56,12 +56,15 @@ const format = (message: unknown) => {
   return inspect(message, { depth: 3, breakLength: Infinity, compact: true });
 };
 
-export const captureError = (error: unknown) => {
+export const failRootSpan = () => {
   const span = Sentry.getActiveSpan();
   if (span) {
     Sentry.getRootSpan(span).setStatus({ code: SPAN_STATUS_ERROR, message: "internal_error" });
   }
+};
 
+export const captureError = (error: unknown) => {
+  failRootSpan();
   Sentry.captureException(error);
 };
 
@@ -122,7 +125,7 @@ export class Logger {
     const time = chalk.gray(`${Logger.#getTimeStamp()}${isProduction ? "" : "ms"}`);
 
     const fields = Object.entries(attributes)
-      .map(([key, value]) => ` ${key}=${value}`)
+      .map(([key, value]) => ` ${key}=${String(value)}`)
       .join("");
 
     process[isErrorLevel(level) ? "stderr" : "stdout"].write(

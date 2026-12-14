@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import { type RedisClient, createRedisConnection } from "#redis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { config } from "@statsify/config";
@@ -58,15 +59,16 @@ const limit = async (redis: RedisClient) => {
 };
 
 const outcome = await withRequestEvent(
-  async () => {
-    const redis = await createRedisConnection(await config("database.redisUrl"));
+  () =>
+    Sentry.startSpan({ op: "cron", name: "limit-redis" }, async () => {
+      const redis = await createRedisConnection(await config("database.redisUrl"));
 
-    try {
-      await limit(redis);
-    } finally {
-      await redis.close();
-    }
-  },
+      try {
+        await limit(redis);
+      } finally {
+        await redis.close();
+      }
+    }),
   () => "cron limit-redis"
 );
 

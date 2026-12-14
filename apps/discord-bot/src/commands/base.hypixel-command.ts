@@ -23,7 +23,7 @@ import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
-import { setRequestAttributes } from "@statsify/logger";
+import { tagRequestAttributes } from "@statsify/logger";
 import type {
   ApiModeFromGameModes,
   ApiSubModeForMode,
@@ -35,6 +35,15 @@ import type {
   User,
 } from "@statsify/schemas";
 import type { Image } from "skia-canvas";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "statsify.mode"?: string;
+    "statsify.submode"?: string;
+  }
+}
+
+tagRequestAttributes(["statsify.mode", "statsify.submode"]);
 
 export type ProfileTime = "LIVE" | HistoricalTimeData;
 
@@ -107,6 +116,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       const pageInput = {
         label: mode.formatted,
         emoji: emojis[index],
+        attributes: { "statsify.player": player.uuid, "statsify.mode": mode.api },
       };
 
       const filteredSubmodes = this.filterSubmodes?.(player, mode) ?? mode.submodes;
@@ -122,7 +132,6 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
         return {
           ...pageInput,
           generator: async (t) => {
-            setRequestAttributes({ "statsify.mode": mode.api });
             const background = await getBackground(...mapBackground(this.modes, mode.api));
 
             const profile = this.getProfile(
@@ -147,8 +156,8 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       const subPages = filteredSubmodes.map((submode, index): SubPage => ({
         label: submode.formatted,
         emoji: submodeEmojis[index],
+        attributes: { "statsify.submode": submode.api },
         generator: async (t) => {
-          setRequestAttributes({ "statsify.mode": mode.api, "statsify.submode": submode.api });
           const background = await getBackground(
             ...mapBackground(
               this.modes,

@@ -15,6 +15,7 @@ export class DiscordAPIError extends Error {
 
   constructor(message: string, code: number, retryable: boolean) {
     super(message);
+    this.name = "DiscordAPIError";
     this.code = code;
     this.retryable = retryable;
   }

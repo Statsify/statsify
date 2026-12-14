@@ -9,6 +9,7 @@
 import * as Sentry from "@sentry/node";
 import { ButtonStyle } from "discord-api-types/v10";
 import { Canvas } from "skia-canvas";
+import { type RequestAttributes, setRequestAttributes } from "@statsify/logger";
 
 import {
   ActionRowBuilder,
@@ -39,6 +40,7 @@ export type SubPage = PageInput & {
 interface PageInput {
   label: LocalizationString;
   emoji?: LocalizationString | false;
+  attributes?: RequestAttributes;
 }
 
 type PageId = `${number}|${number}`;
@@ -54,19 +56,14 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
   const t = context.t();
 
   const getMessage = async (index: number, subIndex: number) => {
+    const page = pages[index];
+    const shown = "subPages" in page ? page.subPages[subIndex] : page;
+    setRequestAttributes({ ...page.attributes, ...shown.attributes });
+
     const pageId: PageId = `${index}|${subIndex}`;
     if (cache.has(pageId)) return cache.get(pageId)!;
 
-    const page = pages[index];
-    let content: PaginateInteractionContent;
-
-    if ("subPages" in page) {
-      const subPage = page.subPages[subIndex];
-      content = await subPage.generator(t);
-    } else {
-      content = await page.generator(t);
-    }
-
+    const content = await shown.generator(t);
     const message = await contentToMessage(content);
     cache.set(pageId, message);
 

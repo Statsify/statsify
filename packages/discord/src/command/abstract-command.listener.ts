@@ -24,6 +24,7 @@ import {
   recordError,
   setDefaultOutcome,
   setRequestAttributes,
+  tagRequestAttributes,
   withRequestEvent,
 } from "@statsify/logger";
 import { TextArgument } from "#arguments";
@@ -32,6 +33,31 @@ import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
 import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "discord.interaction.type"?: string;
+    "discord.interaction.ack_ms"?: number;
+    "discord.gateway.event"?: string;
+    "discord.command"?: string;
+    "discord.guild.id"?: string;
+    "discord.locale"?: string;
+    "statsify.user.tier"?: string;
+    "statsify.user.uuid"?: string;
+    "statsify.player"?: string;
+    "statsify.guild"?: string;
+  }
+}
+
+tagRequestAttributes([
+  "discord.command",
+  "discord.guild.id",
+  "discord.locale",
+  "statsify.user.tier",
+  "statsify.user.uuid",
+  "statsify.player",
+  "statsify.guild",
+]);
 
 export type InteractionHook = (
   interaction: Interaction
@@ -185,6 +211,7 @@ export abstract class AbstractCommandListener {
       const response = await command.execute(context);
 
       if (typeof response !== "object") return;
+      if (response instanceof ErrorMessage) setDefaultOutcome("message");
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 

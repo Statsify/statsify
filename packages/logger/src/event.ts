@@ -7,71 +7,34 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Logger, captureError } from "./logger.ts";
+import { Logger, failRootSpan } from "./logger.ts";
 
 export type RequestOutcome = "success" | "message" | "error";
 
-// Sentry doesn't scrub these: no Discord usernames, API keys or message content
-export type RequestAttributes = {
-  "discord.interaction.type"?: string;
-  "discord.interaction.ack_ms"?: number;
-  "discord.gateway.event"?: string;
-  "discord.command"?: string;
-  "discord.guild.id"?: string;
-  "discord.locale"?: string;
+// Sentry doesn't scrub these: no Discord usernames, API keys or message content.
+// Each app adds its own keys to this interface beside the code that sets them
+export interface RequestAttributes {
   "http.request.method"?: string;
   "http.route"?: string;
   "http.response.status_code"?: number;
-  "hypixel.request.count"?: number;
-  "hypixel.request.duration_ms"?: number;
-  "hypixel.response.status_codes"?: number[];
-  "hypixel.ratelimit.remaining"?: number;
   "error.type"?: string;
   "error.message"?: string;
   "statsify.error.code"?: string | number;
   "statsify.error.retryable"?: boolean;
   "statsify.outcome"?: RequestOutcome;
   "statsify.duration_ms"?: number;
-  "statsify.user.tier"?: string;
-  "statsify.user.uuid"?: string;
-  "statsify.mode"?: string;
-  "statsify.submode"?: string;
-  "statsify.api.client"?: string;
-  "statsify.api.role"?: string;
-  "statsify.api.ratelimit.limit"?: number;
-  "statsify.api.ratelimit.used"?: number;
-  "statsify.player"?: string;
-  "statsify.player.tag"?: string;
-  "statsify.guild"?: string;
-  "statsify.guild.tag"?: string;
-  "statsify.guild.members.unresolved"?: number;
-  "statsify.cache.level"?: string;
-  "statsify.cache.hit"?: boolean;
-  "statsify.verify.code"?: "existing" | "created";
-  "statsify.premium.change"?: string[];
-  "statsify.leaderboard.count"?: number;
-  "statsify.leaderboard.member_limit"?: number;
-};
+}
+
+type TagAttribute = {
+  [K in keyof RequestAttributes]-?: NonNullable<RequestAttributes[K]> extends unknown[] ? never : K;
+}[keyof RequestAttributes];
+
+const taggedAttributes = new Set<TagAttribute>(["http.route", "statsify.outcome"]);
 
 // Error events only get tags, and Sentry drops tag keys over 32 characters
-const TAGGED_ATTRIBUTES = [
-  "discord.command",
-  "discord.guild.id",
-  "discord.locale",
-  "http.route",
-  "statsify.user.tier",
-  "statsify.user.uuid",
-  "statsify.mode",
-  "statsify.submode",
-  "statsify.outcome",
-  "statsify.api.client",
-  "statsify.api.role",
-  "statsify.player",
-  "statsify.player.tag",
-  "statsify.guild",
-  "statsify.guild.tag",
-  "statsify.cache.hit",
-] satisfies (keyof RequestAttributes)[];
+export const tagRequestAttributes = (keys: TagAttribute[]) => {
+  for (const key of keys) taggedAttributes.add(key);
+};
 
 type CountAttribute = {
   [K in keyof RequestAttributes]-?: NonNullable<RequestAttributes[K]> extends number ? K : never;
@@ -96,7 +59,7 @@ export const setRequestAttributes = (attributes: RequestAttributes) => {
     if (value !== undefined) values[key] = value;
   }
 
-  for (const key of TAGGED_ATTRIBUTES) {
+  for (const key of taggedAttributes) {
     const value = attributes[key];
     if (value !== undefined) tags[key] = value;
   }
@@ -157,6 +120,7 @@ export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) =
   if (code === undefined) removeRequestAttribute("statsify.error.code");
   if (retryable === undefined) removeRequestAttribute("statsify.error.retryable");
 
+  failRootSpan();
   setRequestAttributes({
     "statsify.outcome": "error",
     "error.type": error instanceof Error ? error.name : typeof error,
@@ -168,7 +132,7 @@ export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) =
 
 export const captureRequestError = (error: unknown, details: ErrorDetails = {}) => {
   setErrorAttributes(error, details);
-  captureError(error);
+  Sentry.captureException(error);
 };
 
 export const recordError = (error: unknown) => {

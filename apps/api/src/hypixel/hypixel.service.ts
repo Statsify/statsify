@@ -25,14 +25,25 @@ const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
+class HypixelRequestError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, { cause, status }: { cause: unknown; status?: number }) {
+    super(message, { cause });
+    this.name = "HypixelRequestError";
+    this.status = status;
+  }
+}
+
 const recover =
   <F>(fallback: F) =>
-  (error: Error & { cause?: { status?: number } }) => {
-    const status = error.cause?.status;
+  (error: unknown) => {
+    const isRequestError = error instanceof HypixelRequestError;
+    const status = isRequestError ? error.status : undefined;
 
     captureRequestError(error, {
       code: status,
-      retryable: error.cause !== undefined && isRetryableStatus(status),
+      retryable: isRequestError && isRetryableStatus(status),
     });
 
     return fallback;
@@ -139,18 +150,18 @@ export class HypixelService {
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
 
-      if (!response.ok) {
-        throw Object.assign(new Error(`Request failed with status code ${response.status}`), {
-          status: response.status,
-        });
-      }
+      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 
       const body = (await response.json()) as T;
       return body;
     } catch (err) {
-      throw new Error(`Fetching ${url} failed with reason: ${(err as Error).message}`, {
-        cause: err,
-      });
+      throw new HypixelRequestError(
+        `Fetching ${url} failed with reason: ${(err as Error).message}`,
+        {
+          cause: err,
+          status: response?.ok === false ? response.status : undefined,
+        }
+      );
     } finally {
       recordRequest(start, response);
     }

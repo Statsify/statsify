@@ -9,4 +9,8 @@
 import * as Sentry from "@sentry/node";
 import { sentryOptions } from "@statsify/logger/sentry";
 
-Sentry.init({ ...(await sentryOptions("api")), tracesSampleRate: undefined });
+Sentry.init({
+  ...(await sentryOptions("api")),
+  integrations: (integrations) =>
+    integrations.filter((integration) => integration.name !== "Redis"),
+});

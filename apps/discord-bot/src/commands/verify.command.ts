@@ -21,7 +21,7 @@ import {
   TextInputBuilder,
 } from "@statsify/discord";
 import { ButtonStyle, InteractionResponseType, TextInputStyle } from "discord-api-types/v10";
-import { STATUS_COLORS, setRequestAttributes } from "@statsify/logger";
+import { STATUS_COLORS, setDefaultOutcome, setRequestAttributes } from "@statsify/logger";
 import { User } from "@statsify/schemas";
 import { config } from "@statsify/config";
 
@@ -87,6 +87,7 @@ export class VerifyCommand {
 
       if (!/^\d{4}$/.test(code)) {
         const error = this.#invalidCodeError();
+        setDefaultOutcome("message");
 
         return interaction.sendFollowup({
           ...error,
@@ -99,6 +100,7 @@ export class VerifyCommand {
 
       if (!user) {
         const error = this.#invalidCodeError();
+        setDefaultOutcome("message");
 
         return interaction.sendFollowup({
           ...error,
