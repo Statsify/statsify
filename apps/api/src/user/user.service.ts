@@ -7,6 +7,7 @@
  */
 
 import { ORPCError } from "@orpc/server";
+import type { LinkedRolesService } from "#linked-roles";
 import { User, VerifyCode } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { config } from "@statsify/config";
@@ -17,8 +18,13 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 const mediaRoute = await config("api.mediaRoot");
 
 export class UserService {
+  readonly #linkedRolesService: LinkedRolesService;
   readonly #userModel = getModelForClass(User);
   readonly #verifyCodeModel = getModelForClass(VerifyCode);
+
+  constructor(linkedRolesService: LinkedRolesService) {
+    this.#linkedRolesService = linkedRolesService;
+  }
 
   get(idOrUuid: string): Promise<User | null> {
     const [tag, type] = parseTag(idOrUuid);
@@ -97,6 +103,8 @@ export class UserService {
       .lean()
       .exec();
 
+    void this.#linkedRolesService.onVerify(id, uuid);
+
     return user;
   }
 
@@ -111,6 +119,8 @@ export class UserService {
       )
       .lean()
       .exec();
+
+    if (user) void this.#linkedRolesService.onUnverify(user.id);
 
     return user;
   }
