@@ -110,7 +110,6 @@ interface Objective {
   key: string;
 }
 
-// Lists rather than objects keyed by property: swc's jsonify writes a large object literal with its keys sorted
 const CASUAL_EASY = [
   { property: "iSurvivedAnniversaryBingo", key: "Disasterssurvive" },
   { property: "theEvilDead", key: "Arcadeevildead" },

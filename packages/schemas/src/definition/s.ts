@@ -379,6 +379,7 @@ function resolve<E extends Record<string, any>>(entries: E) {
   return definition as Resolve<E>;
 }
 
+// Lists keep their order, where vitest's swc jsonify sorts the keys of a large object literal
 type Keyed = string | { property: string };
 
 type KeyOf<T extends Keyed> = T extends { property: infer K extends string } ? K : T;
