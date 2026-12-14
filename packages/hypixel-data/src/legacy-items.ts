@@ -7,7 +7,7 @@
  */
 
 import data from "../data/minecraft-data.json" with { type: "json" };
-import { DYE_COLORS, type ItemStack, namespaced } from "./item-stack.ts";
+import { DYE_COLORS, type ItemStack, withNamespace } from "./item-stack.ts";
 
 const items: Record<string, string | undefined> = data.items;
 const durability: Record<string, number | undefined> = data.durability;
@@ -64,23 +64,23 @@ const BANNER_PATTERNS: Record<string, string | undefined> = {
   moj: "mojang",
 };
 
-export function legacyEffect(id: number) {
+export function getLegacyEffect(id: number) {
   const name = effects[id];
-  return name ? namespaced(name) : undefined;
+  return name ? withNamespace(name) : undefined;
 }
 
-export function legacyBannerPattern(code: string) {
+export function getLegacyBannerPattern(code: string) {
   const name = BANNER_PATTERNS[code];
   if (!name) throw new Error(`No banner pattern ${code}`);
-  return namespaced(name);
+  return withNamespace(name);
 }
 
 // A banner's dye Damage runs the reverse of wool's order
-export const legacyDye = (damage: number) => DYE_COLORS[15 - damage];
+export const getLegacyDye = (damage: number) => DYE_COLORS[15 - damage];
 
-export function legacyItem(id: number, damage = 0): ItemStack | undefined {
+export function getLegacyItem(id: number, damage = 0): ItemStack | undefined {
   if (id === POTION) {
-    const effect = legacyEffect(POTION_EFFECTS[damage & 0xf]);
+    const effect = getLegacyEffect(POTION_EFFECTS[damage & 0xf]);
 
     return {
       id: (damage & SPLASH) === 0 ? "minecraft:potion" : "minecraft:splash_potion",
@@ -92,28 +92,28 @@ export function legacyItem(id: number, damage = 0): ItemStack | undefined {
   if (!name) return;
 
   return {
-    id: namespaced(name),
+    id: withNamespace(name),
     damage: durability[name] !== undefined && damage > 0 ? damage : undefined,
   };
 }
 
-export const legacyMaterialId = (name: string) => materials[name];
+export const getLegacyMaterialId = (name: string) => materials[name];
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
-  suite("legacyItem", () => {
+  suite("getLegacyItem", () => {
     it("should decode a potion's effect, level and splash from its Damage", () => {
-      expect(legacyItem(POTION, 0)).toEqual({ id: "minecraft:potion", effects: [] });
-      expect(legacyItem(POTION, 8194)).toEqual({
+      expect(getLegacyItem(POTION, 0)).toEqual({ id: "minecraft:potion", effects: [] });
+      expect(getLegacyItem(POTION, 8194)).toEqual({
         id: "minecraft:potion",
         effects: [{ id: "minecraft:speed", amplifier: 0 }],
       });
-      expect(legacyItem(POTION, 8226)).toEqual({
+      expect(getLegacyItem(POTION, 8226)).toEqual({
         id: "minecraft:potion",
         effects: [{ id: "minecraft:speed", amplifier: 1 }],
       });
-      expect(legacyItem(POTION, 16_418)).toEqual({
+      expect(getLegacyItem(POTION, 16_418)).toEqual({
         id: "minecraft:splash_potion",
         effects: [{ id: "minecraft:speed", amplifier: 1 }],
       });

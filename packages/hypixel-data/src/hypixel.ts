@@ -7,9 +7,9 @@
  */
 
 import nbt from "prismarine-nbt";
-import { ARMOR, HOTBAR, hypixelItem } from "./kits.ts";
-import { legacyBannerPattern, legacyDye, legacyEffect } from "./legacy-items.ts";
-import { type ItemStack, namespaced } from "./item-stack.ts";
+import { ARMOR, HOTBAR_SIZE, getHypixelItem } from "./kits.ts";
+import { getLegacyBannerPattern, getLegacyDye, getLegacyEffect } from "./legacy-items.ts";
+import { type ItemStack, withNamespace } from "./item-stack.ts";
 import type { APIData } from "@statsify/util";
 import { gunzipSync } from "node:zlib";
 
@@ -18,7 +18,7 @@ const base64Bytes = (base64: string) =>
 
 export const SKIN_HOST = "textures.minecraft.net";
 
-export function skinUrl(value: string) {
+export function parseSkinUrl(value: string) {
   const profile = JSON.parse(new TextDecoder().decode(base64Bytes(value)));
 
   const url = profile.textures?.SKIN?.url;
@@ -34,26 +34,26 @@ export function skinUrl(value: string) {
 function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
   if (id === undefined) return;
 
-  const item = hypixelItem(id, Damage);
+  const item = getHypixelItem(id, Damage);
   if (!item) return;
 
   const texture = tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
   const effects = tag?.CustomPotionEffects?.map(({ Id, Amplifier = 0 }: APIData) => {
-    const effect = legacyEffect(Id);
+    const effect = getLegacyEffect(Id);
     if (!effect) throw new Error(`No 1.8 effect ${Id}`);
     return { id: effect, amplifier: Amplifier };
   });
 
   const banner = tag?.BlockEntityTag;
   const patterns = banner?.Patterns?.map(({ Pattern, Color }: APIData) => ({
-    pattern: legacyBannerPattern(Pattern),
-    color: legacyDye(Color),
+    pattern: getLegacyBannerPattern(Pattern),
+    color: getLegacyDye(Color),
   }));
 
   return {
     ...item,
     // 1.8 colors a banner by its Base before its Damage
-    id: banner?.Base === undefined ? item.id : namespaced(`${legacyDye(banner.Base)}_banner`),
+    id: banner?.Base === undefined ? item.id : withNamespace(`${getLegacyDye(banner.Base)}_banner`),
     patterns: patterns !== undefined && patterns.length > 0 ? patterns : undefined,
     count: Count,
     name: tag?.display?.Name,
@@ -64,7 +64,7 @@ function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
     effects: effects !== undefined && effects.length > 0 ? effects : item.effects,
     unbreakable: tag?.Unbreakable === 1 || undefined,
     hideFlags: tag?.HideFlags,
-    skin: texture === undefined ? undefined : skinUrl(texture),
+    skin: texture === undefined ? undefined : parseSkinUrl(texture),
   };
 }
 
@@ -78,6 +78,6 @@ export function fromHypixelNBT(inventory: APIData): (ItemStack | undefined)[] {
 }
 
 export const playerInventoryOrder = <T>(slots: T[]) => [
-  ...slots.slice(HOTBAR, ARMOR.boots),
-  ...slots.slice(0, HOTBAR),
+  ...slots.slice(HOTBAR_SIZE, ARMOR.boots),
+  ...slots.slice(0, HOTBAR_SIZE),
 ];

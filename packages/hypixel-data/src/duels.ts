@@ -7,9 +7,9 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ARMOR, SLOTS, hypixelItem, inRange, kitKey } from "./kits.ts";
+import { ARMOR, INVENTORY_SIZE, getHypixelItem, inRange, kitKey } from "./kits.ts";
 import type { ItemStack } from "./item-stack.ts";
-import { legacyMaterialId } from "./legacy-items.ts";
+import { getLegacyMaterialId } from "./legacy-items.ts";
 import { findArmor } from "./armor.ts";
 import dumped from "../data/duels-modes.json" with { type: "json" };
 
@@ -93,20 +93,20 @@ function endingMaterial(token: string) {
     .find(
       (material) =>
         DAMAGE_DEPENDENT.includes(material) ||
-        legacyMaterialId(material.toUpperCase()) !== undefined
+        getLegacyMaterialId(material.toUpperCase()) !== undefined
     );
 }
 
 const bukkitItem = (material: string) =>
   DAMAGE_DEPENDENT.includes(material)
     ? undefined
-    : hypixelItem(legacyMaterialId(material.toUpperCase())!);
+    : getHypixelItem(getLegacyMaterialId(material.toUpperCase())!);
 
 export function fromDuelsKit(
   stored: APIData | null | undefined,
   key: string
 ): (ItemStack | undefined)[] | undefined {
-  const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });
+  const slots: (ItemStack | undefined)[] = Array.from({ length: INVENTORY_SIZE });
   const { mode, kit: name } = duelsMode(key);
   const kit = name ? duelsKit(mode, name) : undefined;
 

@@ -19,11 +19,11 @@ import {
   type TntGamesMode,
   isUntypedEgg,
   kitKey,
-  leatherColor,
-  legacyItem,
-  legacyMaterialId,
-  namespaced,
-  skinUrl,
+  parseLeatherColor,
+  getLegacyItem,
+  getLegacyMaterialId,
+  withNamespace,
+  parseSkinUrl,
   withoutNamespace,
 } from "../src/index.ts";
 import { readFile, writeFile } from "node:fs/promises";
@@ -220,7 +220,7 @@ for (const { id, displayName, variations = [] } of [...legacyItems, ...legacyBlo
 }
 
 function namedItem(name: string) {
-  const material = legacyMaterialId(name.toUpperCase().replaceAll(" ", "_"));
+  const material = getLegacyMaterialId(name.toUpperCase().replaceAll(" ", "_"));
   return (
     legacyNames.get(name) ?? (material === undefined ? undefined : { id: material, damage: 0 })
   );
@@ -278,7 +278,7 @@ function legacyId({ id }: DumpItem) {
 
 function kitItem(dumped: DumpItem, numeric = legacyId(dumped)): ItemStack {
   const { id, damage, count, name, lore, nbt } = dumped;
-  const item = legacyItem(numeric, damage);
+  const item = getLegacyItem(numeric, damage);
   if (!item) throw new Error(`No 26.3 item for ${id}:${damage}`);
   const color = /display:\{[^}]*color:(\d+)/.exec(nbt)?.[1];
 
@@ -291,7 +291,7 @@ function kitItem(dumped: DumpItem, numeric = legacyId(dumped)): ItemStack {
     enchanted: nbt.includes("ench:[") || undefined,
     skin: nbt
       .matchAll(/"(eyJ[\w+/=]+)"/g)
-      .map(([, texture]) => skinUrl(texture))
+      .map(([, texture]) => parseSkinUrl(texture))
       .find(Boolean),
   };
 }
@@ -378,12 +378,12 @@ const SKULL = 397;
 
 // Shark's "Skull Item" takes the skin of Blitz's dumped "Shark's Head"
 function pickerSkull(text: string, kit: string) {
-  if (text === "Wither Skeleton Skull") return legacyItem(SKULL, 1);
+  if (text === "Wither Skeleton Skull") return getLegacyItem(SKULL, 1);
   if (text !== "Skull Item") return undefined;
 
   const head = items.find((item) => removeFormatting(item.name) === `${kit}'s Head`);
   if (!head) unmatched.push(`${kit}'s Skull Item, as no ${kit}'s Head was dumped`);
-  return head && { ...legacyItem(SKULL, 3)!, skin: kitItem(head).skin };
+  return head && { ...getLegacyItem(SKULL, 3)!, skin: kitItem(head).skin };
 }
 
 function pickerArmor(lore: string[], kit: string) {
@@ -404,8 +404,8 @@ function pickerArmor(lore: string[], kit: string) {
     const material = match[1] === "Gold" ? "golden" : match[1].toLowerCase();
     const piece = match[2].toLowerCase() as keyof typeof ARMOR;
     armor[ARMOR[piece]] = {
-      id: namespaced(`${material}_${piece}`),
-      color: leatherColor(text),
+      id: withNamespace(`${material}_${piece}`),
+      color: parseLeatherColor(text),
       enchanted,
     };
   }
@@ -656,7 +656,7 @@ function lobbyItem(listed: Listed, dumped?: Pooled) {
 
   const ids = listedEnchantments(listed);
   const named = namedListed(listed);
-  const item = named && legacyItem(named.id, named.damage);
+  const item = named && getLegacyItem(named.id, named.damage);
   if (!named || !item || ids.includes(undefined)) return undefined;
 
   const { count, enchantments } = listed;
@@ -665,7 +665,7 @@ function lobbyItem(listed: Listed, dumped?: Pooled) {
     token: skyWarsToken(named.id, named.damage, ids as number[]),
     item: {
       ...item,
-      color: leatherColor(listed.text),
+      color: parseLeatherColor(listed.text),
       count,
       enchanted: enchantments.length > 0 || undefined,
       tooltip: enchantments.length > 0 ? enchantments : undefined,
@@ -1087,7 +1087,7 @@ function speedUhcKit(kit: DumpItem) {
 
     const [, name, count] = /^(.+?)(?: x(\d+))?$/.exec(removeFormatting(line))!;
     const named = namedItem(name);
-    const item = named && legacyItem(named.id, named.damage);
+    const item = named && getLegacyItem(named.id, named.damage);
     if (!item) unmatched.push(`Speed UHC ${removeFormatting(kit.name)}'s ${name}`);
     items.push(item ? { ...item, count: count ? Number(count) : undefined } : null);
   }

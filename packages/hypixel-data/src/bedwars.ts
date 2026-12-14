@@ -21,8 +21,8 @@ import {
   TRACKER_SHOP,
   UPGRADABLE,
 } from "./bedwars-shop.ts";
-import { HOTBAR } from "./kits.ts";
-import { type ItemStack, namespaced } from "./item-stack.ts";
+import { HOTBAR_SIZE } from "./kits.ts";
+import { type ItemStack, withNamespace } from "./item-stack.ts";
 
 const SHOP_ROWS = 6;
 const SHOP_COLUMNS = 9;
@@ -85,7 +85,7 @@ export function fromBedwarsQuickBuy(
     if (!item) throw new Error(`No BedWars shop item ${token}`);
 
     slots[slot] = {
-      id: namespaced(item.id ?? token),
+      id: withNamespace(item.id ?? token),
       count: item.count,
       effects: item.effects,
       enchanted: item.enchanted,
@@ -105,7 +105,7 @@ export function fromBedwarsHotbar(
 ): (ItemStack | undefined)[] {
   const categories = (favoriteSlots ?? DEFAULT_HOTBAR).split(",");
 
-  return Array.from({ length: HOTBAR }, (_, slot) => {
+  return Array.from({ length: HOTBAR_SIZE }, (_, slot) => {
     const category = categories[slot];
     if (category === undefined || category === "null") return;
 

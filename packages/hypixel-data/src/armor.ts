@@ -92,7 +92,7 @@ const BUKKIT_COLORS: Record<string, number | undefined> = {
   Orange: 0xff_a5_00,
 };
 
-export function leatherColor(name: string) {
+export function parseLeatherColor(name: string) {
   const dye = /^(\w+) Leather (?:Helmet|Chestplate|Leggings|Boots)$/.exec(name)?.[1];
   if (dye === undefined) return undefined;
 
@@ -106,10 +106,10 @@ if (import.meta.vitest) {
 
   describe("armor", () => {
     it("names leather dyes and keeps only armor, player heads and mob skulls", () => {
-      expect(leatherColor("White Leather Chestplate")).toBe(0xff_ff_ff);
-      expect(leatherColor("Gray Leather Boots")).toBe(0x80_80_80);
-      expect(leatherColor("Leather Boots")).toBeUndefined();
-      expect(() => leatherColor("Plaid Leather Boots")).toThrow();
+      expect(parseLeatherColor("White Leather Chestplate")).toBe(0xff_ff_ff);
+      expect(parseLeatherColor("Gray Leather Boots")).toBe(0x80_80_80);
+      expect(parseLeatherColor("Leather Boots")).toBeUndefined();
+      expect(() => parseLeatherColor("Plaid Leather Boots")).toThrow();
 
       const head = "51e05727d64ff697e27a13f69d88131f4e7d9b81d18e1c2581b1cdc4492e40";
       expect(

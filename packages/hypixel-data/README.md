@@ -66,7 +66,7 @@ menu it was picked in, so `mythicalMenu` (`normal` or `insane`) picks it; withou
 
 ## Data
 
-`legacyItem(id, damage)` turns a 1.8 id and Damage value into a 26.3 item. Its table comes from
+`getLegacyItem(id, damage)` turns a 1.8 id and Damage value into a 26.3 item. Its table comes from
 `pnpm generate <26.3 jar or pack zip>`, which maps minecraft-data's 1.8 ids to 26.3 names, checks
 them against the 26.3 pack and lists the Bukkit materials and potion effects Hypixel stores.
 

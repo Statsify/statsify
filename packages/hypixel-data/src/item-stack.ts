@@ -74,6 +74,6 @@ export interface ItemStack {
   hideFlags?: number;
 }
 
-export const namespaced = (id: string) => (id.includes(":") ? id : `minecraft:${id}`);
+export const withNamespace = (id: string) => (id.includes(":") ? id : `minecraft:${id}`);
 
 export const withoutNamespace = (id: string) => id.replace(/^minecraft:/, "");

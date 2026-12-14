@@ -8,8 +8,8 @@
 
 import type { APIData } from "@statsify/util";
 import type { ItemStack } from "./item-stack.ts";
-import { legacyMaterialId } from "./legacy-items.ts";
-import { SLOTS, hypixelItem, inRange, kitKey } from "./kits.ts";
+import { getLegacyMaterialId } from "./legacy-items.ts";
+import { INVENTORY_SIZE, getHypixelItem, inRange, kitKey } from "./kits.ts";
 import { findArmor } from "./armor.ts";
 import dumped from "../data/legacy-kits.json" with { type: "json" };
 
@@ -38,13 +38,13 @@ export const MEGA_WALLS_KITS = withDefaults("megawalls");
 
 // Walls' InventoryLayout2 adds each item's name, or NONAME
 export function fromLegacyKit(layout: APIData): (ItemStack | undefined)[] {
-  const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });
+  const slots: (ItemStack | undefined)[] = Array.from({ length: INVENTORY_SIZE });
 
   for (const [slot, value] of Object.entries(layout)) {
     const [id, damage, ...rest] = value.split(",");
-    const item = hypixelItem(Number(id), Number(damage));
+    const item = getHypixelItem(Number(id), Number(damage));
     const name = rest.join(",");
-    if (inRange(Number(slot), SLOTS))
+    if (inRange(Number(slot), INVENTORY_SIZE))
       slots[Number(slot)] = item && name && name !== "NONAME" ? { ...item, name } : item;
   }
 
@@ -70,7 +70,7 @@ function fromDumpedKit(
 
   const renamed = new Map(
     Object.entries(renames).map(([material, rename]) => [
-      legacyMaterialId(material.toUpperCase()),
+      getLegacyMaterialId(material.toUpperCase()),
       rename,
     ])
   );
@@ -78,7 +78,7 @@ function fromDumpedKit(
 
   for (const [slot, token] of Object.entries(layout)) {
     const index = Number(slot);
-    if (!inRange(index, SLOTS)) continue;
+    if (!inRange(index, INVENTORY_SIZE)) continue;
     const item =
       dumpedAtLevel?.items.find((candidate) => candidate.token === token)?.item ?? slots[index];
     if (!item) continue;

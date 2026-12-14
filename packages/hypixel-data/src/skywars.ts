@@ -7,7 +7,7 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { SLOTS, hypixelMaterial, inRange, kitKey } from "./kits.ts";
+import { INVENTORY_SIZE, getHypixelMaterial, inRange, kitKey } from "./kits.ts";
 import type { ItemStack } from "./item-stack.ts";
 import { findArmor } from "./armor.ts";
 import dumped from "../data/skywars-kits.json" with { type: "json" };
@@ -77,7 +77,7 @@ export function fromSkyWarsKit(
   stored: APIData | null | undefined,
   kit: string
 ): (ItemStack | undefined)[] | undefined {
-  const slots: (ItemStack | undefined)[] = Array.from({ length: SLOTS });
+  const slots: (ItemStack | undefined)[] = Array.from({ length: INVENTORY_SIZE });
   const dumpedKit = skyWarsKit(kit);
 
   if (!stored) {
@@ -110,12 +110,12 @@ export function fromSkyWarsKit(
 
   for (const { key, value, listedItem } of entries) {
     const [material, damage, enchantments] = key.split(":");
-    const plain = hypixelMaterial(material, Number(damage));
+    const plain = getHypixelMaterial(material, Number(damage));
     const item = listedItem ?? (plain && { ...plain, enchanted: enchantments ? true : undefined });
     if (!item) continue;
 
     for (const slot of [value].flat().map(Number)) {
-      if (inRange(slot, SLOTS) && !slots[slot]) slots[slot] = item;
+      if (inRange(slot, INVENTORY_SIZE) && !slots[slot]) slots[slot] = item;
     }
   }
 
