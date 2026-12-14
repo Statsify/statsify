@@ -22,7 +22,6 @@ pub struct BakedModel {
 /// One face of an element. 1.8's rules place it in f32 as 1.8 does, the modern ones in f64.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Quad {
-  /// Texture name as the pack keys it, such as `blocks/stone`.
   pub texture: String,
   /// Corners in model units, 0 to 16 across the block, turned with their element.
   pub corners: [[f64; 3]; 4],
@@ -32,7 +31,6 @@ pub struct Quad {
   pub shade: bool,
 }
 
-/// A model's faces in element order, with the rest of what an item needs to draw it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModelQuads {
   pub quads: Vec<Quad>,
@@ -120,7 +118,6 @@ pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
   })
 }
 
-/// Reads a model and its parents with one version's rules and places each face.
 pub fn bake_quads(
   models: &impl ModelSource,
   name: &str,
@@ -319,7 +316,6 @@ impl Placement<f64> {
   }
 }
 
-/// 1.8 places elements in f32, the modern rules in f64.
 enum BakedRotation {
   Legacy(Placement<f32>),
   Modern(Placement<f64>),

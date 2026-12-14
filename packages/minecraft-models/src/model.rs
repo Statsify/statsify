@@ -7,10 +7,8 @@ use serde_json::{Map, Value};
 use crate::display::{Display, GuiLight};
 use crate::{Error, ModelSource};
 
-/// Which game's rules read and bake a model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Version {
-  /// 1.8.
   Legacy,
   /// 26.3: rotations by any angle or by x, y and z, `builtin/generated` items, the `gui` display,
   /// `gui_light`, `{ "sprite": … }` textures and its default uvs.
@@ -53,7 +51,6 @@ pub(crate) struct ElementRotation {
   pub turn: Turn,
 }
 
-/// An element's `rotation` as written, before a version's rules read it.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct RawRotation {
@@ -82,7 +79,6 @@ pub(crate) struct Element {
   pub to: [f32; 3],
   #[serde(rename = "rotation")]
   raw_rotation: Option<RawRotation>,
-  /// `raw_rotation` read with the model's version.
   #[serde(skip)]
   pub rotation: Option<ElementRotation>,
   // Faces bake in `Direction` order like 1.8's, whatever order the file lists them in
