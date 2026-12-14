@@ -95,7 +95,7 @@ export function boostedRarity(pet: APIData): Rarity {
 
   const highest = pet.type === "BINGO" ? "MYTHIC" : "LEGENDARY";
   const index = RARITIES.indexOf(rarity);
-  return index < RARITIES.indexOf(highest) ? PET_RARITIES[index + 1] : rarity;
+  return index < RARITIES.indexOf(highest) ? RARITIES[index + 1] : rarity;
 }
 
 export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {

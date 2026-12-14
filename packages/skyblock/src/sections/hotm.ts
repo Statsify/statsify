@@ -71,8 +71,8 @@ export function getHotm(member: APIData): HotmSection {
         {
           total: core[`powder_${type}`] ?? 0,
           spent: add(
-            core[`powder_spent_${type}${suffix}`] ?? 0,
-            core[`powder_spent_non_refundable_${type}${suffix}`] ?? 0
+            core[`powder_spent_${type}${suffix}`],
+            core[`powder_spent_non_refundable_${type}${suffix}`]
           ),
         },
       ])
