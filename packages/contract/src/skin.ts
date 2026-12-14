@@ -7,6 +7,7 @@
  */
 
 import { PlayerInput, UuidInput } from "./inputs.ts";
+import { WARLORDS_CLASSES } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -100,6 +101,43 @@ const KartRenderInput = sceneCamera(KART_CAMERA).extend({
   extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
 });
 
+const WARLORDS_CAMERA = {
+  player: { width: 600, height: 800, yaw: Math.PI / 6, pitch: Math.PI / 18 },
+  weapon: { width: 600, height: 600, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
+};
+
+const WARLORDS_TEAMS = ["blue", "red"] as const;
+
+const MAX_WARLORDS_HELMET = 3;
+const MAX_WARLORDS_ARMOR = 2;
+
+const warlordsSelection = (max: number) => z.coerce.number().int().min(0).max(max).default(0);
+
+const warlordsWeapon = z
+  .string()
+  .describe("The weapon's stored weapon_inventory material, such as STONE_HOE");
+
+const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player).extend({
+  uuid: UuidInput.shape.uuid.describe("The player standing in their class's helmet and armor"),
+  class: z.enum(WARLORDS_CLASSES).describe("The player's stored chosen_class"),
+  helmet: warlordsSelection(MAX_WARLORDS_HELMET).describe(
+    "The class's stored <class>_helmet_selection"
+  ),
+  armor: warlordsSelection(MAX_WARLORDS_ARMOR).describe(
+    "The class's stored <class>_armor_selection"
+  ),
+  team: z
+    .enum(WARLORDS_TEAMS)
+    .default("blue")
+    .describe("The team colors the helmet and armor are drawn in"),
+  weapon: warlordsWeapon.optional(),
+  extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
+});
+
+const WarlordsWeaponRenderInput = sceneCamera(WARLORDS_CAMERA.weapon).extend({
+  weapon: warlordsWeapon,
+});
+
 const SkinRenderInput = UuidInput.extend({
   yaw: queryAngle(Math.PI * 2)
     .optional()
@@ -128,10 +166,13 @@ const SkinRenderInput = UuidInput.extend({
 });
 
 export type Skull = (typeof SKULLS)[number];
+export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
 export type KartRenderInput = z.output<typeof KartRenderInput>;
+export type WarlordsRenderInput = z.output<typeof WarlordsRenderInput>;
+export type WarlordsWeaponRenderInput = z.output<typeof WarlordsWeaponRenderInput>;
 
 export const skin = {
   head: oc
@@ -156,6 +197,16 @@ export const skin = {
   kart: oc
     .meta(openapi({ method: "GET", path: "/skin/kart" }))
     .input(KartRenderInput)
+    .output(type<Blob>()),
+
+  warlords: oc
+    .meta(openapi({ method: "GET", path: "/skin/warlords" }))
+    .input(WarlordsRenderInput)
+    .output(type<Blob>()),
+
+  warlordsWeapon: oc
+    .meta(openapi({ method: "GET", path: "/skin/warlords/weapon" }))
+    .input(WarlordsWeaponRenderInput)
     .output(type<Blob>()),
 
   textures: oc
