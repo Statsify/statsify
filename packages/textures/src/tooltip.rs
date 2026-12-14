@@ -66,8 +66,7 @@ fn prefixed(text: &Value, codes: &str, style: &[(&str, Value)]) -> Value {
 
 /// The color code of an item's rarity, which 1.8 puts before its name.
 fn rarity(item: &ItemStack) -> &'static str {
-  // Every 1.8 name starts with its rarity's color code
-  let base = legacy_name(&item.id).map_or(COMMON, |name| &name[..COMMON.len()]);
+  let base = legacy_name(&item.id).map_or(COMMON, |(code, _)| code);
 
   if base == COMMON && item.enchanted == Some(true) {
     RARE
@@ -77,8 +76,8 @@ fn rarity(item: &ItemStack) -> &'static str {
 }
 
 fn plain_name<'a>(item: &ItemStack, names: &'a Names) -> Result<&'a str> {
-  if let Some(legacy) = legacy_name(&item.id) {
-    return Ok(&legacy[COMMON.len()..]);
+  if let Some((_, name)) = legacy_name(&item.id) {
+    return Ok(name);
   }
 
   let path = without_namespace(&item.id);

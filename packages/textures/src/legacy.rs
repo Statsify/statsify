@@ -42,17 +42,18 @@ const DROPPED: [&str; 3] = [
 
 const MODELS: &str = "assets/minecraft/models/";
 const TEXTURES: &str = "assets/minecraft/textures/";
+const COLOR_CODE_LEN: usize = '§'.len_utf8() + 1;
 
 pub(crate) fn max_damage(id: &str) -> Option<u32> {
   DATA.durability.get(without_namespace(id)).copied()
 }
 
-/// An item's English name in 1.8.9, with its § color, by its 26.3 id.
-pub(crate) fn legacy_name(id: &str) -> Option<&'static str> {
+/// An item's § color code and English name in 1.8.9, by its 26.3 id.
+pub(crate) fn legacy_name(id: &str) -> Option<(&'static str, &'static str)> {
   DATA
     .legacy_names
     .get(without_namespace(id))
-    .map(String::as_str)
+    .map(|name| name.split_at(COLOR_CODE_LEN))
 }
 
 pub(crate) fn upgrade(files: Vec<(String, Vec<u8>)>) -> Result<Vec<(String, Vec<u8>)>> {
