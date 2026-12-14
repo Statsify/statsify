@@ -194,7 +194,7 @@ fn draw_slot(
   let damage = item
     .damage
     .filter(|&damage| damage > 0 && item.unbreakable != Some(true));
-  let max = max_damage(&item.id).filter(|&max| max != 0);
+  let max = max_damage(&item.id);
 
   if let (Some(damage), Some(max)) = (damage, max) {
     let (left, top) = (f64::from(x) + BAR_ORIGIN.0, f64::from(y) + BAR_ORIGIN.1);
