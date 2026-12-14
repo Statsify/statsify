@@ -24,6 +24,7 @@
   },
   "napi": {
     "binaryName": "skin-renderer",
+    "constEnum": false,
     "targets": [
       "x86_64-apple-darwin",
       "aarch64-apple-darwin",

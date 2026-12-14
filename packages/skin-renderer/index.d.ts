@@ -34,6 +34,8 @@ export interface ArmorPiece {
   overlay?: Uint8Array
 }
 
+export type Pose = 'standing' | 'punch' | 'sneak' | 'jump' | 'swim' | 'fly'
+
 export interface RenderOptions {
   armor?: Armor
   /** Enchantment glint texture (PNG), needed when an armor piece is enchanted. */
@@ -45,6 +47,7 @@ export interface RenderOptions {
    * Defaults to -0.3.
    */
   yaw?: number
+  pose?: Pose
 }
 
 export declare function renderSkin(skin: Uint8Array, slim: boolean, extruded: boolean, options?: RenderOptions | undefined | null): Promise<Buffer>

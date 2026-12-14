@@ -11,6 +11,7 @@ use crate::geometry::{
 use crate::instance::InstanceRaw;
 use crate::material::Material;
 use crate::mesh::{DrawMesh, Mesh};
+use crate::pose::{PartPose, Pose};
 use crate::renderer::{Backend, SkinRenderer};
 use crate::skin_loader::{load_cape_from_memory, load_skin_from_memory, CAPE_SIZE};
 
@@ -56,13 +57,13 @@ pub enum Part {
 }
 
 impl Part {
-  fn placement(self, arm_width: f32) -> Placement {
+  fn placement(self, arm_width: f32, pose: Pose) -> Placement {
     let side = match self {
       Part::RightArm | Part::RightLeg => -1.0,
       _ => 1.0,
     };
 
-    let (position, dimensions, rest_angle, pivot_height) = match self {
+    let (mut position, dimensions, rest_angle, pivot_height) = match self {
       Part::Head => (
         Vector3::new(0.0, 11.0, 0.0),
         Vector3::new(8.0, 8.0, 8.0),
@@ -89,9 +90,18 @@ impl Part {
       ),
     };
 
-    let quaternion = match self {
-      Part::Body => None,
-      _ => Some(axis_angle(Vector3::unit_z(), Deg(rest_angle))),
+    let quaternion = match pose.part(self) {
+      None if self == Part::Body => None,
+      None => Some(axis_angle(Vector3::unit_z(), Deg(rest_angle))),
+      Some(PartPose { rotation, offset }) => {
+        position += offset;
+
+        Some(
+          axis_angle(Vector3::unit_z(), Deg(rest_angle + rotation.z))
+            * axis_angle(Vector3::unit_y(), Deg(rotation.y))
+            * axis_angle(Vector3::unit_x(), Deg(rotation.x)),
+        )
+      }
     };
 
     Placement {
@@ -153,6 +163,7 @@ struct BodyPart<'a> {
   pub layer2_location: Coordinate<u32>,
 
   pub outer_layer: ModelOuterLayer,
+  pub pose: Pose,
 }
 
 impl<'a> BodyPart<'a> {
@@ -218,6 +229,9 @@ impl<'a> BodyPart<'a> {
     inner_geometry.scale_around(scale, position);
     outer_geometry.scale_around(scale, position);
 
+    self.pose.place(&mut inner_geometry);
+    self.pose.place(&mut outer_geometry);
+
     (inner_geometry, outer_geometry)
   }
 }
@@ -233,6 +247,7 @@ pub struct Model {
   meshes: Vec<Mesh>,
   attachments: Vec<Attachment>,
   glint: Option<Material>,
+  pose: Pose,
   points: Vec<Vector3<f32>>,
 }
 
@@ -255,6 +270,7 @@ pub struct ModelOptions<'a> {
   pub armor: Armor,
   pub glint: Option<&'a [u8]>,
   pub cape: Option<&'a [u8]>,
+  pub pose: Pose,
 }
 
 impl Model {
@@ -266,6 +282,7 @@ impl Model {
     options: &ModelOptions,
   ) -> Result<Self> {
     let armor = &options.armor;
+    let pose = options.pose;
     let arm_width = kind.arm_width();
     let image = load_skin_from_memory(skin)?;
 
@@ -274,7 +291,7 @@ impl Model {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
         BodyPart {
-          placement: part.placement(arm_width),
+          placement: part.placement(arm_width, pose),
           image: &image,
           layer1_location,
           layer2_location,
@@ -283,6 +300,7 @@ impl Model {
           } else {
             outer_layer
           },
+          pose,
         }
         .create(part.z_fighting_scale())
       })
@@ -300,6 +318,7 @@ impl Model {
       meshes,
       attachments: vec![],
       glint: None,
+      pose,
       points,
     };
 
@@ -346,7 +365,7 @@ impl Model {
           position,
           dimensions,
           rotation,
-        } = part.placement(ModelKind::Classic.arm_width());
+        } = part.placement(ModelKind::Classic.arm_width(), self.pose);
         let neck = position - Vector3::unit_y() * dimensions.y / 2.0;
 
         let mut boxes = vec![(part.armor_region(texture_size), inflation)];
@@ -397,7 +416,7 @@ impl Model {
     cape: &RgbaImage,
     chestplate: bool,
   ) {
-    let body = Part::Body.placement(ModelKind::Classic.arm_width());
+    let body = Part::Body.placement(ModelKind::Classic.arm_width(), Pose::Standing);
 
     // Newer game versions move a cape out and up over a chestplate
     let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
@@ -424,11 +443,14 @@ impl Model {
     }
     .create();
 
-    // A standing player's cape swings 6 degrees out from the back
+    let PartPose { rotation, offset } = self.pose.cape();
+
     geometry.rotate_around(Rotation {
-      quaternion: axis_angle(Vector3::unit_x(), Deg(6.0)),
+      // A standing player's cape swings 6 degrees out from the back
+      quaternion: axis_angle(Vector3::unit_x(), Deg(6.0 + rotation.x)),
       pivot: Vector3::new(0.0, top, back),
     });
+    geometry.translate(offset);
 
     self.attach(renderer, cape, geometry, false);
   }
@@ -437,9 +459,11 @@ impl Model {
     &mut self,
     renderer: &SkinRenderer<T>,
     image: &RgbaImage,
-    geometry: Geometry,
+    mut geometry: Geometry,
     enchanted: bool,
   ) {
+    self.pose.place(&mut geometry);
+
     self.attachments.push(Attachment {
       material: renderer.material(image),
       mesh: mesh_with_points(renderer.device(), geometry, &mut self.points),

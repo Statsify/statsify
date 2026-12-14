@@ -7,6 +7,8 @@ use crate::geometry::{sin_cos, tan};
 const TWO_PI: f32 = std::f32::consts::PI * 2.0;
 const FIT_MARGIN: f32 = 4.0;
 
+const FIT_ROUNDS: usize = 3;
+
 #[derive(Debug)]
 pub struct OrbitalCamera {
   target: Point3<f32>,
@@ -80,26 +82,49 @@ impl OrbitalCamera {
   }
 
   pub fn fitted(mut self, points: &[Vector3<f32>], radius: f32) -> Self {
-    let back = self.eye().to_vec().normalize();
+    let back = (self.eye() - self.target).normalize();
     let right = Vector3::unit_y().cross(back).normalize();
     let up = back.cross(right);
     let tan = tan(Deg(self.fovy / 2.0));
 
     // The radius at which the farthest-out point sits `margin` pixels inside the frame
-    let radius_for = |margin: f32| {
+    let radius_for = |target: Vector3<f32>, margin: f32| {
       let half_height = tan * (1.0 - 2.0 * margin / self.height);
       let half_width = tan * self.width / self.height * (1.0 - 2.0 * margin / self.width);
 
       points
         .iter()
         .map(|point| {
+          let point = point - target;
           let spread = (point.dot(right).abs() / half_width).max(point.dot(up).abs() / half_height);
           point.dot(back) + spread
         })
         .fold(f32::MIN, f32::max)
     };
 
-    self.radius = radius.max(radius_for(FIT_MARGIN));
+    self.radius = radius;
+
+    for _ in 0..FIT_ROUNDS {
+      let target = self.target.to_vec();
+
+      for axis in [right, up] {
+        let (low, high) = points
+          .iter()
+          .map(|point| {
+            let point = point - target;
+            point.dot(axis) / (self.radius - point.dot(back))
+          })
+          .fold((f32::MAX, f32::MIN), |(low, high), offset| {
+            (low.min(offset), high.max(offset))
+          });
+
+        self.target += axis * self.radius * (low + high) / 2.0;
+      }
+
+      let target = self.target.to_vec();
+
+      self.radius = radius.max(radius_for(target, FIT_MARGIN));
+    }
 
     self
   }
@@ -126,7 +151,7 @@ impl CameraBehavior for OrbitalCamera {
     let y = self.radius * phi_cos;
     let z = self.radius * phi_sin * theta_cos;
 
-    Point3::new(x, y, z)
+    self.target + Vector3::new(x, y, z)
   }
 
   fn view_projection_matrix(&self) -> Matrix4<f32> {
