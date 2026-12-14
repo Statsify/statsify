@@ -74,7 +74,7 @@ pub(crate) enum ItemLayers {
 }
 
 impl ItemLayers {
-  pub(crate) fn of(&self, item: &ItemStack) -> &[Layer] {
+  pub(crate) fn for_item(&self, item: &ItemStack) -> &[Layer] {
     match self {
       Self::Layers(layers) => layers,
       Self::Branches {
