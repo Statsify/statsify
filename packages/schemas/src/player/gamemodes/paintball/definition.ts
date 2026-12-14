@@ -6,12 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsStats, WinsSchema } from "../common.js";
+import { CoinsSchema, KillsStats, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import type { GamePrefix } from "#prefixes";
 import { add, ratio } from "@statsify/math";
-import { prefixFields } from "../prefix-fields.js";
+import { prefixFields } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const PAINTBALL_MODES = new GameModes([{ api: "overall" }]);

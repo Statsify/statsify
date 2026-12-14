@@ -7,11 +7,11 @@
  */
 
 import { type APIData, findScoreIndex } from "@statsify/util";
-import { AssistsSchema, CoinsSchema, KillsStats, WinsSchema } from "../common.js";
+import { AssistsSchema, CoinsSchema, KillsStats, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { LEVEL_REQUIREMENTS, getFormattedLevel, getIntendedLevelFormatted } from "./util.js";
+import { LEVEL_REQUIREMENTS, getFormattedLevel, getIntendedLevelFormatted } from "./util.ts";
 import { add } from "@statsify/math";
-import { prefixProgression } from "../prefix-fields.js";
+import { prefixProgression } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const COPS_AND_CRIMS_MODES = new GameModes([

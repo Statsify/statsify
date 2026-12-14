@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsStats } from "../common.js";
+import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
-import { ProgressionSchema, progression } from "../../../progression.definition.js";
+import { ProgressionSchema, progression } from "../../../progression.definition.ts";
 import { add, sub } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 import { formats } from "#definition/format";
@@ -20,7 +20,7 @@ import {
   getLevelProgress,
   parseKit,
   warnMissingCosmetics,
-} from "./util.js";
+} from "./util.ts";
 
 export const SKYWARS_MODES = new GameModes([
   { api: "overall" },

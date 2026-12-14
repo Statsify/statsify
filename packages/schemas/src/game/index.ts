@@ -6,6 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./definition.js";
-export * from "./game-modes.js";
-export * from "./constants.js";
+export * from "./definition.ts";
+export * from "./game-modes.ts";
+export * from "./constants.ts";

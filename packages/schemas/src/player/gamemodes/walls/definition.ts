@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.js";
+import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GamePrefix, rainbow } from "#prefixes";
 import type { APIData } from "@statsify/util";
-import { prefixFields } from "../prefix-fields.js";
+import { prefixFields } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const WALLS_MODES = new GameModes([{ api: "overall" }]);

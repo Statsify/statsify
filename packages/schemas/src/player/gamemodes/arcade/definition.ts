@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CoinsSchema, KillsSchema, KillsStats, WinsSchema, WinsStats } from "../common.js";
+import { CoinsSchema, KillsSchema, KillsStats, WinsSchema, WinsStats } from "../common.ts";
 import { type NumberSchema, s } from "#definition/s";
 import { add, deepAdd, deepSub, sub } from "@statsify/math";
 import type { APIData } from "@statsify/util";

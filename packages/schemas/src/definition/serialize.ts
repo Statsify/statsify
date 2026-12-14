@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type Field, getFields } from "./fields.js";
+import { type Field, getFields } from "./fields.ts";
 import type { Flatten } from "@statsify/util";
-import { compute } from "./compute.js";
+import { compute } from "./compute.ts";
 import { roundTo } from "@statsify/math";
-import type { ObjectSchema, s } from "./s.js";
+import type { ObjectSchema, s } from "./s.ts";
 
 type Values = Record<string, any>;
 
@@ -89,7 +89,7 @@ export function deserialize<S extends ObjectSchema>(
 
 if (import.meta.vitest) {
   const { it, expect } = import.meta.vitest;
-  const { s } = await import("./s.js");
+  const { s } = await import("./s.ts");
 
   const Tester = s.object({
     title: s.string(),
