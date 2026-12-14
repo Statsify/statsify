@@ -8,6 +8,7 @@
 
 import { PETS } from "#data";
 import { type Level, RARITIES, type Rarity } from "#types";
+import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
 export const SKYBLOCK_XP_PER_LEVEL = 100;
@@ -111,6 +112,36 @@ export function getPetLevel(pet: APIData, rarity = boostedRarity(pet)): Level {
   return { ...level, level: level.level + 1, maxLevel };
 }
 
+interface LeveledPet {
+  type: string;
+  rarity: Rarity;
+  level: Level;
+}
+
+export function getLeveledPet(pet: APIData): LeveledPet {
+  const rarity = boostedRarity(pet);
+  return { type: pet.type, rarity, level: getPetLevel(pet, rarity) };
+}
+
+// Common scores 1 up to Mythic's 6, and every other tier 0.
+export const getPetScorePoints = (tier: Rarity) => PET_RARITIES.indexOf(tier) + 1;
+
+export function getPetScore(pets: LeveledPet[]) {
+  const best = new Map<string, { points: number; level: number; maxed: boolean }>();
+  for (const pet of pets) {
+    const points = getPetScorePoints(pet.rarity);
+    if (points === 0) continue;
+
+    const { level, maxLevel } = pet.level;
+    const seen = best.get(pet.type);
+    if (!seen || points > seen.points || (points === seen.points && level > seen.level)) {
+      best.set(pet.type, { points, level, maxed: level === maxLevel });
+    }
+  }
+
+  return add(...Array.from(best.values(), ({ points, maxed }) => points + Number(maxed)));
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
@@ -201,6 +232,19 @@ if (import.meta.vitest) {
         active: false,
       };
       expect(getPetLevel(bingo).level).toBe(100);
+    });
+  });
+
+  const leveledBee = (tier: string, exp: number) => getLeveledPet({ type: "BEE", tier, exp });
+
+  suite("getPetScore", () => {
+    it("should count each pet type once, at its best rarity and level", () => {
+      expect(getPetScore([leveledBee("RARE", 20_000_000), leveledBee("LEGENDARY", 0)])).toBe(5);
+      expect(getPetScore([leveledBee("EPIC", 0), leveledBee("EPIC", 20_000_000)])).toBe(5);
+    });
+
+    it("should score nothing past Mythic", () => {
+      expect(getPetScore([{ ...leveledBee("EPIC", 0), rarity: "DIVINE" }])).toBe(0);
     });
   });
 

@@ -12,6 +12,8 @@ import type { APIData } from "@statsify/util";
 
 const DYE_COLOR_MASK = 0xf8_f8_f8;
 
+const PLAYER_HEAD: ItemTexture = { kind: "item", id: 397, damage: 3 };
+
 const NEAREST_RARITIES = Object.fromEntries(
   RARITIES.map((rarity, index) => {
     const distance = (candidate: Rarity) => Math.abs(RARITIES.indexOf(candidate) - index);
@@ -38,21 +40,25 @@ export function getItemTexture(item: APIData): ItemTexture {
   };
 }
 
-export function getPetTexture(
-  pet: APIData,
-  rarity: Rarity,
-  items: ItemsResource | undefined
-): ItemTexture {
-  const skin =
-    pet.skin && (PET_TEXTURES.skins[pet.skin] ?? items?.items[`PET_SKIN_${pet.skin}`]?.skin);
-  if (skin) return { kind: "head", skin };
+interface PetTextureOptions {
+  skin?: string | null;
+  items?: ItemsResource;
+}
 
-  const textures = PET_TEXTURES.pets[pet.type] ?? {};
+export function getPetTexture(
+  type: string,
+  rarity: Rarity,
+  { skin, items }: PetTextureOptions = {}
+): ItemTexture {
+  const skinned = skin && (PET_TEXTURES.skins[skin] ?? items?.items[`PET_SKIN_${skin}`]?.skin);
+  if (skinned) return { kind: "head", skin: skinned };
+
+  const textures = PET_TEXTURES.pets[type] ?? {};
   const hash =
     textures[rarity] ??
     NEAREST_RARITIES[rarity].map((candidate) => textures[candidate]).find(Boolean);
 
-  return hash ? { kind: "head", skin: hash } : { kind: "item", id: 397, damage: 3 };
+  return hash ? { kind: "head", skin: hash } : PLAYER_HEAD;
 }
 
 if (import.meta.vitest) {
