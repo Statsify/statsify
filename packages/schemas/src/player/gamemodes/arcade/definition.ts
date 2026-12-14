@@ -176,7 +176,6 @@ const DropperMapSchema = s.object({
   bestTime: s.number().color("§f").format(formats.raceTime).leaderboard({ sort: "ASC" }),
 });
 
-// Lists rather than objects keyed by property: swc's jsonify writes a large object literal with its keys sorted
 export const DROPPER_MAPS = [
   { property: "atlantis", key: "atlantis", name: "§cAtlantis§f" },
   { property: "balloons", key: "balloons", name: "§aBalloons§f" },
