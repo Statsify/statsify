@@ -10,7 +10,7 @@ use std::time::Instant;
 use clap::{Args, Parser, Subcommand};
 use rayon::prelude::*;
 
-use statsify_minecraft_font::{Result, legacy, modern};
+use statsify_minecraft_font::{Result, legacy};
 
 use crate::font::GlyphSet;
 use crate::outline::Style;
@@ -35,13 +35,6 @@ enum Source {
       help = "ascii.png layout, the bot's packages/rendering/positions.json"
     )]
     positions: PathBuf,
-  },
-  #[command(about = "Fonts defined by assets/<namespace>/font/*.json, like 26.3 and 26.4")]
-  Modern {
-    #[command(flatten)]
-    options: Options,
-    #[arg(long, default_value = "minecraft:default", help = "Font to convert")]
-    font: String,
   },
 }
 
@@ -69,16 +62,12 @@ struct Options {
 fn main() -> Result<()> {
   let start = Instant::now();
 
-  let source = Cli::parse().source;
-  let (Source::Legacy { options, .. } | Source::Modern { options, .. }) = &source;
+  let Source::Legacy { options, positions } = Cli::parse().source;
   let packs = Packs(&options.packs);
   let selection = Selection::new(&options.subsets);
   let include = |character| selection.contains(character);
 
-  let source = match &source {
-    Source::Legacy { positions, .. } => legacy::load(&packs, &fs::read(positions)?, &include)?,
-    Source::Modern { font, .. } => modern::load(&packs, font, &include)?,
-  };
+  let source = legacy::load(&packs, &fs::read(positions)?, &include)?;
 
   let set = GlyphSet::new(&source.glyphs)?;
   fs::create_dir_all(&options.out)?;
