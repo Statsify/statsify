@@ -251,7 +251,6 @@ impl<T: Backend> Renderer<T> {
       },
       depth_stencil: Some(wgpu::DepthStencilState {
         format: Texture::DEPTH_FORMAT,
-        // Without depth writes, a far blended face drawn after a near one would cover it
         depth_write_enabled: Some(true),
         depth_compare: Some(wgpu::CompareFunction::LessEqual),
         stencil: wgpu::StencilState::default(),
