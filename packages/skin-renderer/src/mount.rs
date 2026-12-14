@@ -13,7 +13,7 @@ use crate::attachment::{FEET, MODEL_HEIGHT, PLAYER_SCALE};
 use crate::error::Result;
 use crate::geometry::{axis_angle, BoxGeometry, Geometry, Rotation, TextureRegion};
 
-#[napi(string_enum = "camelCase", skip_typescript)]
+#[napi(string_enum = "camelCase")]
 #[derive(Clone, Copy)]
 pub enum MountEntity {
   Horse,
@@ -24,7 +24,6 @@ pub enum MountEntity {
 pub struct SceneMount {
   /// The 1.8 entity, saddled and standing still. Zombie and skeleton horses are horses with
   /// their own texture.
-  #[napi(ts_type = "'horse' | 'donkey'")]
   pub entity: MountEntity,
   /// Texture layers (PNG) drawn over each other into one texture, as the game layers a horse's
   /// coat, markings and armor.

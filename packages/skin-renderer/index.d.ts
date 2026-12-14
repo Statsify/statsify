@@ -62,6 +62,8 @@ export interface ModelInstance {
   framed?: boolean
 }
 
+export type MountEntity = 'horse' | 'donkey'
+
 export interface PackAssets {
   /** Model JSON by name under `models`, such as `block/furnace`. */
   models: Record<string, string>
@@ -103,7 +105,7 @@ export interface SceneMount {
    * The 1.8 entity, saddled and standing still. Zombie and skeleton horses are horses with
    * their own texture.
    */
-  entity: 'horse' | 'donkey'
+  entity: MountEntity
   /**
    * Texture layers (PNG) drawn over each other into one texture, as the game layers a horse's
    * coat, markings and armor.
