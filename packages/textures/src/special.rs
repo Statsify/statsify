@@ -6,9 +6,9 @@ use crate::canvas::decode_png;
 use crate::items::Special;
 use crate::raster::{box_quads, transform_quads, Quad, Transformation, Vec3};
 use crate::renderer::Skins;
-use crate::textures::texture;
+use crate::textures::{texture, Source};
 use crate::tint::dye_color;
-use crate::{Error, ItemStack, PackStack, Result};
+use crate::{Error, ItemStack, Result};
 
 /// Quads drawn together over their own depth buffer.
 pub(crate) struct Pass {
@@ -64,12 +64,12 @@ fn entity_texture(folder: &str, id: &str) -> String {
 }
 
 pub(crate) fn passes(
-  stack: &PackStack,
+  source: &impl Source,
   special: &Special,
   item: &ItemStack,
   skins: &Skins,
 ) -> Result<Vec<Pass>> {
-  let entity = |folder: &str, id: &str| texture(stack, &entity_texture(folder, id));
+  let entity = |folder: &str, id: &str| texture(source, &entity_texture(folder, id));
 
   let mut passes = match (special.kind.as_str(), &special.texture, &special.color) {
     ("minecraft:chest", Some(texture), _) => vec![Pass::from_boxes(
@@ -106,7 +106,7 @@ pub(crate) fn passes(
       };
 
       let mut pole = Pass::from_boxes(
-        texture(stack, "entity/banner/banner_base")?,
+        texture(source, "entity/banner/banner_base")?,
         &[
           ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
           ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
@@ -116,7 +116,7 @@ pub(crate) fn passes(
 
       flag(&mut pole);
       let mut passes = vec![pole];
-      passes.extend(patterns(stack, "banner", color, item, flag)?);
+      passes.extend(patterns(source, "banner", color, item, flag)?);
       passes
     }
 
@@ -142,7 +142,7 @@ pub(crate) fn passes(
       };
 
       let mut handle = Pass::from_boxes(
-        texture(stack, base)?,
+        texture(source, base)?,
         &[([-1.0, -3.0, -1.0], [2.0, 6.0, 6.0], [26.0, 0.0])],
         0.0,
       );
@@ -152,7 +152,7 @@ pub(crate) fn passes(
 
       if patterned {
         let color = item.base_color.as_deref().unwrap_or("white");
-        passes.extend(patterns(stack, "shield", color, item, plate)?);
+        passes.extend(patterns(source, "shield", color, item, plate)?);
       }
 
       passes
@@ -182,7 +182,7 @@ pub(crate) fn passes(
 
       let skin = match (mob, &item.skin) {
         (None, Some(url)) => skin(skins, url)?,
-        (mob, _) => texture(stack, mob.unwrap_or(DEFAULT_SKIN))?,
+        (mob, _) => texture(source, mob.unwrap_or(DEFAULT_SKIN))?,
       };
 
       let mut quads = box_quads(HEAD.0, HEAD.1, [0.0, 0.0], (0, &skin), 0.0);
@@ -208,7 +208,7 @@ pub(crate) fn passes(
 
 /// The base color and each pattern as passes of their own, or they'd lose depth ties and stripe.
 fn patterns(
-  stack: &PackStack,
+  source: &impl Source,
   folder: &str,
   base: &str,
   item: &ItemStack,
@@ -224,7 +224,7 @@ fn patterns(
     .chain(layers)
     .map(|(pattern, color)| {
       let mut pass = Pass {
-        textures: vec![texture(stack, &entity_texture(folder, pattern))?],
+        textures: vec![texture(source, &entity_texture(folder, pattern))?],
         tints: vec![dye_color(color)?],
         quads: Vec::new(),
       };

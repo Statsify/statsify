@@ -9,7 +9,7 @@ use crate::items::{resolve, Layer};
 use crate::pack::asset_path;
 use crate::raster::{rasterize, Quad};
 use crate::special;
-use crate::textures::{texture, Texture};
+use crate::textures::{self, texture, Source};
 use crate::tint::TintSource;
 use crate::{ItemStack, PackStack, Result};
 
@@ -69,6 +69,23 @@ impl ItemRenderer {
     Ok(icon)
   }
 
+  /// Whether the item looks different from tick to tick, from its glint or animated textures.
+  pub fn animates(&self, item: &ItemStack) -> Result<bool> {
+    if item.enchanted == Some(true) {
+      return Ok(true);
+    }
+
+    for layer in resolve(&self.stack, item)? {
+      for id in layer.texture_ids() {
+        if textures::animates(&self.stack, id)? {
+          return Ok(true);
+        }
+      }
+    }
+
+    Ok(false)
+  }
+
   fn glint(&self) -> Result<&Glint> {
     self.glint.get_or_try_init(|| {
       let texture = texture(&self.stack, glint::texture_id(self.legacy_glint))?;
@@ -79,7 +96,7 @@ impl ItemRenderer {
 
 /// Draws an item's layers, without its glint.
 pub(crate) fn draw(
-  stack: &PackStack,
+  source: &impl Source,
   layers: &[Layer],
   item: &ItemStack,
   scale: u32,
@@ -90,14 +107,14 @@ pub(crate) fn draw(
     .iter()
     .map(|layer| {
       let ids = layer.texture_ids();
-      ids.iter().map(|id| Texture::load(stack, id)).collect()
+      ids.iter().map(|id| source.texture(id)).collect()
     })
     .collect::<Result<Vec<Vec<_>>>>()?;
 
   let grass = layers
     .iter()
     .any(|layer| layer.tints.iter().any(TintSource::is_grass))
-    .then(|| texture(stack, "colormap/grass"))
+    .then(|| texture(source, "colormap/grass"))
     .transpose()?;
 
   let paint = |tick: f64| -> Result<RgbaImage> {
@@ -134,7 +151,7 @@ pub(crate) fn draw(
 
       match &layer.special {
         Some(special) => {
-          for pass in special::passes(stack, special, item, skins)? {
+          for pass in special::passes(source, special, item, skins)? {
             draw_quads(&pass.quads, &pass.textures, &pass.tints);
           }
         }

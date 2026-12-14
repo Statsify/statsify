@@ -2384,6 +2384,7 @@ dependencies = [
  "statsify-minecraft-models",
  "strum",
  "thiserror 2.0.21",
+ "wasm-bindgen",
  "zip",
 ]
 
