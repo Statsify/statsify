@@ -22,7 +22,7 @@ export type Skin = s.infer<typeof SkinSchema>;
 
 export function parseSkin(data: APIData): s.input<typeof SkinSchema> {
   const property = data.properties.find((prop: any) => prop.name === "textures");
-  const { textures } = JSON.parse(Buffer.from(property.value, "base64").toString());
+  const { textures } = JSON.parse(atob(property.value));
 
   return {
     uuid: data.id,
