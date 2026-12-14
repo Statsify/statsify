@@ -103,17 +103,22 @@ fn parse_legacy(text: &str, base: Style, runs: &mut Vec<Run>) {
       });
     }
 
-    match chars.next().map(|code| code.to_ascii_lowercase()) {
-      Some(code @ ('0'..='9' | 'a'..='f')) => {
-        let index = code.to_digit(16).unwrap_or_default() as usize;
-        style = Style::plain(COLORS[index].1);
-      }
-      Some('r') => style = Style::plain(base.color),
-      Some('k') => style.obfuscated = true,
-      Some('l') => style.bold = true,
-      Some('m') => style.strikethrough = true,
-      Some('n') => style.underlined = true,
-      Some('o') => style.italic = true,
+    let Some(code) = chars.next() else {
+      break;
+    };
+
+    if let Some(index) = code.to_digit(16) {
+      style = Style::plain(COLORS[index as usize].1);
+      continue;
+    }
+
+    match code.to_ascii_lowercase() {
+      'r' => style = Style::plain(base.color),
+      'k' => style.obfuscated = true,
+      'l' => style.bold = true,
+      'm' => style.strikethrough = true,
+      'n' => style.underlined = true,
+      'o' => style.italic = true,
       _ => {}
     }
   }
