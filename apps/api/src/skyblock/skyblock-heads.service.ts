@@ -7,11 +7,11 @@
  */
 
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
-import { SKIN_URL } from "@statsify/skyblock/icons";
 import { loadImage } from "@statsify/rendering";
 import { Logger } from "@statsify/logger";
 import { requestTexture } from "#skin";
 
+const SKIN_URL = "https://textures.minecraft.net/texture/";
 const HEAD_CACHE_SECONDS = 30 * 24 * 60 * 60;
 const FAILED_HEAD_CACHE_SECONDS = 5 * 60;
 

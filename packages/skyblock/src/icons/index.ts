@@ -13,13 +13,12 @@ import { getMinecraftTexturePath } from "@statsify/assets";
 import type { Canvas, CanvasRenderingContext2D, Image } from "skia-canvas";
 import type { ItemTexture } from "#types";
 
+type HeadLoader = (hash: string) => Promise<Buffer | Image | undefined>;
+
 interface IconOptions {
   size?: number;
+  loadHead: HeadLoader;
 }
-
-type HeadSource = (hash: string) => Promise<Buffer | Image | undefined>;
-
-export const SKIN_URL = "https://textures.minecraft.net/texture/";
 
 const BASE_SIZE = 16;
 const CACHE_SIZE = 2000;
@@ -206,14 +205,7 @@ const hasHat = (skin: Image) => {
   return ctx.getImageData(0, 0, 32, 32).data.some((value, index) => index % 4 === 3 && value < 128);
 };
 
-let headSource: HeadSource = (hash) => loadImage(`${SKIN_URL}${hash}`);
-
-export function setHeadSource(source: HeadSource) {
-  headSource = source;
-  icons.clear();
-}
-
-async function drawBase(plan: Plan, key: string) {
+async function drawBase(plan: Plan, key: string, loadHead: HeadLoader) {
   const canvas = createCanvas(BASE_SIZE, BASE_SIZE);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
@@ -225,7 +217,7 @@ async function drawBase(plan: Plan, key: string) {
     }
 
     case "head": {
-      const skin = await headSource(plan.skin)
+      const skin = await loadHead(plan.skin)
         .then((data) => (Buffer.isBuffer(data) ? loadImage(data) : data))
         .catch(() => undefined);
       if (!skin) icons.delete(key);
@@ -266,11 +258,11 @@ const getCacheKey = (texture: ItemTexture, size: number) => {
   return `${texture.id}:${texture.damage}:${texture.color ?? ""}:${size}`;
 };
 
-async function drawIcon(texture: ItemTexture, size: number, key: string) {
+async function drawIcon(texture: ItemTexture, key: string, size: number, loadHead: HeadLoader) {
   const plan = getPlan(texture);
   if (!plan) return undefined;
 
-  const base = await drawBase(plan, key);
+  const base = await drawBase(plan, key, loadHead);
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
@@ -281,13 +273,13 @@ async function drawIcon(texture: ItemTexture, size: number, key: string) {
 
 export function getItemIcon(
   texture: ItemTexture,
-  { size = BASE_SIZE }: IconOptions = {}
+  { size = BASE_SIZE, loadHead }: IconOptions
 ): Promise<Canvas | undefined> {
   const key = getCacheKey(texture, size);
   let icon = icons.get(key);
 
   if (!icon) {
-    icon = drawIcon(texture, size, key);
+    icon = drawIcon(texture, key, size, loadHead);
     icon.catch(() => icons.delete(key));
     icons.set(key, icon);
   }
