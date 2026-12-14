@@ -78,9 +78,10 @@ COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
-FROM deps AS packs
-COPY --from=pruner /pruned/full/packages/assets packages/assets
-RUN pnpm --filter @statsify/assets packs
+FROM base AS packs
+WORKDIR /app/packages/assets
+COPY packages/assets .
+RUN node --run packs
 
 # build the bots' Minecraft fonts
 FROM rust:${RUST_VERSION}-slim-bookworm AS fonts
