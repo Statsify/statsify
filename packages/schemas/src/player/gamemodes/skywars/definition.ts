@@ -208,7 +208,7 @@ function challenges(data: APIData): s.input<typeof SkyWarsChallengesSchema> {
   };
 }
 
-export function skyWars(data: APIData = {}, ap: APIData = {}): s.input<typeof SkyWarsSchema> {
+export function parseSkyWars(data: APIData = {}, ap: APIData = {}): s.input<typeof SkyWarsSchema> {
   const normalKit = parseKit(data.activeKit_SOLO_random ? "random" : data.activeKit_SOLO);
   const insaneKit = parseKit(data.activeKit_TEAMS_random ? "random" : data.activeKit_TEAMS);
 

@@ -91,7 +91,7 @@ function perks(data: APIData): s.input<typeof PaintballPerksSchema> {
   };
 }
 
-export function paintball(
+export function parsePaintball(
   data: APIData = {},
   legacy: APIData = {}
 ): s.input<typeof PaintballSchema> {

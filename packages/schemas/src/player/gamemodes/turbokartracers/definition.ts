@@ -100,7 +100,7 @@ export const TurboKartRacersSchema = s
 
 export type TurboKartRacers = s.infer<typeof TurboKartRacersSchema>;
 
-export function turboKartRacers(
+export function parseTurboKartRacers(
   data: APIData = {},
   legacy: APIData = {}
 ): s.input<typeof TurboKartRacersSchema> {

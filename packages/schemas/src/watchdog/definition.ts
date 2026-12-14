@@ -34,7 +34,7 @@ function watchdogMode(data: APIData, mode: string): s.input<typeof WatchdogModeS
   };
 }
 
-export function watchdog(data: APIData): s.input<typeof WatchdogSchema> {
+export function parseWatchdog(data: APIData): s.input<typeof WatchdogSchema> {
   const watchdog = watchdogMode(data, "watchdog");
   const staff = watchdogMode(data, "staff");
 

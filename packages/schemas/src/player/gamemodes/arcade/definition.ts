@@ -981,7 +981,7 @@ function zombies(data: APIData): s.input<typeof ZombiesSchema> {
   };
 }
 
-export function arcade(
+export function parseArcade(
   data: APIData = {},
   achievements: APIData = {}
 ): s.input<typeof ArcadeSchema> {

@@ -84,7 +84,7 @@ function uhcMode(data: APIData, mode: string): UHCModeInput {
   };
 }
 
-export function uhc(data: APIData = {}): s.input<typeof UHCSchema> {
+export function parseUHC(data: APIData = {}): s.input<typeof UHCSchema> {
   const solo = uhcMode(data, "solo");
   const teams = uhcMode(data, "");
 

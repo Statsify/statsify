@@ -115,7 +115,7 @@ function speedUHCMastery(data: APIData, mastery: string): s.input<typeof SpeedUH
   };
 }
 
-export function speedUHC(data: APIData = {}): s.input<typeof SpeedUHCSchema> {
+export function parseSpeedUHC(data: APIData = {}): s.input<typeof SpeedUHCSchema> {
   return {
     overall: speedUHCMode(data, ""),
     solo: speedUHCMode(data, "solo"),

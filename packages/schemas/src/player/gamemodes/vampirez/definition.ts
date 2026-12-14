@@ -78,7 +78,10 @@ function life(data: APIData, mode: "human" | "vampire"): s.input<typeof VampireZ
   };
 }
 
-export function vampireZ(data: APIData = {}, legacy: APIData = {}): s.input<typeof VampireZSchema> {
+export function parseVampireZ(
+  data: APIData = {},
+  legacy: APIData = {}
+): s.input<typeof VampireZSchema> {
   const human = life(data, "human");
   const vampire = life(data, "vampire");
 

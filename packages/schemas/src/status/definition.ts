@@ -36,7 +36,7 @@ export const StatusSchema = s.object({
 
 export type Status = s.infer<typeof StatusSchema>;
 
-export function recentGame(data: APIData = {}): s.input<typeof RecentGameSchema> {
+export function parseRecentGame(data: APIData = {}): s.input<typeof RecentGameSchema> {
   return {
     startedAt: data.date,
     game: { code: data.gameType },
@@ -47,7 +47,7 @@ export function recentGame(data: APIData = {}): s.input<typeof RecentGameSchema>
   };
 }
 
-export function status(data: APIData): s.input<typeof StatusSchema> {
+export function parseStatus(data: APIData): s.input<typeof StatusSchema> {
   return {
     online: data.online,
     game: { code: data.gameType ?? "LIMBO" },

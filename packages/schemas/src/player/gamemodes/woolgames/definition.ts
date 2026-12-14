@@ -279,7 +279,10 @@ function captureTheWool(data: APIData = {}): s.input<typeof CaptureTheWoolSchema
   };
 }
 
-export function woolGames(data: APIData = {}, ap: APIData = {}): s.input<typeof WoolGamesSchema> {
+export function parseWoolGames(
+  data: APIData = {},
+  ap: APIData = {}
+): s.input<typeof WoolGamesSchema> {
   const woolwars = woolWars(data.wool_wars);
   const sheepwars = sheepWars(data.sheep_wars, ap);
   const ctw = captureTheWool(data.capture_the_wool?.stats);

@@ -85,7 +85,7 @@ function arenaBrawlMode(data: APIData, mode: string): s.input<typeof ArenaBrawlM
   };
 }
 
-export function arenaBrawl(
+export function parseArenaBrawl(
   data: APIData = {},
   legacy: APIData = {}
 ): s.input<typeof ArenaBrawlSchema> {

@@ -116,7 +116,7 @@ const parseTrigger = (trigger: string | undefined) =>
       .join("")
   ) || 1.3;
 
-export function quake(
+export function parseQuake(
   data: APIData = {},
   ap: APIData = {},
   legacy: APIData = {}

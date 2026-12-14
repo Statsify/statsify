@@ -50,7 +50,7 @@ export const WallsSchema = s
 
 export type Walls = s.infer<typeof WallsSchema>;
 
-export function walls(data: APIData = {}, legacy: APIData = {}): s.input<typeof WallsSchema> {
+export function parseWalls(data: APIData = {}, legacy: APIData = {}): s.input<typeof WallsSchema> {
   return {
     coins: data.coins,
     wins: data.wins,

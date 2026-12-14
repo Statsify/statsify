@@ -6,32 +6,35 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ArcadeSchema, arcade } from "./gamemodes/arcade/definition.ts";
-import { ArenaBrawlSchema, arenaBrawl } from "./gamemodes/arenabrawl/definition.ts";
-import { BedWarsSchema, bedWars } from "./gamemodes/bedwars/definition.ts";
-import { BlitzSGSchema, blitzSG } from "./gamemodes/blitzsg/definition.ts";
-import { BuildBattleSchema, buildBattle } from "./gamemodes/buildbattle/definition.ts";
-import { ChallengesSchema, challenges } from "./gamemodes/challenges/definition.ts";
-import { CopsAndCrimsSchema, copsAndCrims } from "./gamemodes/copsandcrims/definition.ts";
-import { DuelsSchema, duels } from "./gamemodes/duels/definition.ts";
-import { GeneralSchema, general } from "./gamemodes/general/definition.ts";
-import { MegaWallsSchema, megaWalls } from "./gamemodes/megawalls/definition.ts";
-import { MurderMysterySchema, murderMystery } from "./gamemodes/murdermystery/definition.ts";
-import { PaintballSchema, paintball } from "./gamemodes/paintball/definition.ts";
-import { ParkourSchema, parkour } from "./gamemodes/parkour/definition.ts";
-import { PitSchema, pit } from "./gamemodes/pit/definition.ts";
-import { QuakeSchema, quake } from "./gamemodes/quake/definition.ts";
-import { QuestsSchema, quests } from "./gamemodes/quests/definition.ts";
-import { SkyWarsSchema, skyWars } from "./gamemodes/skywars/definition.ts";
-import { SmashHeroesSchema, smashHeroes } from "./gamemodes/smashheroes/definition.ts";
-import { SpeedUHCSchema, speedUHC } from "./gamemodes/speeduhc/definition.ts";
-import { TNTGamesSchema, tntGames } from "./gamemodes/tntgames/definition.ts";
-import { TurboKartRacersSchema, turboKartRacers } from "./gamemodes/turbokartracers/definition.ts";
-import { UHCSchema, uhc } from "./gamemodes/uhc/definition.ts";
-import { VampireZSchema, vampireZ } from "./gamemodes/vampirez/definition.ts";
-import { WallsSchema, walls } from "./gamemodes/walls/definition.ts";
-import { WarlordsSchema, warlords } from "./gamemodes/warlords/definition.ts";
-import { WoolGamesSchema, woolGames } from "./gamemodes/woolgames/definition.ts";
+import { ArcadeSchema, parseArcade } from "./gamemodes/arcade/definition.ts";
+import { ArenaBrawlSchema, parseArenaBrawl } from "./gamemodes/arenabrawl/definition.ts";
+import { BedWarsSchema, parseBedWars } from "./gamemodes/bedwars/definition.ts";
+import { BlitzSGSchema, parseBlitzSG } from "./gamemodes/blitzsg/definition.ts";
+import { BuildBattleSchema, parseBuildBattle } from "./gamemodes/buildbattle/definition.ts";
+import { ChallengesSchema, parseChallenges } from "./gamemodes/challenges/definition.ts";
+import { CopsAndCrimsSchema, parseCopsAndCrims } from "./gamemodes/copsandcrims/definition.ts";
+import { DuelsSchema, parseDuels } from "./gamemodes/duels/definition.ts";
+import { GeneralSchema, parseGeneral } from "./gamemodes/general/definition.ts";
+import { MegaWallsSchema, parseMegaWalls } from "./gamemodes/megawalls/definition.ts";
+import { MurderMysterySchema, parseMurderMystery } from "./gamemodes/murdermystery/definition.ts";
+import { PaintballSchema, parsePaintball } from "./gamemodes/paintball/definition.ts";
+import { ParkourSchema, parseParkour } from "./gamemodes/parkour/definition.ts";
+import { PitSchema, parsePit } from "./gamemodes/pit/definition.ts";
+import { QuakeSchema, parseQuake } from "./gamemodes/quake/definition.ts";
+import { QuestsSchema, parseQuests } from "./gamemodes/quests/definition.ts";
+import { SkyWarsSchema, parseSkyWars } from "./gamemodes/skywars/definition.ts";
+import { SmashHeroesSchema, parseSmashHeroes } from "./gamemodes/smashheroes/definition.ts";
+import { SpeedUHCSchema, parseSpeedUHC } from "./gamemodes/speeduhc/definition.ts";
+import { TNTGamesSchema, parseTNTGames } from "./gamemodes/tntgames/definition.ts";
+import {
+  TurboKartRacersSchema,
+  parseTurboKartRacers,
+} from "./gamemodes/turbokartracers/definition.ts";
+import { UHCSchema, parseUHC } from "./gamemodes/uhc/definition.ts";
+import { VampireZSchema, parseVampireZ } from "./gamemodes/vampirez/definition.ts";
+import { WallsSchema, parseWalls } from "./gamemodes/walls/definition.ts";
+import { WarlordsSchema, parseWarlords } from "./gamemodes/warlords/definition.ts";
+import { WoolGamesSchema, parseWoolGames } from "./gamemodes/woolgames/definition.ts";
 import type { APIData } from "@statsify/util";
 import { s } from "#definition/s";
 
@@ -68,37 +71,37 @@ export const PlayerStatsSchema = s
 
 export type PlayerStats = s.infer<typeof PlayerStatsSchema>;
 
-export function playerStats(data: APIData = {}): s.input<typeof PlayerStatsSchema> {
+export function parsePlayerStats(data: APIData = {}): s.input<typeof PlayerStatsSchema> {
   const achievements = data.achievements ?? {};
   const stats = data.stats ?? {};
   const legacy = stats.Legacy ?? {};
 
   return {
-    arcade: arcade(stats.Arcade, achievements),
-    arenabrawl: arenaBrawl(stats.Arena, legacy),
-    bedwars: bedWars(stats.Bedwars),
-    blitzsg: blitzSG(stats.HungerGames),
-    buildbattle: buildBattle(stats.BuildBattle, achievements),
-    challenges: challenges(data.challenges?.all_time, achievements),
-    copsandcrims: copsAndCrims(stats.MCGO),
-    duels: duels(stats.Duels),
-    general: general(data, legacy),
-    megawalls: megaWalls(stats.Walls3),
-    murdermystery: murderMystery(stats.MurderMystery, achievements),
-    paintball: paintball(stats.Paintball, legacy),
-    parkour: parkour(data.parkourCompletions),
-    pit: pit(stats.Pit?.profile, stats.Pit?.pit_stats_ptl),
-    quake: quake(stats.Quake, achievements, legacy),
-    quests: quests(data.quests),
-    skywars: skyWars(stats.SkyWars, achievements),
-    smashheroes: smashHeroes(stats.SuperSmash),
-    speeduhc: speedUHC(stats.SpeedUHC),
-    tntgames: tntGames(stats.TNTGames, achievements),
-    turbokartracers: turboKartRacers(stats.GingerBread, legacy),
-    uhc: uhc(stats.UHC),
-    vampirez: vampireZ(stats.VampireZ, legacy),
-    walls: walls(stats.Walls, legacy),
-    warlords: warlords(stats.Battleground),
-    woolgames: woolGames(stats.WoolGames, achievements),
+    arcade: parseArcade(stats.Arcade, achievements),
+    arenabrawl: parseArenaBrawl(stats.Arena, legacy),
+    bedwars: parseBedWars(stats.Bedwars),
+    blitzsg: parseBlitzSG(stats.HungerGames),
+    buildbattle: parseBuildBattle(stats.BuildBattle, achievements),
+    challenges: parseChallenges(data.challenges?.all_time, achievements),
+    copsandcrims: parseCopsAndCrims(stats.MCGO),
+    duels: parseDuels(stats.Duels),
+    general: parseGeneral(data, legacy),
+    megawalls: parseMegaWalls(stats.Walls3),
+    murdermystery: parseMurderMystery(stats.MurderMystery, achievements),
+    paintball: parsePaintball(stats.Paintball, legacy),
+    parkour: parseParkour(data.parkourCompletions),
+    pit: parsePit(stats.Pit?.profile, stats.Pit?.pit_stats_ptl),
+    quake: parseQuake(stats.Quake, achievements, legacy),
+    quests: parseQuests(data.quests),
+    skywars: parseSkyWars(stats.SkyWars, achievements),
+    smashheroes: parseSmashHeroes(stats.SuperSmash),
+    speeduhc: parseSpeedUHC(stats.SpeedUHC),
+    tntgames: parseTNTGames(stats.TNTGames, achievements),
+    turbokartracers: parseTurboKartRacers(stats.GingerBread, legacy),
+    uhc: parseUHC(stats.UHC),
+    vampirez: parseVampireZ(stats.VampireZ, legacy),
+    walls: parseWalls(stats.Walls, legacy),
+    warlords: parseWarlords(stats.Battleground),
+    woolgames: parseWoolGames(stats.WoolGames, achievements),
   };
 }

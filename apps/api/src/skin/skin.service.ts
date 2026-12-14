@@ -10,7 +10,7 @@ import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
-import { type Skin, SkinSchema, compute, skin as parseSkin } from "@statsify/schemas";
+import { type Skin, SkinSchema, compute, parseSkin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
