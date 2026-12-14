@@ -56,7 +56,7 @@ function fromDumpedKit(
   stored: APIData | null | undefined,
   name: string,
   level: number,
-  renames: Readonly<Record<string, string>> = {}
+  renames: Record<string, string> = {}
 ): (ItemStack | undefined)[] | undefined {
   const kit = KITS[game][kitKey(name)];
   const dumpedAtLevel = kit?.level === level ? kit : undefined;
@@ -106,7 +106,7 @@ export const fromBlitzKit = (
   stored: APIData | null | undefined,
   kit: string,
   level: number,
-  renames?: Readonly<Record<string, string>>
+  renames?: Record<string, string>
 ) => fromDumpedKit("blitz", stored, kit, level, renames);
 
 export const fromMegaWallsKit = (stored: APIData | null | undefined, kit: string, level: number) =>
