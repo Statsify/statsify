@@ -36,6 +36,7 @@ export interface SkillsSection {
 
 const COSMETIC_SKILLS: Skill[] = ["runecrafting", "social"];
 const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
+const FORAGING_COLLECTION_UNLOCKS = 3;
 
 const getSkillXp = (member: APIData, skill: Skill) =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
@@ -62,7 +63,8 @@ function getLevelCap(skill: Skill, member: APIData) {
 
   if (skill === "foraging") {
     const data = member.player_data;
-    const unlocks = data?.experience?.SKILL_FORAGING_extra_level_cap ?? 0;
+    const extra = data?.experience?.SKILL_FORAGING_extra_level_cap ?? 0;
+    const unlocks = Math.min(extra, FORAGING_COLLECTION_UNLOCKS);
     const agatha = Number(data?.perks?.agatha_power ?? 0);
     const miria = Number(data?.perks?.miria_power ?? 0);
     // Agatha's Milestone IV raises the cap by two, and Miria's IV and V by one.
