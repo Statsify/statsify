@@ -11,15 +11,14 @@ use winit::dpi::PhysicalSize;
 #[cfg(target_arch = "wasm32")]
 use winit::event::{ElementState, MouseScrollDelta};
 
-use self::backend::{Backend, OutputTexture};
-use crate::armor::Armor;
+pub use self::backend::Backend;
+use self::backend::OutputTexture;
 use crate::camera::{Camera, CameraUniform, OrbitalCamera};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
 use crate::light::LightUniform;
-use crate::model::{DrawModel, Model, ModelKind, ModelOuterLayer};
-use crate::skin_loader::load_skin_from_memory;
+use crate::model::{DrawModel, Model};
 use crate::texture::Texture;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -30,6 +29,8 @@ pub struct SkinRenderer<T: Backend> {
   config: wgpu::SurfaceConfiguration,
 
   texture_bind_group_layout: wgpu::BindGroupLayout,
+  sampler: wgpu::Sampler,
+  glint_sampler: wgpu::Sampler,
 
   camera: Camera,
   camera_uniform: CameraUniform,
@@ -82,6 +83,24 @@ impl<T: Backend> SkinRenderer<T> {
       usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
     });
 
+    let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+      address_mode_u: wgpu::AddressMode::ClampToEdge,
+      address_mode_v: wgpu::AddressMode::ClampToEdge,
+      address_mode_w: wgpu::AddressMode::ClampToEdge,
+      mag_filter: wgpu::FilterMode::Nearest,
+      min_filter: wgpu::FilterMode::Nearest,
+      mipmap_filter: wgpu::MipmapFilterMode::Nearest,
+      ..Default::default()
+    });
+
+    let glint_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
+      address_mode_u: wgpu::AddressMode::Repeat,
+      address_mode_v: wgpu::AddressMode::Repeat,
+      mag_filter: wgpu::FilterMode::Linear,
+      min_filter: wgpu::FilterMode::Linear,
+      ..Default::default()
+    });
+
     let (camera, camera_uniform, camera_buffer, camera_bind_group_layout, camera_bind_group) =
       Self::create_camera(device, &config);
 
@@ -126,6 +145,8 @@ impl<T: Backend> SkinRenderer<T> {
       config,
 
       texture_bind_group_layout,
+      sampler,
+      glint_sampler,
 
       camera,
       camera_uniform,
@@ -357,33 +378,24 @@ impl<T: Backend> SkinRenderer<T> {
     (encoder, output_texture)
   }
 
-  pub fn load_skin(
-    &self,
-    skin: &[u8],
-    model_kind: ModelKind,
-    model_outer_layer: ModelOuterLayer,
-    armor: &Armor,
-    glint: Option<&[u8]>,
-  ) -> Result<Model> {
-    let device = self.backend.device();
-    let queue = self.backend.queue();
+  pub fn device(&self) -> &wgpu::Device {
+    self.backend.device()
+  }
 
-    let mut model = Model::new(
-      device,
-      queue,
-      &self.texture_bind_group_layout,
-      load_skin_from_memory(skin)?,
-      model_kind,
-      model_outer_layer,
-      armor,
-    )?;
+  pub fn queue(&self) -> &wgpu::Queue {
+    self.backend.queue()
+  }
 
-    if armor.pieces().any(|(piece, ..)| piece.enchanted) {
-      let glint = image::load_from_memory(glint.ok_or(Error::MissingGlint)?)?;
-      model.attach_glint(device, queue, &self.texture_bind_group_layout, &glint)?;
-    }
+  pub fn texture_bind_group_layout(&self) -> &wgpu::BindGroupLayout {
+    &self.texture_bind_group_layout
+  }
 
-    Ok(model)
+  pub fn sampler(&self) -> &wgpu::Sampler {
+    &self.sampler
+  }
+
+  pub fn glint_sampler(&self) -> &wgpu::Sampler {
+    &self.glint_sampler
   }
 }
 

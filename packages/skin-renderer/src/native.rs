@@ -4,7 +4,7 @@ use napi::bindgen_prelude::*;
 use napi_derive::napi;
 
 use crate::armor::Armor;
-use crate::model::{ModelKind, ModelOuterLayer};
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::renderer::native::NativeBackend;
 use crate::renderer::SkinRenderer;
 
@@ -46,14 +46,16 @@ pub async fn render_skin(
   };
 
   let options = options.unwrap_or_default();
-  let armor = options.armor.unwrap_or_default();
 
-  let model = renderer.load_skin(
+  let model = Model::load(
+    renderer,
     skin,
     model_kind,
     model_outer_layer,
-    &armor,
-    options.glint.as_deref(),
+    &ModelOptions {
+      armor: options.armor.unwrap_or_default(),
+      glint: options.glint.as_deref(),
+    },
   )?;
   let buffer = renderer.render(&model).await?;
 

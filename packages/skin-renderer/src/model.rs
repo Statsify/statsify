@@ -3,14 +3,14 @@ use image::DynamicImage;
 use strum::{EnumIter, IntoEnumIterator};
 
 use crate::armor::Armor;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion};
 use crate::instance::InstanceRaw;
 use crate::material::Material;
 use crate::mesh::{DrawMesh, Mesh};
+use crate::renderer::{Backend, SkinRenderer};
 use crate::skin_loader::load_skin_from_memory;
-use crate::texture::Texture;
 
 pub enum ModelKind {
   Classic,
@@ -253,17 +253,27 @@ pub struct Model {
   glint: Option<Material>,
 }
 
+#[derive(Default)]
+pub struct ModelOptions<'a> {
+  pub armor: Armor,
+  pub glint: Option<&'a [u8]>,
+}
+
 impl Model {
-  pub fn new(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    layout: &wgpu::BindGroupLayout,
-    image: DynamicImage,
+  pub fn load<T: Backend>(
+    renderer: &SkinRenderer<T>,
+    skin: &[u8],
     kind: ModelKind,
     outer_layer: ModelOuterLayer,
-    armor: &Armor,
+    options: &ModelOptions,
   ) -> Result<Self> {
+    let device = renderer.device();
+    let queue = renderer.queue();
+    let layout = renderer.texture_bind_group_layout();
+    let sampler = renderer.sampler();
+    let armor = &options.armor;
     let arm_width = kind.arm_width();
+    let image = load_skin_from_memory(skin)?;
 
     let (inner_meshes, outer_meshes): (Vec<Mesh>, Vec<Mesh>) = Part::iter()
       .map(|part| {
@@ -284,8 +294,14 @@ impl Model {
       })
       .unzip();
 
-    let texture = Texture::from_image(device, queue, &image)?;
-    let material = Material::new(device, texture, layout);
+    let material = Material::new(
+      device,
+      queue,
+      layout,
+      sampler,
+      &image,
+      wgpu::TextureFormat::Rgba8UnormSrgb,
+    )?;
 
     let mut model = Self {
       material,
@@ -294,7 +310,21 @@ impl Model {
       glint: None,
     };
 
-    model.attach_armor(device, queue, layout, armor)?;
+    model.attach_armor(device, queue, layout, sampler, armor)?;
+
+    if armor.pieces().any(|(piece, ..)| piece.enchanted) {
+      let glint = image::load_from_memory(options.glint.ok_or(Error::MissingGlint)?)?;
+      model.glint = Some(Material::new(
+        device,
+        queue,
+        layout,
+        renderer.glint_sampler(),
+        &glint,
+        // The game adds the glint's stored values, not the colors they encode
+        wgpu::TextureFormat::Rgba8Unorm,
+      )?);
+    }
+
     Ok(model)
   }
 
@@ -303,6 +333,7 @@ impl Model {
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     layout: &wgpu::BindGroupLayout,
+    sampler: &wgpu::Sampler,
     armor: &Armor,
   ) -> Result<()> {
     for (piece, layer, parts) in armor.pieces() {
@@ -361,35 +392,17 @@ impl Model {
         }
       }
 
-      self.attach(device, queue, layout, &texture, geometry, piece.enchanted)?;
+      let material = Material::new(
+        device,
+        queue,
+        layout,
+        sampler,
+        &texture,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+      )?;
+      self.attach(device, material, geometry, piece.enchanted);
     }
 
-    Ok(())
-  }
-
-  pub fn attach_glint(
-    &mut self,
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    layout: &wgpu::BindGroupLayout,
-    glint: &DynamicImage,
-  ) -> Result<()> {
-    let texture = Texture::from_image_with_sampler(
-      device,
-      queue,
-      glint,
-      &wgpu::SamplerDescriptor {
-        address_mode_u: wgpu::AddressMode::Repeat,
-        address_mode_v: wgpu::AddressMode::Repeat,
-        mag_filter: wgpu::FilterMode::Linear,
-        min_filter: wgpu::FilterMode::Linear,
-        ..Default::default()
-      },
-      // The game adds the glint's stored values, not the colors they encode
-      wgpu::TextureFormat::Rgba8Unorm,
-    )?;
-
-    self.glint = Some(Material::new(device, texture, layout));
     Ok(())
   }
 
@@ -400,21 +413,15 @@ impl Model {
   fn attach(
     &mut self,
     device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    layout: &wgpu::BindGroupLayout,
-    texture: &DynamicImage,
+    material: Material,
     geometry: Geometry,
     enchanted: bool,
-  ) -> Result<()> {
-    let texture = Texture::from_image(device, queue, texture)?;
-
+  ) {
     self.attachments.push(Attachment {
-      material: Material::new(device, texture, layout),
+      material,
       mesh: Mesh::from_geometry(device, geometry),
       enchanted,
     });
-
-    Ok(())
   }
 
   pub fn to_raw() -> InstanceRaw {
