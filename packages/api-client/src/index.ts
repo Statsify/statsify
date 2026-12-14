@@ -10,5 +10,6 @@ export * from "./api.service.ts";
 export * from "./constants.ts";
 export * from "./exceptions/index.ts";
 export * from "./responses/index.ts";
+export type { SkyBlockSection } from "@statsify/skyblock";
 
 export const GUILD_ID_REGEX = /^(?=[\da-f]{24}$)(\d+[a-f]|[a-f]+\d)/i;
