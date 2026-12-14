@@ -10,11 +10,12 @@ import { DOWNLOAD_TIMEOUT, fetchMinecraftData } from "./minecraft-data.ts";
 import { POTION, SPAWN_EGG } from "../src/legacy-items.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import { withoutNamespace } from "../src/item-stack.ts";
-import { unzipSync } from "fflate";
+import { strFromU8, unzipSync } from "fflate";
 
 // Hypixel's kit layouts name items by Bukkit's 1.8 Material enum
-const BUKKIT_MATERIALS =
-  "https://raw.githubusercontent.com/Attano/Spigot-1.8/9db48bc15e203179554b8d992ca6b0a528c8d300/org/bukkit/Material.java";
+const BUKKIT_SOURCES =
+  "https://hub.spigotmc.org/nexus/content/repositories/snapshots/org/bukkit/bukkit/1.8.8-R0.1-SNAPSHOT/bukkit-1.8.8-R0.1-20160221.082532-43-sources.jar";
+const BUKKIT_MATERIALS = "org/bukkit/Material.java";
 
 // The pack check misses renames whose old name now means another block
 const RENAMES: Record<string, string | null> = {
@@ -192,10 +193,15 @@ for (const effect of effects) {
   else missing.push(`effect ${effect.id} ${name}`);
 }
 
-const materials = await fetch(BUKKIT_MATERIALS, {
+const sources = await fetch(BUKKIT_SOURCES, {
   signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT),
 });
-if (!materials.ok) throw new Error(`Material.java: ${materials.status}`);
+if (!sources.ok) throw new Error(`Bukkit's sources: ${sources.status}`);
+
+const { [BUKKIT_MATERIALS]: materials } = unzipSync(new Uint8Array(await sources.arrayBuffer()), {
+  filter: ({ name }) => name === BUKKIT_MATERIALS,
+});
+if (!materials) throw new Error(`Bukkit's sources have no ${BUKKIT_MATERIALS}`);
 
 // Entries look like GOLD_CHESTPLATE(315, 1, 112)
 const drawn = new Set([
@@ -203,7 +209,7 @@ const drawn = new Set([
   ...Object.keys(output.items).map((key) => Number(key.split(":")[0])),
 ]);
 
-for (const [, name, id] of (await materials.text()).matchAll(/^\s+([A-Z0-9_]+)\((\d+)/gm)) {
+for (const [, name, id] of strFromU8(materials).matchAll(/^\s+([A-Z0-9_]+)\((\d+)/gm)) {
   if (drawn.has(Number(id))) output.materials[name] = Number(id);
 }
 
