@@ -7,11 +7,10 @@
  */
 
 import { LRUCache } from "lru-cache";
-import { TEXTURE_PATHS } from "#data";
+import { type ItemTexture, TEXTURE_PATHS } from "@statsify/skyblock";
 import { createCanvas, loadImage } from "@statsify/rendering";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import type { Canvas, CanvasRenderingContext2D, Image } from "skia-canvas";
-import type { ItemTexture } from "#types";
 
 type HeadLoader = (hash: string) => Promise<Buffer | Image | undefined>;
 
