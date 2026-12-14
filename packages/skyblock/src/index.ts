@@ -12,7 +12,6 @@ export { describeKey, labelVariants } from "./price-keys.ts";
 export { getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
 export {
-  SECTIONS,
   SKYBLOCK_SECTIONS,
   type MemberView,
   type SectionInput,
