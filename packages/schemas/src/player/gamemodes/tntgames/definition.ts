@@ -11,7 +11,7 @@ import { type GamePrefix, cycleColors } from "#prefixes";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import { formats } from "#definition/format";
-import { prefixFields } from "../prefix-fields.ts";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
 import { type NumberSchema, type Refs, s } from "#definition/s";
 
 export const TNT_GAMES_MODES = new GameModes([
@@ -71,26 +71,11 @@ const TAG_PREFIXES: GamePrefix[] = [
   { fmt: (n) => tntgamesRainbow(`[${n}]`), req: 10_000 },
 ];
 
-type WinsRefs = Refs<{ wins: NumberSchema }>;
+const wins = (mode: Refs<{ wins: NumberSchema }>) => mode.wins;
 
-const prefixStats = (prefix: ReturnType<typeof prefixFields>) => ({
-  progression(this: WinsRefs) {
-    return prefix.progression(this.wins);
-  },
-  currentPrefix(this: WinsRefs) {
-    return prefix.currentPrefix(this.wins);
-  },
-  naturalPrefix(this: WinsRefs) {
-    return prefix.naturalPrefix(this.wins);
-  },
-  nextPrefix(this: WinsRefs) {
-    return prefix.nextPrefix(this.wins);
-  },
-});
-
-const runPrefix = prefixStats(prefixFields(RUN_PREFIXES, { abbreviation: false }));
-const tagPrefix = prefixStats(prefixFields(TAG_PREFIXES, { abbreviation: false }));
-const wizardsPrefix = prefixStats(prefixFields(TAG_PREFIXES));
+const runPrefix = prefixStats(prefixFields(RUN_PREFIXES, { abbreviation: false }), wins);
+const tagPrefix = prefixStats(prefixFields(TAG_PREFIXES, { abbreviation: false }), wins);
+const wizardsPrefix = prefixStats(prefixFields(TAG_PREFIXES), wins);
 
 const BowSpleefSchema = s.object({
   ...WinsStats,

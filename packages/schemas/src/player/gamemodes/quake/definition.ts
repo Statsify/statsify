@@ -10,8 +10,8 @@ import { CoinsSchema, KillsStats, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { GamePrefix } from "#prefixes";
 import { deepAdd, ratio } from "@statsify/math";
-import { prefixFields } from "../prefix-fields.ts";
-import { s } from "#definition/s";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
+import { type Refs, s } from "#definition/s";
 import type { APIData } from "@statsify/util";
 
 export const QUAKE_MODES = new GameModes([
@@ -72,18 +72,10 @@ type QuakeModeInput = s.input<typeof QuakeModeSchema>;
 
 export const QuakeSchema = s
   .object({
-    progression() {
-      return prefix.progression(this.overall.kills);
-    },
-    currentPrefix() {
-      return prefix.currentPrefix(this.overall.kills);
-    },
-    naturalPrefix() {
-      return prefix.naturalPrefix(this.overall.kills);
-    },
-    nextPrefix() {
-      return prefix.nextPrefix(this.overall.kills);
-    },
+    ...prefixStats(
+      prefix,
+      (quake: Refs<{ overall: typeof QuakeModeSchema }>) => quake.overall.kills
+    ),
     overall: QuakeModeSchema,
     solo: QuakeModeSchema,
     teams: QuakeModeSchema,

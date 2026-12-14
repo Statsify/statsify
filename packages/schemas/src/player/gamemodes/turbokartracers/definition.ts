@@ -11,8 +11,8 @@ import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import type { GamePrefix } from "#prefixes";
 import { add, ratio } from "@statsify/math";
-import { prefixFields } from "../prefix-fields.ts";
-import { type NumberSchema, s } from "#definition/s";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
+import { type NumberSchema, type Refs, s } from "#definition/s";
 
 export const TURBO_KART_RACERS_MODES = new GameModes([{ api: "overall" }]);
 
@@ -91,18 +91,7 @@ export const TurboKartRacersSchema = s
         .color("§6")
         .leaderboard(false);
     },
-    progression() {
-      return prefix.progression(this.gold);
-    },
-    currentPrefix() {
-      return prefix.currentPrefix(this.gold);
-    },
-    naturalPrefix() {
-      return prefix.naturalPrefix(this.gold);
-    },
-    nextPrefix() {
-      return prefix.nextPrefix(this.gold);
-    },
+    ...prefixStats(prefix, (turbokartracers: Refs<{ gold: NumberSchema }>) => turbokartracers.gold),
   })
   .leaderboard((turbokartracers) => ({
     fieldName: FormattedGame.TURBO_KART_RACERS,

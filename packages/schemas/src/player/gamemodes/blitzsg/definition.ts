@@ -19,8 +19,8 @@ import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { GamePrefix } from "#prefixes";
 import { add, sub } from "@statsify/math";
 import { formats } from "#definition/format";
-import { prefixFields } from "../prefix-fields.ts";
-import { type NumberSchema, s } from "#definition/s";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
+import { type NumberSchema, type Refs, s } from "#definition/s";
 
 export const BLITZSG_MODES = new GameModes([
   { api: "overall" },
@@ -156,18 +156,10 @@ export const BlitzSGSchema = s
     kit: s.string().default("none"),
     overall: BlitzSGOverallSchema,
     solo: BlitzSGModeSchema,
-    progression() {
-      return prefix.progression(this.overall.kills);
-    },
-    currentPrefix() {
-      return prefix.currentPrefix(this.overall.kills);
-    },
-    naturalPrefix() {
-      return prefix.naturalPrefix(this.overall.kills);
-    },
-    nextPrefix() {
-      return prefix.nextPrefix(this.overall.kills);
-    },
+    ...prefixStats(
+      prefix,
+      (blitzsg: Refs<{ overall: typeof BlitzSGOverallSchema }>) => blitzsg.overall.kills
+    ),
     doubles: BlitzSGModeSchema,
     ...s.keyed(KITS, () => BlitzSGKitSchema),
   })
