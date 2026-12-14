@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, type SidebarItem, Table } from "#components";
 import { type BedWarsModes, FormattedGame, type GameMode } from "@statsify/schemas";
-import { formatRaceTime } from "@statsify/util";
+import { formatBestTime } from "#lib/format-best-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 interface BedWarsPracticeProfileProps extends BaseProfileProps {
@@ -106,11 +106,7 @@ export const BedWarsPracticeProfile = ({
               {row.map(({ field, title }) => (
                 <Table.td
                   title={title}
-                  value={
-                    practice.bridgingRecords[field] === 0
-                      ? `§7${t("stats.notAvailable")}`
-                      : formatRaceTime(practice.bridgingRecords[field])
-                  }
+                  value={formatBestTime(t, practice.bridgingRecords[field])}
                   color={field.startsWith("straight") ? "§e" : "§d"}
                   size="small"
                 />

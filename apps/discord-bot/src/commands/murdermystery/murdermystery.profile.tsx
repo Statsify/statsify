@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, Historical, SidebarItem, Table } from "#components";
 import { FormattedGame, type GameMode, MurderMysteryModes } from "@statsify/schemas";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "#lib/format-record-time";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface MurderMysteryProfileProps extends BaseProfileProps {
@@ -110,12 +110,12 @@ export const MurderMysteryProfile = ({
             <Table.tr>
               <Table.td
                 title={t("stats.fastestMurdererWin")}
-                value={formatRecordTime(stats.fastestMurdererWin)}
+                value={formatRecordTime(t, stats.fastestMurdererWin)}
                 color="§c"
               />
               <Table.td
                 title={t("stats.fastestDetectiveWin")}
-                value={formatRecordTime(stats.fastestDetectiveWin)}
+                value={formatRecordTime(t, stats.fastestDetectiveWin)}
                 color="§b"
               />
             </Table.tr>
