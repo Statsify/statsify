@@ -7,7 +7,10 @@
  */
 
 import { API } from "@discordjs/core/http-only";
-import { type APIApplicationCommand, Routes } from "discord-api-types/v10";
+import type {
+  APIApplicationCommand,
+  RESTPostAPIChatInputApplicationCommandsJSONBody,
+} from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { Service } from "typedi";
 import { readFile, writeFile } from "node:fs/promises";
@@ -43,11 +46,11 @@ export class CommandPoster {
   }
 
   async delete(id: string, applicationId: string, guildId?: string) {
-    await this.#api.rest.delete(
-      guildId
-        ? Routes.applicationGuildCommand(applicationId, guildId, id)
-        : Routes.applicationCommand(applicationId, id)
-    );
+    if (guildId) {
+      await this.#api.applicationCommands.deleteGuildCommand(applicationId, guildId, id);
+    } else {
+      await this.#api.applicationCommands.deleteGlobalCommand(applicationId, id);
+    }
   }
 
   async #postAll(
@@ -55,7 +58,9 @@ export class CommandPoster {
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand[] | null> {
-    const commandsToPost = [...commands.values()];
+    const commandsToPost = [...commands.values()].map(
+      (command) => command.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody
+    );
 
     if (!(await this.#shouldPost(commands, guildId))) {
       this.#logger.log("No changes to commands, skipping");
@@ -65,9 +70,18 @@ export class CommandPoster {
     let cmds: APIApplicationCommand[];
 
     try {
-      cmds = (await this.#api.rest.put(this.#getCommandsRoute(applicationId, guildId), {
-        body: commandsToPost,
-      })) as APIApplicationCommand[];
+      if (guildId) {
+        cmds = await this.#api.applicationCommands.bulkOverwriteGuildCommands(
+          applicationId,
+          guildId,
+          commandsToPost
+        );
+      } else {
+        cmds = await this.#api.applicationCommands.bulkOverwriteGlobalCommands(
+          applicationId,
+          commandsToPost
+        );
+      }
     } catch (err) {
       this.#logger.error("Failed to post commands");
       this.#logger.error(err);
@@ -91,9 +105,13 @@ export class CommandPoster {
     applicationId: string,
     guildId?: string
   ): Promise<APIApplicationCommand> {
-    return this.#api.rest.post(this.#getCommandsRoute(applicationId, guildId), {
-      body: command.toJSON(),
-    }) as Promise<APIApplicationCommand>;
+    const body = command.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody;
+
+    if (guildId) {
+      return this.#api.applicationCommands.createGuildCommand(applicationId, guildId, body);
+    }
+
+    return this.#api.applicationCommands.createGlobalCommand(applicationId, body);
   }
 
   async #shouldPost(commands: Map<string, CommandResolvable>, guildId?: string) {
@@ -113,11 +131,5 @@ export class CommandPoster {
     }
 
     return false;
-  }
-
-  #getCommandsRoute(applicationId: string, guildId?: string) {
-    return guildId
-      ? Routes.applicationGuildCommands(applicationId, guildId)
-      : Routes.applicationCommands(applicationId);
   }
 }
