@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { DYES, lookup } from "./cosmetics.ts";
 import { ORPCError } from "@orpc/server";
 import type { ArmorPieceInput } from "@statsify/contract";
 
@@ -120,26 +121,6 @@ const HELMETS = {
   HELMET_11_2: "item/birch_slab",
 } as const;
 
-// Leather suits are dyed with 1.8's dye names and colors
-export const SUIT_DYES = {
-  WHITE: 0xff_ff_ff,
-  ORANGE: 0xd8_7f_33,
-  MAGENTA: 0xb2_4c_d8,
-  LIGHT_BLUE: 0x66_99_d8,
-  YELLOW: 0xe5_e5_33,
-  LIME: 0x7f_cc_19,
-  PINK: 0xf2_7f_a5,
-  GRAY: 0x4c_4c_4c,
-  SILVER: 0x99_99_99,
-  CYAN: 0x4c_7f_99,
-  PURPLE: 0x7f_3f_b2,
-  BLUE: 0x33_4c_b2,
-  BROWN: 0x66_4c_33,
-  GREEN: 0x66_7f_33,
-  RED: 0x99_33_33,
-  BLACK: 0x19_19_19,
-} as const;
-
 const SUIT_MATERIALS = {
   GOLD: "gold",
   CHAIN: "chainmail",
@@ -149,11 +130,6 @@ const SUIT_MATERIALS = {
 } as const satisfies Record<string, ArmorPieceInput["material"]>;
 
 type SuitPiece = "JACKET" | "PANTS" | "SHOES";
-
-export function lookup<T extends object>(registry: T, key: string, error: string): T[keyof T] {
-  if (!Object.hasOwn(registry, key)) throw new ORPCError("BAD_REQUEST", { message: error });
-  return registry[key as keyof T];
-}
 
 export const getKartModel = (kart: string) => lookup(KARTS, kart, `Unknown kart ${kart}`);
 
@@ -177,7 +153,7 @@ export function parseSuitPiece(
   if (dyes.length === 0) return { material };
   if (material !== "leather") throw new ORPCError("BAD_REQUEST", { message: error });
 
-  return { material, color: lookup(SUIT_DYES, dyes[0], error) };
+  return { material, color: lookup(DYES, dyes[0], error) };
 }
 
 if (import.meta.vitest) {

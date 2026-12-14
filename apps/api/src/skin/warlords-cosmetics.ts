@@ -8,7 +8,7 @@
 
 import type { ArmorPieceInput, WarlordsTeam } from "@statsify/contract";
 import type { WARLORDS_CLASSES } from "@statsify/schemas";
-import { SUIT_DYES, lookup } from "./kart-cosmetics.ts";
+import { DYES, lookup } from "./cosmetics.ts";
 
 export const WARLORDS_HELMETS = {
   mage: [
@@ -90,8 +90,8 @@ const WARLORDS_WEAPONS = {
 // The pack repaints these vanilla materials as each team's upper armor tiers
 export const WARLORDS_ARMOR = [
   {
-    blue: { material: "leather", color: SUIT_DYES.BLUE },
-    red: { material: "leather", color: SUIT_DYES.RED },
+    blue: { material: "leather", color: DYES.BLUE },
+    red: { material: "leather", color: DYES.RED },
   },
   { blue: { material: "iron" }, red: { material: "chainmail" } },
   { blue: { material: "gold" }, red: { material: "diamond" } },
