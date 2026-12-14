@@ -21,7 +21,7 @@ import {
 } from "./util.ts";
 import { BedsStats, ExpSchema, FinalKillsStats, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { ProgressionSchema, expProgression } from "../../../progression.definition.ts";
+import { ProgressionSchema, expProgression } from "#progression";
 import { type APIData, findScore } from "@statsify/util";
 import { add, deepAdd, deepSub, ratio } from "@statsify/math";
 import { formats } from "#definition/format";

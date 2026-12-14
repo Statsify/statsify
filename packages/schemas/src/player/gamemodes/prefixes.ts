@@ -7,7 +7,7 @@
  */
 
 import { abbreviationNumber, findScoreIndex } from "@statsify/util";
-import { progression } from "../../progression.definition.ts";
+import { progression } from "#progression";
 
 type Requirement = { req: number };
 

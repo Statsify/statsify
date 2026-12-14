@@ -7,7 +7,8 @@
     "#definition/*": "./src/definition/*.ts",
     "#game": "./src/game/index.ts",
     "#color": "./src/color.ts",
-    "#prefixes": "./src/player/gamemodes/prefixes.ts"
+    "#prefixes": "./src/player/gamemodes/prefixes.ts",
+    "#progression": "./src/progression.definition.ts"
   },
   "exports": {
     ".": "./src/index.ts",

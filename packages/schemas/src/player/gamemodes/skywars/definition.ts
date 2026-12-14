@@ -9,7 +9,7 @@
 import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
-import { ProgressionSchema, progression } from "../../../progression.definition.ts";
+import { ProgressionSchema, progression } from "#progression";
 import { add, sub } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 import { formats } from "#definition/format";
