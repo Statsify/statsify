@@ -9,6 +9,7 @@
     "#leveling": "./src/leveling.ts",
     "#items": "./src/items.ts",
     "#nbt": "./src/nbt.ts",
+    "#price-keys": "./src/price-keys.ts",
     "#textures": "./src/textures.ts"
   },
   "scripts": {
