@@ -7,7 +7,7 @@
  */
 
 import type { Format } from "./format.ts";
-import type { minecraftColors } from "@statsify/util";
+import type { ColorCode } from "../color.ts";
 
 declare const TYPES: unique symbol;
 declare const OPTIONAL: unique symbol;
@@ -15,9 +15,6 @@ declare const SET_LATER: unique symbol;
 declare const NULLABLE: unique symbol;
 declare const COMPUTED: unique symbol;
 declare const REF: unique symbol;
-
-/** A Minecraft color code like `§a`, or `§#` and a hex color like the bot's `§#ffd700` */
-export type ColorCode = (typeof minecraftColors)[number]["code"] | `§#${string}`;
 
 export type ResetEvery =
   | "day"

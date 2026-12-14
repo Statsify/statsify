@@ -8,7 +8,7 @@
 
 import { minecraftColors } from "@statsify/util";
 import { s } from "#definition/s";
-import type { ColorCode, ColorHex, ColorId } from "./color.ts";
+import type { ColorHex, ColorId, MinecraftColorCode } from "./color.ts";
 
 const COLORS = Object.fromEntries(minecraftColors.map((color) => [color.id, color])) as Record<
   ColorId,
@@ -17,7 +17,7 @@ const COLORS = Object.fromEntries(minecraftColors.map((color) => [color.id, colo
 
 export const ColorSchema = s.object({
   code() {
-    return s.string<ColorCode>().computed((id) => COLORS[id]?.code, [this.id]);
+    return s.string<MinecraftColorCode>().computed((id) => COLORS[id]?.code, [this.id]);
   },
   hex() {
     return s.string<ColorHex>().computed((id) => COLORS[id]?.hex, [this.id]);
@@ -28,7 +28,7 @@ export const ColorSchema = s.object({
 export type Color = s.infer<typeof ColorSchema>;
 
 /** Looks a color up by its code, hex or id, like Hypixel's "RED" */
-export function getColor(value: ColorCode | ColorHex | ColorId): Color {
+export function getColor(value: MinecraftColorCode | ColorHex | ColorId): Color {
   const color = minecraftColors.find(({ code, hex, id }) => [code, hex, id].includes(value));
   return { code: color?.code, hex: color?.hex, id: color?.id } as Color;
 }

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ColorCode, ColorId } from "../color.ts";
+import type { ColorId, MinecraftColorCode } from "../color.ts";
 import { type Color, getColor } from "../color.definition.ts";
 import type { APIData } from "@statsify/util";
 
@@ -130,7 +130,7 @@ export function getRankColor(rank: string): Color {
   }
 }
 
-export function getDisplayName(username: string, rank: string, plusColor: ColorCode) {
+export function getDisplayName(username: string, rank: string, plusColor: MinecraftColorCode) {
   const rankFormatter = rank in RANK_MAP ? RANK_MAP[rank] : RANK_MAP.DEFAULT;
   const coloredRank = rankFormatter(plusColor);
   return `${coloredRank}${coloredRank === "§7" ? "" : " "}${username}`;

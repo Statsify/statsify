@@ -8,14 +8,14 @@
 
 import { findScoreIndex, romanNumeral } from "@statsify/util";
 import { type GamePrefix, cycleColors } from "#prefixes";
-import type { ColorCode } from "#color";
+import type { MinecraftColorCode } from "#color";
 
 export interface Title {
   req: number;
   step: number;
   max: number;
   title: string;
-  defaultColor: ColorCode;
+  defaultColor: MinecraftColorCode;
   bold: boolean;
 }
 
@@ -194,8 +194,8 @@ const ICON_MAP = {
 };
 
 type Scheme = {
-  title: (icon: string, title: string, bold: boolean, defaultColor: ColorCode) => string;
-  level: (level: string, bold: boolean, defaultColor: ColorCode) => string;
+  title: (icon: string, title: string, bold: boolean, defaultColor: MinecraftColorCode) => string;
+  level: (level: string, bold: boolean, defaultColor: MinecraftColorCode) => string;
 };
 
 const solidColorScheme = (color: string): Scheme => ({
