@@ -117,7 +117,7 @@ export const PitSchema = s
 
 export type Pit = s.infer<typeof PitSchema>;
 
-export function pit(profile: APIData = {}, data: APIData = {}): s.input<typeof PitSchema> {
+export function parsePit(profile: APIData = {}, data: APIData = {}): s.input<typeof PitSchema> {
   const renownUnlocks = (profile.renown_unlocks ?? []) as RenownUnlock[];
   const renownShopCost = getRenownShopCost(
     renownUnlocks.filter((unlock) => unlock.key !== "unlock_golden_pickaxe")

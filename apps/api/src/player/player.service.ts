@@ -14,7 +14,7 @@ import {
   PlayerSchema,
   compute,
   deserialize,
-  player as parsePlayer,
+  parsePlayer,
   serialize,
   withDependencies,
 } from "@statsify/schemas";

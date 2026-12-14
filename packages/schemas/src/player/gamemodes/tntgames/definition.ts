@@ -202,7 +202,10 @@ function wizards(data: APIData, ap: APIData): s.input<typeof WizardsSchema> {
   };
 }
 
-export function tntGames(data: APIData = {}, ap: APIData = {}): s.input<typeof TNTGamesSchema> {
+export function parseTNTGames(
+  data: APIData = {},
+  ap: APIData = {}
+): s.input<typeof TNTGamesSchema> {
   return {
     coins: data.coins,
     wins: data.wins,

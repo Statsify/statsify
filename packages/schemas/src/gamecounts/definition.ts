@@ -58,7 +58,7 @@ function gamePlayers(game: APIData | undefined): s.input<typeof GamePlayersSchem
   return { players: game?.players, modes: game?.modes };
 }
 
-export function gameCounts(data: APIData = {}): s.input<typeof GameCountsSchema> {
+export function parseGameCounts(data: APIData = {}): s.input<typeof GameCountsSchema> {
   // Hypixel counts these as modes of its classic games
   const classic = (game: keyof typeof GameCodeMapping) =>
     gamePlayers({ players: data[GameCodeMapping.CLASSIC]?.modes?.[GameCodeMapping[game]] });

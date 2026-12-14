@@ -314,7 +314,7 @@ function gameChallenges(data: APIData, game: GameChallenges) {
   return { ...completions, total: add(...Object.values(completions)) };
 }
 
-export function challenges(
+export function parseChallenges(
   data: APIData = {},
   achievements: APIData = {}
 ): s.input<typeof ChallengesSchema> {

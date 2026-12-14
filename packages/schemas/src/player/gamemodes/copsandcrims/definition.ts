@@ -92,7 +92,7 @@ export const CopsAndCrimsSchema = s
 
 export type CopsAndCrims = s.infer<typeof CopsAndCrimsSchema>;
 
-export function copsAndCrims(data: APIData = {}): s.input<typeof CopsAndCrimsSchema> {
+export function parseCopsAndCrims(data: APIData = {}): s.input<typeof CopsAndCrimsSchema> {
   const defusal: s.input<typeof DefusalSchema> = {
     wins: data.game_wins,
     roundWins: data.round_wins,

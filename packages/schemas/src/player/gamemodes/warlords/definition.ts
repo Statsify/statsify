@@ -188,7 +188,7 @@ function warlordsClass(data: APIData, clazz: WarlordsClassName): s.input<Warlord
   };
 }
 
-export function warlords(data: APIData = {}): s.input<typeof WarlordsSchema> {
+export function parseWarlords(data: APIData = {}): s.input<typeof WarlordsSchema> {
   const classes = Object.entries(WARLORDS_CLASSES).flatMap(([clazz, specifications]) => [
     clazz,
     ...specifications,

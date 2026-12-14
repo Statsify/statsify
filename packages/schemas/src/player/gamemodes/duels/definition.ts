@@ -560,7 +560,7 @@ function megaWallsDuels(data: APIData): BowPVPBaseInput {
   };
 }
 
-export function duels(data: APIData = {}): s.input<typeof DuelsSchema> {
+export function parseDuels(data: APIData = {}): s.input<typeof DuelsSchema> {
   const overall = bowPVPBaseMode(data, "");
   const skywars = multiPVPMode(data, "sw", "skywars");
   const skywarsKit =

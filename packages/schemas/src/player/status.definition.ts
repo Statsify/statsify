@@ -212,7 +212,7 @@ export const PlayerStatusSchema = s.object({
 
 export type PlayerStatus = s.infer<typeof PlayerStatusSchema>;
 
-export function playerStatus(data: APIData = {}): s.input<typeof PlayerStatusSchema> {
+export function parsePlayerStatus(data: APIData = {}): s.input<typeof PlayerStatusSchema> {
   const lastAction = findLastAction(data);
 
   return {

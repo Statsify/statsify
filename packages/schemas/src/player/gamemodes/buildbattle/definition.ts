@@ -132,7 +132,7 @@ export const BuildBattleSchema = s
 
 export type BuildBattle = s.infer<typeof BuildBattleSchema>;
 
-export function buildBattle(
+export function parseBuildBattle(
   data: APIData = {},
   achievements: APIData = {}
 ): s.input<typeof BuildBattleSchema> {

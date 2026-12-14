@@ -206,7 +206,7 @@ function blitzSGMode(data: APIData, mode: string): s.input<typeof BlitzSGModeSch
   };
 }
 
-export function blitzSG(data: APIData = {}): s.input<typeof BlitzSGSchema> {
+export function parseBlitzSG(data: APIData = {}): s.input<typeof BlitzSGSchema> {
   const solo = blitzSGMode(data, "");
   const doubles = blitzSGMode(data, "teams_normal");
 

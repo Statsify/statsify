@@ -443,7 +443,7 @@ function slumber(data: APIData = {}): s.input<typeof SlumberSchema> {
   };
 }
 
-export function bedWars(data: APIData = {}): s.input<typeof BedWarsSchema> {
+export function parseBedWars(data: APIData = {}): s.input<typeof BedWarsSchema> {
   const cosmetics = { packages: data.packages, favorites: data.favorites };
 
   const scheme = {
