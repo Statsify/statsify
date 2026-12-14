@@ -27,7 +27,7 @@ const FEET: Vector3<f32> = Vector3::new(0.0, 7.0 - 1.5078125 * UNITS_PER_BLOCK, 
 // An armor stand hangs its head a pixel below a player's
 const STAND_HEAD_DROP: Vector3<f32> = Vector3::new(0.0, -1.0, 0.0);
 
-#[napi(string_enum = "camelCase", skip_typescript)]
+#[napi(string_enum = "camelCase")]
 #[derive(Clone, Copy, PartialEq)]
 pub enum Bone {
   Root,
@@ -36,7 +36,7 @@ pub enum Bone {
   LeftHand,
 }
 
-#[napi(string_enum = "lowercase", skip_typescript)]
+#[napi(string_enum = "lowercase")]
 #[derive(Clone, Copy)]
 pub enum DisplayContext {
   Head,
