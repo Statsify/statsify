@@ -14,16 +14,11 @@ import { writeFile } from "node:fs/promises";
 const QUESTS_URL = "https://api.hypixel.net/v2/resources/quests";
 const QUESTS_TIMEOUT = 30_000;
 
-let resource: APIData | undefined;
-
-try {
-  const response = await fetch(QUESTS_URL, { signal: AbortSignal.timeout(QUESTS_TIMEOUT) });
-  if (!response.ok) throw new Error(`Failed to fetch quests: ${response.status}`);
-
-  resource = await response.json();
-} catch (error) {
-  console.error(error);
-}
+const resource: APIData | undefined = await fetch(QUESTS_URL, {
+  signal: AbortSignal.timeout(QUESTS_TIMEOUT),
+})
+  .then((response) => (response.ok ? response.json() : undefined))
+  .catch(() => undefined);
 
 const targets = parseQuestTargets(resource);
 
