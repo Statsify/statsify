@@ -18,7 +18,7 @@ pub(crate) struct Pass {
 }
 
 impl Pass {
-  fn of(texture: RgbaImage, parts: &[(Vec3, Vec3, [f64; 2])], inflate: f64) -> Self {
+  fn from_boxes(texture: RgbaImage, parts: &[(Vec3, Vec3, [f64; 2])], inflate: f64) -> Self {
     let quads = parts
       .iter()
       .flat_map(|&(origin, size, uv)| box_quads(origin, size, uv, (0, &texture), inflate))
@@ -72,7 +72,7 @@ pub(crate) fn passes(
   let entity = |folder: &str, id: &str| texture(stack, &entity_texture(folder, id));
 
   let mut passes = match (special.kind.as_str(), &special.texture, &special.color) {
-    ("minecraft:chest", Some(texture), _) => vec![Pass::of(
+    ("minecraft:chest", Some(texture), _) => vec![Pass::from_boxes(
       entity("chest", texture)?,
       &[
         ([1.0, 0.0, 1.0], [14.0, 10.0, 14.0], [0.0, 19.0]),
@@ -82,7 +82,7 @@ pub(crate) fn passes(
       0.0,
     )],
 
-    ("minecraft:shulker_box", Some(texture), _) => vec![Pass::of(
+    ("minecraft:shulker_box", Some(texture), _) => vec![Pass::from_boxes(
       entity("shulker", texture)?,
       &[
         ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
@@ -105,7 +105,7 @@ pub(crate) fn passes(
         pass.quads.extend(quads);
       };
 
-      let mut pole = Pass::of(
+      let mut pole = Pass::from_boxes(
         texture(stack, "entity/banner/banner_base")?,
         &[
           ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
@@ -141,7 +141,7 @@ pub(crate) fn passes(
         "entity/shield/shield_base_nopattern"
       };
 
-      let mut handle = Pass::of(
+      let mut handle = Pass::from_boxes(
         texture(stack, base)?,
         &[([-1.0, -3.0, -1.0], [2.0, 6.0, 6.0], [26.0, 0.0])],
         0.0,
