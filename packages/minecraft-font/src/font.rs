@@ -1,4 +1,3 @@
-use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap};
 
 use write_fonts::read::tables::glyf::CurvePoint;
@@ -44,7 +43,7 @@ const DEVANAGARI_SCRIPTS: [Tag; 2] = [Tag::new(b"dev2"), Tag::new(b"deva")];
 const NUKTA_FORMS: Tag = Tag::new(b"nukt");
 const NUKTA: char = '\u{093C}';
 
-// Unicode excludes these from composition, so HarfBuzz splits them into consonant and nukta.
+// HarfBuzz splits these composition exclusions into consonant and nukta.
 const NUKTA_LETTERS: [(char, char); 8] = [
   ('\u{0958}', '\u{0915}'),
   ('\u{0959}', '\u{0916}'),
@@ -56,8 +55,7 @@ const NUKTA_LETTERS: [(char, char); 8] = [
   ('\u{095F}', '\u{092F}'),
 ];
 
-// 1970-01-01 in the font's 1904 epoch, fixed so unchanged inputs give byte-identical fonts.
-const TIMESTAMP: i64 = 2_082_844_800;
+const UNIX_EPOCH: LongDateTime = LongDateTime::new(2_082_844_800);
 
 const WINDOWS_PLATFORM: u16 = 3;
 const WINDOWS_UNICODE_BMP: u16 = 1;
@@ -75,13 +73,10 @@ impl<'a> GlyphSet<'a> {
     let mut cmap = Vec::with_capacity(source.len());
 
     for (&character, glyph) in source {
-      let id = match ids.entry(glyph) {
-        Entry::Occupied(entry) => *entry.get(),
-        Entry::Vacant(entry) => {
-          glyphs.push(glyph);
-          *entry.insert(GlyphId::new(glyphs.len() as u32))
-        }
-      };
+      let id = *ids.entry(glyph).or_insert_with(|| {
+        glyphs.push(glyph);
+        GlyphId::new(glyphs.len() as u32)
+      });
 
       cmap.push((character, id));
     }
@@ -250,8 +245,8 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     0,
     Flags::BASELINE_AT_Y_0 | Flags::LSB_AT_X_0,
     UNITS_PER_EM,
-    LongDateTime::new(TIMESTAMP),
-    LongDateTime::new(TIMESTAMP),
+    UNIX_EPOCH,
+    UNIX_EPOCH,
     font_bounds.x_min,
     font_bounds.y_min,
     font_bounds.x_max,
@@ -373,8 +368,7 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     .map(|(_, id)| (GlyphId16::new(id), MARK_GLYPH_CLASS));
   let gdef = Gdef::new(Some(marks.collect()), None, None, None);
 
-  // HarfBuzz shapes a script missing from this list, like the Tai Tham icons, with its default
-  // shaper, which inserts no dotted circles.
+  // Unlisted scripts, like the Tai Tham icons, get HarfBuzz's default shaper and no dotted circles.
   let mut scripts = vec![ScriptRecord::new(
     DEFAULT_SCRIPT,
     Script::new(Some(LangSys::default()), Vec::new()),
