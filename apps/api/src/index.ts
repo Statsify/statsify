@@ -75,5 +75,9 @@ app.listen({ host, port }, () => {
   logger.log(`Listening on http://${host}:${port}`);
 });
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
+process.on("uncaughtException", (error) => {
+  logger.error(error);
+});
+process.on("unhandledRejection", (reason) => {
+  logger.error(reason);
+});

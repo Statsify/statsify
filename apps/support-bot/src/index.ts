@@ -60,5 +60,9 @@ await Container.get(TicketService).init();
 
 await listener.listen();
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
+process.on("uncaughtException", (error) => {
+  logger.error(error);
+});
+process.on("unhandledRejection", (reason) => {
+  logger.error(reason);
+});
