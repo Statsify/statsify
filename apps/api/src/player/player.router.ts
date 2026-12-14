@@ -80,15 +80,8 @@ export const playerRouter = authed.player.router({
     }
   ),
 
-  rankings: authed.player.rankings.handler(async ({ input: { fields, uuid }, context }) => {
-    const rankings = await context.playerLeaderboardService.getLeaderboardRankings(
-      Player,
-      fields,
-      uuid
-    );
-
+  rankings: authed.player.rankings.handler(({ input: { fields, uuid }, context }) => {
     countRankingsDemand(fields);
-
-    return rankings;
+    return context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid);
   }),
 });
