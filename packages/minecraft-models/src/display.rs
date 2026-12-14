@@ -8,6 +8,8 @@ use crate::UNITS_PER_BLOCK;
 pub struct Display {
   pub thirdperson: Option<Transform>,
   pub head: Option<Transform>,
+  /// Set with the modern rules only.
+  pub gui: Option<Transform>,
 }
 
 impl Display {
@@ -22,8 +24,17 @@ impl Display {
     Display {
       thirdperson: pick(self.thirdperson, parent.thirdperson),
       head: pick(self.head, parent.head),
+      ..Display::default()
     }
   }
+}
+
+/// How the GUI lights a model: from the side, shading each face by its angle, or flat.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GuiLight {
+  #[default]
+  Side,
+  Front,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
