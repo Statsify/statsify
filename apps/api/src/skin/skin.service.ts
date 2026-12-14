@@ -67,7 +67,6 @@ const SKULL_TEXTURES: Record<Skull, Buffer> = {
 };
 
 export class SkinService {
-  // oxlint-disable-next-line statsify-style/no-process-state -- GPU resources can't be shared
   readonly #libraries = new Map<ResourcePack, Promise<ModelLibrary>>();
 
   readonly #skinModel = getModelForClass(Skin);
