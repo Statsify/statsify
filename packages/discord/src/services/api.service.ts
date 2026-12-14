@@ -20,7 +20,6 @@ import {
   LeaderboardQuery,
   SessionNotFoundException,
   type SkyBlockNotFoundException,
-  type SkyBlockSection,
   type SkyBlockUnavailableException,
   ApiService as StatsifyApiService,
   StatusNotFoundException,
@@ -31,6 +30,7 @@ import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
+import type { SkyBlockSection } from "@statsify/skyblock";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
 
