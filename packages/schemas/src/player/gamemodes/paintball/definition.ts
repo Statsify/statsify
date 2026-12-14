@@ -11,8 +11,8 @@ import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import type { APIData } from "@statsify/util";
 import type { GamePrefix } from "#prefixes";
 import { add, ratio } from "@statsify/math";
-import { prefixFields } from "../prefix-fields.ts";
-import { s } from "#definition/s";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
+import { type NumberSchema, type Refs, s } from "#definition/s";
 
 export const PAINTBALL_MODES = new GameModes([{ api: "overall" }]);
 
@@ -70,18 +70,7 @@ export const PaintballSchema = s
     },
     perks: PaintballPerksSchema,
     tokens: s.number().color("§e").leaderboard({ limit: 50_000 }),
-    progression() {
-      return prefix.progression(this.kills);
-    },
-    currentPrefix() {
-      return prefix.currentPrefix(this.kills);
-    },
-    naturalPrefix() {
-      return prefix.naturalPrefix(this.kills);
-    },
-    nextPrefix() {
-      return prefix.nextPrefix(this.kills);
-    },
+    ...prefixStats(prefix, (paintball: Refs<{ kills: NumberSchema }>) => paintball.kills),
   })
   .leaderboard((paintball) => ({
     fieldName: FormattedGame.PAINTBALL,

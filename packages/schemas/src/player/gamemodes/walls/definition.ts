@@ -10,8 +10,8 @@ import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.ts"
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GamePrefix, rainbow } from "#prefixes";
 import type { APIData } from "@statsify/util";
-import { prefixFields } from "../prefix-fields.ts";
-import { s } from "#definition/s";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
+import { type NumberSchema, type Refs, s } from "#definition/s";
 
 export const WALLS_MODES = new GameModes([{ api: "overall" }]);
 
@@ -41,18 +41,7 @@ export const WallsSchema = s
     ...KillsStats,
     assists: AssistsSchema.color("§e"),
     tokens: s.number().color("§e").leaderboard({ limit: 50_000 }),
-    progression() {
-      return prefix.progression(this.wins);
-    },
-    currentPrefix() {
-      return prefix.currentPrefix(this.wins);
-    },
-    naturalPrefix() {
-      return prefix.naturalPrefix(this.wins);
-    },
-    nextPrefix() {
-      return prefix.nextPrefix(this.wins);
-    },
+    ...prefixStats(prefix, (walls: Refs<{ wins: NumberSchema }>) => walls.wins),
   })
   .leaderboard((walls) => ({
     fieldName: FormattedGame.WALLS,

@@ -11,8 +11,8 @@ import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GamePrefix, rainbow } from "#prefixes";
 import type { APIData } from "@statsify/util";
 import { deepAdd } from "@statsify/math";
-import { prefixFields } from "../prefix-fields.ts";
-import { s } from "#definition/s";
+import { prefixFields, prefixStats } from "../prefix-fields.ts";
+import { type Refs, s } from "#definition/s";
 
 export const ARENA_BRAWL_MODES = new GameModes([
   { api: "overall" },
@@ -50,18 +50,10 @@ const ArenaBrawlModeExtSchema = s.object({
 
 export const ArenaBrawlSchema = s
   .object({
-    progression() {
-      return prefix.progression(this.overall.wins);
-    },
-    currentPrefix() {
-      return prefix.currentPrefix(this.overall.wins);
-    },
-    naturalPrefix() {
-      return prefix.naturalPrefix(this.overall.wins);
-    },
-    nextPrefix() {
-      return prefix.nextPrefix(this.overall.wins);
-    },
+    ...prefixStats(
+      prefix,
+      (arenabrawl: Refs<{ overall: typeof ArenaBrawlModeSchema }>) => arenabrawl.overall.wins
+    ),
     overall: ArenaBrawlModeSchema,
     solo: ArenaBrawlModeExtSchema,
     doubles: ArenaBrawlModeExtSchema,
