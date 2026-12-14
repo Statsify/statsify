@@ -14,6 +14,8 @@ import type { APIData } from "@statsify/util";
 
 const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
 
+type DungeonClass = (typeof DUNGEON_CLASSES)[number];
+
 interface DungeonFloor {
   floor: number;
   played: number;
@@ -26,7 +28,7 @@ interface DungeonFloor {
 
 export interface DungeonsSection {
   catacombs: Level;
-  classes: Record<string, Level>;
+  classes: Record<DungeonClass, Level>;
   classAverage: number;
   selectedClass?: string;
   secrets: number;
@@ -36,6 +38,8 @@ export interface DungeonsSection {
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 const FLOOR_COUNT = 8;
+
+const getDungeonLevel = (xp = 0) => getLevel(xp, LEVELING.catacombs, MAX_LEVEL, { overflow: true });
 
 function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: FLOOR_COUNT - first }, (_, i) => {
@@ -61,16 +65,12 @@ export function getDungeons(member: APIData): DungeonsSection {
   const classes = Object.fromEntries(
     DUNGEON_CLASSES.map((name) => [
       name,
-      getLevel(dungeons?.player_classes?.[name]?.experience ?? 0, LEVELING.catacombs, MAX_LEVEL, {
-        overflow: true,
-      }),
+      getDungeonLevel(dungeons?.player_classes?.[name]?.experience),
     ])
-  );
+  ) as DungeonsSection["classes"];
 
   return {
-    catacombs: getLevel(types?.catacombs?.experience ?? 0, LEVELING.catacombs, MAX_LEVEL, {
-      overflow: true,
-    }),
+    catacombs: getDungeonLevel(types?.catacombs?.experience),
     classes,
     classAverage: add(...Object.values(classes).map(fractionalLevel)) / DUNGEON_CLASSES.length,
     selectedClass: dungeons?.selected_dungeon_class,
