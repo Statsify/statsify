@@ -238,25 +238,10 @@ export class ApiService extends StatsifyApiService {
 
   /**
    * @param item A price key, as autocomplete suggests, or the name typed without picking one
-   * @returns The price of the key, or of the closest item to the name
    */
-  override async getSkyBlockPrice(item: string): Promise<GetSkyBlockPriceResponse["price"]> {
-    const price = await super.getSkyBlockPrice(item).catch((err) => {
-      const error = err.response?.data as ErrorResponse | undefined;
-      if (error?.message === "item") return;
+  override getSkyBlockPrice(item: string): Promise<GetSkyBlockPriceResponse["price"]> {
+    return super.getSkyBlockPrice(item).catch((err) => {
       throw this.#skyBlockError(err, item);
-    });
-
-    if (price) return price;
-
-    const [match] = await super.getSkyBlockItems(item).catch((err) => {
-      throw this.#skyBlockError(err, item);
-    });
-
-    if (!match) throw this.#getSkyBlockNotFound("item", item);
-
-    return super.getSkyBlockPrice(match.id).catch((err) => {
-      throw this.#skyBlockError(err, match.name);
     });
   }
 
