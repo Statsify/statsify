@@ -251,6 +251,10 @@
       "description": "**{{username}}** doesn't have any capes!",
       "title": "Missing Cape"
     },
+    "capeNotLoaded": {
+      "description": "We couldn't load **{{username}}**'s {{cape}} cape!",
+      "title": "Cape Not Loaded"
+    },
     "noGTBSolutions": {
       "description": "We couldn't find any solutions for the provided hint!",
       "title": "No Guess The Build Solutions"

@@ -120,10 +120,11 @@ export class ApiService {
     });
   }
 
-  getGuild(tag: string, type: GuildQuery) {
+  getCachedGuild(tag: string, type: GuildQuery, cache: CacheLevel) {
     return this.#requestKey<GetGuildResponse, "guild">("/guild", "guild", {
       guild: tag,
       type,
+      cache,
     });
   }
 
