@@ -49,7 +49,6 @@ interface Challenge {
 
 interface GameChallenges {
   game: keyof typeof FormattedGame;
-  // oxlint-disable-next-line statsify-style/no-readonly-collection-types -- `as const` list
   challenges: readonly Challenge[];
 }
 
