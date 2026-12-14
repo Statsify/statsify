@@ -80,63 +80,50 @@ export class LinkedRolesService {
   async onPlayerSave(player: Player) {
     if (!this.enabled) return;
 
-    try {
-      const now = Date.now();
-      const body = getPushBody(player);
+    const now = Date.now();
 
-      const claimed = await this.#roleConnectionModel
-        .findOneAndUpdate(
-          {
-            uuid: player.uuid,
-            pushedAt: { $lte: now - PUSH_INTERVAL },
-            pushedBody: { $ne: body },
-          },
-          { $set: { pushedAt: now } }
-        )
-        .lean()
-        .exec();
+    const claimed = await this.#roleConnectionModel
+      .findOneAndUpdate(
+        {
+          uuid: player.uuid,
+          pushedAt: { $lte: now - PUSH_INTERVAL },
+          pushedBody: { $ne: getPushBody(player) },
+        },
+        { $set: { pushedAt: now } }
+      )
+      .lean()
+      .exec();
 
-      if (claimed) await this.#tryPush(claimed, body);
-    } catch (error) {
-      this.#logger.error(error);
-    }
+    if (claimed) await this.#pushLatest(claimed, player);
   }
 
   async onVerify(id: string, uuid: string) {
     if (!this.enabled) return;
 
-    try {
-      const others = await this.#roleConnectionModel
-        .find({ uuid, id: { $ne: id } })
-        .lean()
-        .exec();
+    const others = await this.#roleConnectionModel
+      .find({ uuid, id: { $ne: id } })
+      .lean()
+      .exec();
 
-      await Promise.all(others.map((connection) => this.#disconnect(connection)));
+    await Promise.all(others.map((connection) => this.#disconnect(connection)));
 
-      const connection = await this.#roleConnectionModel
-        .findOneAndUpdate(
-          { id },
-          { $set: { uuid, pushedAt: Date.now() } },
-          { returnDocument: "after" }
-        )
-        .lean()
-        .exec();
+    const connection = await this.#roleConnectionModel
+      .findOneAndUpdate(
+        { id },
+        { $set: { uuid, pushedAt: Date.now() } },
+        { returnDocument: "after" }
+      )
+      .lean()
+      .exec();
 
-      if (connection) await this.#pushLatest(connection);
-    } catch (error) {
-      this.#logger.error(error);
-    }
+    if (connection) await this.#pushLatest(connection);
   }
 
   async onUnverify(id: string) {
     if (!this.enabled) return;
 
-    try {
-      const connection = await this.#roleConnectionModel.findOne({ id }).lean().exec();
-      if (connection) await this.#disconnect(connection);
-    } catch (error) {
-      this.#logger.error(error);
-    }
+    const connection = await this.#roleConnectionModel.findOne({ id }).lean().exec();
+    if (connection) await this.#disconnect(connection);
   }
 
   async #connect(tokens: RESTPostOAuth2AccessTokenResult): Promise<RoleConnection | null> {
@@ -165,21 +152,11 @@ export class LinkedRolesService {
       .exec();
   }
 
-  async #pushLatest(connection: RoleConnection) {
+  async #pushLatest(connection: RoleConnection, savedPlayer?: Player) {
     try {
-      const player = await this.#playerService.get(connection.uuid, CacheLevel.CACHE);
-      if (player) return await this.#tryPush(connection, getPushBody(player));
-    } catch (error) {
-      this.#logger.error(error);
-    }
-
-    await this.#retryOnNextSave(connection);
-    return false;
-  }
-
-  async #tryPush(connection: RoleConnection, body: string) {
-    try {
-      if (await this.#push(connection, body)) return true;
+      const player =
+        savedPlayer ?? (await this.#playerService.get(connection.uuid, CacheLevel.CACHE));
+      if (player && (await this.#push(connection, getPushBody(player)))) return true;
     } catch (error) {
       this.#logger.error(error);
     }
