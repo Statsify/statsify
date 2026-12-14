@@ -15,7 +15,6 @@ import {
   ErrorMessage,
   IMessage,
   Interaction,
-  type InteractionServer,
 } from "@statsify/discord";
 import { Container } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
@@ -25,24 +24,16 @@ import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import { tips } from "../tips.js";
-import type { API } from "@discordjs/core/http-only";
-import type { WebSocketManager } from "@discordjs/ws";
 
 const isDevelopment = (await config("environment")) === "dev";
-const applicationId = await config("discordBot.applicationId");
-const port = await config("discordBot.port", { required: false });
 
 export class CommandListener extends AbstractCommandListener {
   #cooldowns: Map<string, Map<string, number>>;
   readonly #apiService: ApiService;
   static #instance: CommandListener;
 
-  private constructor(
-    client: WebSocketManager | InteractionServer,
-    api: API,
-    commands: Map<string, CommandResolvable>
-  ) {
-    super(client as InteractionServer, api, commands, applicationId, port!);
+  private constructor(commands: Map<string, CommandResolvable>) {
+    super(commands);
 
     this.#apiService = Container.get(ApiService);
     this.#cooldowns = new Map();
@@ -165,12 +156,8 @@ export class CommandListener extends AbstractCommandListener {
     return tip.message;
   }
 
-  static create(
-    client: WebSocketManager | InteractionServer,
-    api: API,
-    commands: Map<string, CommandResolvable>
-  ) {
-    CommandListener.#instance = new CommandListener(client, api, commands);
+  static create(commands: Map<string, CommandResolvable>) {
+    CommandListener.#instance = new CommandListener(commands);
     return CommandListener.#instance;
   }
 

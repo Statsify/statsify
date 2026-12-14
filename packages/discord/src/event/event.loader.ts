@@ -8,27 +8,22 @@
 
 import { AbstractEventListener } from "./abstract-event.listener.js";
 import { Container } from "typedi";
-import { GatewayDispatchEvents } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
-import { type WebSocketManager, WebSocketShardEvents } from "@discordjs/ws";
 import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
+import type { Client, ToEventProps } from "@discordjs/core";
 
 const logger = new Logger("EventLoader");
 
-export async function loadEvents(websocket: WebSocketManager, dir: string) {
+export async function loadEvents(client: Client, dir: string) {
   const files = await getEventFileUrls(dir);
   const events = await Promise.all(files.map(importEvent));
-  const eventsMap = new Map<GatewayDispatchEvents, AbstractEventListener<any>>(
-    events.flat().map((event) => [event.event, event])
-  );
 
-  websocket.on(WebSocketShardEvents.Dispatch, (event) => {
-    const listener = eventsMap.get(event.t);
-    if (listener) listener.onEvent(event.d);
-  });
+  for (const listener of events.flat()) {
+    client.on(listener.event, ({ data }: ToEventProps<any>) => listener.onEvent(data));
+  }
 }
 
 async function importEvent(file: string): Promise<AbstractEventListener<any>[]> {

@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@discordjs/core": "catalog:",
+    "@discordjs/rest": "catalog:",
     "@discordjs/ws": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",

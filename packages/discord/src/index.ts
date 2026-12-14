@@ -13,6 +13,5 @@ export * from "./command/index.js";
 export * from "./interaction/index.js";
 export * from "./messages/index.js";
 export * from "./services/index.js";
-export * from "./util/discord-api.js";
 export * from "./util/error.message.js";
 export * from "./event/index.js";

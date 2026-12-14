@@ -16,7 +16,7 @@ import {
   RESTJSONErrorCodes,
   Routes,
 } from "discord-api-types/v10";
-import { DiscordAPIError, type RawFile } from "@discordjs/rest";
+import { DiscordAPIError } from "@discordjs/rest";
 import { type IMessage, Message, getLocalizeFunction } from "#messages";
 import type { API } from "@discordjs/core/http-only";
 
@@ -25,9 +25,7 @@ const DELETED_REPLY_ERROR_CODES: DiscordAPIError["code"][] = [
   RESTJSONErrorCodes.UnknownWebhook,
 ];
 
-export type InteractionReply = APIInteractionResponse & { files?: RawFile[] };
-
-export type InteractionResponder = (response: InteractionReply) => Promise<unknown>;
+export type InteractionResponder = (response: APIInteractionResponse) => Promise<unknown>;
 
 export class Interaction {
   #locale: string | null = null;
@@ -37,18 +35,11 @@ export class Interaction {
 
   readonly #api: API;
   readonly #data: APIInteraction;
-  readonly #applicationId: string;
   readonly #respond?: InteractionResponder;
 
-  constructor(
-    api: API,
-    data: APIInteraction,
-    applicationId: string,
-    respond?: InteractionResponder
-  ) {
+  constructor(api: API, data: APIInteraction, respond?: InteractionResponder) {
     this.#api = api;
     this.#data = data;
-    this.#applicationId = applicationId;
     this.#respond = respond;
   }
 
@@ -125,17 +116,14 @@ export class Interaction {
     return this.getData().custom_id;
   }
 
-  async reply(response: InteractionReply) {
+  async reply(response: APIInteractionResponse) {
     try {
       if (this.#respond) {
         await this.#respond(response);
       } else {
-        const { files, ...body } = response;
-
         await this.#api.rest.post(Routes.interactionCallback(this.#data.id, this.#data.token), {
           auth: false,
-          body,
-          files,
+          body: response,
         });
       }
     } finally {
@@ -148,7 +136,7 @@ export class Interaction {
 
     try {
       await this.#api.interactions.editReply(
-        this.#applicationId,
+        this.#data.application_id,
         this.#data.token,
         this.convertToApiData(data)
       );
@@ -162,13 +150,13 @@ export class Interaction {
 
   async deleteReply() {
     await this.#acknowledged.promise;
-    await this.#api.interactions.deleteReply(this.#applicationId, this.#data.token);
+    await this.#api.interactions.deleteReply(this.#data.application_id, this.#data.token);
   }
 
   async sendFollowup(data: Message | IMessage) {
     await this.#acknowledged.promise;
     await this.#api.interactions.followUp(
-      this.#applicationId,
+      this.#data.application_id,
       this.#data.token,
       this.convertToApiData(data)
     );
@@ -177,7 +165,7 @@ export class Interaction {
   async editFollowup(messageId: string, data: Message | IMessage) {
     await this.#acknowledged.promise;
     await this.#api.interactions.editReply(
-      this.#applicationId,
+      this.#data.application_id,
       this.#data.token,
       this.convertToApiData(data),
       messageId
@@ -186,7 +174,11 @@ export class Interaction {
 
   async deleteFollowup(messageId: string) {
     await this.#acknowledged.promise;
-    await this.#api.interactions.deleteReply(this.#applicationId, this.#data.token, messageId);
+    await this.#api.interactions.deleteReply(
+      this.#data.application_id,
+      this.#data.token,
+      messageId
+    );
   }
 
   convertToApiData(m: Message | IMessage) {

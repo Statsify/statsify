@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@discordjs/core": "catalog:",
+    "@discordjs/rest": "catalog:",
     "@discordjs/ws": "catalog:",
     "@sentry/node": "catalog:",
     "@sentry/profiling-node": "catalog:",

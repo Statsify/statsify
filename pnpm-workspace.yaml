@@ -7,6 +7,7 @@ packages:
 
 catalog:
   '@discordjs/core': ^2.7.0
+  '@discordjs/rest': ^2.6.3
   '@discordjs/ws': ^2.0.4
   '@orpc/client': 2.0.0-beta.55
   '@orpc/contract': 2.0.0-beta.55

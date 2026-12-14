@@ -52,8 +52,7 @@
   },
   "dependencies": {
     "@discordjs/core": "catalog:",
-    "@discordjs/rest": "^2.6.3",
-    "@discordjs/ws": "catalog:",
+    "@discordjs/rest": "catalog:",
     "@sentry/node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
@@ -68,7 +67,6 @@
     "i18next-fs-backend": "^2.3.2",
     "reflect-metadata": "catalog:",
     "skia-canvas": "catalog:",
-    "typedi": "catalog:",
-    "undici": "^6.29.1"
+    "typedi": "catalog:"
   }
 }
