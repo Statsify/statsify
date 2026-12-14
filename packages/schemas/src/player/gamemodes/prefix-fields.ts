@@ -9,12 +9,14 @@
 import {
   type FormatPrefixOptions,
   type GamePrefix,
+  type GameTitle,
   createPrefixProgression,
   defaultPrefix,
   getFormattedPrefix,
 } from "#prefixes";
 import { type NumberSchema, type Ref, s } from "#definition/s";
 import { ProgressionSchema } from "#progression";
+import { findScoreIndex } from "@statsify/util";
 
 type Score = Ref<NumberSchema>;
 
@@ -60,3 +62,45 @@ export const prefixStats = <Scope>(
     return prefix.nextPrefix(score(this));
   },
 });
+
+/** The fields a game with titles, like Warlords' "Recruit", computes from the score that earns them */
+export const gameTitleFields = (titles: GameTitle[]) => ({
+  title: (score: Score) =>
+    s
+      .string()
+      .computed((score) => getFormattedPrefix({ prefixes: titles, score }), [score])
+      .default(defaultPrefix(titles)),
+  nextTitle: (score: Score) =>
+    s
+      .string()
+      .computed((score) => getFormattedPrefix({ prefixes: titles, score, skip: true }), [score]),
+  progression: (score: Score) => prefixProgression(titles, score),
+});
+
+/** The fields a game whose level is the index of the title its score reached computes */
+export const titleLevelFields = (
+  titleScores: { req: number; title: string }[],
+  formatLevel: (level: number) => string
+) => {
+  const levelIndex = (score: number) => findScoreIndex(titleScores, score);
+
+  return {
+    level: (score: Score) =>
+      s
+        .number()
+        .computed((score) => levelIndex(score) + 1, [score])
+        .subtractInSessions()
+        .default(1)
+        .leaderboard(false),
+    levelFormatted: (level: Score) =>
+      s.string().computed(formatLevel, [level]).default(formatLevel(1)),
+    nextLevelFormatted: (level: Score) =>
+      s.string().computed((level) => formatLevel(level + 1), [level]),
+    progression: (score: Score) => prefixProgression(titleScores, score),
+    title: (score: Score) =>
+      s
+        .string()
+        .computed((score) => titleScores[levelIndex(score)].title, [score])
+        .default(titleScores[0].title),
+  };
+};

@@ -16,9 +16,9 @@ import {
   WinsStats,
 } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { type GameTitle, cycleColors, defaultPrefix, getFormattedPrefix } from "#prefixes";
+import { type GameTitle, cycleColors } from "#prefixes";
 import { add, sub } from "@statsify/math";
-import { prefixProgression } from "../prefix-fields.ts";
+import { gameTitleFields } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const WARLORDS_MODES = new GameModes([
@@ -51,6 +51,8 @@ const titles: GameTitle[] = [
   { req: 7500, fmt: (n) => `§6${n}`, title: "Warlord" },
   { req: 10_000, fmt: (n) => `§l${warlordsRainbow(n)}`, title: "Overlord" },
 ];
+
+const title = gameTitleFields(titles);
 
 /** Each class's attack, defense and healer specifications */
 export const WARLORDS_CLASSES = {
@@ -113,21 +115,13 @@ export const WarlordsSchema = s
     class: s.string().default("warrior"),
     coins: CoinsSchema.color("§6"),
     titleFormatted() {
-      return s
-        .string()
-        .computed((score) => getFormattedPrefix({ prefixes: titles, score }), [this.wins])
-        .default(defaultPrefix(titles));
+      return title.title(this.wins);
     },
     progression() {
-      return prefixProgression(titles, this.wins);
+      return title.progression(this.wins);
     },
     nextTitleFormatted() {
-      return s
-        .string()
-        .computed(
-          (score) => getFormattedPrefix({ prefixes: titles, score, skip: true }),
-          [this.wins]
-        );
+      return title.nextTitle(this.wins);
     },
     mage: warlordsClassSchema(WARLORDS_CLASSES.mage),
     warrior: warlordsClassSchema(WARLORDS_CLASSES.warrior),

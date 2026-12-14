@@ -11,7 +11,7 @@ import { CoinsSchema, WinsSchema } from "../common.ts";
 import { getColor } from "../../../color.definition.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type GameTitle, defaultPrefix, getFormattedPrefix } from "#prefixes";
-import { prefixProgression } from "../prefix-fields.ts";
+import { gameTitleFields } from "../prefix-fields.ts";
 import { s } from "#definition/s";
 
 export const BUILD_BATTLE_MODES = new GameModes([
@@ -47,6 +47,8 @@ const titles: GameTitle[] = [
   { req: 400_000, fmt: (n) => `§l§c${n}`, title: "Divine" },
   { req: 500_000, fmt: (n) => `§l§6${n}`, title: "Ascended" },
 ];
+
+const title = gameTitleFields(titles);
 
 const EMBLEM_MAP: Record<string, string> = {
   REMINISCENCE: "≈",
@@ -108,18 +110,13 @@ export const BuildBattleSchema = s
         .default(defaultPrefix(titles));
     },
     naturalTitleFormatted() {
-      return s.string().computed(formatTitle, [this.score]).default(defaultPrefix(titles));
+      return title.title(this.score);
     },
     nextTitleFormatted() {
-      return s
-        .string()
-        .computed(
-          (score) => getFormattedPrefix({ prefixes: titles, score, skip: true }),
-          [this.score]
-        );
+      return title.nextTitle(this.score);
     },
     progression() {
-      return prefixProgression(titles, this.score);
+      return title.progression(this.score);
     },
   })
   .leaderboard((buildbattle) => ({
