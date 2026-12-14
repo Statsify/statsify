@@ -179,6 +179,10 @@ impl Pack {
   pub fn has(&self, path: &str) -> bool {
     self.files.contains_key(path)
   }
+
+  pub(crate) fn paths(&self) -> impl Iterator<Item = &str> {
+    self.files.keys().map(String::as_str)
+  }
 }
 
 fn holds_assets(path: &str) -> bool {
@@ -347,6 +351,17 @@ pub(crate) fn without_namespace(id: &str) -> &str {
 pub(crate) fn asset_path(id: &str, folder: &str, extension: &str) -> String {
   let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
   format!("assets/{namespace}/{folder}/{path}{extension}")
+}
+
+/// The resource at a path, the reverse of [`asset_path`], if the path is in that folder.
+pub(crate) fn resource_id(path: &str, folder: &str, extension: &str) -> Option<String> {
+  let (namespace, rest) = path.strip_prefix("assets/")?.split_once('/')?;
+  let name = rest
+    .strip_prefix(folder)?
+    .strip_prefix('/')?
+    .strip_suffix(extension)?;
+
+  Some(format!("{namespace}:{name}"))
 }
 
 #[cfg(test)]

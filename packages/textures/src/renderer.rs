@@ -4,7 +4,7 @@ use image::RgbaImage;
 use once_cell::sync::OnceCell;
 
 use crate::canvas::{draw_over, mix, tinted};
-use crate::glint::{Glint, GLINT, LEGACY_GLINT};
+use crate::glint::{self, Glint, GLINT, LEGACY_GLINT};
 use crate::items::{resolve, Layer};
 use crate::pack::asset_path;
 use crate::raster::{rasterize, Quad};
@@ -47,6 +47,10 @@ impl ItemRenderer {
     &self.stack
   }
 
+  pub(crate) fn legacy_glint(&self) -> bool {
+    self.legacy_glint
+  }
+
   pub fn render(
     &self,
     item: &ItemStack,
@@ -67,13 +71,8 @@ impl ItemRenderer {
 
   fn glint(&self) -> Result<&Glint> {
     self.glint.get_or_try_init(|| {
-      let id = if self.legacy_glint {
-        LEGACY_GLINT
-      } else {
-        GLINT
-      };
-
-      Ok(Glint::new(&texture(&self.stack, id)?, self.legacy_glint))
+      let texture = texture(&self.stack, glint::texture_id(self.legacy_glint))?;
+      Ok(Glint::new(&texture, self.legacy_glint))
     })
   }
 }

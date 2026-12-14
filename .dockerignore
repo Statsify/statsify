@@ -17,5 +17,7 @@
 /packages/minecraft-font/target
 /packages/rendering/fonts
 assets/*/out
+assets/*/resource-packs
 packages/skin-renderer/pkg
+packages/textures/atlas
 **/*.node
