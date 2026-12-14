@@ -19,6 +19,7 @@ import { getHelmetModel, getKartModel, parseSuitPiece } from "./kart-cosmetics.t
 import { WARLORDS_ARMOR, WARLORDS_HELMETS, getWarlordsWeaponModel } from "./warlords-cosmetics.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 import { join } from "node:path";
+import { getSmashHero } from "./smash-cosmetics.ts";
 import {
   type Armor,
   type ArmorPiece,
@@ -33,6 +34,7 @@ import type {
   KartRenderInput,
   Skull,
   SkinRenderOptions,
+  SmashRenderInput,
   WarlordsRenderInput,
   WarlordsWeaponRenderInput,
 } from "@statsify/contract";
@@ -198,6 +200,25 @@ export class SkinService {
     const { library } = await this.#loadPack(WARLORDS_PACK, {});
 
     return renderScene(library, { models: [{ model, bone: "root" }] }, camera);
+  }
+
+  async getSmashRender({ hero, master, ...camera }: SmashRenderInput): Promise<Buffer> {
+    const { skinColor, head, held, framesHeld, ...suit } = getSmashHero(hero, master);
+
+    const [{ library, armor }, skin] = await Promise.all([
+      this.#loadPack(SMASH_PACK, suit),
+      drawHeroSkin(skinColor),
+    ]);
+
+    const models: ModelInstance[] = [
+      { model: head, bone: "head", display: "head" },
+      { model: held, bone: "rightHand", display: "thirdperson", framed: framesHeld },
+    ];
+
+    // Every lobby stand's skin uses the classic arms
+    const player = { skin, slim: false, extruded: false, armor };
+
+    return renderScene(library, { player, models }, camera);
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -375,6 +396,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
 
 const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 const WARLORDS_PACK = resourcePack("Warlords", "warlords");
+const SMASH_PACK = resourcePack("Smash Heroes", "smash");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
@@ -425,6 +447,14 @@ async function resolveSuit(suit: Suit, textures?: string): Promise<Armor> {
   ]);
 
   return { chestplate, leggings, boots };
+}
+
+function drawHeroSkin(color: number) {
+  const canvas = createCanvas(64, 64);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = `#${color.toString(16).padStart(6, "0")}`;
+  ctx.fillRect(0, 0, 64, 64);
+  return canvas.toBuffer("png");
 }
 
 interface MojangProfile {
