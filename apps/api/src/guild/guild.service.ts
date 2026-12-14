@@ -231,8 +231,13 @@ export class GuildService {
         .exec();
     }
 
-    // Hypixel doesn't find a renamed guild by its old name
-    if (type === GuildQuery.NAME) return;
+    if (type === GuildQuery.NAME) {
+      await this.get(cachedGuild.id, GuildQuery.ID, CacheLevel.LIVE).catch((error) => {
+        if (!(error instanceof GuildNotFoundException)) throw error;
+      });
+
+      return;
+    }
 
     return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
   }
