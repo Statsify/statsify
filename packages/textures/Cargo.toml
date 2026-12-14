@@ -18,8 +18,8 @@ thiserror = { workspace = true }
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-napi = { version = "3.2.4", features = ["serde-json"] }
-napi-derive = "3.2.4"
+napi = { workspace = true, features = ["serde-json"] }
+napi-derive = { workspace = true }
 
 [build-dependencies]
-napi-build = "2.2.0"
+napi-build = { workspace = true }
