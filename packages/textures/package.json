@@ -14,10 +14,6 @@
     "./mc-inventory": {
       "types": "./ui/mc-inventory.ts",
       "default": "./dist/mc-inventory.js"
-    },
-    "./react": {
-      "types": "./ui/react.ts",
-      "default": "./dist/react.js"
     }
   },
   "scripts": {
@@ -36,16 +32,7 @@
   },
   "devDependencies": {
     "@statsify/minecraft-font": "workspace:^",
-    "@statsify/minecraft-models": "workspace:^",
-    "@types/react": "catalog:"
-  },
-  "peerDependencies": {
-    "react": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    }
+    "@statsify/minecraft-models": "workspace:^"
   },
   "napi": {
     "binaryName": "textures",
