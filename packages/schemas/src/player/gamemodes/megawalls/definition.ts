@@ -123,7 +123,7 @@ function megaWallsKit(data: APIData, kit: string): s.input<typeof MegaWallsKitSc
   };
 }
 
-export function megaWalls(data: APIData = {}): s.input<typeof MegaWallsSchema> {
+export function parseMegaWalls(data: APIData = {}): s.input<typeof MegaWallsSchema> {
   return {
     coins: data.coins,
     mythicFavor: data.mythic_favor,

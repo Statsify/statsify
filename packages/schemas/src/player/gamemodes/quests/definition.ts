@@ -552,7 +552,7 @@ function questCountsDuring<P extends Period>(data: APIData, period: P) {
 const sumTotals = (games: Record<string, { total: number | undefined }>) =>
   add(...Object.values(games).map((game) => game.total));
 
-export function quests(data: APIData = {}): s.input<typeof QuestsSchema> {
+export function parseQuests(data: APIData = {}): s.input<typeof QuestsSchema> {
   const weekly = questCountsDuring(data, "weekly");
   const daily = questCountsDuring(data, "daily");
 

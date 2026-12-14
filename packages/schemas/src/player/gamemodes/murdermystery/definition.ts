@@ -332,7 +332,7 @@ function knife(data: APIData): s.input<typeof MurderMysteryKnifeSchema> {
   return { kind, xp: xp[kind] ?? 0 };
 }
 
-export function murderMystery(
+export function parseMurderMystery(
   data: APIData = {},
   ap: APIData = {}
 ): s.input<typeof MurderMysterySchema> {

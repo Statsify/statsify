@@ -20,7 +20,7 @@ export const SkinSchema = s.model("Skin", {
 
 export type Skin = s.infer<typeof SkinSchema>;
 
-export function skin(data: APIData): s.input<typeof SkinSchema> {
+export function parseSkin(data: APIData): s.input<typeof SkinSchema> {
   const property = data.properties.find((prop: any) => prop.name === "textures");
   const { textures } = JSON.parse(Buffer.from(property.value, "base64").toString());
 

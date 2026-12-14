@@ -122,7 +122,7 @@ function smashHeroesKit(data: APIData = {}): SmashHeroesModeInput {
   };
 }
 
-export function smashHeroes(data: APIData = {}): s.input<typeof SmashHeroesSchema> {
+export function parseSmashHeroes(data: APIData = {}): s.input<typeof SmashHeroesSchema> {
   return {
     overall: smashHeroesMode(data, ""),
     solo: smashHeroesMode(data, "normal"),

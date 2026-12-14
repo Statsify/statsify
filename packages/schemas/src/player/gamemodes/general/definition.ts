@@ -342,7 +342,10 @@ function bingo(data: APIData = {}): s.input<typeof BingoSchema> {
   };
 }
 
-export function general(data: APIData = {}, legacy: APIData = {}): s.input<typeof GeneralSchema> {
+export function parseGeneral(
+  data: APIData = {},
+  legacy: APIData = {}
+): s.input<typeof GeneralSchema> {
   return {
     achievementPoints: data.achievementPoints,
     giftsSent: data.giftingMeta?.bundlesGiven,

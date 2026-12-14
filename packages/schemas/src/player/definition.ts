@@ -8,8 +8,8 @@
 
 import type { APIData } from "@statsify/util";
 import { ColorSchema } from "../color.definition.ts";
-import { PlayerStatsSchema, playerStats } from "./stats.definition.ts";
-import { PlayerStatusSchema, playerStatus } from "./status.definition.ts";
+import { PlayerStatsSchema, parsePlayerStats } from "./stats.definition.ts";
+import { PlayerStatusSchema, parsePlayerStatus } from "./status.definition.ts";
 import { getDisplayName, getPlayerRank, getPlusColor, getRankColor } from "./util.ts";
 import { s } from "#definition/s";
 import type { ColorId } from "../color.ts";
@@ -80,15 +80,15 @@ function socials(data: APIData = {}): s.input<typeof PlayerSocialsSchema> {
   };
 }
 
-export function player(data: APIData = {}): s.input<typeof PlayerSchema> {
+export function parsePlayer(data: APIData = {}): s.input<typeof PlayerSchema> {
   return {
     uuid: data.uuid,
     username: data.displayname,
     rank: getPlayerRank(data),
     rankPlusColor: data.rankPlusColor,
     socials: socials(data.socialMedia?.links),
-    stats: playerStats(data),
-    status: playerStatus(data),
+    stats: parsePlayerStats(data),
+    status: parsePlayerStatus(data),
     // A service sets it when the player is saved
     expiresAt: 0,
   };

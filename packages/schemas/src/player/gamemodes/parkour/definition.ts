@@ -51,7 +51,7 @@ export const ParkourSchema = s
 
 export type Parkour = s.infer<typeof ParkourSchema>;
 
-export function parkour(data: APIData = {}): s.input<typeof ParkourSchema> {
+export function parseParkour(data: APIData = {}): s.input<typeof ParkourSchema> {
   const getTime = (key: string): number | undefined =>
     data[key]?.reduce?.(
       (best: number | undefined, { timeTook }: APIData) =>
