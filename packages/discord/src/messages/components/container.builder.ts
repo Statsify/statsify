@@ -8,7 +8,6 @@
 
 import { type APIContainerComponent, ComponentType } from "discord-api-types/v10";
 import type { ActionRowBuilder } from "./action-row.builder.js";
-import type { FileBuilder } from "./file.builder.js";
 import type { LocalizeFunction } from "../localize.js";
 import type { MediaGalleryBuilder } from "./media-gallery.builder.js";
 import type { SectionBuilder } from "./section.builder.js";
@@ -17,7 +16,6 @@ import type { TextDisplayBuilder } from "./text-display.builder.js";
 
 export type ContainerComponent =
   | ActionRowBuilder
-  | FileBuilder
   | MediaGalleryBuilder
   | SectionBuilder
   | SeparatorBuilder
