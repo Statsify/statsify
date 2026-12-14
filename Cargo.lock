@@ -2291,7 +2291,6 @@ name = "statsify-minecraft-models"
 version = "0.1.0"
 dependencies = [
  "cgmath",
- "image",
  "serde",
  "serde_json",
  "statsify-render-core",
