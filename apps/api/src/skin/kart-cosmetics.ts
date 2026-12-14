@@ -121,7 +121,7 @@ const HELMETS = {
 } as const;
 
 // Leather suits are dyed with 1.8's dye names and colors
-const SUIT_DYES = {
+export const SUIT_DYES = {
   WHITE: 0xff_ff_ff,
   ORANGE: 0xd8_7f_33,
   MAGENTA: 0xb2_4c_d8,
@@ -150,7 +150,7 @@ const SUIT_MATERIALS = {
 
 type SuitPiece = "JACKET" | "PANTS" | "SHOES";
 
-function lookup<T extends object>(registry: T, key: string, error: string): T[keyof T] {
+export function lookup<T extends object>(registry: T, key: string, error: string): T[keyof T] {
   if (!Object.hasOwn(registry, key)) throw new ORPCError("BAD_REQUEST", { message: error });
   return registry[key as keyof T];
 }
