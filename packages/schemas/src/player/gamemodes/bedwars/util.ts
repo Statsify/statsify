@@ -392,7 +392,6 @@ interface PrestigeCosmeticOptions<M> {
 
 const RANDOM_COSMETICS = ["random_cosmetic", "random_favorite_cosmetic"];
 
-// Call it while parsing, not on read
 export const warnMissingCosmetic = <M extends Record<string, any>>({
   cosmetic,
   prefix,
