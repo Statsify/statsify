@@ -400,7 +400,6 @@ export const s = {
 
   fields: <E extends Record<string, any>>(entries: Entries<E>): E => entries,
 
-  // oxlint-disable-next-line statsify-style/no-readonly-collection-types -- `as const` lists
   keyed: <const T extends Keyed, F>(items: readonly T[], field: (item: T) => F) =>
     Object.fromEntries(
       items.map((item) => [typeof item === "string" ? item : item.property, field(item)])

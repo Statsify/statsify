@@ -183,7 +183,6 @@ const singleBowPVPStats = (titles: Titles) =>
     shotsHit: s.number().color("§c"),
   });
 
-// oxlint-disable-next-line statsify-style/no-single-use-one-liner -- SingleDuelsGameMode's type
 const singleSchema = (titles: Titles) => s.object(singleStats(titles));
 const singlePVPSchema = (titles: Titles) => s.object(singlePVPStats(titles));
 const singleBowPVPSchema = (titles: Titles) => s.object(singleBowPVPStats(titles));

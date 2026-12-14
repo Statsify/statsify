@@ -99,7 +99,6 @@ interface Quest extends QuestNames {
   overall?: QuestNames;
 }
 
-// oxlint-disable-next-line statsify-style/no-readonly-collection-types -- QUESTS is `as const`
 type QuestList = readonly Quest[];
 
 interface GameQuests {
