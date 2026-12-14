@@ -495,7 +495,6 @@ impl SkinRenderer<native::NativeBackend> {
     Self::create(backend).await
   }
 
-  // Concurrent renders can't share the camera and light buffers
   pub async fn render(&self, model: &Model, yaw: Option<f32>) -> Result<SkinRender> {
     let camera = OrbitalCamera::new(
       (0.0, 0.0, 0.0).into(),
