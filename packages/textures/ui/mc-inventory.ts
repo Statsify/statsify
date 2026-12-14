@@ -36,7 +36,7 @@ const LAYOUTS = {
   hotbar: [1, 9],
 } as const;
 
-// The site's Minecraft.ttf has this many GUI pixels to the em
+// The site's Minecraft font has this many GUI pixels to the em
 const FONT_SIZE = 16;
 
 const STYLE = `
