@@ -9,6 +9,7 @@
 import {
   type Item,
   type Items,
+  type NetworthResult,
   ProfileNetworthCalculator,
   parseItems,
   setItems,
@@ -78,6 +79,12 @@ function getPricedTexture(
   return resource && getResourceTexture(resource);
 }
 
+const getPricedItems = ({ types }: NetworthResult) =>
+  Object.values(types).flatMap((category) => (category.items ?? []) as Priced[]);
+
+// The library skips sacks and essence with an amount of 0 instead of pricing them.
+const isPriceable = (parsed: APIData) => !("amount" in parsed) || parsed.amount > 0;
+
 const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => ({
   id: priced.id,
   name: priced.name,
@@ -113,9 +120,6 @@ export const NETWORTH: Section<"networth"> = {
       calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true }),
     ]);
 
-    const getItems = ({ types }: typeof total) =>
-      Object.values(types).flatMap((category) => (category.items ?? []) as Priced[]);
-
     return {
       total: total.networth,
       unsoulbound: total.unsoulboundNetworth,
@@ -125,11 +129,12 @@ export const NETWORTH: Section<"networth"> = {
       categories: Object.fromEntries(
         Object.entries(total.types).map(([name, category]) => [name, category.total])
       ),
-      topItems: getItems(total)
+      topItems: getPricedItems(total)
         .toSorted((a, b) => b.price - a.price)
         .slice(0, TOP_ITEMS)
         .map((priced) => toNetworthItem(priced, items!)),
-      unpricedCount: Object.values(parsed).flat().length - getItems(unstacked).length,
+      unpricedCount:
+        Object.values(parsed).flat().filter(isPriceable).length - getPricedItems(unstacked).length,
     };
   },
 };
