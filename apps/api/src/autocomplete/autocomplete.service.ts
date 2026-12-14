@@ -15,28 +15,8 @@ import { getModelForClass } from "@typegoose/typegoose";
 import { mongo } from "mongoose";
 
 const HISTORY_TTL = 14 * 86_400_000;
-const LOOKUP_HALF_LIFE = 3 * 86_400_000;
-const LOOKUPS_PER_NAME = 10;
 const PERSONAL_READ_TIMEOUT = 1000;
 const MAX_TIME_EXPIRED_CODE = 50;
-
-interface HistoryEntry {
-  name: string;
-  lookups: number[];
-}
-
-function sortByFrecency(entries: HistoryEntry[], now: number) {
-  return entries
-    .map((entry) => ({
-      entry,
-      score: entry.lookups.reduce(
-        (score, time) => score + 0.5 ** ((now - time) / LOOKUP_HALF_LIFE),
-        0
-      ),
-    }))
-    .sort((a, b) => b.score - a.score)
-    .map(({ entry }) => entry);
-}
 
 function rankNames(query: string, personal: string[], global: string[]) {
   const prefix = query.toLowerCase();
@@ -84,27 +64,17 @@ export class AutocompleteService {
   }
 
   async record(type: AutocompleteType, id: string, name: string) {
-    const now = Date.now();
-
-    const [stored, entries] = await Promise.all([
-      this.#findStoredName(type, name),
-      this.#readHistory(type, id, now),
-    ]);
-
+    const stored = await this.#findStoredName(type, name);
     if (!stored) return;
 
-    const previous = entries.find((entry) => entry.name === stored)?.lookups ?? [];
-    const recorded = { name: stored, lookups: [now, ...previous].slice(0, LOOKUPS_PER_NAME) };
-    const others = sortByFrecency(
-      entries.filter((entry) => entry.name !== stored),
-      now
-    );
+    const key = historyKey(type, id);
 
-    const history = [recorded, ...others.slice(0, MAX_AUTOCOMPLETE_CHOICES - 1)];
-
-    await this.#redis.set(historyKey(type, id), JSON.stringify(history), {
-      expiration: { type: "PX", value: HISTORY_TTL },
-    });
+    await this.#redis
+      .multi()
+      .zAdd(key, { score: Date.now(), value: stored })
+      .zRemRangeByRank(key, 0, -MAX_AUTOCOMPLETE_CHOICES - 1)
+      .pExpire(key, HISTORY_TTL)
+      .execAsPipeline();
   }
 
   async clear(id: string) {
@@ -142,22 +112,8 @@ export class AutocompleteService {
     return rankNames(query, guild ? [...history, guild.name] : history, global);
   }
 
-  async #getHistory(type: AutocompleteType, id: string) {
-    const now = Date.now();
-    const entries = await this.#readHistory(type, id, now);
-    return sortByFrecency(entries, now).map((entry) => entry.name);
-  }
-
-  async #readHistory(type: AutocompleteType, id: string, now: number) {
-    const raw = await this.#redis.get(historyKey(type, id));
-    if (!raw) return [];
-
-    return (JSON.parse(raw) as HistoryEntry[])
-      .map((entry) => ({
-        ...entry,
-        lookups: entry.lookups.filter((time) => now - time < HISTORY_TTL),
-      }))
-      .filter((entry) => entry.lookups.length > 0);
+  #getHistory(type: AutocompleteType, id: string) {
+    return this.#redis.zRange(historyKey(type, id), 0, -1, { REV: true });
   }
 
   async #findStoredName(type: AutocompleteType, name: string) {
