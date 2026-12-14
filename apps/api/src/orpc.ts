@@ -7,7 +7,7 @@
  */
 
 import { AuthRole, contract, getAuthMeta } from "@statsify/contract";
-import { implement, ORPCError, type RouterImplementerWithMiddlewares } from "@orpc/server";
+import { implement, ORPCError } from "@orpc/server";
 import type { AuthService } from "./auth/auth.service.ts";
 import type { CommandsService } from "#commands";
 import type { GuildLeaderboardService, GuildService } from "#guild";
@@ -70,7 +70,6 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
   return next();
 });
 
-export const authed: RouterImplementerWithMiddlewares<typeof contract, Context, object> =
-  os.use(authMiddleware);
+export const authed = os.use(authMiddleware);
 
 export const png = (image: Buffer) => new Blob([new Uint8Array(image)], { type: "image/png" });

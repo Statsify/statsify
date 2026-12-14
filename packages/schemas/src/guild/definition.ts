@@ -256,7 +256,7 @@ export const GuildSchema = s.model("Guild", {
   cached: s.boolean().store(false).setLater(),
 });
 
-export type Guild = s.infer<typeof GuildSchema>;
+export interface Guild extends s.infer<typeof GuildSchema> {}
 
 function guildMember(data: APIData): s.input<typeof GuildMemberSchema> {
   const history = Object.entries(data.expHistory as Record<string, number>);
