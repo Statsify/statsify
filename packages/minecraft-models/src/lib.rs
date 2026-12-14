@@ -1,9 +1,5 @@
-//! Bakes Minecraft 1.8 JSON models and their textures into meshes for a GPU.
-//!
-//! Positions are in blocks (16 model units) in Minecraft's right-handed axes, x east, y up and z
-//! south, with the model's 0 to 16 block centered on the origin, as 1.8's item renderer centers it
-//! before applying a [`Transform`]. Triangles wind counter-clockwise seen from their front. Texture
-//! coordinates run 0 to 1 across the whole texture (one frame of a strip), v pointing down.
+//! Bakes Minecraft 1.8 JSON models into meshes in blocks, centered on the origin as 1.8's item
+//! renderer centers them before applying a [`Transform`].
 
 mod bake;
 mod display;
@@ -24,9 +20,8 @@ pub use texture::{load_texture, Texture, ALPHA_CUTOFF};
 
 pub const UNITS_PER_BLOCK: f32 = 16.0;
 
-/// The parts of a resource pack a caller has read, keyed by path under `assets/minecraft/models` or
-/// `assets/minecraft/textures` without the extension (`block/furnace`, `blocks/stone`). A texture's
-/// `.mcmeta` goes under the texture's name.
+/// Pack files by path under `assets/minecraft/models` or `textures` without the extension, with a
+/// texture's `.mcmeta` under the texture's name.
 #[derive(Clone, Debug, Default)]
 pub struct Pack {
   pub models: HashMap<String, String>,
@@ -34,7 +29,6 @@ pub struct Pack {
   pub mcmeta: HashMap<String, String>,
 }
 
-/// Parses a model or `.mcmeta` file, which 1.8 requires to be an object.
 fn parse_json(text: &str) -> Result<Value, String> {
   let value: Value =
     serde_json::from_str(&strip_stray_commas(text)).map_err(|error| error.to_string())?;

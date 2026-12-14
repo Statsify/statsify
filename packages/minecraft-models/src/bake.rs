@@ -12,7 +12,6 @@ pub struct Vertex {
   pub normal: [f32; 3],
 }
 
-/// The faces of a model that sample one texture.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Submesh {
   /// Texture name as the pack keys it, such as `blocks/stone`.
@@ -35,8 +34,7 @@ const U: usize = 1;
 const N: usize = 0;
 const S: usize = 1;
 
-// 1.8's corner order for each face, in `Direction` order. Every face winds counter-clockwise seen
-// from outside, starting at the top left of its texture.
+// 1.8's corner order for each face, in `Direction` order
 const CORNERS: [[[usize; 3]; 4]; 6] = [
   [[W, D, S], [W, D, N], [E, D, N], [E, D, S]],
   [[W, U, N], [W, U, S], [E, U, S], [E, U, N]],
@@ -55,7 +53,6 @@ const NORMALS: [[f32; 3]; 6] = [
   [1.0, 0.0, 0.0],
 ];
 
-/// Bakes a model and its supplied parents into one submesh per texture.
 pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
   let model = Model::load(pack, name)?;
   let mut submeshes: Vec<Submesh> = Vec::new();
@@ -115,7 +112,7 @@ pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
   })
 }
 
-/// 1.8's default uv for a face, in model units. Later versions changed down, north and east.
+/// 1.8's default uv for a face, in model units.
 fn default_uv(direction: Direction, element: &Element) -> [f32; 4] {
   let [x0, y0, z0] = element.from;
   let [x1, y1, z1] = element.to;
@@ -380,7 +377,6 @@ mod tests {
 
     assert_eq!(model.display.thirdperson, Some(thirdperson));
 
-    // A parent the pack doesn't supply ends the chain
     assert!(bake_model(&pack, "item/flat").unwrap().submeshes.is_empty());
     assert!(matches!(
       bake_model(&pack, "block/missing"),

@@ -6,7 +6,6 @@ use statsify_render_core::geometry::axis_angle;
 
 use crate::{finite, UNITS_PER_BLOCK};
 
-/// A model's `display` transforms for the contexts scenes draw, as 1.8 names them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
 pub struct Display {
   #[serde(default, deserialize_with = "object")]
@@ -31,7 +30,6 @@ impl Display {
   }
 }
 
-/// One `display` entry with the values as written in the model.
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct Transform {
@@ -56,8 +54,7 @@ impl Default for Transform {
 }
 
 impl Transform {
-  /// The column-major matrix 1.8's item renderer applies, in block units. 1.8 halves the centered
-  /// model before this matrix and doubles 3D items worn or held after it.
+  /// The column-major matrix 1.8's item renderer applies, in block units.
   pub fn matrix(&self) -> [[f32; 4]; 4] {
     let [x, y, z] = self.rotation;
     let (translation, [sx, sy, sz]) = self.clamped();

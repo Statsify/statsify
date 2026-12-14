@@ -6,7 +6,6 @@ use serde::{Deserialize, Deserializer};
 use crate::display::Display;
 use crate::{finite, Error, Pack};
 
-/// Face directions in the order 1.8 bakes them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Direction {
@@ -71,7 +70,6 @@ struct ModelFile {
   display: Display,
 }
 
-/// A model and its supplied parents, child first.
 pub(crate) struct Model {
   chain: Vec<ModelFile>,
 }
@@ -130,8 +128,7 @@ impl Model {
       .fold(Display::default(), |parent, file| file.display.or(parent))
   }
 
-  /// Follows `#variable` references like 1.8, each lookup starting again from the child: a parent's
-  /// `"particle": "#side"` takes the child's `side`. None for an undefined variable or a loop.
+  /// Follows `#variable` references like 1.8, each lookup starting again from the child.
   pub(crate) fn resolve_texture(&self, reference: &str) -> Option<String> {
     let mut variable = reference.strip_prefix('#').unwrap_or(reference);
     let hops = self

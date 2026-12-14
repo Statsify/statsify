@@ -66,7 +66,6 @@ pub fn load_texture(pack: &Pack, name: &str) -> Result<Texture, Error> {
   })
 }
 
-/// The strip frame to draw, or None when the metadata has no animation section.
 fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, String> {
   let root = crate::parse_json(mcmeta)?;
 
@@ -139,7 +138,7 @@ fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, Stri
   }
 }
 
-// 1.8 drops a fraction from these numbers: a frametime of 1.5 is 1
+// 1.8 drops the fraction from these numbers
 fn whole(value: &Value) -> Option<u64> {
   let number = value.as_f64()?.trunc();
   (number >= 0.0).then_some(number as u64)
