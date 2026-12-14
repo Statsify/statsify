@@ -20,6 +20,8 @@ export interface GuildListProfileProps {
   user: User | null;
 }
 
+const MEMBER_NAME_COLLATOR = new Intl.Collator("en", { sensitivity: "base" });
+
 interface MemberBoxProps {
   member: string;
   extraWidth?: number;
@@ -52,7 +54,7 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
   const rankMap: Record<string, string[]> = {};
 
   const membersByName = guild.members.toSorted((a, b) =>
-    (a.username ?? "").localeCompare(b.username ?? "", "en", { sensitivity: "base" })
+    MEMBER_NAME_COLLATOR.compare(a.username ?? "", b.username ?? "")
   );
 
   for (const member of membersByName) {
