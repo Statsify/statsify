@@ -206,7 +206,7 @@ export function getLeaderboardFields(schema: ObjectSchema) {
 }
 
 if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
   const { s } = await import("./s.ts");
   const { ratio } = await import("@statsify/math");
 
@@ -235,78 +235,87 @@ if (import.meta.vitest) {
       .leaderboard((game) => ({ fieldName: "Game", extraDisplay: game.title })),
   });
 
-  it("flattens paths, names, columns, limits and defaults", () => {
+  suite("getFields", () => {
     const fields = Object.fromEntries(getFields(Root).map((field) => [field.path, field]));
 
-    expect(Object.keys(fields)).toEqual([
-      "game.title",
-      "game.overall.wins",
-      "game.overall.losses",
-      "game.overall.wlr",
-      "game.overall.coins",
-      "game.overall.tags",
-      "game.overall.seen",
-      "game.extra.points",
-    ] satisfies s.path<typeof Root>[]);
+    it("should flatten paths in order", () => {
+      expect(Object.keys(fields)).toEqual([
+        "game.title",
+        "game.overall.wins",
+        "game.overall.losses",
+        "game.overall.wlr",
+        "game.overall.coins",
+        "game.overall.tags",
+        "game.overall.seen",
+        "game.extra.points",
+      ] satisfies s.path<typeof Root>[]);
+    });
 
-    expect(fields["game.overall.wlr"]).toMatchObject({
-      dependencies: ["game.overall.wins", "game.overall.losses"],
-      leaderboard: {
-        enabled: true,
-        fieldName: "WLR",
-        name: "Game Overall WLR",
-        additionalFields: [],
-        extraDisplay: "game.title",
+    it("should fill leaderboard names, columns and limits", () => {
+      expect(fields["game.overall.wlr"]).toMatchObject({
+        dependencies: ["game.overall.wins", "game.overall.losses"],
+        leaderboard: {
+          enabled: true,
+          fieldName: "WLR",
+          name: "Game Overall WLR",
+          additionalFields: [],
+          extraDisplay: "game.title",
+          limit: 5_000,
+        },
+      });
+
+      expect(fields["game.overall.coins"].leaderboard).toMatchObject({
+        name: "Game Overall Tokens",
+        limit: 10,
+        additionalFields: ["game.overall.wins"],
+      });
+
+      expect(fields["game.extra.points"].leaderboard).toMatchObject({
+        name: "Game Points",
         limit: 5_000,
-      },
+      });
+      expect(fields["game.title"].leaderboard.enabled).toBe(false);
     });
 
-    expect(fields["game.overall.coins"].leaderboard).toMatchObject({
-      name: "Game Overall Tokens",
-      limit: 10,
-      additionalFields: ["game.overall.wins"],
+    it("should fill stored defaults", () => {
+      expect(fields["game.title"].store.default).toBe("none");
+      expect(fields["game.overall.tags"].store.default).toBe("");
+      expect(fields["game.overall.seen"].store).toMatchObject({ required: false, default: false });
     });
 
-    expect(fields["game.extra.points"].leaderboard).toMatchObject({
-      name: "Game Points",
-      limit: 5_000,
+    it("should leave records out", () => {
+      const Commands = s.object({ name: s.string(), usage: s.record(s.number()) });
+
+      expect(getFields(Commands).map((field) => field.path)).toEqual(["name"] satisfies s.path<
+        typeof Commands
+      >[]);
     });
-    expect(fields["game.title"].leaderboard.enabled).toBe(false);
-    expect(fields["game.title"].store.default).toBe("none");
-    expect(fields["game.overall.tags"].store.default).toBe("");
-    expect(fields["game.overall.seen"].store).toMatchObject({ required: false, default: false });
+
+    it("should throw on a ref passed down to an object placed outside the one it came from", () => {
+      let mode!: ObjectSchema;
+
+      s.object({
+        icon: s.string(),
+        mode() {
+          mode = s.object({ title: s.string().computed((icon) => icon, [this.icon]) });
+          return mode;
+        },
+      });
+
+      expect(() => getFields(s.object({ mode }))).toThrow("isn't around this one");
+    });
   });
 
-  it("adds what computed fields are built from to the paths a read selects", () => {
-    expect(withDependencies(Root, ["game.overall.wlr", "game.extra"])).toEqual([
-      "game.overall.wlr",
-      "game.overall.wins",
-      "game.overall.losses",
-      "game.extra",
-    ]);
+  suite("withDependencies", () => {
+    it("should add what computed fields are built from to the paths a read selects", () => {
+      expect(withDependencies(Root, ["game.overall.wlr", "game.extra"])).toEqual([
+        "game.overall.wlr",
+        "game.overall.wins",
+        "game.overall.losses",
+        "game.extra",
+      ]);
 
-    expect(withDependencies(Root, ["game", "game.overall.wlr"])).toEqual(["game"]);
-  });
-
-  it("leaves records out", () => {
-    const Commands = s.object({ name: s.string(), usage: s.record(s.number()) });
-
-    expect(getFields(Commands).map((field) => field.path)).toEqual(["name"] satisfies s.path<
-      typeof Commands
-    >[]);
-  });
-
-  it("throws on a ref passed down to an object placed outside the one it came from", () => {
-    let mode!: ObjectSchema;
-
-    s.object({
-      icon: s.string(),
-      mode() {
-        mode = s.object({ title: s.string().computed((icon) => icon, [this.icon]) });
-        return mode;
-      },
+      expect(withDependencies(Root, ["game", "game.overall.wlr"])).toEqual(["game"]);
     });
-
-    expect(() => getFields(s.object({ mode }))).toThrow("isn't around this one");
   });
 }
