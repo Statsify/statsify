@@ -33,7 +33,7 @@ interface JacobCrop {
   personalBest?: number;
 }
 
-export function getJacob(member: APIData, items?: ItemsResource): JacobSection | null {
+export function getJacob(member: APIData, items: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;
   const brackets: Record<string, string[]> = jacob?.unique_brackets ?? {};
   const bests: Record<string, number> = jacob?.personal_bests ?? {};
@@ -52,7 +52,7 @@ export function getJacob(member: APIData, items?: ItemsResource): JacobSection |
     contests,
     crops: [...crops]
       .map((id) => {
-        const item = items?.items[id];
+        const item = items.items[id];
         return {
           id,
           name: item?.name ?? prettify(id),

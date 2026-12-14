@@ -78,7 +78,7 @@ export const SECTIONS: {
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
   jacob: {
     needs: ["items"],
-    compute: async ({ member, items }) => getJacob(member, items),
+    compute: async ({ member, items }) => getJacob(member, items!),
   },
   level: {
     needs: ["prices", "items"],
