@@ -183,7 +183,6 @@ struct BodyPart<'a> {
   pub layer2_location: Coordinate<u32>,
 
   pub outer_layer: ModelOuterLayer,
-  pub pose: Pose,
 }
 
 impl<'a> BodyPart<'a> {
@@ -246,9 +245,6 @@ impl<'a> BodyPart<'a> {
     inner_geometry.scale_around(scale, position);
     outer_geometry.scale_around(scale, position);
 
-    self.pose.place(&mut inner_geometry);
-    self.pose.place(&mut outer_geometry);
-
     (inner_geometry, outer_geometry)
   }
 }
@@ -268,11 +264,13 @@ pub struct Model {
   points: Vec<Vector3<f32>>,
 }
 
-fn mesh_with_points(
+fn posed_mesh(
   device: &wgpu::Device,
-  geometry: Geometry,
+  pose: Pose,
+  mut geometry: Geometry,
   points: &mut Vec<Vector3<f32>>,
 ) -> Mesh {
+  pose.place(&mut geometry);
   points.extend(
     geometry
       .vertices
@@ -321,7 +319,6 @@ impl Model {
           } else {
             outer_layer
           },
-          pose,
         }
         .create(part.z_fighting_scale())
       })
@@ -331,7 +328,7 @@ impl Model {
     let meshes = inner_geometries
       .into_iter()
       .chain(outer_geometries)
-      .map(|geometry| mesh_with_points(device, geometry, &mut points))
+      .map(|geometry| posed_mesh(device, pose, geometry, &mut points))
       .collect();
 
     let material = Material::new(
@@ -529,14 +526,12 @@ impl Model {
     &mut self,
     device: &wgpu::Device,
     material: Material,
-    mut geometry: Geometry,
+    geometry: Geometry,
     enchanted: bool,
   ) {
-    self.pose.place(&mut geometry);
-
     self.attachments.push(Attachment {
       material,
-      mesh: mesh_with_points(device, geometry, &mut self.points),
+      mesh: posed_mesh(device, self.pose, geometry, &mut self.points),
       enchanted,
     });
   }
