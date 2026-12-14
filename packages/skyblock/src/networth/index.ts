@@ -16,7 +16,6 @@ import {
 import { ESSENCE_TEXTURES } from "#data";
 import { add } from "@statsify/math";
 import { boostedRarity } from "#leveling";
-import { lookupKeys } from "#price-keys";
 import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
@@ -87,15 +86,6 @@ const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => (
   texture: getPricedTexture(priced, items),
 });
 
-function countUnpriced(parsed: Items, map: PriceMap) {
-  let unpriced = 0;
-  for (const counted of Object.values(parsed).flat() as APIData[]) {
-    const keys = "amount" in counted ? [counted.id] : lookupKeys(counted, map);
-    if (keys.some((key) => !map.entries[key])) unpriced++;
-  }
-  return unpriced;
-}
-
 let networthItemsUpdated: number | undefined;
 
 // Our patch stops the library fetching the items resource itself.
@@ -117,10 +107,14 @@ export const NETWORTH: Section<"networth"> = {
       profile.banking?.balance ?? 0
     );
     const options = { prices: toNetworthPrices(prices!) };
-    const [total, nonCosmetic] = await Promise.all([
+    const [total, unstacked, nonCosmetic] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
+      calculator.getNetworth({ ...options, stackItems: false }),
       calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true }),
     ]);
+
+    const getItems = ({ types }: typeof total) =>
+      Object.values(types).flatMap((category) => (category.items ?? []) as Priced[]);
 
     return {
       total: total.networth,
@@ -131,12 +125,11 @@ export const NETWORTH: Section<"networth"> = {
       categories: Object.fromEntries(
         Object.entries(total.types).map(([name, category]) => [name, category.total])
       ),
-      topItems: Object.values(total.types)
-        .flatMap((category) => (category.items ?? []) as Priced[])
+      topItems: getItems(total)
         .toSorted((a, b) => b.price - a.price)
         .slice(0, TOP_ITEMS)
         .map((priced) => toNetworthItem(priced, items!)),
-      unpricedCount: countUnpriced(parsed, prices!),
+      unpricedCount: Object.values(parsed).flat().length - getItems(unstacked).length,
     };
   },
 };
