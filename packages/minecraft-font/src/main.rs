@@ -69,23 +69,15 @@ struct Options {
 fn main() -> Result<()> {
   let start = Instant::now();
 
-  let (options, source) = match Cli::parse().source {
-    Source::Legacy { options, positions } => {
-      let selection = Selection::new(&options.subsets);
-      let source = legacy::load(
-        &Packs::new(options.packs.clone()),
-        &fs::read(positions)?,
-        &|character| selection.contains(character),
-      )?;
-      (options, source)
-    }
-    Source::Modern { options, font } => {
-      let selection = Selection::new(&options.subsets);
-      let source = modern::load(&Packs::new(options.packs.clone()), &font, &|character| {
-        selection.contains(character)
-      })?;
-      (options, source)
-    }
+  let source = Cli::parse().source;
+  let (Source::Legacy { options, .. } | Source::Modern { options, .. }) = &source;
+  let packs = Packs(&options.packs);
+  let selection = Selection::new(&options.subsets);
+  let include = |character| selection.contains(character);
+
+  let source = match &source {
+    Source::Legacy { positions, .. } => legacy::load(&packs, &fs::read(positions)?, &include)?,
+    Source::Modern { font, .. } => modern::load(&packs, font, &include)?,
   };
 
   let set = GlyphSet::new(&source.glyphs)?;
