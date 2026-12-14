@@ -100,26 +100,12 @@ export async function loadAtlas(url: string | URL) {
   return Textures.fromAtlas(json, png);
 }
 
-interface Resources {
-  tooltips: WeakMap<ItemStack, { scale: number; image: ImageData }>;
-  skins: Map<string, Promise<void>>;
-}
-
-const resources = new WeakMap<Textures, Resources>();
-
-function resourcesFor(textures: Textures) {
-  let shared = resources.get(textures);
-
-  if (!shared) {
-    shared = { tooltips: new WeakMap(), skins: new Map() };
-    resources.set(textures, shared);
-  }
-
-  return shared;
-}
+const loadedSkins = new WeakMap<Textures, Map<string, Promise<void>>>();
 
 async function withSkins(textures: Textures, items: (ItemStack | undefined)[]) {
-  const { skins } = resourcesFor(textures);
+  const skins = loadedSkins.get(textures) ?? new Map<string, Promise<void>>();
+  loadedSkins.set(textures, skins);
+
   const urls = new Set(items.map((item) => item?.skin).filter((url) => url !== undefined));
   const failed = new Set<string>();
 
@@ -318,16 +304,8 @@ export class McInventory extends HTMLElement {
       return;
     }
 
-    const { tooltips } = resourcesFor(textures);
-    let tooltip = tooltips.get(item);
-
-    if (tooltip?.scale !== size.scale) {
-      const pixels = textures.renderTooltip(JSON.stringify(item), size.scale, this.#tick);
-      tooltip = { scale: size.scale, image: imageData(pixels) };
-      tooltips.set(item, tooltip);
-    }
-
-    overlay.show(tooltip.image, size.scale, event, this);
+    const pixels = textures.renderTooltip(JSON.stringify(item), size.scale, this.#tick);
+    overlay.show(imageData(pixels), size.scale, event, this);
   }
 
   #changeTooltip(event?: PointerEvent) {
