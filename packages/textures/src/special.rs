@@ -42,7 +42,7 @@ const HEADS: [(&str, &str, bool); 4] = [
   ("zombie", "entity/zombie/zombie", true),
 ];
 
-const DEFAULT_SKIN: &str = "entity/player/wide/steve";
+pub(crate) const DEFAULT_SKIN: &str = "entity/player/wide/steve";
 
 /// Part of a skin's image.
 struct Region {

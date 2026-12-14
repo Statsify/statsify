@@ -15,6 +15,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 statsify-minecraft-font = { path = "../minecraft-font", default-features = false }
 statsify-minecraft-models = { path = "../minecraft-models" }
+strum = { version = "0.27.2", features = ["derive"] }
 thiserror = { workspace = true }
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 

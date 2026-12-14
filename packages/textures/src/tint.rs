@@ -1,4 +1,5 @@
 use image::{Rgba, RgbaImage};
+use serde::Serialize;
 use serde_json::Value;
 
 use crate::pack::namespaced;
@@ -58,7 +59,8 @@ pub(crate) fn dye_color(dye: &str) -> Result<u32> {
   }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub(crate) enum TintSource {
   Constant(u32),
   Dye(u32),

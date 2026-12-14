@@ -2380,6 +2380,7 @@ dependencies = [
  "serde_json",
  "statsify-minecraft-font",
  "statsify-minecraft-models",
+ "strum",
  "thiserror 2.0.21",
  "zip",
 ]
