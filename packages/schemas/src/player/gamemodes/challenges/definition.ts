@@ -53,7 +53,6 @@ interface GameChallenges {
   challenges: readonly Challenge[];
 }
 
-// Lists rather than objects keyed by property: swc's jsonify writes a large object literal with its keys sorted
 const CHALLENGES = [
   {
     game: "ARCADE",

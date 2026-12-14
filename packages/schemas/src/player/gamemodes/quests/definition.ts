@@ -106,7 +106,6 @@ interface GameQuests {
   monthly?: readonly Quest[];
 }
 
-// Lists rather than objects keyed by property: swc's jsonify writes a large object literal with its keys sorted
 const QUESTS = [
   {
     game: "ARCADE",
