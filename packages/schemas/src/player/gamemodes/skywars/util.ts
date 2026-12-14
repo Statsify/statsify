@@ -455,7 +455,6 @@ export const getIntendedLevelFormatted = (level: number) => {
   );
 };
 
-// Call it while parsing, not on read
 export function warnMissingCosmetics(
   activeScheme: string | undefined,
   activeEmblem: string | undefined

@@ -25,7 +25,6 @@ export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 const logger = rootLogger.child({ context: "LeaderboardService" });
 
-// The API formats leaderboard values in English until the bot localizes them
 const LOCALE = "en-US";
 
 const getLeaderboardField = (schema: ModelSchema, path: string) => {

@@ -322,7 +322,6 @@ export type AnySchema =
 
 type Simplify<T> = { [K in keyof T]: T[K] } & {};
 
-// Any schema could be nullable: a function taking any object, like toMongoose, takes nulls
 type Null<S> = [S] extends [Nullable] ? null : [AnySchema] extends [S] ? null : never;
 
 type OutputOf<D extends Definition> = Simplify<
@@ -345,8 +344,6 @@ type InputOf<D extends Definition> = Simplify<
 
 type Entry = AnySchema | (() => AnySchema);
 
-// Constraining E to Entry would type `this` as the constraint. E stays loose, and a bad entry
-// becomes a missing key named after it instead
 type Entries<E extends Record<string, any>> = E &
   ThisType<Refs<E>> & {
     [K in keyof E as E[K] extends Entry ? K : `Error: "${K & string}" is not a schema`]-?: E[K];

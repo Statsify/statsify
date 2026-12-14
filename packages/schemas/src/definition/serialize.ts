@@ -14,7 +14,6 @@ import type { ObjectSchema, s } from "./s.ts";
 
 type Values = Record<string, any>;
 
-// Every API read deserializes a whole player, and each path is split only once
 const splitFields = new WeakMap<ObjectSchema, [Field, string[]][]>();
 
 function getSplitFields(schema: ObjectSchema) {
