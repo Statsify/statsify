@@ -112,25 +112,36 @@ const searchedAs = (toSearched: (score: number) => number, format: Format["forma
 export const formats = { time, raceTime, searchedAs };
 
 if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  it("parses searches back into the values they format", () => {
-    expect(parseNumber("10k", "en-US")).toEqual(okResult(10_000));
-    expect(parseNumber("1,234.5", "en-US")).toEqual(okResult(1234.5));
-    expect(parseNumber("1.234,5", "de")).toEqual(okResult(1234.5));
-    expect(parseNumber("wins", "en-US")).toEqual(fail("invalidNumber", "wins"));
+  suite("parseNumber", () => {
+    it("should parse a searched number in the searcher's locale", () => {
+      expect(parseNumber("10k", "en-US")).toEqual(okResult(10_000));
+      expect(parseNumber("1,234.5", "en-US")).toEqual(okResult(1234.5));
+      expect(parseNumber("1.234,5", "de")).toEqual(okResult(1234.5));
+      expect(parseNumber("wins", "en-US")).toEqual(fail("invalidNumber", "wins"));
+    });
+  });
 
-    expect(formats.time.parse("1:23", "en-US")).toEqual(okResult(83_000));
-    expect(formats.time.parse("1:2x", "en-US")).toEqual(fail("invalidTime", "1:2x"));
-    expect(
-      formats.raceTime.parse(String(formats.raceTime.format(12_345, "en-US")), "en-US")
-    ).toEqual(okResult(12_345));
+  suite("formats", () => {
+    it("should parse a time back into milliseconds", () => {
+      expect(formats.time.parse("1:23", "en-US")).toEqual(okResult(83_000));
+      expect(formats.time.parse("1:2x", "en-US")).toEqual(fail("invalidTime", "1:2x"));
+    });
 
-    const level = formats.searchedAs(
-      (exp) => Math.min(exp / 100, 10),
-      (exp) => `${exp / 100}✫`
-    );
-    expect(level.parse("5✫", "en-US")).toEqual(okResult(500));
-    expect(level.parse("11✫", "en-US")).toEqual(fail("unreachable", "11✫"));
+    it("should parse a race time back into the value it formats", () => {
+      expect(
+        formats.raceTime.parse(String(formats.raceTime.format(12_345, "en-US")), "en-US")
+      ).toEqual(okResult(12_345));
+    });
+
+    it("should parse a searchedAs value back into its input", () => {
+      const level = formats.searchedAs(
+        (exp) => Math.min(exp / 100, 10),
+        (exp) => `${exp / 100}✫`
+      );
+      expect(level.parse("5✫", "en-US")).toEqual(okResult(500));
+      expect(level.parse("11✫", "en-US")).toEqual(fail("unreachable", "11✫"));
+    });
   });
 }

@@ -101,7 +101,7 @@ function subtract(schema: ObjectSchema, before: Values, after: Values) {
 }
 
 if (import.meta.vitest) {
-  const { it, expect } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
   const { s } = await import("./s.ts");
   const { deepAdd, ratio } = await import("@statsify/math");
 
@@ -132,51 +132,57 @@ if (import.meta.vitest) {
     overall: Mode,
   });
 
-  it("computes fields from their dependencies, after inputs are added or subtracted", () => {
-    expect(compute(Mode, deepAdd({ wins: 3, losses: 1 }, { wins: 1, losses: 3 }))).toEqual({
-      wins: 4,
-      losses: 4,
-      wlr: 1,
+  const before = compute(Game, { exp: 250, overall: { wins: 10, losses: 10 } });
+  const after = compute(Game, { exp: 450, overall: { wins: 13, losses: 11 } });
+
+  suite("compute", () => {
+    it("should compute fields from their dependencies after inputs are added", () => {
+      expect(compute(Mode, deepAdd({ wins: 3, losses: 1 }, { wins: 1, losses: 3 }))).toEqual({
+        wins: 4,
+        losses: 4,
+        wlr: 1,
+      });
+
+      expect(after).toEqual({
+        exp: 450,
+        level: 4.5,
+        title: "[4]",
+        progression: { current: 50 },
+        overall: { wins: 13, losses: 11, wlr: 1.18 },
+      });
     });
 
-    const before = compute(Game, { exp: 250, overall: { wins: 10, losses: 10 } });
-    const after = compute(Game, { exp: 450, overall: { wins: 13, losses: 11 } });
+    it("should read a field of an object around it through refs passed down", () => {
+      const Profile = s.object({
+        icon: s.string(),
+        mode() {
+          const { icon } = this;
 
-    expect(after).toEqual({
-      exp: 450,
-      level: 4.5,
-      title: "[4]",
-      progression: { current: 50 },
-      overall: { wins: 13, losses: 11, wlr: 1.18 },
-    });
+          return s.object({
+            wins: s.number(),
+            title() {
+              return s.string().computed((wins, icon) => `${icon} ${wins}`, [this.wins, icon]);
+            },
+          });
+        },
+      });
 
-    expect(diff(Game, before, after)).toEqual({
-      exp: 200,
-      level: 2,
-      title: "[4]",
-      progression: { current: 50 },
-      overall: { wins: 3, losses: 1, wlr: 3 },
+      expect(compute(Profile, { icon: "✫", mode: { wins: 5 } })).toEqual({
+        icon: "✫",
+        mode: { wins: 5, title: "✫ 5" },
+      });
     });
   });
 
-  it("reads a field of an object around it through refs passed down", () => {
-    const Profile = s.object({
-      icon: s.string(),
-      mode() {
-        const { icon } = this;
-
-        return s.object({
-          wins: s.number(),
-          title() {
-            return s.string().computed((wins, icon) => `${icon} ${wins}`, [this.wins, icon]);
-          },
-        });
-      },
-    });
-
-    expect(compute(Profile, { icon: "✫", mode: { wins: 5 } })).toEqual({
-      icon: "✫",
-      mode: { wins: 5, title: "✫ 5" },
+  suite("diff", () => {
+    it("should compute fields from the subtracted inputs", () => {
+      expect(diff(Game, before, after)).toEqual({
+        exp: 200,
+        level: 2,
+        title: "[4]",
+        progression: { current: 50 },
+        overall: { wins: 3, losses: 1, wlr: 3 },
+      });
     });
   });
 }
