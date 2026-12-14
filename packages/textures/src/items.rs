@@ -267,7 +267,7 @@ impl Resolver<'_> {
     let baked = bake_quads(self.stack, without_namespace(id), Version::Modern)?;
 
     let legacy = |name: &String| {
-      let pack = self.stack.pack_of(&asset_path(name, "models", ".json"));
+      let pack = self.stack.find_pack(&asset_path(name, "models", ".json"));
       pack.is_some_and(|pack| pack.layout() == Layout::Legacy)
     };
 
