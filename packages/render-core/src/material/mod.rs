@@ -1,6 +1,9 @@
 use crate::error::Result;
 use crate::texture::Texture;
 
+// This has to match the texels blended_color in shader.wgsl keeps
+const ALPHA_TEST_CUTOFF: u8 = 25;
+
 pub struct Material {
   pub(crate) bind_group: wgpu::BindGroup,
   pub(crate) blends: bool,
@@ -18,8 +21,9 @@ impl Material {
     let rgba = image.to_rgba8();
     let diffuse_texture = Texture::from_image(device, queue, &rgba, format)?;
 
-    // This has to match the texels blended_color in shader.wgsl keeps
-    let blends = rgba.pixels().any(|pixel| pixel[3] > 25 && pixel[3] < 255);
+    let blends = rgba
+      .pixels()
+      .any(|pixel| pixel[3] > ALPHA_TEST_CUTOFF && pixel[3] < u8::MAX);
 
     let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
       layout,
