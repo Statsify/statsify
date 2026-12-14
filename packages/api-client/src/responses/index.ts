@@ -11,6 +11,7 @@ export * from "./error.response.ts";
 export * from "./get.gamecounts.response.ts";
 export * from "./get.guild.response.ts";
 export * from "./get.session.response.ts";
+export * from "./get.skyblock.response.ts";
 export * from "./get.key.response.ts";
 export * from "./get.player.response.ts";
 export * from "./get.skin-textures.response.ts";

@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { MemberView } from "./sections/index.ts";
+
 export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "vampire"] as const;
 
 export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
@@ -27,6 +29,11 @@ export const RARITIES = [
 export type Rarity = (typeof RARITIES)[number];
 export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
 
+export interface PlayerRef {
+  uuid: string;
+  displayName: string;
+}
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
@@ -39,6 +46,11 @@ export interface ProfileSummary {
   purse: number;
   bank?: number;
   personalBank?: number;
+}
+
+export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
+  profiles: ProfileSummary[];
+  member: MemberView;
 }
 
 export interface Level {
@@ -101,4 +113,20 @@ export interface ItemsResource {
       npcPrice?: number;
     }
   >;
+}
+
+export interface PriceView {
+  id: string;
+  name: string;
+  rarity?: Rarity;
+  texture?: ItemTexture;
+  bazaar?: BazaarProduct;
+  lowestBin?: { coins: number; listings: number };
+  npc?: number;
+  asOf: number;
+}
+
+export interface ItemMatch {
+  id: string;
+  name: string;
 }

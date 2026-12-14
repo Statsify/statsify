@@ -19,6 +19,7 @@ import { playerRouter } from "#player";
 import { sentryInterceptor } from "#sentry";
 import { sessionRouter } from "#session";
 import { skinRouter } from "#skin";
+import { skyblockRouter } from "#skyblock";
 import { userRouter } from "#user";
 import { homeRouter } from "./home/home.router.ts";
 import type { ErrorResponse } from "@statsify/api-client";
@@ -35,6 +36,7 @@ const router = os.router({
   player: playerRouter,
   session: sessionRouter,
   skin: skinRouter,
+  skyblock: skyblockRouter,
   user: userRouter,
   home: homeRouter,
 });

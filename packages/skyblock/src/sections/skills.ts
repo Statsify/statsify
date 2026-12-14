@@ -9,6 +9,7 @@
 import { LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { fractionalLevel, getLevel } from "#leveling";
+import { getCoopMembers } from "../profiles.ts";
 import type { Level } from "#types";
 import type { APIData } from "@statsify/util";
 
@@ -79,9 +80,7 @@ export function getSkills(profile: APIData, member: APIData): SkillsSection | nu
   if (!member.player_data?.experience) return null;
 
   // Hypixel stores Social XP per member, and the skill is their sum.
-  const accepted = Object.values<APIData>(profile.members).filter(
-    (other) => other.profile?.coop_invitation?.confirmed !== false
-  );
+  const accepted = getCoopMembers(profile);
 
   const skills = Object.fromEntries(
     SKILLS.map((skill) => {
