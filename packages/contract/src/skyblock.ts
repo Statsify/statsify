@@ -47,7 +47,7 @@ export const skyblock = {
       z.object({
         item: z.string().max(100).meta({
           example: "HYPERION",
-          description: "A price key from /skyblock/items",
+          description: "A price key from /skyblock/items, or an item name to search for",
         }),
       })
     )

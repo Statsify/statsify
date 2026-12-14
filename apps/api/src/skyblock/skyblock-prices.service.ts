@@ -119,7 +119,7 @@ export class SkyBlockPricesService {
     return this.#loadedItems;
   }
 
-  async getPrice(id: string): Promise<PriceView> {
+  async getPrice(item: string): Promise<PriceView> {
     const reads = { bazaar: this.#getBazaar(), items: this.getItems() };
     const [map, bazaar, loaded] = await Promise.all([
       this.getPriceMap(reads),
@@ -130,11 +130,14 @@ export class SkyBlockPricesService {
       throw new SkyBlockUnavailableException("market");
     }
 
-    const price = toPriceView(id, map, bazaar, loaded.parsed);
+    const described = describeKey(item, loaded.parsed);
+    const [match] = described ? [described] : await this.#searchService.get(item);
+    if (!match) throw new SkyBlockNotFoundException("item");
+
+    const price = toPriceView(match.id, map, bazaar, loaded.parsed);
     if (price) return price;
 
-    const described = describeKey(id, loaded.parsed);
-    throw new SkyBlockNotFoundException(described ? "price" : "item", described?.name);
+    throw new SkyBlockNotFoundException("price", match.name);
   }
 
   async #getBazaar(): Promise<Bazaar | undefined> {
