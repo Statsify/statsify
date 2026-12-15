@@ -8,9 +8,8 @@
 
 import { Card, EmptyCard } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
-import { ItemGrid } from "./components/ItemGrid.js";
-import { LevelBar } from "./components/LevelBar.js";
-import { arrayGroup } from "@statsify/util";
+import { GridRows, ItemGrid } from "./components/ItemGrid.js";
+import { LevelBar, getPastMaxNotes } from "./components/LevelBar.js";
 import type { MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -46,10 +45,6 @@ export const SkyBlockGardenProfile = ({ profile, t, icons, ...card }: SkyBlockPr
   ];
 
   const { level } = garden;
-  const pastMax =
-    level.xpForNext === undefined && level.xpCurrent > 0
-      ? [`§7${t("skyblock.xpPastMax", { xp: t(Math.floor(level.xpCurrent)) })}`]
-      : [];
 
   const crops = garden.crops.map(({ name, texture, milestone, upgrade }) => {
     const tierColor = milestone.xpForNext === undefined ? "§6" : "§e";
@@ -91,16 +86,16 @@ export const SkyBlockGardenProfile = ({ profile, t, icons, ...card }: SkyBlockPr
             level={level}
             color="§a"
             t={t}
-            notes={pastMax}
+            notes={getPastMaxNotes(level, t)}
           />
         </Table.tr>
       </Table.table>
       <ItemGrid items={crops} icons={icons} columns={2} spreadLastRow />
       <Table.table>
         <Table.ts title={`§2${t("skyblock.composter")}`}>
-          {arrayGroup(composter, 3).map((row) => (
-            <Table.tr>{row}</Table.tr>
-          ))}
+          <GridRows columns={3} spreadLastRow>
+            {composter}
+          </GridRows>
         </Table.ts>
       </Table.table>
     </Card>
