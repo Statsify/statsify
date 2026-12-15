@@ -170,17 +170,15 @@ export class HypixelService {
   // Hypixel answers a profile with no Garden with a 404.
   async getSkyBlockGarden(profileId: string) {
     try {
-      const { garden } = await this.#request<{ garden: APIData }>(
-        "/v2/skyblock/garden",
-        { profile: profileId },
-        { timeout: SKYBLOCK_TIMEOUT }
-      );
+      const { garden } = await this.#getSkyBlock<{ garden: APIData }>("/v2/skyblock/garden", {
+        params: { profile: profileId },
+      });
 
       return garden;
     } catch (error) {
       const { cause } = error as Error;
       if (cause instanceof HypixelResponseError && cause.response.status === 404) return null;
-      throw toSkyBlockError(error as Error);
+      throw error;
     }
   }
 
