@@ -102,15 +102,19 @@ export function parseLeatherColor(name: string) {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest;
+  const { suite, it, expect } = import.meta.vitest;
 
-  describe("armor", () => {
-    it("names leather dyes and keeps only armor, player heads and mob skulls", () => {
+  suite("parseLeatherColor", () => {
+    it("should read the dye a leather piece's name gives", () => {
       expect(parseLeatherColor("White Leather Chestplate")).toBe(0xff_ff_ff);
       expect(parseLeatherColor("Gray Leather Boots")).toBe(0x80_80_80);
       expect(parseLeatherColor("Leather Boots")).toBeUndefined();
       expect(() => parseLeatherColor("Plaid Leather Boots")).toThrow();
+    });
+  });
 
+  suite("findArmor", () => {
+    it("should keep only armor, player heads and mob skulls", () => {
       const head = "51e05727d64ff697e27a13f69d88131f4e7d9b81d18e1c2581b1cdc4492e40";
       expect(
         findArmor([
