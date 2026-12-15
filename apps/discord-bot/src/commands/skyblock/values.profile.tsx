@@ -10,8 +10,8 @@ import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
 import { INVENTORIES, type InventoryId, type MemberView } from "@statsify/skyblock";
-import { RARITY_COLORS } from "./skyblock-colors.js";
-import { ItemGrid, getGridRows, formatPriceAge } from "./components/ItemGrid.js";
+import { GridRows, ItemGrid } from "./components/ItemGrid.js";
+import { RARITY_COLORS, formatPriceAge } from "./skyblock-format.js";
 import { add } from "@statsify/math";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -60,7 +60,11 @@ export const SkyBlockValuesProfile = ({ profile, t, icons, ...card }: SkyBlockPr
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {cells.length > 0 ? (
-        <Table.table>{getGridRows(cells, 4, { spreadLastRow: true })}</Table.table>
+        <Table.table>
+          <GridRows columns={4} spreadLastRow>
+            {cells}
+          </GridRows>
+        </Table.table>
       ) : (
         <></>
       )}
