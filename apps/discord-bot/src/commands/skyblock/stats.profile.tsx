@@ -57,7 +57,7 @@ export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStat
       const unit = "percent" in info && info.percent ? "%" : "";
       cells.push(
         <Table.td
-          title={`${info.symbol} ${prettify(stat)}`}
+          title={info.symbol ? `${info.symbol} ${prettify(stat)}` : prettify(stat)}
           value={`${t(roundTo(total, 1))}${unit}`}
           color={info.color}
           size="small"
