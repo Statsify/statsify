@@ -31,7 +31,7 @@ import {
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
-import type { SkyBlockSection } from "@statsify/skyblock";
+import type { SkinArmor, SkyBlockSection } from "@statsify/skyblock";
 import { loadImage } from "@statsify/rendering";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
@@ -214,10 +214,11 @@ export class ApiService {
     });
   }
 
-  getPlayerSkin(uuid: string, user: User | null) {
+  getPlayerSkin(uuid: string, user: User | null, armor?: SkinArmor) {
     const route = User.hasExtrudedSkins(user) ? "skin/extruded" : "skin";
     return this.#requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
       uuid,
+      armor: armor && JSON.stringify(armor),
     });
   }
 
