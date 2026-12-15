@@ -5,6 +5,7 @@ use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{sin_cos, tan};
 
 const TWO_PI: f32 = std::f32::consts::PI * 2.0;
+const FIT_MARGIN: f32 = 4.0;
 
 #[derive(Debug)]
 pub struct OrbitalCamera {
@@ -98,11 +99,7 @@ impl OrbitalCamera {
         .fold(f32::MIN, f32::max)
     };
 
-    self.radius = if radius_for(1.0) > radius {
-      radius_for(4.0)
-    } else {
-      radius
-    };
+    self.radius = radius.max(radius_for(FIT_MARGIN));
 
     self
   }
