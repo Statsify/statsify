@@ -8,24 +8,15 @@
 
 import type { APIData } from "@statsify/util";
 
-interface Perk {
-  name: string;
-}
-
 export interface MayorView {
-  mayor: { name: string; perks: Perk[] };
-  minister?: { name: string; perk: Perk };
+  mayor: { name: string; perks: string[] };
+  minister?: { name: string; perk: string };
   // A term's year is the year after its election's.
   term: number;
 }
 
-const toPerk = ({ name }: Perk): Perk => ({ name });
-
 export const toMayorView = ({ mayor }: APIData): MayorView => ({
-  mayor: { name: mayor.name, perks: mayor.perks.map(toPerk) },
-  minister: mayor.minister && {
-    name: mayor.minister.name,
-    perk: toPerk(mayor.minister.perk),
-  },
+  mayor: { name: mayor.name, perks: mayor.perks.map(({ name }: APIData) => name) },
+  minister: mayor.minister && { name: mayor.minister.name, perk: mayor.minister.perk.name },
   term: mayor.election.year + 1,
 });

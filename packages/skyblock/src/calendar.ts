@@ -56,23 +56,21 @@ interface EventTime {
 }
 
 // A term runs from its election's end, and undefined means it's over.
-export function getTerm(mayor: MayorView | undefined, time: number) {
-  if (!mayor) return;
-
+export function getTerm(mayor: MayorView, time: number) {
   const start = getDayStart({ year: mayor.term, ...ELECTION_END });
   const end = start + YEAR_DAYS * DAY_LENGTH;
   return end > time ? { start, end } : undefined;
 }
 
-export function getNextEvents(time: number, mayor?: MayorView): EventTime[] {
+export function getNextEvents(time: number, mayor: MayorView): EventTime[] {
   const { year } = toSkyBlockDate(time);
   const term = getTerm(mayor, time);
 
-  const perks = mayor ? [...mayor.mayor.perks] : [];
-  if (mayor?.minister) perks.push(mayor.minister.perk);
+  const perks = [...mayor.mayor.perks];
+  if (mayor.minister) perks.push(mayor.minister.perk);
 
   // Finnegan's Grand Feast perk runs the Harvest Feast for his whole term.
-  const grandFeast = perks.some(({ name }) => name === "Grand Feast") ? term : undefined;
+  const grandFeast = perks.includes("Grand Feast") ? term : undefined;
 
   return EVENTS.map(({ key, month, day, days }) => {
     if (key === "harvestFeast" && grandFeast) return { key, ...grandFeast };
@@ -109,11 +107,12 @@ if (import.meta.vitest) {
 
   suite("getNextEvents", () => {
     const zoo = getDayStart({ year: 10, month: 3, day: 2 });
+    const diana = { mayor: { name: "Diana", perks: [] }, term: 9 };
     const findStart = (key: SkyBlockEvent) =>
-      getNextEvents(zoo).find((event) => event.key === key)?.start;
+      getNextEvents(zoo, diana).find((event) => event.key === key)?.start;
 
     it("should put an event on now first", () => {
-      const [first, second] = getNextEvents(zoo);
+      const [first, second] = getNextEvents(zoo, diana);
       expect(first).toEqual({
         key: "travelingZoo",
         start: getDayStart({ year: 10, month: 3, day: 1 }),
@@ -131,7 +130,7 @@ if (import.meta.vitest) {
       const finnegan = {
         mayor: {
           name: "Finnegan",
-          perks: [{ name: "Grand Feast", description: "" }],
+          perks: ["Grand Feast"],
         },
         term: 9,
       };

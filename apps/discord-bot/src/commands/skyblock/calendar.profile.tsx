@@ -63,8 +63,8 @@ export const SkyBlockCalendarProfile = ({
   };
 
   const perks = [
-    ...mayor.mayor.perks.map((perk) => ({ ...perk, holder: mayor.mayor.name })),
-    ...(mayor.minister ? [{ ...mayor.minister.perk, holder: mayor.minister.name }] : []),
+    ...mayor.mayor.perks.map((name) => ({ name, holder: mayor.mayor.name })),
+    ...(mayor.minister ? [{ name: mayor.minister.perk, holder: mayor.minister.name }] : []),
   ];
 
   const events = getNextEvents(now, mayor).map(({ key, start, end }) => {
