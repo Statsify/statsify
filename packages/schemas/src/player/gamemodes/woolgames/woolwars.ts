@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { ratio, sub } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class WoolWarsClass {
   @Field()

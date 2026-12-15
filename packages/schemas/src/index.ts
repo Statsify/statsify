@@ -7,6 +7,8 @@
  */
 
 export { METADATA_KEY } from "./metadata/constants.js";
+export { type Flatten, flatten } from "./metadata/flatten.js";
+export * from "./api-data.js";
 export * from "./color.js";
 export * from "./commands/index.js";
 export * from "./game/index.js";

@@ -335,9 +335,6 @@ importers:
       '@statsify/skin-renderer':
         specifier: workspace:^
         version: link:../../packages/skin-renderer
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../../packages/util
       '@typegoose/typegoose':
         specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
@@ -386,6 +383,9 @@ importers:
       '@statsify/discord':
         specifier: workspace:^
         version: link:../../packages/discord
+      '@statsify/format':
+        specifier: workspace:^
+        version: link:../../packages/format
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
@@ -398,9 +398,6 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../../packages/util
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -520,6 +517,9 @@ importers:
       '@statsify/discord':
         specifier: workspace:^
         version: link:../../packages/discord
+      '@statsify/format':
+        specifier: workspace:^
+        version: link:../../packages/format
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
@@ -529,9 +529,6 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../../packages/util
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -568,15 +565,15 @@ importers:
       '@statsify/config':
         specifier: workspace:^
         version: link:../../packages/config
+      '@statsify/format':
+        specifier: workspace:^
+        version: link:../../packages/format
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../../packages/util
       '@typegoose/typegoose':
         specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
@@ -601,9 +598,6 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
       undici:
         specifier: 'catalog:'
         version: 8.14.1
@@ -617,11 +611,7 @@ importers:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
 
-  packages/config:
-    dependencies:
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
+  packages/config: {}
 
   packages/contract:
     dependencies:
@@ -637,9 +627,6 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -658,15 +645,15 @@ importers:
       '@statsify/config':
         specifier: workspace:^
         version: link:../config
+      '@statsify/format':
+        specifier: workspace:^
+        version: link:../format
       '@statsify/logger':
         specifier: workspace:^
         version: link:../logger
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -692,6 +679,8 @@ importers:
         specifier: 'catalog:'
         version: 0.10.0
 
+  packages/format: {}
+
   packages/logger:
     dependencies:
       '@sentry/node':
@@ -707,20 +696,16 @@ importers:
         specifier: 'catalog:'
         version: 4.4.0
 
-  packages/math:
-    dependencies:
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
+  packages/math: {}
 
   packages/rendering:
     dependencies:
       '@sentry/node':
         specifier: 'catalog:'
         version: 11.23.0
-      '@statsify/util':
+      '@statsify/format':
         specifier: workspace:^
-        version: link:../util
+        version: link:../format
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
@@ -733,12 +718,12 @@ importers:
       '@date-fns/tz':
         specifier: ^1.5.0
         version: 1.5.0
+      '@statsify/format':
+        specifier: workspace:^
+        version: link:../format
       '@statsify/math':
         specifier: workspace:^
         version: link:../math
-      '@statsify/util':
-        specifier: workspace:^
-        version: link:../util
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -750,8 +735,6 @@ importers:
         version: 4.4.0
 
   packages/skin-renderer: {}
-
-  packages/util: {}
 
 packages:
 

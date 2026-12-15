@@ -7,7 +7,7 @@
  */
 
 import { Field } from "#metadata";
-import { minecraftColors as colors } from "@statsify/util";
+import { minecraftColors as colors } from "@statsify/format";
 
 export type ColorCode = (typeof colors)[number]["code"];
 

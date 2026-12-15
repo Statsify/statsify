@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["src", "src/**/*.json", "vitest.config.ts"],
-  "references": [{ "path": "../.." }, { "path": "../math" }, { "path": "../util" }]
+  "references": [{ "path": "../.." }, { "path": "../format" }, { "path": "../math" }]
 }

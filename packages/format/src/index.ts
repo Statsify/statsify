@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./flatten.ts";
-export * from "./unflatten.ts";
+export * from "./array.ts";
 export * from "./minecraft-colors.ts";
-export * from "./util.ts";
-export * from "./types.ts";
+export * from "./number.ts";
+export * from "./text.ts";
+export * from "./time.ts";

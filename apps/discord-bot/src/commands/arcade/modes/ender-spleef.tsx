@@ -9,7 +9,7 @@
 import { EnderSpleef } from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
 import { Table } from "#components";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 interface EnderSpleefTableProps {
   stats: EnderSpleef;
