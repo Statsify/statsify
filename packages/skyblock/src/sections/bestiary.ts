@@ -37,7 +37,7 @@ export function getBestiary(member: APIData): BestiarySection {
     category,
     name,
     families: families.map((family) => {
-      const total = add(...family.ids.map((id) => Number(kills[id] ?? 0)));
+      const total = add(...family.ids.map((id) => kills[id] ?? 0));
       return getBestiaryTier(total, family.cap, BESTIARY.brackets[family.bracket]);
     }),
   }));

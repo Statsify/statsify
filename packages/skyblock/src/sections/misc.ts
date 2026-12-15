@@ -46,7 +46,7 @@ function getTopCounts(bestiary: APIData | undefined, counts: Record<string, numb
 
   if (tracked) {
     for (const { name, ids } of FAMILIES) {
-      addCount(name, add(...ids.map((id) => Number(bestiary[id] ?? 0))));
+      addCount(name, add(...ids.map((id) => bestiary[id] ?? 0)));
     }
   }
 
