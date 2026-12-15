@@ -7,7 +7,7 @@
  */
 
 import { AVERAGED, SKILLS, type Skill, getSkillXp } from "./skills.ts";
-import { KUUDRA_TIERS, type Level, SLAYER_BOSSES } from "#types";
+import { type KuudraTier, type Level, SLAYER_BOSSES } from "#types";
 import { DUNGEON_CLASSES } from "./dungeons.ts";
 import { add } from "@statsify/math";
 import { isMember, toProfileSummary } from "../profiles.ts";
@@ -33,7 +33,7 @@ const KUUDRA_STATS = {
   burning: "kuudraBurning",
   fiery: "kuudraFiery",
   infernal: "kuudraInfernal",
-} as const satisfies Record<(typeof KUUDRA_TIERS)[number], string>;
+} as const satisfies Record<KuudraTier, string>;
 
 // The skills section's Social XP is the co-op's total.
 type LeveledSkill = Exclude<Skill, "social">;
@@ -59,26 +59,24 @@ export function toMemberStats(
     fairySouls: summary.fairySouls,
   };
 
-  if (networth) {
+  if (networth && !networth.noInventory) {
     const members = Object.keys(profile.members).filter((other) => isMember(profile, other)).length;
     const othersBank = networth.bank - networth.bank / members;
-    stats.networth = networth.noInventory ? 0 : Math.floor(networth.total - othersBank);
-    stats.nonCosmeticNetworth = networth.noInventory
-      ? 0
-      : Math.floor(networth.nonCosmetic - othersBank);
+    stats.networth = Math.floor(networth.total - othersBank);
+    stats.nonCosmeticNetworth = Math.floor(networth.nonCosmetic - othersBank);
   }
 
-  if (skills !== undefined) {
-    const averagedXp = skills ? add(...AVERAGED.map((skill) => skills.skills[skill].xp)) : 0;
-    stats.skillAverage = skills?.average ?? 0;
-    stats.skillAverageOrder = getSkillAverageOrder(stats.skillAverage, averagedXp);
+  if (skills) {
+    const averagedXp = add(...AVERAGED.map((skill) => skills.skills[skill].xp));
+    stats.skillAverage = skills.average;
+    stats.skillAverageOrder = getSkillAverageOrder(skills.average, averagedXp);
 
     for (const skill of LEVELED_SKILLS) {
-      stats[`${skill}Xp`] = Math.floor(skills?.skills[skill].xp ?? 0);
-      stats[`${skill}Level`] = skills?.skills[skill].level ?? 0;
+      stats[`${skill}Xp`] = Math.floor(skills.skills[skill].xp);
+      stats[`${skill}Level`] = skills.skills[skill].level;
     }
 
-    stats.socialXp = skills ? Math.floor(getSkillXp(member, "social")) : 0;
+    stats.socialXp = Math.floor(getSkillXp(member, "social"));
   }
 
   if (dungeons) {
@@ -102,11 +100,8 @@ export function toMemberStats(
     }
   }
 
-  if (crimson !== undefined) {
-    for (const tier of KUUDRA_TIERS) {
-      const kuudra = crimson?.kuudra.find((entry) => entry.tier === tier);
-      stats[KUUDRA_STATS[tier]] = kuudra?.completions ?? 0;
-    }
+  if (crimson) {
+    for (const { tier, completions } of crimson.kuudra) stats[KUUDRA_STATS[tier]] = completions;
   }
 
   if (hotm) {
@@ -117,8 +112,8 @@ export function toMemberStats(
   stats.accessoryPower = readBag(member, items!)?.accessoryPower ?? 0;
 
   if (pets) stats.petScore = pets.score;
-  if (fishing !== undefined) stats.trophyFish = fishing?.trophyFishCaught ?? 0;
-  if (chocolate !== undefined) stats.chocolate = chocolate?.total ?? 0;
+  if (fishing) stats.trophyFish = fishing.trophyFishCaught;
+  if (chocolate) stats.chocolate = chocolate.total;
 
   return stats;
 }
