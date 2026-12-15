@@ -35,7 +35,6 @@ function getGoalColor({ community, completed }: BingoGoal) {
   return completed ? "§a" : "§7";
 }
 
-// On one line, a row of long goal names makes the card too wide for a phone.
 const splitGoalName = (name: string) => {
   const spaces = [...name.matchAll(/ /g)].map(({ index }) => index);
   if (name.length <= LINE_LENGTH || spaces.length === 0) return [name];
