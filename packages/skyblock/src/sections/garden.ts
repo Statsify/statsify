@@ -74,7 +74,7 @@ function toGardenView(garden: APIData, items: ItemsResource): GardenView {
     level: getLevel(garden.garden_experience ?? 0, GARDEN.garden_exp, GARDEN.garden_exp.length),
     plots: {
       unlocked: garden.unlocked_plots_ids?.length ?? 0,
-      total: GARDEN.plots.length,
+      total: GARDEN.plots,
     },
     crops: Object.entries(GARDEN.crop_milestones)
       .map(([id, tiers]) => {

@@ -100,7 +100,7 @@ export const SEA_CREATURES = seaCreatures as { name: string; ids: string[] }[];
 export const GARDEN = garden as {
   garden_exp: number[];
   crop_milestones: Record<string, number[]>;
-  plots: string[];
+  plots: number;
   crop_upgrades: number;
   composter_upgrades: Record<string, number>;
 };

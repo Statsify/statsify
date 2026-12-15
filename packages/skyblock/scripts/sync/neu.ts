@@ -181,7 +181,7 @@ export function readGarden(garden: APIData) {
         tiers.map((amount, i) => MILESTONE_FIXES[crop]?.[i + 1] ?? amount),
       ])
     ),
-    plots: Object.keys(garden.plots).toSorted(),
+    plots: Object.keys(garden.plots).length,
     crop_upgrades: garden.crop_upgrades.length,
     composter_upgrades: Object.fromEntries(
       Object.entries<APIData>(garden.composter_upgrades).map(([id, levels]) => [

@@ -91,30 +91,5 @@
   "garden_exp": [
     0, 70, 70, 140, 240, 600, 1500, 2000, 2500, 3000, 10000, 10000, 10000, 10000, 10000
   ],
-  "plots": [
-    "advanced_1",
-    "advanced_10",
-    "advanced_11",
-    "advanced_12",
-    "advanced_2",
-    "advanced_3",
-    "advanced_4",
-    "advanced_5",
-    "advanced_6",
-    "advanced_7",
-    "advanced_8",
-    "advanced_9",
-    "beginner_1",
-    "beginner_2",
-    "beginner_3",
-    "beginner_4",
-    "expert_1",
-    "expert_2",
-    "expert_3",
-    "expert_4",
-    "intermediate_1",
-    "intermediate_2",
-    "intermediate_3",
-    "intermediate_4"
-  ]
+  "plots": 24
 }
