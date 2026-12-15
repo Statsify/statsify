@@ -9,6 +9,7 @@
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { GridRows } from "./components/ItemGrid.js";
+import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
@@ -47,8 +48,8 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
         {misc.topKills.length > 0 ? (
           <Table.ts title={`§a${t("skyblock.topKills")}`}>
             <GridRows columns={3} spreadLastRow>
-              {misc.topKills.map(({ name, count }) => (
-                <Table.td title={name} value={t(count)} color="§a" size="small" />
+              {misc.topKills.map(({ id, count }) => (
+                <Table.td title={prettify(id)} value={t(count)} color="§a" size="small" />
               ))}
             </GridRows>
           </Table.ts>
@@ -58,8 +59,8 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
         {misc.topDeaths.length > 0 ? (
           <Table.ts title={`§c${t("skyblock.topDeaths")}`}>
             <GridRows columns={3} spreadLastRow>
-              {misc.topDeaths.map(({ name, count }) => (
-                <Table.td title={name} value={t(count)} color="§c" size="small" />
+              {misc.topDeaths.map(({ id, count }) => (
+                <Table.td title={prettify(id)} value={t(count)} color="§c" size="small" />
               ))}
             </GridRows>
           </Table.ts>
