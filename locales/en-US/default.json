@@ -428,6 +428,13 @@
     "classAverage": "Class Average",
     "completions": "Completions",
     "composter": "Composter",
+    "composterUpgrades": {
+      "costReduction": "Cost Reduction",
+      "fuelCap": "Fuel Cap",
+      "multiDrop": "Multi Drop",
+      "organicMatterCap": "Organic Matter Cap",
+      "speed": "Composter Speed"
+    },
     "contests": "Contests",
     "copper": "Copper",
     "coreOfTheMountain": "Core of the Mountain",

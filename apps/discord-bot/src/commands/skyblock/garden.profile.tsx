@@ -65,8 +65,21 @@ export const SkyBlockGardenProfile = ({ profile, t, icons, ...card }: SkyBlockPr
     };
   });
 
-  const composter = garden.composter.map(({ name, level, maxLevel }) => (
-    <Table.td title={name} value={`${t(level)}§7/${t(maxLevel)}`} color="§2" size="small" />
+  const composterNames = {
+    speed: t("skyblock.composterUpgrades.speed"),
+    multi_drop: t("skyblock.composterUpgrades.multiDrop"),
+    fuel_cap: t("skyblock.composterUpgrades.fuelCap"),
+    organic_matter_cap: t("skyblock.composterUpgrades.organicMatterCap"),
+    cost_reduction: t("skyblock.composterUpgrades.costReduction"),
+  };
+
+  const composter = garden.composter.map(({ id, level, maxLevel }) => (
+    <Table.td
+      title={composterNames[id]}
+      value={`${t(level)}§7/${t(maxLevel)}`}
+      color="§2"
+      size="small"
+    />
   ));
 
   return (

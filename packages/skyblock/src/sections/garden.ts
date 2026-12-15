@@ -9,7 +9,7 @@
 import { GARDEN } from "#data";
 import type { ItemTexture, ItemsResource, Level } from "#types";
 import { getLevel } from "#leveling";
-import { prettify, type APIData } from "@statsify/util";
+import type { APIData } from "@statsify/util";
 import { describeItem } from "#textures";
 
 // The order the composter menu lists its upgrades in.
@@ -31,7 +31,7 @@ interface GardenView {
   level: Level;
   plots: { unlocked: number; total: number };
   crops: GardenCrop[];
-  composter: { id: string; name: string; level: number; maxLevel: number }[];
+  composter: { id: (typeof COMPOSTER_UPGRADES)[number]; level: number; maxLevel: number }[];
   visitors: { unique: number; served: number };
 }
 
@@ -92,7 +92,6 @@ function toGardenView(garden: APIData, items: ItemsResource): GardenView {
       .toSorted((a, b) => a.name.localeCompare(b.name)),
     composter: COMPOSTER_UPGRADES.map((id) => ({
       id,
-      name: id === "speed" ? "Composter Speed" : prettify(id),
       level: garden.composter_data?.upgrades?.[id] ?? 0,
       maxLevel: GARDEN.composter_upgrades[id],
     })),
