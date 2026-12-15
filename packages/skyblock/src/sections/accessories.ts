@@ -64,10 +64,12 @@ const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   MYTHIC: 22,
 };
 
+type BagItem = ItemView & { nbt: APIData };
+
 interface Bag {
   accessoryPower: number;
   activeCount: number;
-  active: (ItemView & { power: number })[];
+  active: (BagItem & { power: number })[];
   inactive: InactiveAccessory[];
   owned: Set<string>;
   contacts: number;
@@ -97,10 +99,10 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
 }
 
 // The wiki's scaling of a Power's stats with accessory power.
-const getPowerScale = (accessoryPower: number) =>
+export const getPowerScale = (accessoryPower: number) =>
   29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
 
-function getPowerStats(
+export function getPowerStats(
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
   accessoryPower: number
 ) {
@@ -261,7 +263,7 @@ async function getStoredAccessories(member: APIData, items: ItemsResource) {
   return stored;
 }
 
-function readBag(member: APIData, items: ItemsResource): Bag | null {
+export function readBag(member: APIData, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
@@ -269,7 +271,7 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
 
   const views = decodeInventory(bag)
     .filter((item) => item !== null)
-    .map(toItemView)
+    .map((nbt) => ({ ...toItemView(nbt), nbt }))
     .filter((view) => !isFormerAccessory(view, items))
     .map((view) => ({ ...view, power: getAccessoryPower(view.id, view.rarity, contacts) }))
     .sort((a, b) => b.power - a.power);
@@ -345,6 +347,40 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     owned,
     contacts,
   };
+}
+
+// An accessory in the inventory gives its stats but no accessory power.
+export function getHeldAccessories(
+  inventory: (APIData | null)[],
+  items: ItemsResource,
+  owned: Set<string>
+) {
+  const held = new Map<string, BagItem>();
+
+  for (const nbt of inventory) {
+    if (!nbt) continue;
+
+    const view = toItemView(nbt);
+    if (held.has(view.id) || owned.has(view.id)) continue;
+
+    const resource = items.items[view.id];
+    if (resource && isBagAccessory(view.id, resource)) held.set(view.id, { ...view, nbt });
+  }
+
+  return [...held.values()];
+}
+
+// Of two variants that replace each other, the first one listed counts.
+export function getHighestTiers(accessories: BagItem[]) {
+  const indexes = new Map(accessories.map(({ id }, index) => [id, index]));
+
+  return accessories.filter(
+    ({ id }, index) =>
+      !getUpgrades(id).some(
+        (upgrade) =>
+          indexes.has(upgrade) && (!isVariant(id, upgrade) || indexes.get(upgrade)! < index)
+      )
+  );
 }
 
 async function getSteps(

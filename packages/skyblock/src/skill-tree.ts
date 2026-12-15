@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { PlayerStat } from "#types";
+
 export interface TreeNode {
   id: string;
   level: number;
@@ -15,7 +17,15 @@ export interface TreeNode {
   enabled: boolean;
 }
 
-export type TreeLayout = Record<string, { x: number; y: number; maxLevel: number }>;
+export type TreeLayout = Record<
+  string,
+  {
+    x: number;
+    y: number;
+    maxLevel: number;
+    stats?: { id: PlayerStat; base: number; perLevel: number }[];
+  }
+>;
 
 export function getTreeNodes(
   layout: TreeLayout,

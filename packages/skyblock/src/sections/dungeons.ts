@@ -121,6 +121,9 @@ function getEssence(member: APIData): Essence[] {
   }));
 }
 
+export const getCatacombsLevel = (member: APIData) =>
+  getDungeonLevel(member.dungeons?.dungeon_types?.catacombs?.experience);
+
 export function getDungeons(member: APIData): DungeonsSection {
   const dungeons = member.dungeons;
   const types = dungeons?.dungeon_types;
