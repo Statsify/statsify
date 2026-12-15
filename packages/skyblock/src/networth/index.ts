@@ -40,26 +40,18 @@ import {
   VALUES_SECTION,
 } from "../sections/index.ts";
 
-interface InventoryValues {
-  // A backpack's total adds its icon.
-  totals: Partial<Record<InventoryId, number>>;
-}
-
 interface MissingPet {
   type: string;
   name: string;
   rarity: Rarity;
-  // The price is unset on a profile without the market.
   price?: number;
-  // points is the pet score the pet would add.
   points: number;
   texture: ItemTexture;
 }
 
 export interface ValuesSection {
   pricesAsOf: number;
-  // The inventories are null with the inventory API off.
-  inventories: InventoryValues | null;
+  inventories: Partial<Record<InventoryId, number>> | null;
   // Missing pets are cheapest first, or by name without the market.
   missingPets: MissingPet[];
   missingPetCount: number;
@@ -259,7 +251,10 @@ const RIFT_INVENTORIES = {
   riftEnderChest: "ender_chest_contents",
 } as const satisfies Partial<Record<InventoryId, string>>;
 
-async function getInventoryValues(member: APIData, map: PriceMap): Promise<InventoryValues | null> {
+async function getInventoryValues(
+  member: APIData,
+  map: PriceMap
+): Promise<ValuesSection["inventories"]> {
   if (!member.inventory?.inv_contents) return null;
 
   const options = { prices: toNetworthPrices(map), onlyNetworth: true };
@@ -279,11 +274,10 @@ async function getInventoryValues(member: APIData, map: PriceMap): Promise<Inven
       })
   );
 
-  const totals: InventoryValues["totals"] = Object.fromEntries([
+  return Object.fromEntries([
     ...Object.entries(NETWORTH_CATEGORIES).map(([id, category]) => [id, types[category].total]),
     ...riftTotals,
   ]);
-  return { totals };
 }
 
 const VALUES: Section<"values"> = {

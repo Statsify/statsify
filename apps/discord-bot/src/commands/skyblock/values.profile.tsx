@@ -20,7 +20,7 @@ export const getMissingPetIcons = ({ values }: MemberView) =>
 
 export const SkyBlockValuesProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const values = profile.member.values!;
-  const totals = values.inventories?.totals ?? {};
+  const totals = values.inventories ?? {};
 
   const sidebar: SidebarItem[] = [];
   if (values.inventories)
@@ -51,7 +51,7 @@ export const SkyBlockValuesProfile = ({ profile, t, icons, ...card }: SkyBlockPr
   const cells: JSX.Element[] = [];
   for (const id of INVENTORIES) {
     const total = totals[id];
-    if (!total) continue;
+    if (total === undefined || total === 0) continue;
     cells.push(
       <Table.td title={inventoryNames[id]} value={t(Math.floor(total))} color="§6" size="small" />
     );
