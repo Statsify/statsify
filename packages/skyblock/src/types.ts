@@ -12,6 +12,17 @@ export const SLAYER_BOSSES = ["zombie", "spider", "wolf", "enderman", "blaze", "
 
 export type SlayerBoss = (typeof SLAYER_BOSSES)[number];
 
+export const COLLECTION_CATEGORIES = [
+  "FARMING",
+  "MINING",
+  "COMBAT",
+  "FORAGING",
+  "FISHING",
+  "RIFT",
+] as const;
+
+export type CollectionCategory = (typeof COLLECTION_CATEGORIES)[number];
+
 export const RARITIES = [
   "COMMON",
   "UNCOMMON",
@@ -302,6 +313,9 @@ export interface ItemsResource {
       requirements?: ItemRequirement[];
       riftOnly?: boolean;
       npcPrice?: number;
+      // Each of a minion's tiers carries the minion's type.
+      generator?: string;
+      generatorTier?: number;
     }
   >;
 }

@@ -7,6 +7,9 @@
  */
 
 import accessories from "./generated/accessories.json" with { type: "json" };
+import attributeShards from "./generated/attribute-shards.json" with { type: "json" };
+import bestiary from "./generated/bestiary.json" with { type: "json" };
+import collections from "./generated/collections.json" with { type: "json" };
 import essenceTextures from "./generated/essence-textures.json" with { type: "json" };
 import essenceShops from "./generated/essenceshops.json" with { type: "json" };
 import garden from "./generated/garden.json" with { type: "json" };
@@ -26,7 +29,7 @@ import stats from "./generated/stats.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type { PowerStat, Rarity, Stats } from "#types";
+import type { PlayerStat, PowerStat, Rarity, Stats } from "#types";
 import type { Skill } from "./sections/skills.ts";
 import type { TreeLayout } from "./skill-tree.ts";
 
@@ -99,6 +102,37 @@ export const TROPHY_FISH = trophyFish as Record<string, string>;
 
 // Each bestiary id is one level the sea creature spawns at.
 export const SEA_CREATURES = seaCreatures as { name: string; ids: string[] }[];
+
+interface BestiaryFamily {
+  name: string;
+  // Each level the mob spawns at has its own id.
+  ids: string[];
+  cap: number;
+  bracket: string;
+}
+
+export const BESTIARY = bestiary as {
+  brackets: Record<string, number[]>;
+  pages: { category?: string; name: string; families: BestiaryFamily[] }[];
+};
+
+export const COLLECTIONS = collections as {
+  id: string;
+  items: { id: string; name: string; tiers: number[] }[];
+}[];
+
+// An attribute's levels cost its rarity's `levels`, in shards per level.
+export const ATTRIBUTE_SHARDS = attributeShards as {
+  levels: Record<Rarity, number[]>;
+  shards: {
+    id: string;
+    attribute: string;
+    attributeName: string;
+    rarity: Rarity;
+    grants?: { stat: PlayerStat; value: number }[];
+    unconsumable?: boolean;
+  }[];
+};
 
 // Crop milestones are keyed by the API's crop id, upgrades by level count.
 export const GARDEN = garden as {

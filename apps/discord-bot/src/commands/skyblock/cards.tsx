@@ -12,8 +12,10 @@ import {
   getInactiveIcons,
   getMissingIcons,
 } from "./accessories.profile.js";
-import { SkyBlockStatsProfile } from "./stats.profile.js";
+import { SkyBlockAttributesProfile } from "./attributes.profile.js";
+import { SkyBlockBestiaryProfile } from "./bestiary.profile.js";
 import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
+import { SkyBlockCollectionsProfile, getCollectionIcons } from "./collections.profile.js";
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockExperimentsProfile } from "./experiments.profile.js";
@@ -24,6 +26,7 @@ import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockJacobProfile, getJacobIcons } from "./jacob.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
+import { SkyBlockMinionsProfile, getMinionIcons } from "./minions.profile.js";
 import { SkyBlockMiscProfile } from "./misc.profile.js";
 import { SkyBlockMuseumProfile } from "./museum.profile.js";
 import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
@@ -31,8 +34,10 @@ import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
 import { SkyBlockRiftProfile } from "./rift.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
+import { SkyBlockStatsProfile } from "./stats.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
-import { formatProfileName } from "@statsify/skyblock";
+import { prettify } from "@statsify/util";
+import { COLLECTION_CATEGORIES, formatProfileName } from "@statsify/skyblock";
 import { getBackground } from "@statsify/assets";
 import type {
   ItemTexture,
@@ -170,6 +175,28 @@ export const SKYBLOCK_CARDS = {
     sections: ["hotf"],
     profile: SkyBlockHotfProfile,
   },
+  collections: {
+    title: (t) => t("skyblock.titles.collections"),
+    sections: ["collections"],
+    profile: COLLECTION_CATEGORIES.map((category) => ({
+      label: () => prettify(category),
+      profile: (props: SkyBlockProfileProps) => (
+        <SkyBlockCollectionsProfile {...props} category={category} />
+      ),
+      icons: getCollectionIcons(category),
+    })),
+  },
+  minions: {
+    title: (t) => t("skyblock.titles.minions"),
+    sections: ["minions"],
+    icons: getMinionIcons,
+    profile: SkyBlockMinionsProfile,
+  },
+  bestiary: {
+    title: (t) => t("skyblock.titles.bestiary"),
+    sections: ["bestiary"],
+    profile: SkyBlockBestiaryProfile,
+  },
   stats: {
     title: (t) => t("skyblock.titles.stats"),
     sections: ["stats"],
@@ -187,6 +214,11 @@ export const SKYBLOCK_CARDS = {
         profile: (props) => <SkyBlockStatsProfile {...props} page="misc" />,
       },
     ],
+  },
+  attributes: {
+    title: (t) => t("skyblock.titles.attributes"),
+    sections: ["attributes"],
+    profile: SkyBlockAttributesProfile,
   },
   gear: {
     title: (t) => t("skyblock.titles.gear"),
