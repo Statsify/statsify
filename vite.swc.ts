@@ -48,7 +48,7 @@ export const resolveId = async (importee: string, importer?: string) => {
   return undefined;
 };
 
-export const swc = createUnplugin(({ minify, ...options }: SwcOptions = {}) => {
+export const swc = createUnplugin(({ minify, ...options }: SwcOptions) => {
   const filter = createFilter(/\.[jt]sx?$/, /node_modules/);
 
   if (options.jsc?.transform?.optimizer?.globals?.vars) {

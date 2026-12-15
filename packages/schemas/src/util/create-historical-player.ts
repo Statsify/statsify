@@ -52,10 +52,7 @@ export function createHistoricalPlayer<T>(oldOne: T, newOne: T): T {
         continue;
       }
 
-      merged[key] = createHistoricalPlayer(
-        oldOne[key] ?? {},
-        newOne[key] ?? {}
-      ) as unknown as T[keyof T];
+      merged[key] = createHistoricalPlayer(oldOne[key] ?? {}, newOne[key]) as unknown as T[keyof T];
     }
   }
 

@@ -35,6 +35,7 @@ export class StatusCommand {
       getLogo(user),
       this.#apiService.getPlayerSkin(status.uuid, user),
       this.#apiService.getUserBadge(status.uuid),
+      // oxlint-disable-next-line no-unnecessary-condition -- Hypixel can send an unmapped game
       getBackground(...mapGameIdToBackground(status.game.id ?? "LIMBO")),
       getAllGameIcons(),
     ]);

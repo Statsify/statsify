@@ -80,7 +80,7 @@ export class UserCommand {
     return [await this.#apiService.getUser(userId), userId];
   }
 
-  #addField<T>(
+  #addField<T extends string | number | boolean | null | undefined>(
     embed: EmbedBuilder,
     title: string,
     value: T,

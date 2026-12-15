@@ -43,7 +43,7 @@ import {
   PlayerArgument,
   SubCommand,
 } from "@statsify/discord";
-import { Constructor, prettify } from "@statsify/util";
+import { type APIData, type Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
@@ -241,14 +241,14 @@ export class RatiosCommand {
     return paginate(context, pages);
   }
 
-  #getModeStats(game: PlayerStats[keyof PlayerStats], mode: GameModeWithSubModes<any>) {
+  #getModeStats(game: APIData, mode: GameModeWithSubModes<any>) {
     if (mode.submodes.length > 0) {
-      const modeStats = game[mode.api as keyof typeof game];
-      return modeStats[mode.submodes[0].api as keyof typeof game] ?? modeStats;
+      const modeStats = game[mode.api];
+      return modeStats[mode.submodes[0].api] ?? modeStats;
     }
 
-    const stats = game[mode.api as keyof typeof game];
-    return mode.api === "overall" ? stats || game : stats;
+    const stats = game[mode.api];
+    return mode.api === "overall" ? (stats ?? game) : stats;
   }
 
   #getRatiosPerMode<T extends GamesWithBackgrounds>(key: keyof PlayerStats, modes: GameModes<T>) {
@@ -258,8 +258,6 @@ export class RatiosCommand {
     const gameModes = modes.getModes();
 
     for (const mode of gameModes) {
-      if (!mode.api) continue;
-
       const modeClass = this.#getModeClass(mode, gameClass);
       if (!modeClass) continue;
 
@@ -285,10 +283,10 @@ export class RatiosCommand {
 
   #getModeClass<T extends GamesWithBackgrounds>(
     mode: GameModeWithSubModes<T>,
-    gameClass: Constructor<any>
+    gameClass: Constructor
   ) {
     const apiType = Reflect.getMetadata("design:type", gameClass.prototype, mode.api);
-    const modeType = mode.api === "overall" ? apiType || gameClass : apiType;
+    const modeType = mode.api === "overall" ? (apiType ?? gameClass) : apiType;
 
     if (mode.submodes.length === 0) return modeType;
 

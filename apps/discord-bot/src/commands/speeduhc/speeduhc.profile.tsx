@@ -7,7 +7,7 @@
  */
 
 import { Container, Footer, Header, If, SidebarItem, Table, formatProgression } from "#components";
-import { FormattedGame, type GameMode, SpeedUHCMode, SpeedUHCModes } from "@statsify/schemas";
+import { FormattedGame, type GameMode, SpeedUHCModes } from "@statsify/schemas";
 import { prettify } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
@@ -64,12 +64,8 @@ export const SpeedUHCProfile = ({
           <Table.td title={t("stats.kills")} value={t(stats.kills)} color="§a" />
           <Table.td title={t("stats.deaths")} value={t(stats.deaths)} color="§c" />
           <Table.td title={t("stats.kdr")} value={t(stats.kdr)} color="§6" />
-          <If condition={Boolean("assists" in stats)}>
-            <Table.td
-              title={t("stats.assists")}
-              value={t((stats as SpeedUHCMode).assists ?? 0)}
-              color="§e"
-            />
+          <If condition={"assists" in stats && stats}>
+            {(mode) => <Table.td title={t("stats.assists")} value={t(mode.assists)} color="§e" />}
           </If>
         </Table.tr>
       </Table.table>

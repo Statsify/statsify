@@ -44,7 +44,8 @@ const handler = new OpenAPIHandler(router, {
   interceptors: [sentryInterceptor],
   errorResponseBodyEncoder: (error): ErrorResponse => {
     const statusCode =
-      (COMMON_ERROR_STATUSES as Record<string, number>)[error.code] ?? DEFAULT_ERROR_STATUS;
+      (COMMON_ERROR_STATUSES as Record<string, number | undefined>)[error.code] ??
+      DEFAULT_ERROR_STATUS;
     const body = { statusCode, error: STATUS_CODES[statusCode] };
 
     if (error.cause instanceof ValidationError) {

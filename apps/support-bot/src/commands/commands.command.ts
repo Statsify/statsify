@@ -44,17 +44,12 @@ export class CommandsCommand {
 
     const commandList = Object.entries(commands).sort((a, b) => b[1] - a[1]);
     const groups = arrayGroup(commandList, COMMANDS_PER_PAGE);
+    const highlight = context.option<string | null>("highlight")?.toLowerCase().replace(" ", "_");
 
     return scrollingPagination(
       context,
       groups.map(
-        (group, index) => () =>
-          this.#createTopPage(
-            index,
-            group,
-            totalCommands,
-            context.option<string>("highlight")?.toLowerCase().replace(" ", "_")
-          )
+        (group, index) => () => this.#createTopPage(index, group, totalCommands, highlight)
       )
     );
   }
@@ -63,7 +58,7 @@ export class CommandsCommand {
     page: number,
     commands: [commandName: string, usage: number][],
     totalCommands: number,
-    highlight: string
+    highlight?: string
   ) {
     const embed = new EmbedBuilder()
       .title("Commands")
@@ -75,9 +70,8 @@ export class CommandsCommand {
         commands
           .map(([command, usage], index) => {
             const position = page * COMMANDS_PER_PAGE + index + 1;
-            const commandName = `${command.includes(highlight) ? "**" : ""}${prettify(
-              command
-            )}${command.includes(highlight) ? "**" : ""}`;
+            const bold = highlight !== undefined && command.includes(highlight) ? "**" : "";
+            const commandName = `${bold}${prettify(command)}${bold}`;
             const percentage = Math.round((usage / totalCommands) * 100);
 
             return `\`#${String(position).padStart(

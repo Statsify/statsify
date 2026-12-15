@@ -28,12 +28,13 @@ export class Color {
   @Field({ type: () => String })
   id: ColorId;
 
-  constructor(code: ColorCode | ColorHex | ColorId) {
-    const color = colors.find((c) => c.code === code || c.hex === code || c.id === code)!;
+  constructor(code: string) {
+    const color = colors.find((c) => c.code === code || c.hex === code || c.id === code);
+    if (!color) return;
 
-    this.code = color?.code;
-    this.hex = color?.hex;
-    this.id = color?.id;
+    this.code = color.code;
+    this.hex = color.hex;
+    this.id = color.id;
   }
 
   toString() {

@@ -94,8 +94,8 @@ export class BlitzSGKit {
           prestiges.map((n) => ({ req: n })),
           this.exp
         ) + 1;
+    } else {
+      this.level = 1;
     }
-
-    this.level = this.level ?? 1;
   }
 }

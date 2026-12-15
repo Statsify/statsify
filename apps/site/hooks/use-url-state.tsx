@@ -9,9 +9,9 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import type { ZodSchema } from "zod";
+import type { ZodType } from "zod";
 
-export function useUrlState<T extends string>(key: string, schema: ZodSchema<T>, defaultValue: T) {
+export function useUrlState<T extends string>(key: string, schema: ZodType<T>, defaultValue: T) {
   const pathname = usePathname();
   const params = useSearchParams();
   const result = schema.safeParse(params.get(key));

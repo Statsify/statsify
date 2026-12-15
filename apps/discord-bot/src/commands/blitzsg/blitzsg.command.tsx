@@ -30,7 +30,7 @@ export class BlitzSGCommand extends BaseHypixelCommand<BlitzSGModes> {
     return filterBlitzKits(player, modes);
   }
 
-  getProfile(base: BaseProfileProps, { mode }: ProfileData<BlitzSGModes, never>): JSX.Element {
+  getProfile(base: BaseProfileProps, { mode }: ProfileData<BlitzSGModes>): JSX.Element {
     return <BlitzSGProfile {...base} mode={mode} />;
   }
 }

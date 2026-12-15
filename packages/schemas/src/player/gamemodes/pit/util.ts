@@ -81,7 +81,7 @@ export const getLevel = (pres: number, xp: number) => {
     xpRemaining -= Math.ceil((XP_MAP[Math.floor(level / 10)] * PRESTIGES[pres]) / 100);
   }
 
-  return level ?? 0;
+  return level;
 };
 
 export const getLevelColor = (level: number) => LEVEL_COLORS[Math.floor(level / 10)] ?? "7";
@@ -93,7 +93,7 @@ export const getPrestigeColor = (prestige: number) => {
   return PRESTIGE_COLORS[Math.floor((prestige + 5) / 5)];
 };
 
-export const getBounty = (bounties: Bounty[]) =>
+export const getBounty = (bounties?: Bounty[]) =>
   bounties ? bounties.reduce((p, c) => p + c.amount, 0) : 0;
 
 export const getLevelFormatted = (level: number, prestige: number) => {

@@ -15,17 +15,15 @@ import type { StandardHandlerInterceptor } from "@orpc/server/standard";
 
 const logger = new Logger("SentryInterceptor");
 
-export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
-  context: { request },
-  next,
-}) => {
+export const sentryInterceptor: StandardHandlerInterceptor<Context> = async (options) => {
+  const { request } = options.context;
   const url = new URL(`https://statsify.net${request.url}`);
   const span = Sentry.getActiveSpan();
 
   if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), `${request.method} ${url.pathname}`);
 
   try {
-    return await next();
+    return await options.next();
   } catch (err) {
     if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") throw err;
 
