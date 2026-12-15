@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@statsify/math": "workspace:^",
+    "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
     "prismarine-nbt": "2.8.0",
     "skyhelper-networth": "2.11.1"

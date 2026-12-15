@@ -17,8 +17,22 @@ import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } f
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
 import { Logger } from "@statsify/logger";
-import { SkyBlockGarden, SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
-import { getProfileSummaries, hasMuseum, selectProfile } from "@statsify/skyblock";
+import {
+  SkyBlockGarden,
+  SkyBlockMuseum,
+  SkyBlockProfiles,
+  type SkyBlockStatsRow,
+  skyblockStatsId,
+} from "@statsify/schemas";
+import {
+  MEMBER_STATS_SECTIONS,
+  getGameMode,
+  getProfileSummaries,
+  hasMuseum,
+  isMember,
+  selectProfile,
+  toMemberStats,
+} from "@statsify/skyblock";
 import { type ReturnModelType, getModelForClass, type types } from "@typegoose/typegoose";
 import { gunzipJson, gzipJson } from "./zip.ts";
 import type {
@@ -30,6 +44,7 @@ import type {
 } from "@statsify/skyblock";
 import type { APIData } from "@statsify/util";
 import type { PlayerService } from "#player";
+import type { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderboard.service.ts";
 
 const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
@@ -70,6 +85,7 @@ interface StoredResponse {
 const readStored = async <T>({ data, fetchedAt }: StoredResponse) => ({
   value: await gunzipJson<T>(data),
   fetchedAt,
+  newlyStored: false,
 });
 
 export class SkyBlockService {
@@ -90,6 +106,7 @@ export class SkyBlockService {
   readonly #playerService: PlayerService;
   readonly #hypixelService: HypixelService;
   readonly #pricesService: SkyBlockPricesService;
+  readonly #leaderboardService: SkyBlockLeaderboardService;
   readonly #redis: RedisClient;
   readonly #buffers: BufferRedisClient;
 
@@ -97,11 +114,13 @@ export class SkyBlockService {
     playerService: PlayerService,
     hypixelService: HypixelService,
     pricesService: SkyBlockPricesService,
+    leaderboardService: SkyBlockLeaderboardService,
     redis: RedisClient
   ) {
     this.#playerService = playerService;
     this.#hypixelService = hypixelService;
     this.#pricesService = pricesService;
+    this.#leaderboardService = leaderboardService;
     this.#redis = redis;
     this.#buffers = withBuffers(redis);
   }
@@ -116,7 +135,7 @@ export class SkyBlockService {
     const reads = {
       items: needs.has("items") ? this.#pricesService.getItems() : undefined,
     };
-    const [{ player, profiles, fetchedAt }, prices, items] = await Promise.all([
+    const [{ player, profiles, fetchedAt, newlyStored }, prices, items] = await Promise.all([
       this.#getPlayerProfiles(tag, cache),
       needs.has("prices") ? this.#pricesService.getPriceMap(reads) : undefined,
       reads.items,
@@ -144,6 +163,13 @@ export class SkyBlockService {
         ? this.#getStoredCopy("garden", profile.profile_id, cache, { required: true })
         : undefined,
     ]);
+
+    if (newlyStored || museum?.newlyStored) {
+      const onlyProfile = newlyStored ? undefined : profile.profile_id;
+      void this.#rankMembers(player.uuid, profiles, onlyProfile).catch((error) =>
+        this.#logger.error(error)
+      );
+    }
 
     const input: SectionInput = {
       uuid: player.uuid,
@@ -191,7 +217,8 @@ export class SkyBlockService {
     });
     if (!stored?.value) throw new SkyBlockNotFoundException("skyblock");
 
-    return { player, profiles: stored.value, fetchedAt: stored.fetchedAt };
+    const { value: profiles, fetchedAt, newlyStored } = stored;
+    return { player, profiles, fetchedAt, newlyStored };
   }
 
   async #getPlayer(tag: string): Promise<PlayerRef> {
@@ -203,6 +230,76 @@ export class SkyBlockService {
 
     const { uuid, displayName } = player;
     return { uuid, displayName };
+  }
+
+  async #rankMembers(uuid: string, profiles: APIData[], profileId?: string) {
+    const ranked = profileId
+      ? profiles.filter((profile) => profile.profile_id === profileId)
+      : profiles;
+
+    const items = this.#pricesService.getItems();
+    const [players, prices, loaded, museums] = await Promise.all([
+      this.#playerService.getKnownPlayers(
+        ranked.flatMap((profile) => Object.keys(profile.members))
+      ),
+      this.#pricesService.getPriceMap({ items }),
+      items,
+      Promise.all(
+        ranked.map((profile) =>
+          this.#getStoredCopy("museum", profile.profile_id, CacheLevel.CACHE_ONLY)
+        )
+      ),
+    ]);
+    if (!prices || !loaded) return;
+
+    const removed = ranked.flatMap((profile) =>
+      Object.keys(profile.members)
+        .filter((member) => !isMember(profile, member))
+        .map((member) => skyblockStatsId(member, profile.profile_id))
+    );
+
+    const rows = await Promise.all(
+      ranked.flatMap((profile, index) =>
+        Object.entries<APIData>(profile.members)
+          .filter(
+            ([member]) =>
+              isMember(profile, member) && players.has(member) && (!profileId || member === uuid)
+          )
+          .map(async ([member, raw]): Promise<SkyBlockStatsRow> => {
+            const input: SectionInput = {
+              uuid: member,
+              profile,
+              member: raw,
+              museum: museums[index]?.value?.[member],
+              prices,
+              items: loaded.parsed,
+              rawItems: loaded.raw,
+            };
+
+            const computed = await Promise.all(
+              MEMBER_STATS_SECTIONS.map(
+                async (name) => [name, await ALL_SECTIONS[name].compute(input)] as const
+              )
+            );
+            const view: MemberView = Object.fromEntries(computed);
+
+            return {
+              uuid: member,
+              profileId: profile.profile_id,
+              cuteName: profile.cute_name,
+              gameMode: getGameMode(profile),
+              boards: toMemberStats(input, view),
+            };
+          })
+      )
+    );
+
+    await this.#leaderboardService.addMembers(
+      uuid,
+      profiles.map((profile) => profile.profile_id),
+      rows,
+      removed
+    );
   }
 
   #getStoredCopy(
@@ -253,7 +350,7 @@ export class SkyBlockService {
         await model.replaceOne(filter, { ...filter, fetchedAt, data }, { upsert: true });
       }
 
-      return { value, fetchedAt };
+      return { value, fetchedAt, newlyStored: data !== undefined };
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 

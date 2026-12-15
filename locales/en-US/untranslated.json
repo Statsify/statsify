@@ -1,7 +1,8 @@
 {
   "arguments": {
     "guild-leaderboard": "$t(arguments.player-leaderboard)",
-    "player": "$t(arguments.mojang-player)"
+    "player": "$t(arguments.mojang-player)",
+    "skyblock-leaderboard": "$t(arguments.player-leaderboard)"
   },
   "commands": {
     "arcade": "$t(commands.hypixel-command, { \"name\": \"Arcade\" })",
@@ -123,6 +124,7 @@
     "ratios-warlords": "$t(commands.ratios-command, { \"name\": \"Warlords\" })",
     "ratios-woolgames": "$t(commands.ratios-command, { \"name\": \"WoolGames\" })",
     "skyblock": "$t(commands.hypixel-command, { \"name\": \"SkyBlock\" })",
+    "skyblock-leaderboard": "$t(commands.leaderboard-command, { \"name\": \"SkyBlock\" })",
     "skywars": "$t(commands.hypixel-command, { \"name\": \"SkyWars\" })",
     "smashheroes": "$t(commands.hypixel-command, { \"name\": \"Smash Heroes\" })",
     "speeduhc": "$t(commands.hypixel-command, { \"name\": \"Speed UHC\" })",
