@@ -233,7 +233,6 @@ pub struct Model {
   meshes: Vec<Mesh>,
   attachments: Vec<Attachment>,
   glint: Option<Material>,
-  wears_armor: bool,
   points: Vec<Vector3<f32>>,
 }
 
@@ -301,7 +300,6 @@ impl Model {
       meshes,
       attachments: vec![],
       glint: None,
-      wears_armor: armor.pieces().next().is_some(),
       points,
     };
 
@@ -321,14 +319,6 @@ impl Model {
     }
 
     Ok(model)
-  }
-
-  pub fn camera_radius(&self) -> f32 {
-    if self.wears_armor {
-      53.0
-    } else {
-      50.0
-    }
   }
 
   pub fn points(&self) -> &[Vector3<f32>] {
