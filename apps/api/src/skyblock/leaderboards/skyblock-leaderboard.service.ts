@@ -44,9 +44,9 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     uuid: string,
     currentProfileIds: string[],
     rows: SkyBlockStatsRow[],
-    removed: string[]
+    leftMemberIds: string[]
   ) {
-    const gone = await this.#statsModel
+    const deletedProfileRows = await this.#statsModel
       .find({ uuid, profileId: { $nin: currentProfileIds } })
       .select({ id: true })
       .lean()
@@ -54,7 +54,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
     const members = rows.map((row) => flatten(new SkyBlockStats(row)));
 
-    const dropped = [...removed, ...gone.map(({ id }) => id)];
+    const dropped = [...leftMemberIds, ...deletedProfileRows.map(({ id }) => id)];
 
     const writes: Promise<unknown>[] = [
       ...members.map((member) =>
@@ -110,13 +110,18 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     });
     if (!player) throw new PlayerNotFoundException();
 
-    const rank = await this.#getBestRank(player.uuid, field);
-    const { limit } = getLeaderboardField(SkyBlockStats, field);
-    if (rank === undefined || rank >= limit) {
-      throw new PlayerNotFoundException();
-    }
+    const rows = await this.#statsModel
+      .find({ uuid: player.uuid })
+      .select({ id: true })
+      .lean()
+      .exec();
+    const rankings = await Promise.all(
+      rows.map(({ id }) => this.getLeaderboardRankings(SkyBlockStats, [field], id))
+    );
+    const ranks = rankings.flat().map(({ rank }) => rank);
+    if (ranks.length === 0) throw new PlayerNotFoundException();
 
-    return rank + 1;
+    return Math.min(...ranks);
   }
 
   protected async getAdditionalStats(
@@ -172,20 +177,5 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
 
     const ahead = await pipeline.execAsPipeline();
     return scores.map((score) => Number(ahead[distinct.indexOf(score)]) + 1);
-  }
-
-  async #getBestRank(uuid: string, field: string) {
-    const rows = await this.#statsModel.find({ uuid }).select({ id: true }).lean().exec();
-    const key = getBoardKey(field);
-    const ascending = getLeaderboardField(SkyBlockStats, field).sort === "ASC";
-
-    const pipeline = this.redis.multi();
-    for (const { id } of rows) {
-      if (ascending) pipeline.zRank(key, id);
-      else pipeline.zRevRank(key, id);
-    }
-
-    const ranks = (await pipeline.execAsPipeline()).filter((rank) => rank !== null).map(Number);
-    return ranks.length > 0 ? Math.min(...ranks) : undefined;
   }
 }

@@ -252,7 +252,7 @@ export class SkyBlockService {
     ]);
     if (!prices || !loaded) return;
 
-    const removed = ranked.flatMap((profile) =>
+    const leftMemberIds = ranked.flatMap((profile) =>
       Object.keys(profile.members)
         .filter((member) => !isMember(profile, member))
         .map((member) => skyblockStatsId(member, profile.profile_id))
@@ -298,7 +298,7 @@ export class SkyBlockService {
       uuid,
       profiles.map((profile) => profile.profile_id),
       rows,
-      removed
+      leftMemberIds
     );
   }
 
