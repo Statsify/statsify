@@ -1,16 +1,18 @@
-use cgmath::{Deg, Matrix3, Matrix4, Quaternion, Rotation as _, Rotation3, Vector3};
+use cgmath::{Deg, Matrix3, Matrix4, Quaternion, Rotation as _, Vector3};
 use image::DynamicImage;
 use strum::{EnumIter, IntoEnumIterator};
 
 use crate::armor::Armor;
 use crate::error::{Error, Result};
 use crate::geometry::coordinate::Coordinate;
-use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion};
+use crate::geometry::{
+  axis_angle, BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion,
+};
 use crate::instance::InstanceRaw;
 use crate::material::Material;
 use crate::mesh::{DrawMesh, Mesh};
 use crate::renderer::{Backend, SkinRenderer};
-use crate::skin_loader::load_skin_from_memory;
+use crate::skin_loader::{load_cape_from_memory, load_skin_from_memory, CAPE_SIZE};
 
 pub enum ModelKind {
   Classic,
@@ -109,7 +111,7 @@ impl Part {
 
     let quaternion = match self {
       Part::Body => None,
-      _ => Some(Quaternion::from_angle_z(Deg(rest_angle))),
+      _ => Some(axis_angle(Vector3::unit_z(), Deg(rest_angle))),
     };
 
     Placement {
@@ -174,7 +176,7 @@ struct BodyPart<'a> {
 }
 
 impl<'a> BodyPart<'a> {
-  fn create(self, scale: f32, device: &wgpu::Device) -> (Mesh, Mesh) {
+  fn create(self, scale: f32) -> (Geometry, Geometry) {
     let texture_size = (64, 64);
 
     let (position, rotation) = self.placement.resolve();
@@ -233,10 +235,7 @@ impl<'a> BodyPart<'a> {
     inner_geometry.scale_around(scale, position);
     outer_geometry.scale_around(scale, position);
 
-    (
-      Mesh::from_geometry(device, inner_geometry),
-      Mesh::from_geometry(device, outer_geometry),
-    )
+    (inner_geometry, outer_geometry)
   }
 }
 
@@ -251,12 +250,28 @@ pub struct Model {
   meshes: Vec<Mesh>,
   attachments: Vec<Attachment>,
   glint: Option<Material>,
+  points: Vec<Vector3<f32>>,
+}
+
+fn mesh_with_points(
+  device: &wgpu::Device,
+  geometry: Geometry,
+  points: &mut Vec<Vector3<f32>>,
+) -> Mesh {
+  points.extend(
+    geometry
+      .vertices
+      .iter()
+      .map(|vertex| Vector3::from(vertex.position)),
+  );
+  Mesh::from_geometry(device, geometry)
 }
 
 #[derive(Default)]
 pub struct ModelOptions<'a> {
   pub armor: Armor,
   pub glint: Option<&'a [u8]>,
+  pub cape: Option<&'a [u8]>,
 }
 
 impl Model {
@@ -275,7 +290,7 @@ impl Model {
     let arm_width = kind.arm_width();
     let image = load_skin_from_memory(skin)?;
 
-    let (inner_meshes, outer_meshes): (Vec<Mesh>, Vec<Mesh>) = Part::iter()
+    let (inner_geometries, outer_geometries): (Vec<Geometry>, Vec<Geometry>) = Part::iter()
       .map(|part| {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
@@ -290,9 +305,16 @@ impl Model {
             outer_layer
           },
         }
-        .create(part.z_fighting_scale(), device)
+        .create(part.z_fighting_scale())
       })
       .unzip();
+
+    let mut points = vec![];
+    let meshes = inner_geometries
+      .into_iter()
+      .chain(outer_geometries)
+      .map(|geometry| mesh_with_points(device, geometry, &mut points))
+      .collect();
 
     let material = Material::new(
       device,
@@ -305,9 +327,10 @@ impl Model {
 
     let mut model = Self {
       material,
-      meshes: inner_meshes.into_iter().chain(outer_meshes).collect(),
+      meshes,
       attachments: vec![],
       glint: None,
+      points,
     };
 
     model.attach_armor(device, queue, layout, sampler, armor)?;
@@ -325,7 +348,22 @@ impl Model {
       )?);
     }
 
+    if let Some(cape) = options.cape {
+      model.attach_cape(
+        device,
+        queue,
+        layout,
+        sampler,
+        &load_cape_from_memory(cape)?,
+        armor.chestplate.is_some(),
+      )?;
+    }
+
     Ok(model)
+  }
+
+  pub fn points(&self) -> &[Vector3<f32>] {
+    &self.points
   }
 
   fn attach_armor(
@@ -410,6 +448,61 @@ impl Model {
     self.glint.as_ref()
   }
 
+  fn attach_cape(
+    &mut self,
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    layout: &wgpu::BindGroupLayout,
+    sampler: &wgpu::Sampler,
+    cape: &DynamicImage,
+    chestplate: bool,
+  ) -> Result<()> {
+    let body = Part::Body.placement(ModelKind::Classic.arm_width());
+    let (body_position, _) = body.resolve();
+
+    // Newer game versions move a cape out and up over a chestplate
+    let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
+    let top = body_position.y + body.dimensions.y / 2.0 + lift;
+    let back = body_position.z - body.dimensions.z / 2.0 - gap;
+
+    let dimensions = Vector3::new(10.0, 16.0, 1.0);
+    let position = Vector3::new(0.0, top - dimensions.y / 2.0, back - dimensions.z / 2.0);
+
+    // Turned around so the outside of the cape shows its front texture
+    let mut geometry = BoxGeometry {
+      position,
+      dimensions,
+      texture_region: TextureRegion {
+        location: (0, 0),
+        texture_size: CAPE_SIZE,
+        mirror: false,
+      },
+      rotation: Some(Rotation {
+        quaternion: axis_angle(Vector3::unit_y(), Deg(180.0)),
+        pivot: position,
+      }),
+      inflation: 0.0,
+    }
+    .create();
+
+    // A standing player's cape swings 6 degrees out from the back
+    geometry.rotate_around(Rotation {
+      quaternion: axis_angle(Vector3::unit_x(), Deg(6.0)),
+      pivot: Vector3::new(0.0, top, back),
+    });
+
+    let material = Material::new(
+      device,
+      queue,
+      layout,
+      sampler,
+      cape,
+      wgpu::TextureFormat::Rgba8UnormSrgb,
+    )?;
+    self.attach(device, material, geometry, false);
+    Ok(())
+  }
+
   fn attach(
     &mut self,
     device: &wgpu::Device,
@@ -419,14 +512,14 @@ impl Model {
   ) {
     self.attachments.push(Attachment {
       material,
-      mesh: Mesh::from_geometry(device, geometry),
+      mesh: mesh_with_points(device, geometry, &mut self.points),
       enchanted,
     });
   }
 
   pub fn to_raw() -> InstanceRaw {
     let position = Vector3::new(0.0, 0.0, 0.0);
-    let rotation = Quaternion::from_axis_angle(Vector3::unit_y(), Deg(0.0));
+    let rotation = axis_angle(Vector3::unit_y(), Deg(0.0));
 
     InstanceRaw {
       model: (Matrix4::from_translation(position) * Matrix4::from(rotation)).into(),
