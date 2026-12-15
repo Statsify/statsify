@@ -290,28 +290,24 @@ export abstract class AbstractCommandListener {
       this.logger.error(err);
     });
 
-    client.on(
-      "interaction",
-      (event) =>
-        void (async () => {
-          const interaction = new Interaction(
-            this.#rest,
-            event.interaction,
-            this.#applicationId,
-            (response) => event.reply(response)
-          );
+    client.on("interaction", async (event) => {
+      const interaction = new Interaction(
+        this.#rest,
+        event.interaction,
+        this.#applicationId,
+        (response) => event.reply(response)
+      );
 
-          try {
-            const response = await this.#onInteraction(interaction);
-            await interaction.reply(response);
-          } finally {
-            if (!event.response.writableEnded) {
-              event.response.statusCode = 500;
-              event.response.end();
-            }
-          }
-        })()
-    );
+      try {
+        const response = await this.#onInteraction(interaction);
+        await interaction.reply(response);
+      } finally {
+        if (!event.response.writableEnded) {
+          event.response.statusCode = 500;
+          event.response.end();
+        }
+      }
+    });
   }
 
   #handleWebsocketShard(client: WebsocketShard) {
@@ -323,22 +319,18 @@ export abstract class AbstractCommandListener {
       this.logger.log(`Connected to gateway with WebsocketShard on ${user.username}`);
     });
 
-    client.on(
-      "event",
-      (event) =>
-        void (async () => {
-          if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
+    client.on("event", async (event) => {
+      if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
 
-          const interaction = new Interaction(
-            this.#rest,
-            event.d as InteractionServer.InteractionData,
-            this.#applicationId
-          );
+      const interaction = new Interaction(
+        this.#rest,
+        event.d as InteractionServer.InteractionData,
+        this.#applicationId
+      );
 
-          const response = await this.#onInteraction(interaction);
-          await interaction.reply(response);
-        })()
-    );
+      const response = await this.#onInteraction(interaction);
+      await interaction.reply(response);
+    });
   }
 
   protected abstract onCommand(interaction: Interaction): Promise<void> | void;

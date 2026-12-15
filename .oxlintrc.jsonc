@@ -31,9 +31,9 @@
     "typescript/non-nullable-type-assertion-style": "error",
     "typescript/prefer-optional-chain": "error",
     "typescript/no-unnecessary-condition": "error",
-    "typescript/no-confusing-void-expression": "error",
+    "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
     "typescript/no-deprecated": "error",
-    "typescript/no-misused-promises": "error",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "arguments": false } }],
     "typescript/only-throw-error": [
       "error",
       {

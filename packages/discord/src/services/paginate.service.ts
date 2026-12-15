@@ -143,7 +143,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
     return context.reply({ components: [] });
   }
 
-  setTimeout(() => void onTimeout(), timeout);
+  setTimeout(onTimeout, timeout);
 
   const message = await getMessage(currentIndex, currentSubIndex);
   message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(

@@ -30,12 +30,7 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
     this.#apiService = apiService;
     this.#memberService = memberService;
 
-    setInterval(
-      () => {
-        this.#cache.clear();
-      },
-      30 * 60 * 1000
-    );
+    setInterval(() => this.#cache.clear(), 30 * 60 * 1000);
   }
 
   async onEvent(data: GatewayMessageCreateDispatchData): Promise<void> {
