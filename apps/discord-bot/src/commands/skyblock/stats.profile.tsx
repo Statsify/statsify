@@ -12,6 +12,7 @@ import { Empty } from "./components/Empty.js";
 import { PLAYER_STATS, type StatGroup } from "@statsify/skyblock";
 import { GridRows } from "./components/ItemGrid.js";
 import { prettify } from "@statsify/util";
+import { roundTo } from "@statsify/math";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const STATS = new Map(PLAYER_STATS.map((stat) => [stat.id, stat]));
@@ -57,7 +58,7 @@ export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStat
       cells.push(
         <Table.td
           title={`${info.symbol} ${prettify(stat)}`}
-          value={`${t(Math.round(total * 10) / 10)}${unit}`}
+          value={`${t(roundTo(total, 1))}${unit}`}
           color={info.color}
           size="small"
         />
