@@ -29,13 +29,12 @@ export class Color {
   id: ColorId;
 
   constructor(code: string) {
-    const color = colors.find((c) => c.code === code || c.hex === code || c.id === code)!;
+    const color = colors.find((c) => c.code === code || c.hex === code || c.id === code);
+    if (!color) return;
 
-    // oxlint-disable no-unnecessary-condition -- Hypixel can send a color missing from the list
-    this.code = color?.code;
-    this.hex = color?.hex;
-    this.id = color?.id;
-    // oxlint-enable no-unnecessary-condition
+    this.code = color.code;
+    this.hex = color.hex;
+    this.id = color.id;
   }
 
   toString() {
