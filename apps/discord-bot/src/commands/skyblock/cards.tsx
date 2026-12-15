@@ -36,6 +36,7 @@ import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockStatsProfile } from "./stats.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
+import { SkyBlockValuesProfile, getMissingPetIcons } from "./values.profile.js";
 import { prettify } from "@statsify/util";
 import { COLLECTION_CATEGORIES, formatProfileName } from "@statsify/skyblock";
 import { getBackground } from "@statsify/assets";
@@ -245,6 +246,12 @@ export const SKYBLOCK_CARDS = {
     title: (t) => t("skyblock.titles.misc"),
     sections: ["misc"],
     profile: SkyBlockMiscProfile,
+  },
+  values: {
+    title: (t) => t("skyblock.titles.values"),
+    sections: ["values"],
+    icons: getMissingPetIcons,
+    profile: SkyBlockValuesProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 

@@ -32,7 +32,7 @@ import { getStats, type StatsSection } from "./stats.ts";
 import { hasMarket } from "../profiles.ts";
 import type { ItemsResource, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
-import type { NetworthSection } from "../networth/index.ts";
+import type { NetworthSection, ValuesSection } from "../networth/index.ts";
 
 type SectionNeed = "museum" | "garden" | "prices" | "items";
 
@@ -57,6 +57,7 @@ export interface MemberView {
   dungeons?: DungeonsSection;
   slayers?: SlayersSection;
   networth?: NetworthSection;
+  values?: ValuesSection;
   level?: SkyBlockLevelSection;
   crimson?: CrimsonSection | null;
   fishing?: FishingSection | null;
@@ -82,9 +83,10 @@ export interface Section<K extends keyof MemberView> {
 }
 
 export const NETWORTH_SECTION = "networth";
+export const VALUES_SECTION = "values";
 
 export const SECTIONS: {
-  [K in Exclude<keyof MemberView, typeof NETWORTH_SECTION>]: Section<K>;
+  [K in Exclude<keyof MemberView, typeof NETWORTH_SECTION | typeof VALUES_SECTION>]: Section<K>;
 } = {
   accessories: {
     needs: ["prices", "items"],
@@ -154,4 +156,5 @@ export type SkyBlockSection = keyof MemberView;
 export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
   ...(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]),
   NETWORTH_SECTION,
+  VALUES_SECTION,
 ];

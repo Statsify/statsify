@@ -279,6 +279,15 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
+    description: (t) => t("commands.skyblock-values"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  values(context: CommandContext) {
+    return this.#run(context, "values");
+  }
+
+  @SubCommand({
     description: (t) => t("commands.skyblock-leaderboard"),
     args: [SkyBlockLeaderboardArgument],
   })
