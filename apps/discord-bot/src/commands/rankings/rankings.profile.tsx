@@ -75,9 +75,11 @@ export const RankingsProfile = ({
     return (
       <>
         <If condition={!game && originGame}>
-          <box width="100%">
-            <text>§l{removeGameDash(originGame!.formatted)}</text>
-          </box>
+          {(origin) => (
+            <box width="100%">
+              <text>§l{removeGameDash(origin.formatted)}</text>
+            </box>
+          )}
         </If>
         <box width="remaining" direction="column">
           <text align="left">{formatStat(d, originGame?.formatted ?? game)}</text>
