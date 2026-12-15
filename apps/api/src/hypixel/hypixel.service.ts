@@ -62,6 +62,14 @@ function toSkyBlockError(error: Error) {
   return new HypixelUnavailableError(`Hypixel did not answer (${error.message})`, { cause: error });
 }
 
+// Hypixel answers a profile with no Garden, or a player with no Bingo, with a 404.
+const catchNotFound = <T>(request: Promise<T>) =>
+  request.catch((error: Error) => {
+    const { cause } = error;
+    if (cause instanceof HypixelResponseError && cause.response.status === 404) return null;
+    throw error;
+  });
+
 export class HypixelService {
   readonly #logger = new Logger("HypixelService");
   #resources = new Map<string, APIData>();
@@ -167,19 +175,17 @@ export class HypixelService {
     });
   }
 
-  // Hypixel answers a profile with no Garden with a 404.
-  async getSkyBlockGarden(profileId: string) {
-    try {
-      const { garden } = await this.#getSkyBlock<{ garden: APIData }>("/v2/skyblock/garden", {
-        params: { profile: profileId },
-      });
+  getSkyBlockGarden(profileId: string) {
+    const request = this.#getSkyBlock<{ garden: APIData }>("/v2/skyblock/garden", {
+      params: { profile: profileId },
+    });
 
-      return garden;
-    } catch (error) {
-      const { cause } = error as Error;
-      if (cause instanceof HypixelResponseError && cause.response.status === 404) return null;
-      throw error;
-    }
+    return catchNotFound(request.then(({ garden }) => garden));
+  }
+
+  getSkyBlockBingo(uuid: string) {
+    const request = this.#getSkyBlock<APIData>("/v2/skyblock/bingo", { params: { uuid } });
+    return catchNotFound(request.then(({ events }): APIData => ({ events })));
   }
 
   getSkyBlockBazaar() {
@@ -188,6 +194,18 @@ export class HypixelService {
 
   getSkyBlockItems() {
     return this.#getSkyBlock<APIData>("/v2/resources/skyblock/items", {
+      keyless: true,
+    });
+  }
+
+  getSkyBlockElection() {
+    return this.#getSkyBlock<APIData>("/v2/resources/skyblock/election", {
+      keyless: true,
+    });
+  }
+
+  getSkyBlockBingoResource() {
+    return this.#getSkyBlock<APIData>("/v2/resources/skyblock/bingo", {
       keyless: true,
     });
   }

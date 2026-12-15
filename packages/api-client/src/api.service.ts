@@ -17,7 +17,9 @@ import {
   GetPlayerSearchResponse,
   GetSessionResponse,
   GetSkinTexturesResponse,
+  GetSkyBlockBingoResponse,
   GetSkyBlockItemsResponse,
+  GetSkyBlockMayorResponse,
   GetSkyBlockPriceResponse,
   GetSkyBlockProfileResponse,
   GetStatusResponse,
@@ -25,6 +27,7 @@ import {
   GetWatchdogResponse,
   PostLeaderboardRankingsResponse,
   PostLeaderboardResponse,
+  PostSkyBlockRankingsResponse,
   PutUserBadgeResponse,
   SuccessResponse,
 } from "#responses";
@@ -149,6 +152,35 @@ export class ApiService {
       { item },
       "GET",
       { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockMayor() {
+    return this.#requestKey<GetSkyBlockMayorResponse, "mayor">(
+      "/skyblock/mayor",
+      "mayor",
+      {},
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockBingo(player: string) {
+    return this.#requestKey<GetSkyBlockBingoResponse, "bingo">(
+      "/skyblock/bingo",
+      "bingo",
+      { player },
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockRankings(player: string) {
+    return this.#request<PostSkyBlockRankingsResponse>(
+      "/skyblock/leaderboards/rankings",
+      {},
+      "POST",
+      { body: { player } }
     );
   }
 
