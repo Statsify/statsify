@@ -353,6 +353,7 @@ function getSlayerTierWisdom(bosses: Record<SlayerBoss, { kills: number[] }>) {
 }
 
 const FORTUNE_PER_UPGRADE = 4;
+const SWEEP_PER_POWER_LEVEL = 5;
 
 const getPetScoreMagicFind = (score: number) =>
   Math.max(
@@ -434,6 +435,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     { magic_find: getPetScoreMagicFind(pets.score) },
     essence,
     fortuneUpgrades,
+    { sweep: SWEEP_PER_POWER_LEVEL * add(perks.agatha_power, perks.miria_power) },
     getTreeStats(getHotm(member).nodes, HOTM_LAYOUT),
     getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
     { health: BESTIARY_HEALTH * bestiaryMilestone },
