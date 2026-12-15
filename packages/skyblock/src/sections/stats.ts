@@ -27,7 +27,7 @@ import {
   getPowerStats,
   readBag,
 } from "./accessories.ts";
-import { normalizeItemText, parsePieceBonuses, parseStatLine, parseStatName } from "#lore";
+import { normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
 import { decodeInventory } from "#nbt";
 import { toItemView } from "#items";
 import { getCatacombsLevel } from "./dungeons.ts";
@@ -180,14 +180,9 @@ function getSelectedPowerStats(
 
   const stone = POWERS[power];
   if (stone) {
-    const values: StatValue[] = [];
-
-    for (const { name, value } of getPowerStats(stone, accessoryPower)) {
-      const stat = parseStatName(name);
-      if (stat) values.push({ stat, value });
-    }
-
-    return sumValues(values);
+    return sumValues(
+      getPowerStats(stone, accessoryPower).map(({ id, value }) => ({ stat: id, value }))
+    );
   }
 
   const learned = LEARNED_POWERS[power];

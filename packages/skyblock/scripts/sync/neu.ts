@@ -354,7 +354,9 @@ function readPowerStone(lore: string[]) {
   const readStats = (at: number): PowerStat[] =>
     lore.slice(at + 1, lore.indexOf("", at)).map((line) => {
       const [, color, value, stat] = /^(§.)([+-][\d.]+)\S* (.+)$/.exec(line)!;
-      return { name: stat, color, value: Number(value) };
+      const id = parseStatName(stat);
+      if (!id) throw new Error(`unknown power stone stat ${stat}`);
+      return { id, name: stat, color, value: Number(value) };
     });
 
   const power = {

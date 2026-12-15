@@ -71,17 +71,14 @@ export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as c
 
 export type KuudraTier = (typeof KUUDRA_TIERS)[number];
 
-const STAT_GROUPS = [
-  "combat",
-  "mining",
-  "farming",
-  "foraging",
-  "fishing",
-  "misc",
-  "wisdoms",
-] as const;
-
-export type StatGroup = (typeof STAT_GROUPS)[number];
+export type StatGroup =
+  | "combat"
+  | "mining"
+  | "farming"
+  | "foraging"
+  | "fishing"
+  | "misc"
+  | "wisdoms";
 
 export const PLAYER_STATS = [
   { id: "health", symbol: "❤", color: "§c", group: "combat" },
@@ -267,6 +264,7 @@ interface BazaarProduct {
 export type Bazaar = Record<string, BazaarProduct>;
 
 export interface PowerStat {
+  id: PlayerStat;
   name: string;
   color: string;
   value: number;
