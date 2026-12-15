@@ -35,24 +35,11 @@ export function readNeuStats(stats: Record<string, number>) {
   return sumStatValues(values);
 }
 
-// A slayer level gives the stats of the highest bonus key at or under it.
-function toLevelStats(table: APIData, levels: number) {
-  const stats: Record<string, number>[] = [];
-  let current: Record<string, number> = {};
-  for (let level = 1; level <= levels; level++) {
-    if (table[level]) current = readNeuStats(table[level]);
-    stats.push(current);
-  }
-
-  return stats;
-}
-
 export function readStats({
   misc,
   bonuses,
-  leveling,
   skills,
-}: Record<"misc" | "bonuses" | "leveling" | "skills", APIData>) {
+}: Record<"misc" | "bonuses" | "skills", APIData>) {
   return {
     base: readNeuStats(misc.base_stats),
     skills: Object.fromEntries(
@@ -64,14 +51,6 @@ export function readStats({
           )
         ),
       ])
-    ),
-    slayers: Object.fromEntries(
-      Object.entries<APIData>(bonuses.bonus_stats)
-        .filter(([id]) => id.startsWith("slayer_"))
-        .map(([id, table]) => {
-          const boss = id.slice("slayer_".length);
-          return [boss, toLevelStats(table, leveling.slayer_xp[boss].length)];
-        })
     ),
     pet_score: Object.fromEntries(
       Object.entries<APIData>(bonuses.pet_rewards)

@@ -26,7 +26,7 @@ import stats from "./generated/stats.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type { PowerStat, Rarity, SlayerBoss, Stats } from "#types";
+import type { PowerStat, Rarity, Stats } from "#types";
 import type { Skill } from "./sections/skills.ts";
 import type { TreeLayout } from "./skill-tree.ts";
 
@@ -113,7 +113,6 @@ export const GARDEN = garden as {
 export const STAT_TABLES = stats as {
   base: Stats;
   skills: Record<Skill, Stats[]>;
-  slayers: Record<Exclude<SlayerBoss, "blaze" | "vampire">, Stats[]>;
   pet_score: Record<string, number>;
 };
 

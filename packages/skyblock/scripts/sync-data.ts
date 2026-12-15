@@ -242,7 +242,6 @@ try {
     "stats.json": readStats({
       misc: await readJson("constants/misc.json"),
       bonuses: await readJson("constants/bonuses.json"),
-      leveling: await readJson("constants/leveling.json"),
       skills,
     }),
     "petnums.json": readPetnums(await readJson("constants/petnums.json")),

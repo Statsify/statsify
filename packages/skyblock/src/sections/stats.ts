@@ -285,58 +285,64 @@ const CATACOMBS_HEALTH = { perLevel: 2, maxLevel: 50 };
 const LEVEL_STATS = { health: 5, strengthEvery: 5 };
 const PEPPER_HEALTH = 1;
 
-const getHealthLevels = (levels: Stats[]) => levels.map(({ health }) => (health ? { health } : {}));
-
-// Only Health is current in NEU's Zombie, Spider and Enderman tables.
-const SLAYER_LEVELS = {
-  zombie: {
-    neu: getHealthLevels(STAT_TABLES.slayers.zombie),
-    wiki: [{}, {}, {}, {}, {}, {}, {}, { health_regen: 30 }, {}],
-  },
-  spider: {
-    neu: getHealthLevels(STAT_TABLES.slayers.spider),
-    wiki: [
-      { crit_damage: 1 },
-      { crit_damage: 1 },
-      { crit_damage: 1 },
-      { crit_damage: 1 },
-      { crit_damage: 2 },
-      { crit_damage: 2 },
-      { crit_damage: 2 },
-      { crit_damage: 3, alchemy_wisdom: 5 },
-      { crit_damage: 3 },
-    ],
-  },
-  wolf: { neu: STAT_TABLES.slayers.wolf, wiki: [] },
-  enderman: {
-    neu: getHealthLevels(STAT_TABLES.slayers.enderman),
-    wiki: [
-      {},
-      { intelligence: 2 },
-      {},
-      { intelligence: 2 },
-      {},
-      { intelligence: 5 },
-      {},
-      { intelligence: 4 },
-      { tracking: 5 },
-    ],
-  },
-  blaze: {
-    neu: [],
-    wiki: [
-      { health: 3 },
-      { strength: 1 },
-      { health: 4 },
-      { true_defense: 1 },
-      { health: 5 },
-      { strength: 2 },
-      { health: 6 },
-      { true_defense: 2 },
-      { health: 7 },
-    ],
-  },
-} satisfies Record<(typeof STAT_SLAYERS)[number], { neu: Stats[]; wiki: Stats[] }>;
+// Each slayer level's rewards, from the wiki's slayer pages.
+const SLAYER_LEVELS: Record<(typeof STAT_SLAYERS)[number], Stats[]> = {
+  zombie: [
+    { health: 2 },
+    { health: 2 },
+    { health: 3 },
+    { health: 3 },
+    { health: 4 },
+    { health: 4 },
+    { health: 5 },
+    { health: 5, health_regen: 30 },
+    { health: 6 },
+  ],
+  spider: [
+    { crit_damage: 1 },
+    { crit_damage: 1 },
+    { crit_damage: 1 },
+    { crit_damage: 1 },
+    { crit_damage: 2 },
+    { crit_damage: 2 },
+    { crit_damage: 2 },
+    { crit_damage: 3, alchemy_wisdom: 5 },
+    { crit_damage: 3 },
+  ],
+  wolf: [
+    { speed: 1 },
+    { health: 2 },
+    { speed: 1 },
+    { health: 2 },
+    { crit_damage: 1 },
+    { health: 3 },
+    { crit_damage: 2 },
+    { speed: 1 },
+    { health: 5 },
+  ],
+  enderman: [
+    { health: 1 },
+    { intelligence: 2 },
+    { health: 2 },
+    { intelligence: 2 },
+    { health: 3 },
+    { intelligence: 5 },
+    { health: 4 },
+    { intelligence: 4 },
+    { health: 5, tracking: 5 },
+  ],
+  blaze: [
+    { health: 3 },
+    { strength: 1 },
+    { health: 4 },
+    { true_defense: 1 },
+    { health: 5 },
+    { strength: 2 },
+    { health: 6 },
+    { true_defense: 2 },
+    { health: 7 },
+  ],
+};
 
 // Each boss tier killed once gives 1 Combat Wisdom, or 2 from tier IV up.
 function getSlayerTierWisdom(bosses: Record<SlayerBoss, { kills: number[] }>) {
@@ -435,11 +441,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
           SKILLS.map((skill) => sumLevels(STAT_TABLES.skills[skill], skills.skills[skill].level))
         )
       : undefined,
-    ...STAT_SLAYERS.map((boss) => {
-      const { neu, wiki } = SLAYER_LEVELS[boss];
-      const level = slayers[boss].level.level;
-      return sumStats([sumLevels(neu, level), sumLevels(wiki, level)]);
-    }),
+    ...STAT_SLAYERS.map((boss) => sumLevels(SLAYER_LEVELS[boss], slayers[boss].level.level)),
     { combat_wisdom: getSlayerTierWisdom(slayers) },
     { magic_find: getPetScoreMagicFind(pets.score) },
     essence,
