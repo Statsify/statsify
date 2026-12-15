@@ -5,9 +5,6 @@
     ".swcrc",
     "Cargo.toml",
     "Cargo.lock",
-    ".oxlintrc.jsonc",
-    ".oxfmtrc.jsonc",
-    "rustfmt.toml",
     "rust-toolchain.toml"
   ],
   "ui": "tui",
@@ -57,10 +54,12 @@
     },
     "fmt": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxfmtrc.jsonc", "$TURBO_ROOT$/rustfmt.toml"],
       "dependsOn": []
     },
     "fmt:ci": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxfmtrc.jsonc", "$TURBO_ROOT$/rustfmt.toml"],
       "dependsOn": []
     }
   }
