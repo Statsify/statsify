@@ -33,7 +33,7 @@ const codeCreatedMessage = (code: string, time: Date) => {
   )}§r§7.`;
 };
 
-const verificationFailedMessage = `${messageTitle}Verification is temporarily unavailable. Please try again.`;
+const verificationFailedMessage = `${messageTitle}Verification is temporarily unavailable.`;
 
 await connect(await config("database.mongoUri"));
 
