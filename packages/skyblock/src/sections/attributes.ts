@@ -22,8 +22,7 @@ export interface AttributesSection {
   }[];
   unlocked: number;
   maxed: number;
-  // total counts the attributes with levels.
-  total: number;
+  levelable: number;
   owned: number;
 }
 
@@ -63,7 +62,7 @@ export function getAttributes(member: APIData): AttributesSection {
     attributes: unlocked,
     unlocked: unlocked.length,
     maxed: leveled.filter(({ level, maxLevel }) => level === maxLevel).length,
-    total: leveled.length,
+    levelable: leveled.length,
     owned: add(...attributes.map(({ id }) => owned.get(id) ?? 0)),
   };
 }

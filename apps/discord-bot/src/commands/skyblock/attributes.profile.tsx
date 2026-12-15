@@ -24,7 +24,7 @@ export const SkyBlockAttributesProfile = ({ profile, t, ...card }: SkyBlockProfi
     .slice(0, ATTRIBUTES_SHOWN);
 
   const sidebar: SidebarItem[] = [
-    [t("skyblock.unlocked"), `${t(attributes.unlocked)}§7/${t(attributes.total)}`, "§a"],
+    [t("skyblock.unlocked"), `${t(attributes.unlocked)}§7/${t(attributes.levelable)}`, "§a"],
     [t("skyblock.maxed"), t(attributes.maxed), "§6"],
     [t("skyblock.shardsOwned"), t(attributes.owned), "§b"],
   ];

@@ -21,14 +21,14 @@ export const SkyBlockMinionsProfile = ({ profile, t, icons, ...card }: SkyBlockP
   const minions = profile.member.minions!;
 
   const sidebar: SidebarItem[] = [
-    [t("skyblock.uniqueCrafts"), t(minions.unique), "§a"],
-    [t("skyblock.minionSlots"), t(minions.slots.total), "§e"],
+    [t("skyblock.uniqueCrafts"), t(minions.uniqueCrafts), "§a"],
+    [t("skyblock.minionSlots"), t(minions.slots), "§e"],
   ];
 
-  if (minions.slots.next !== undefined)
+  if (minions.craftsToNextSlot !== undefined)
     sidebar.push([
       t("skyblock.nextSlot"),
-      t("skyblock.craftsToGo", { count: minions.slots.next - minions.unique }),
+      t("skyblock.craftsToGo", { count: minions.craftsToNextSlot }),
       "§7",
     ]);
 
@@ -38,7 +38,7 @@ export const SkyBlockMinionsProfile = ({ profile, t, icons, ...card }: SkyBlockP
         <ItemGrid
           items={minions.minions.map(({ texture, name, tier, maxTier }) => ({
             texture,
-            name: `§f${name.replace(/ Minion$/, "")}`,
+            name: `§f${name}`,
             value: formatProgress(t, tier, maxTier),
           }))}
           icons={icons}

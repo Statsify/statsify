@@ -20,10 +20,9 @@ export interface MinionsSection {
     tier: number;
     maxTier: number;
   }[];
-  // unique counts each tier crafted once.
-  unique: number;
-  // next is the unique crafts the next slot needs.
-  slots: { total: number; next?: number };
+  uniqueCrafts: number;
+  slots: number;
+  craftsToNextSlot?: number;
 }
 
 const BASE_SLOTS = 5;
@@ -59,21 +58,21 @@ export function getMinions(profile: APIData, items: ItemsResource): MinionsSecti
   }
 
   const views: MinionsSection["minions"] = [];
-  let unique = 0;
+  let uniqueCrafts = 0;
   for (const [id, { tier1, maxTier }] of minions) {
     const tiers = crafted.get(id);
     if (!tier1 || !tiers) continue;
-    unique += tiers.size;
+    uniqueCrafts += tiers.size;
     views.push({
       id,
-      name: tier1.name.replace(/ [IVXL]+$/, ""),
+      name: tier1.name.replace(/ Minion [IVXL]+$/, ""),
       texture: getResourceTexture(tier1),
       tier: Math.max(...tiers),
       maxTier,
     });
   }
 
-  const { slots, next } = getCraftedSlots(unique);
+  const { slots, next } = getCraftedSlots(uniqueCrafts);
   const upgrades: APIData[] = profile.community_upgrades?.upgrade_states ?? [];
   const community = Math.max(
     0,
@@ -82,8 +81,9 @@ export function getMinions(profile: APIData, items: ItemsResource): MinionsSecti
 
   return {
     minions: views.toSorted((a, b) => a.name.localeCompare(b.name)),
-    unique,
-    slots: { total: slots + community, next },
+    uniqueCrafts,
+    slots: slots + community,
+    craftsToNextSlot: next === undefined ? undefined : next - uniqueCrafts,
   };
 }
 
