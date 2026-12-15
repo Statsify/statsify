@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type Flatten, flatten } from "@statsify/util";
+import { type APIData, type Flatten, flatten, unflatten } from "@statsify/util";
 import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
 import type { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
@@ -156,7 +156,7 @@ export class PlayerService {
 
     const promises = [
       this.#playerModel
-        .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
+        .replaceOne({ uuid: player.uuid }, unflatten(serializedPlayer), { upsert: true })
         .exec(),
       this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
