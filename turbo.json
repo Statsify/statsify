@@ -1,6 +1,12 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock"],
+  "globalDependencies": [
+    "tsconfig.base.json",
+    ".swcrc",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml"
+  ],
   "ui": "tui",
   "futureFlags": {
     "pruneIncludesGlobalFiles": true
@@ -48,10 +54,12 @@
     },
     "fmt": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxfmtrc.jsonc", "$TURBO_ROOT$/rustfmt.toml"],
       "dependsOn": []
     },
     "fmt:ci": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxfmtrc.jsonc", "$TURBO_ROOT$/rustfmt.toml"],
       "dependsOn": []
     }
   }
