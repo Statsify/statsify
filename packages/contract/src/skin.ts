@@ -134,25 +134,36 @@ const warlordsWeapon = z
 
 const warlordsMount = z.enum(WARLORDS_MOUNTS).describe("The player's stored selected_mount");
 
-const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player).extend({
-  uuid: UuidInput.shape.uuid.describe("The player in their class's helmet and armor"),
-  class: z.enum(WARLORDS_CLASSES).describe("The player's stored chosen_class"),
-  helmet: warlordsSelection(MAX_WARLORDS_HELMET).describe(
-    "The class's stored <class>_helmet_selection"
-  ),
-  armor: warlordsSelection(MAX_WARLORDS_ARMOR).describe(
-    "The class's stored <class>_armor_selection"
-  ),
-  team: z
-    .enum(WARLORDS_TEAMS)
-    .default("blue")
-    .describe("The team colors the helmet and armor are drawn in"),
-  weapon: warlordsWeapon.optional(),
-  mount: warlordsMount
-    .optional()
-    .describe("The player's stored selected_mount, which the player rides"),
-  extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
-});
+const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player)
+  .extend({
+    yaw: queryAngle(Math.PI * 2)
+      .optional()
+      .describe("Camera angle around the scene in radians: 0 faces the front, π the back"),
+    pitch: queryAngle(Math.PI / 2)
+      .optional()
+      .describe("Camera angle above the horizon in radians"),
+    uuid: UuidInput.shape.uuid.describe("The player in their class's helmet and armor"),
+    class: z.enum(WARLORDS_CLASSES).describe("The player's stored chosen_class"),
+    helmet: warlordsSelection(MAX_WARLORDS_HELMET).describe(
+      "The class's stored <class>_helmet_selection"
+    ),
+    armor: warlordsSelection(MAX_WARLORDS_ARMOR).describe(
+      "The class's stored <class>_armor_selection"
+    ),
+    team: z
+      .enum(WARLORDS_TEAMS)
+      .default("blue")
+      .describe("The team colors the helmet and armor are drawn in"),
+    weapon: warlordsWeapon.optional(),
+    mount: warlordsMount
+      .optional()
+      .describe("The player's stored selected_mount, which the player rides"),
+    extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
+  })
+  .transform(({ yaw, pitch, ...input }) => {
+    const camera = input.mount ? WARLORDS_CAMERA.mount : WARLORDS_CAMERA.player;
+    return { ...input, yaw: yaw ?? camera.yaw, pitch: pitch ?? camera.pitch };
+  });
 
 const WarlordsWeaponRenderInput = sceneCamera(WARLORDS_CAMERA.weapon).extend({
   weapon: warlordsWeapon,
