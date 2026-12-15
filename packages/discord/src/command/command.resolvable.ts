@@ -121,7 +121,7 @@ export class CommandResolvable {
     };
   }
 
-  equals(other: CommandResolvable): boolean {
+  equals(other: Partial<ReturnType<CommandResolvable["toJSON"]>>): boolean {
     const d = this.toJSON();
 
     if (d.name !== other.name || d.description !== other.description || d.type !== other.type) {
@@ -135,7 +135,6 @@ export class CommandResolvable {
 
     for (let i = 0; i < options.length; i++) if (!options[i].equals(otherOptions[i])) return false;
 
-    // oxlint-disable no-unnecessary-condition -- an older commands.json can lack these fields
     if (other.description_localizations) {
       for (const key in this.description_localizations)
         if (d.description_localizations[key] !== other.description_localizations[key]) return false;
@@ -155,7 +154,6 @@ export class CommandResolvable {
         if (this.contexts[i] !== other.contexts[i]) return false;
     }
 
-    // oxlint-enable no-unnecessary-condition
     return true;
   }
 }
