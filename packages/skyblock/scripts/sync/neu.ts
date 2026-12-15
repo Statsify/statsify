@@ -10,6 +10,7 @@ import { KUUDRA_TIERS, type PlayerStat, type StatValue, type Stats } from "#type
 import { normalizeItemText, parseStatName, parseStatRewards, readAttributeGrants } from "#lore";
 import { readNeuStats, sumStatValues } from "./stats.ts";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { getLegacyItem } from "@statsify/hypixel-data";
 import { roundTo } from "@statsify/math";
 import { skinHash } from "#textures";
 
@@ -399,6 +400,21 @@ export function readKuudraKeys(items: APIData[]) {
   }
 
   return keys;
+}
+
+export function readItemModels(items: APIData[], minecraftItems: APIData[]) {
+  const materials = new Map(minecraftItems.map(({ id, name }) => [`minecraft:${name}`, id]));
+  const models: Record<string, string> = {};
+  for (const { internalname, itemid, damage, nbttag } of items) {
+    // Keep a model only where it isn't what its 1.8 material already draws.
+    const model = /ItemModel:"([^"]+)"/.exec(nbttag)?.[1];
+    // itemid is the 1.8 material, like minecraft:skull, or a newer id.
+    const material = materials.get(itemid);
+    const vanilla = material === undefined ? undefined : getLegacyItem(material, damage)?.id;
+    if (model && model !== vanilla) models[internalname] = model;
+  }
+
+  return models;
 }
 
 export function readTrophyNames(trophyFish: APIData, items: APIData[]) {

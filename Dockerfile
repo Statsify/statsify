@@ -1,9 +1,9 @@
 # renovate: datasource=docker depName=ghcr.io/pnpm/pnpm
 ARG PNPM_VERSION=12.26.0
 # renovate: datasource=docker depName=node
-ARG NODE_VERSION=26.14.0
+ARG NODE_VERSION=26.15.0
 # renovate: datasource=npm depName=turbo
-ARG TURBO_VERSION=2.11.13
+ARG TURBO_VERSION=2.11.14
 # renovate: datasource=docker depName=rust
 ARG RUST_VERSION=1.99
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
@@ -77,6 +77,24 @@ COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
+FROM base AS packs
+WORKDIR /app/packages/assets
+COPY packages/assets .
+RUN node --run packs
+
+# build the bots' Minecraft fonts
+FROM rust:${RUST_VERSION}-slim-bookworm AS fonts
+RUN apt-get update && apt-get install -y --no-install-recommends g++ && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /app/packages/minecraft-font
+COPY packages/minecraft-font .
+COPY packages/rendering/positions.json ../rendering/
+RUN --mount=type=bind,source=assets,target=/app/assets \
+    --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=minecraft-font-target,target=/app/packages/minecraft-font/target \
+    sh generate-bot.sh
+
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
 ARG SUPERCRONIC_AMD64_SHA256
@@ -104,6 +122,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     useradd --system --uid 10001 --gid statsify --no-create-home statsify
 WORKDIR /app
 COPY --from=backgrounds /app/assets assets
+COPY --from=packs /app/assets/public/resource-packs assets/public/resource-packs
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
@@ -117,6 +136,7 @@ CMD ["node", "--run", "start"]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
+COPY --from=fonts /app/packages/rendering/fonts packages/rendering/fonts
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
@@ -124,6 +144,7 @@ CMD ["node", "--run", "start"]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
+COPY --from=fonts /app/packages/rendering/fonts/default packages/rendering/fonts/default
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify

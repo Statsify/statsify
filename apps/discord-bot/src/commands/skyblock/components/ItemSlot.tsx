@@ -7,32 +7,36 @@
  */
 
 import { type HeadLoader, getItemIcon } from "../icons.js";
-import type { Canvas } from "skia-canvas";
+import { loadImage } from "@statsify/rendering";
+import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
-export type ItemIcons = Map<ItemTexture, Canvas>;
+export type ItemIcons = Map<ItemTexture, Image>;
 
 const ICON_SIZE = 32;
+
+export async function loadItemIcon(texture: ItemTexture, loadHead: HeadLoader, size = ICON_SIZE) {
+  const icon = await getItemIcon(texture, { size, loadHead });
+  return icon && loadImage(icon);
+}
 
 export async function loadItemIcons(
   textures: ItemTexture[],
   loadHead: HeadLoader
 ): Promise<ItemIcons> {
-  const canvases = await Promise.all(
-    textures.map((texture) => getItemIcon(texture, { size: ICON_SIZE, loadHead }))
-  );
+  const images = await Promise.all(textures.map((texture) => loadItemIcon(texture, loadHead)));
 
   const icons: ItemIcons = new Map();
   for (const [index, texture] of textures.entries()) {
-    const icon = canvases[index];
-    if (icon) icons.set(texture, icon);
+    const image = images[index];
+    if (image) icons.set(texture, image);
   }
 
   return icons;
 }
 
 export interface ItemSlotProps {
-  icon?: Canvas;
+  icon?: Image;
   size?: number;
 }
 

@@ -1,0 +1,11 @@
+[package]
+name = "statsify-minecraft-models"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cgmath = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+statsify-render-core = { path = "../render-core", default-features = false }
+thiserror = { workspace = true }
