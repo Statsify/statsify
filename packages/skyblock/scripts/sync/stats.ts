@@ -35,6 +35,9 @@ export function readNeuStats(stats: Record<string, number>) {
   return sumStatValues(values);
 }
 
+// The wiki's Pet Score Magic Find steps past the last one NEU lists.
+const WIKI_PET_SCORE_STEPS = { 375: 11, 450: 12, 500: 13 };
+
 export function readStats({
   misc,
   bonuses,
@@ -52,10 +55,13 @@ export function readStats({
         ),
       ])
     ),
-    pet_score: Object.fromEntries(
-      Object.entries<APIData>(bonuses.pet_rewards)
-        .filter(([, { magic_find }]) => magic_find)
-        .map(([score, { magic_find }]) => [score, magic_find])
-    ),
+    pet_score: {
+      ...Object.fromEntries(
+        Object.entries<APIData>(bonuses.pet_rewards)
+          .filter(([, { magic_find }]) => magic_find)
+          .map(([score, { magic_find }]) => [score, magic_find])
+      ),
+      ...WIKI_PET_SCORE_STEPS,
+    },
   };
 }

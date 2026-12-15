@@ -359,17 +359,10 @@ function getSlayerTierWisdom(bosses: Record<SlayerBoss, { kills: number[] }>) {
 
 const FORTUNE_PER_UPGRADE = 4;
 
-const PET_SCORE_STEPS = {
-  ...STAT_TABLES.pet_score,
-  375: 11,
-  450: 12,
-  500: 13,
-};
-
 const getPetScoreMagicFind = (score: number) =>
   Math.max(
     0,
-    ...Object.entries(PET_SCORE_STEPS)
+    ...Object.entries(STAT_TABLES.pet_score)
       .filter(([at]) => score >= Number(at))
       .map(([, magicFind]) => magicFind)
   );
