@@ -10,22 +10,22 @@ import { Card } from "./components/Card.js";
 import { EmptySection } from "./components/EmptySection.js";
 import { ItemGrid } from "./components/ItemGrid.js";
 import { formatProgress } from "./skyblock-format.js";
-import type { CollectionCategory, MemberView } from "@statsify/skyblock";
+import type { MemberView } from "@statsify/skyblock";
 import type { SidebarItem } from "#components";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-const getCategoryItems = (collections: MemberView["collections"], category: CollectionCategory) =>
+const getCategoryItems = (collections: MemberView["collections"], category: string) =>
   collections?.categories.find(({ id }) => id === category)?.items ?? [];
 
 export const getCollectionIcons =
-  (category: CollectionCategory) =>
+  (category: string) =>
   ({ collections }: MemberView) =>
     getCategoryItems(collections, category)
       .map(({ texture }) => texture)
       .filter((texture) => texture !== undefined);
 
 interface SkyBlockCollectionsProfileProps extends SkyBlockProfileProps {
-  category: CollectionCategory;
+  category: string;
 }
 
 export const SkyBlockCollectionsProfile = ({

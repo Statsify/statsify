@@ -14,6 +14,8 @@ import { getResourceTexture } from "#textures";
 import type { ItemTexture, ItemsResource } from "#types";
 import type { APIData } from "@statsify/util";
 
+export const COLLECTION_CATEGORIES = COLLECTIONS.map(({ id }) => id);
+
 export interface CollectionsSection {
   categories: { id: string; items: CollectionView[] }[];
   maxed: number;
