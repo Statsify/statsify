@@ -102,12 +102,11 @@ export class SkyBlockPricesService {
   }
 
   async getItems(): Promise<LoadedItems | undefined> {
-    this.#items = await this.#copiesService.get(
-      ITEMS_KEY,
-      ITEMS_MAX_AGE,
-      () => this.#hypixelService.getSkyBlockItems(),
-      this.#items
-    );
+    this.#items = await this.#copiesService.get(ITEMS_KEY, {
+      maxAge: ITEMS_MAX_AGE,
+      fetch: () => this.#hypixelService.getSkyBlockItems(),
+      last: this.#items,
+    });
 
     const raw = this.#items?.value;
     if (raw && raw !== this.#loadedItems?.raw) {
@@ -141,12 +140,11 @@ export class SkyBlockPricesService {
   }
 
   async #getBazaar(): Promise<Bazaar | undefined> {
-    this.#bazaar = await this.#copiesService.get(
-      BAZAAR_KEY,
-      BAZAAR_MAX_AGE,
-      () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
-      this.#bazaar
-    );
+    this.#bazaar = await this.#copiesService.get(BAZAAR_KEY, {
+      maxAge: BAZAAR_MAX_AGE,
+      fetch: () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
+      last: this.#bazaar,
+    });
 
     return this.#bazaar?.value;
   }

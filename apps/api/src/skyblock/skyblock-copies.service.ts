@@ -18,6 +18,13 @@ export interface Copy<T> {
   fetchedAt: number;
 }
 
+interface CopyOptions<T> {
+  maxAge: number;
+  fetch: () => Promise<T>;
+  last?: Copy<T>;
+  isOutdated?: (copy: Copy<T>) => boolean;
+}
+
 export class SkyBlockCopiesService {
   readonly #logger = new Logger("SkyBlockCopiesService");
 
@@ -32,10 +39,7 @@ export class SkyBlockCopiesService {
   // An outdated copy waits for the refetch, and stays if the refetch fails.
   async get<T>(
     key: string,
-    maxAge: number,
-    fetch: () => Promise<T>,
-    last?: Copy<T>,
-    isOutdated: (copy: Copy<T>) => boolean = () => false
+    { maxAge, fetch, last, isOutdated = () => false }: CopyOptions<T>
   ): Promise<Copy<T> | undefined> {
     const copy = (await this.#readNewer<T>(key, last?.fetchedAt)) ?? last;
     if (copy && Date.now() - copy.fetchedAt <= maxAge && !isOutdated(copy)) return copy;

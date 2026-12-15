@@ -34,24 +34,22 @@ export class SkyBlockResourcesService {
   }
 
   async getMayor(): Promise<MayorView | undefined> {
-    this.#mayor = await this.#copiesService.get(
-      ELECTION_KEY,
-      ELECTION_MAX_AGE,
-      () => this.#hypixelService.getSkyBlockElection().then(toMayorView),
-      this.#mayor,
-      isOutdated
-    );
+    this.#mayor = await this.#copiesService.get(ELECTION_KEY, {
+      maxAge: ELECTION_MAX_AGE,
+      fetch: () => this.#hypixelService.getSkyBlockElection().then(toMayorView),
+      last: this.#mayor,
+      isOutdated,
+    });
 
     return this.#mayor?.value;
   }
 
   async getBingo(): Promise<APIData | undefined> {
-    this.#bingo = await this.#copiesService.get(
-      BINGO_KEY,
-      BINGO_MAX_AGE,
-      () => this.#hypixelService.getSkyBlockBingoResource(),
-      this.#bingo
-    );
+    this.#bingo = await this.#copiesService.get(BINGO_KEY, {
+      maxAge: BINGO_MAX_AGE,
+      fetch: () => this.#hypixelService.getSkyBlockBingoResource(),
+      last: this.#bingo,
+    });
 
     return this.#bingo?.value;
   }
