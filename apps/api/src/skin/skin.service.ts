@@ -27,13 +27,12 @@ import {
   renderScene,
   renderSkin,
 } from "@statsify/skin-renderer";
-import {
-  type ArmorInput,
-  type ArmorPieceInput,
-  KART_CAMERA,
-  type KartRenderInput,
-  type Skull,
-  type SkinRenderOptions,
+import type {
+  ArmorInput,
+  ArmorPieceInput,
+  KartRenderInput,
+  Skull,
+  SkinRenderOptions,
 } from "@statsify/contract";
 import type { RedisClient } from "#redis";
 import { access, readFile, readdir } from "node:fs/promises";
@@ -131,10 +130,10 @@ export class SkinService {
     pants,
     shoes,
     extruded,
-    width = KART_CAMERA.width,
-    height = KART_CAMERA.height,
-    yaw = KART_CAMERA.yaw,
-    pitch = KART_CAMERA.pitch,
+    width,
+    height,
+    yaw,
+    pitch,
   }: KartRenderInput): Promise<Buffer> {
     const models: ModelInstance[] = [
       { model: getKartModel(kart), bone: "root", display: "head", translation: [0, KART_MOUNT, 0] },

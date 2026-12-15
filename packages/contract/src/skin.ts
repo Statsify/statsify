@@ -48,38 +48,26 @@ const armor = z.object({
   boots: armorPiece.optional(),
 });
 
-const queryAngle = (limit: number, fallback?: number) => {
-  const angle = z.coerce.number().min(-limit).max(limit);
-  const documented = fallback === undefined ? angle : angle.meta({ default: fallback });
-
-  return documented.optional();
-};
+const queryAngle = (limit: number) => z.coerce.number().min(-limit).max(limit);
 
 const MIN_SCENE_SIZE = 64;
 const MAX_SCENE_SIZE = 1024;
 
-const sceneSize = (fallback: number) =>
-  z.coerce
-    .number()
-    .int()
-    .min(MIN_SCENE_SIZE)
-    .max(MAX_SCENE_SIZE)
-    .optional()
-    .meta({ default: fallback });
+const sceneSize = z.coerce.number().int().min(MIN_SCENE_SIZE).max(MAX_SCENE_SIZE);
 
 const sceneCamera = (camera: { yaw: number; pitch: number; width: number; height: number }) =>
   z.object({
-    yaw: queryAngle(Math.PI * 2, camera.yaw).describe(
-      "Camera angle around the scene in radians: 0 faces the front, π the back"
-    ),
-    pitch: queryAngle(Math.PI / 2, camera.pitch).describe(
-      "Camera angle above the horizon in radians"
-    ),
-    width: sceneSize(camera.width),
-    height: sceneSize(camera.height),
+    yaw: queryAngle(Math.PI * 2)
+      .default(camera.yaw)
+      .describe("Camera angle around the scene in radians: 0 faces the front, π the back"),
+    pitch: queryAngle(Math.PI / 2)
+      .default(camera.pitch)
+      .describe("Camera angle above the horizon in radians"),
+    width: sceneSize.default(camera.width),
+    height: sceneSize.default(camera.height),
   });
 
-export const KART_CAMERA = {
+const KART_CAMERA = {
   width: 600,
   height: 450,
   yaw: -Math.PI / 6,
@@ -113,9 +101,9 @@ const KartRenderInput = sceneCamera(KART_CAMERA).extend({
 });
 
 const SkinRenderInput = UuidInput.extend({
-  yaw: queryAngle(Math.PI * 2).describe(
-    "Camera angle around the player in radians: 0 faces the front, π the back"
-  ),
+  yaw: queryAngle(Math.PI * 2)
+    .optional()
+    .describe("Camera angle around the player in radians: 0 faces the front, π the back"),
   pose: z.enum(POSES).optional(),
   cape: z.stringbool().optional().describe("Draw the player's cape, if they have one"),
   armor: z

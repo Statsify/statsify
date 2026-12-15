@@ -32,7 +32,6 @@ export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
 export {
   type ArmorInput,
   type ArmorPieceInput,
-  KART_CAMERA,
   type KartRenderInput,
   type SkinRenderOptions,
   type Skull,
