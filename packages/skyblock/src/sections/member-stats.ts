@@ -8,7 +8,7 @@
 
 import { AVERAGED, SKILLS, type Skill, getSkillXp } from "./skills.ts";
 import { type KuudraTier, type Level, SLAYER_BOSSES } from "#types";
-import { COLLECTIONS } from "#data";
+import { BESTIARY, COLLECTIONS } from "#data";
 import { DUNGEON_CLASSES } from "./dungeons.ts";
 import { POWDERS } from "./hotm.ts";
 import { add } from "@statsify/math";
@@ -79,7 +79,6 @@ const CROP_BOARDS = {
   WILD_ROSE: "wildRose",
 } as const;
 
-// Replacing more than the colon would give LOG:2 and LOG_2 one key.
 export const getCollectionBoards = (collections: { items: { id: string; name: string }[] }[]) =>
   collections.flatMap(({ items }) =>
     items.map(({ id, name }) => ({ key: id.replace(":", "-"), id, name }))
@@ -92,19 +91,18 @@ const toSlug = (text: string) =>
     .replaceAll(/^_|_$/g, "");
 
 // Two bestiary pages can share a family name.
-const getBestiaryKey = (page: string, family: string) => `${toSlug(page)}_${toSlug(family)}`;
-
 export const getBestiaryBoards = (bestiary: {
   pages: { name: string; families: { name: string }[] }[];
 }) =>
   bestiary.pages.flatMap((page) =>
     page.families.map((family) => ({
-      key: getBestiaryKey(page.name, family.name),
+      key: `${toSlug(page.name)}_${toSlug(family.name)}`,
       name: `${family.name} (${page.name})`,
     }))
   );
 
 const COLLECTION_BOARDS = getCollectionBoards(COLLECTIONS);
+const BESTIARY_BOARDS = getBestiaryBoards(BESTIARY);
 
 // 13 bits hold hundredths of an average up to 60, and 40 bits the XP.
 const XP_SPAN = 2 ** 40;
@@ -210,10 +208,9 @@ export function toMemberStats(
   );
 
   if (bestiary) {
+    const kills = bestiary.pages.flatMap(({ families }) => families.map((family) => family.kills));
     stats.bestiary = Object.fromEntries(
-      bestiary.pages.flatMap((page) =>
-        page.families.map(({ name, kills }) => [getBestiaryKey(page.name, name), kills])
-      )
+      BESTIARY_BOARDS.map(({ key }, index) => [key, kills[index]])
     );
   }
 

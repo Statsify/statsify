@@ -27,7 +27,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RARITIES } from "#types";
-import { getBestiaryBoards, getCollectionBoards } from "@statsify/skyblock";
+import { getBestiaryBoards, getCollectionBoards } from "../src/sections/member-stats.ts";
 import { prettify, removeFormatting, type APIData } from "@statsify/util";
 import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";

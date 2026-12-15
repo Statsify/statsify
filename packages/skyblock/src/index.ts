@@ -18,12 +18,7 @@ export {
   isMember,
   selectProfile,
 } from "./profiles.ts";
-export {
-  MEMBER_STATS_SECTIONS,
-  getBestiaryBoards,
-  getCollectionBoards,
-  toMemberStats,
-} from "./sections/member-stats.ts";
+export { MEMBER_STATS_SECTIONS, toMemberStats } from "./sections/member-stats.ts";
 export { parseItemsResource } from "./items.ts";
 export {
   SKYBLOCK_SECTIONS,
