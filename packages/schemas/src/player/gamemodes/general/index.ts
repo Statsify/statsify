@@ -90,7 +90,7 @@ export class General {
     this.achievementPoints = data.achievementPoints;
 
     this.karma = data.karma;
-    // oxlint-disable-next-line prefer-nullish-coalescing
+    // oxlint-disable-next-line prefer-nullish-coalescing -- 0 exp counts as level 1
     this.networkExp = data.networkExp || 1;
     this.networkLevel = getNetworkLevel(this.networkExp);
 
