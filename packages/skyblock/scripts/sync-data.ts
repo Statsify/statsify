@@ -94,6 +94,16 @@ async function readPets() {
   };
 }
 
+async function readSkyBlockLevels() {
+  const { core_task } = await readJson("constants/sblevels.json");
+  return {
+    core_task: {
+      accessory_bag_xp: core_task.accessory_bag_xp,
+      pet_score_xp: core_task.pet_score_xp,
+    },
+  };
+}
+
 function readPetTextures(items: APIData[]) {
   const pets: Record<string, Record<string, string>> = {};
   const skins: Record<string, string> = {};
@@ -109,6 +119,13 @@ function readPetTextures(items: APIData[]) {
 
   return { pets, skins };
 }
+
+const readEssenceTextures = (items: APIData[]) =>
+  Object.fromEntries(
+    items
+      .filter(({ internalname }) => internalname.startsWith("ESSENCE_"))
+      .map(({ internalname, nbttag }) => [internalname, skullHash(nbttag)])
+  );
 
 async function readAccessories(items: APIData[]) {
   const ranks = new Map<string, number>();
@@ -158,6 +175,7 @@ async function readAccessories(items: APIData[]) {
   }
 
   return {
+    ignored: [...new Set(misc.ignored_talisman.map(toApiId))].toSorted(),
     upgrades: Object.fromEntries([...upgrades].map(([id, ids]) => [id, [...ids].toSorted()])),
   };
 }
@@ -176,7 +194,9 @@ try {
   const generated: Record<string, unknown> = {
     "leveling.json": await readLeveling(skills),
     "pets.json": await readPets(),
+    "sblevels.json": await readSkyBlockLevels(),
     "pet-textures.json": readPetTextures(items),
+    "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
     "source.json": {
       repo: `https://github.com/${REPO}`,

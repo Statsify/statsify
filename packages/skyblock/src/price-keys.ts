@@ -6,8 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { RARITIES } from "#types";
 import { getPetLevel } from "#leveling";
-import type { APIData } from "@statsify/util";
+import { getPetName } from "#data";
+import { prettify, type APIData } from "@statsify/util";
 
 const COLOR_HATS = [
   "PARTY_HAT_CRAB",
@@ -21,6 +23,8 @@ const RUNES = ["RUNE", "UNIQUE_RUNE"];
 const PRICED_PET_LEVELS = [1, 100, 200] as const;
 
 const SKINNED = "_SKINNED_";
+
+const PET_KEY = /^LVL_(\d+)_(VERY_SPECIAL|[A-Z]+)_(.+)$/;
 
 const CROWNS = ["CROWN_OF_AVARICE", "CROWN_OF_AVARICE_1B"] as const;
 
@@ -112,6 +116,18 @@ export function listingKey(item: APIData): string | undefined {
   return hatKey(id, attributes) ?? editionKey(id, attributes) ?? id;
 }
 
+export function parsePetKey(key: string) {
+  const [, level, tier, type] = PET_KEY.exec(key) ?? [];
+  const rarity = RARITIES.find((candidate) => candidate === tier);
+  if (!rarity || key.includes(SKINNED)) return;
+  return { type, rarity, level: Number(level) };
+}
+
+type PetKey = NonNullable<ReturnType<typeof parsePetKey>>;
+
+export const getPetKeyName = ({ type, rarity, level }: PetKey) =>
+  `[Lvl ${level}] ${prettify(rarity)} ${getPetName(type)}`;
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
@@ -197,6 +213,23 @@ if (import.meta.vitest) {
       expect(listingKey(item("POWER_WITHER_CHESTPLATE", { is_shiny: 1 }))).toBe(
         "POWER_WITHER_CHESTPLATE_SHINY"
       );
+    });
+  });
+
+  suite("parsePetKey", () => {
+    it("should read a pet's level, rarity and type", () => {
+      expect(parsePetKey("LVL_100_LEGENDARY_GOLDEN_DRAGON")).toEqual({
+        type: "GOLDEN_DRAGON",
+        rarity: "LEGENDARY",
+        level: 100,
+      });
+      expect(parsePetKey("LVL_1_VERY_SPECIAL_GRIFFIN")?.rarity).toBe("VERY_SPECIAL");
+    });
+
+    it("should skip skinned pets and keys without a rarity", () => {
+      expect(parsePetKey("LVL_100_LEGENDARY_REINDEER_SKINNED_REINDEER_AURORA")).toBeUndefined();
+      expect(parsePetKey("LVL_1_SHINY_GRIFFIN")).toBeUndefined();
+      expect(parsePetKey("HYPERION")).toBeUndefined();
     });
   });
 }

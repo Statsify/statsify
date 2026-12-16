@@ -6,20 +6,41 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES } from "#data";
+import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
 import { getHotmLevel } from "./hotm.ts";
+import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
+import { getResourceTexture } from "#textures";
+import { setImmediate } from "node:timers/promises";
 import { toItemView } from "#items";
-import type { ItemView, ItemsResource, Rarity } from "#types";
+import type { ItemTexture, ItemView, ItemsResource, PriceMap, Rarity } from "#types";
 import type { APIData } from "@statsify/util";
 
 export interface AccessoriesSection {
   accessoryPower: number;
   selectedPower?: string;
+  pricesAsOf: number;
+  market: boolean;
   activeCount: number;
+  missing: MissingAccessory[];
+  missingCount: number;
 }
+
+interface MissingAccessory {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  // The power counts only what it adds over the tier in the bag it replaces.
+  accessoryPower: number;
+  outsideBag: boolean;
+  cost?: number;
+  coinsPerAccessoryPower?: number;
+  texture: ItemTexture;
+}
+
+const MISSING_LIMIT = 12;
 
 const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   COMMON: 3,
@@ -29,6 +50,14 @@ const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   LEGENDARY: 16,
   MYTHIC: 22,
 };
+
+interface Bag {
+  accessoryPower: number;
+  activeCount: number;
+  active: (ItemView & { power: number })[];
+  owned: Set<string>;
+  contacts: number;
+}
 
 // Some old hats aren't in the items resource, and their rarity marks them.
 const isFormerAccessory = ({ id, rarity }: ItemView, items: ItemsResource) => {
@@ -42,6 +71,10 @@ const isFormerAccessory = ({ id, rarity }: ItemView, items: ItemsResource) => {
 
 const getUpgrades = (id: string) => ACCESSORY_UPGRADES[id] ?? [];
 
+// Variants list each other, while a higher tier doesn't list its lower one.
+const isVariant = (a: string, b: string) =>
+  getUpgrades(a).includes(b) && getUpgrades(b).includes(a);
+
 function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: number) {
   const power = (rarity && ACCESSORY_POWER[rarity]) ?? 0;
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
@@ -49,7 +82,38 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
   return power;
 }
 
-export function getAccessories(member: APIData, items: ItemsResource): AccessoriesSection | null {
+const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
+  item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
+
+async function getStoredAccessories(member: APIData, items: ItemsResource) {
+  const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
+    member.inventory ?? {};
+  const blobs = [
+    inv_contents,
+    ender_chest_contents,
+    personal_vault_contents,
+    ...Object.values(backpack_contents ?? {}),
+  ];
+
+  const stored: ItemView[] = [];
+  for (const blob of blobs) {
+    if (!blob) continue;
+
+    // oxlint-disable-next-line no-await-in-loop -- decodes one blob per turn of the event loop
+    await setImmediate();
+    for (const item of decodeInventory(blob)) {
+      const id = item?.tag?.ExtraAttributes?.id;
+      if (!item || id === undefined) continue;
+
+      const resource = items.items[id];
+      if (resource && isBagAccessory(id, resource)) stored.push(toItemView(item));
+    }
+  }
+
+  return stored;
+}
+
+function readBag(member: APIData, items: ItemsResource): Bag | null {
   const bag = member.inventory?.bag_contents?.talisman_bag;
   if (!bag) return null;
 
@@ -68,11 +132,10 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
   const active: typeof views = [];
 
   for (const view of views) {
-    // Variants list each other, while a higher tier doesn't list its lower one.
     const replaced =
       counted.has(view.id) ||
       getUpgrades(view.id).some(
-        (id) => counted.has(id) || (owned.has(id) && !getUpgrades(id).includes(view.id))
+        (id) => counted.has(id) || (owned.has(id) && !isVariant(view.id, id))
       );
 
     if (!replaced) {
@@ -89,15 +152,134 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
         : hotmTier >= requirement.tier
     );
 
-  const storage = member.accessory_bag_storage;
   const eligible = active.filter(meetsRequirements);
+  const accessoryPower = add(
+    ...eligible.map(({ power }) => power),
+    hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
+  );
 
   return {
-    accessoryPower: add(
-      ...eligible.map(({ power }) => power),
-      hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
-    ),
-    selectedPower: storage?.selected_power,
+    accessoryPower,
     activeCount: eligible.length + Number(hasPrism),
+    active,
+    owned,
+    contacts,
+  };
+}
+
+async function getSteps(
+  { active, owned, contacts }: Bag,
+  member: APIData,
+  items: ItemsResource,
+  prices: PriceMap | undefined
+) {
+  const bestStored = new Map<string, { rarity?: Rarity; power: number }>();
+  for (const { id, rarity } of await getStoredAccessories(member, items)) {
+    const best = bestStored.get(id);
+    const power = getAccessoryPower(id, rarity, contacts);
+    if (!best || power > best.power) bestStored.set(id, { rarity, power });
+  }
+
+  const outsideBag = new Map(
+    [...bestStored].filter(
+      ([id, { power }]) =>
+        !getUpgrades(id).some((upgrade) => {
+          const variant = bestStored.get(upgrade);
+          return (
+            variant !== undefined &&
+            isVariant(id, upgrade) &&
+            (variant.power > power || (variant.power === power && upgrade < id))
+          );
+        })
+    )
+  );
+
+  const steps: MissingAccessory[] = [];
+  for (const [id, item] of Object.entries(items.items)) {
+    if (!item.tier || !isBagAccessory(id, item) || owned.has(id)) continue;
+
+    const upgrades = getUpgrades(id);
+    if (upgrades.some((upgrade) => owned.has(upgrade))) continue;
+    if (upgrades.some((upgrade) => outsideBag.has(upgrade))) continue;
+
+    let replacedPower = 0;
+    for (const view of active) {
+      if (getUpgrades(view.id).includes(id)) replacedPower = Math.max(replacedPower, view.power);
+    }
+
+    const stored = outsideBag.get(id);
+    const rarity = stored?.rarity ?? item.tier;
+    const gain = getAccessoryPower(id, rarity, contacts) - replacedPower;
+    const texture = getResourceTexture(item);
+    if (gain <= 0 || !texture) continue;
+
+    const cost = stored ? undefined : getItemCost(prices?.entries[id]);
+    steps.push({
+      id,
+      name: item.name,
+      rarity,
+      accessoryPower: gain,
+      outsideBag: stored !== undefined,
+      cost,
+      coinsPerAccessoryPower: cost === undefined ? undefined : cost / gain,
+      texture,
+    });
+  }
+
+  return steps;
+}
+
+// The steps come sorted best first, and a tier lists every tier above it.
+export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
+  const best: T[] = [];
+  for (const step of sorted) {
+    const sameChain = best.some(
+      ({ id }) => getUpgrades(id).includes(step.id) || getUpgrades(step.id).includes(id)
+    );
+    if (!sameChain) best.push(step);
+  }
+
+  return best;
+}
+
+export async function getAccessorySteps(
+  member: APIData,
+  items: ItemsResource,
+  prices: PriceMap,
+  market: boolean
+) {
+  const bag = readBag(member, items);
+  if (!bag) return null;
+
+  return { bag, steps: await getSteps(bag, member, items, market ? prices : undefined) };
+}
+
+export async function getAccessories(
+  member: APIData,
+  items: ItemsResource,
+  prices: PriceMap,
+  market: boolean
+): Promise<AccessoriesSection | null> {
+  const accessories = await getAccessorySteps(member, items, prices, market);
+  if (!accessories) return null;
+
+  const { bag, steps } = accessories;
+  const ranked = steps.toSorted(
+    (a, b) =>
+      Number(b.outsideBag) - Number(a.outsideBag) ||
+      (a.coinsPerAccessoryPower ?? Infinity) - (b.coinsPerAccessoryPower ?? Infinity) ||
+      b.accessoryPower - a.accessoryPower ||
+      a.name.localeCompare(b.name)
+  );
+  const missing = keepBestPerChain(ranked);
+
+  return {
+    accessoryPower: bag.accessoryPower,
+    selectedPower: member.accessory_bag_storage?.selected_power,
+    pricesAsOf: prices.asOf,
+    market,
+    activeCount: bag.activeCount,
+    missing: missing.slice(0, MISSING_LIMIT),
+    missingCount: missing.length,
   };
 }

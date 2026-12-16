@@ -10,6 +10,20 @@ import { PET_TEXTURES } from "#data";
 import { RARITIES, type ItemTexture, type ItemsResource, type Rarity } from "#types";
 import type { APIData } from "@statsify/util";
 
+const MATERIAL_IDS: Record<string, number> = {
+  BOOK: 340,
+  COMPASS: 345,
+  DISPENSER: 23,
+  DROPPER: 158,
+  ENCHANTED_BOOK: 403,
+  GOLD_BARDING: 418,
+  GOLD_NUGGET: 371,
+  IRON_BARDING: 417,
+  PAPER: 339,
+  SKULL_ITEM: 397,
+  STRING: 287,
+};
+
 const DYE_COLOR_MASK = 0xf8_f8_f8;
 
 const PLAYER_HEAD: ItemTexture = { kind: "item", id: 397, damage: 3 };
@@ -38,6 +52,16 @@ export function getItemTexture(item: APIData): ItemTexture {
     damage: item.Damage,
     ...(color === undefined ? {} : { color: color & DYE_COLOR_MASK }),
   };
+}
+
+export function getResourceTexture({
+  skin,
+  material,
+  durability,
+}: ItemsResource["items"][string]): ItemTexture | undefined {
+  if (skin) return { kind: "head", skin };
+  const id = MATERIAL_IDS[material];
+  return id === undefined ? undefined : { kind: "item", id, damage: durability ?? 0 };
 }
 
 interface PetTextureOptions {
