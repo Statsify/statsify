@@ -20,8 +20,7 @@ const directory = import.meta.dirname;
 
 const logger = new Logger("discord-bot");
 
-loadFonts();
-await Container.get(I18nLoaderService).init();
+await Promise.all([loadFonts(), Container.get(I18nLoaderService).init()]);
 
 const rest = new RestClient({ token: await config("discordBot.token"), timeout: 60 * 1000 });
 Container.set(RestClient, rest);
