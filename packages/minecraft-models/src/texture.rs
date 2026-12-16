@@ -2,9 +2,8 @@ use std::io::Cursor;
 
 use image::codecs::png::PngDecoder;
 use image::{DynamicImage, ImageDecoder};
-use serde_json::Value;
 
-use crate::{Error, Pack};
+use crate::{Animation, Error, Pack, Version};
 
 const MAX_TEXTURE_PIXELS: u64 = 4096 * 4096;
 
@@ -55,61 +54,20 @@ pub fn load_texture(pack: &Pack, name: &str) -> Result<Texture, Error> {
 }
 
 fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, String> {
-  let root = crate::parse_json(mcmeta)?;
-
-  let Some(animation) = root.get("animation") else {
+  let Some(animation) = Animation::read(&crate::parse_json(mcmeta)?, Version::Legacy)? else {
     return Ok(None);
   };
 
-  if !animation.is_object() {
-    return Err("animation is not an object".to_string());
-  }
+  let mut frames: Vec<(u32, u64)> = Vec::new();
 
-  let frametime = match animation.get("frametime") {
-    None => 1,
-    Some(value) => duration(value).ok_or("frametime is not a number from 1 to 2147483647")?,
-  };
-
-  let listed: &[Value] = match animation.get("frames") {
-    None => &[][..],
-    Some(frames) => frames.as_array().ok_or("frames is not an array")?,
-  };
-
-  let mut frames = Vec::new();
-
-  for frame in listed {
-    let entry = match frame {
-      Value::Object(_) => {
-        let index = frame
-          .get("index")
-          .and_then(whole)
-          .ok_or("frame index is missing or invalid")?;
-
-        let time = match frame.get("time") {
-          None => frametime,
-          Some(time) => duration(time).ok_or("frame time is not a number from 1 to 2147483647")?,
-        };
-
-        (index, time)
-      }
-      // 1.8 skips a frame that isn't an object, number, string or bool
-      Value::Null | Value::Array(_) => continue,
-      _ => (
-        whole(frame).ok_or("frame is negative or not a number")?,
-        frametime,
-      ),
-    };
-
+  for &(index, time) in animation.frames.iter().flatten() {
     match frames.last_mut() {
-      Some((index, time)) if *index == entry.0 => *time += entry.1,
-      _ => frames.push(entry),
+      Some((last, held)) if *last == index => *held += u64::from(time),
+      _ => frames.push((index, u64::from(time))),
     }
   }
 
-  if let Some((index, _)) = frames
-    .iter()
-    .find(|(index, _)| *index >= u64::from(frame_count))
-  {
+  if let Some((index, _)) = frames.iter().find(|(index, _)| *index >= frame_count) {
     return Err(format!(
       "frame {index} is outside the {frame_count}-frame strip"
     ));
@@ -124,17 +82,6 @@ fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, Stri
     None if frame_count > 0 => Ok(Some(0)),
     None => Err("the strip has no frames".to_string()),
   }
-}
-
-// 1.8 drops the fraction from these numbers
-fn whole(value: &Value) -> Option<u64> {
-  let number = value.as_f64()?.trunc();
-  (number >= 0.0).then_some(number as u64)
-}
-
-// 1.8 takes frame times from 1 to i32::MAX
-fn duration(value: &Value) -> Option<u64> {
-  whole(value).filter(|ticks| (1..=i32::MAX as u64).contains(ticks))
 }
 
 #[cfg(test)]
