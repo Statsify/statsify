@@ -58,8 +58,8 @@ export function getResourceTexture({
   return { kind: "item", id, damage, color: (red << 16) | (green << 8) | blue };
 }
 
-export function describeItem(items: ItemsResource | undefined, id: string) {
-  const found = items?.items[id];
+export function describeItem(items: ItemsResource, id: string) {
+  const found = items.items[id];
   return {
     name: found?.name ?? prettify(id),
     texture: found && getResourceTexture(found),
