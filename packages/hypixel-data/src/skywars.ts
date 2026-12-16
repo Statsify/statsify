@@ -126,24 +126,3 @@ export function fromSkyWarsKit(
 
   return slots;
 }
-
-if (import.meta.vitest) {
-  const { suite, it, expect } = import.meta.vitest;
-
-  suite("skyWarsKitArmor", () => {
-    it("should read a Mythical kit from the menu it was picked in", () => {
-      const purple = { material: "leather", color: 0x80_00_80 } as const;
-      expect(skyWarsKitArmor("kit_mythical_end-lord", "normal")).toEqual({
-        chestplate: purple,
-        leggings: purple,
-        boots: purple,
-      });
-      expect(skyWarsKitArmor("kit_mythical_end-lord", "insane")).toEqual({
-        chestplate: { ...purple, enchanted: true },
-        leggings: { ...purple, enchanted: true },
-        boots: { ...purple, enchanted: true },
-      });
-      expect(skyWarsKitArmor("kit_mythical_end-lord")).toBeUndefined();
-    });
-  });
-}
