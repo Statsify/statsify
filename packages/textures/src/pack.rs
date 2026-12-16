@@ -1,9 +1,12 @@
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
 
 use image::{ImageFormat, ImageReader};
 use indexmap::IndexMap;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
+use statsify_minecraft_font::Resources;
 use statsify_minecraft_models::ModelSource;
 
 use crate::{legacy, Error, Result};
@@ -111,7 +114,7 @@ impl Pack {
       .min_by_key(|(root, _)| root.len());
 
     let root = meta.map_or_else(String::new, |(root, _)| root.to_string());
-    let meta = meta.map(|(_, file)| parse_json(file, META)).transpose()?;
+    let meta: Option<Value> = meta.map(|(_, file)| parse_json(file, META)).transpose()?;
 
     let overlays = meta
       .as_ref()
@@ -307,7 +310,14 @@ impl ModelSource for PackStack {
   }
 }
 
-pub(crate) fn parse_json(file: &[u8], path: &str) -> Result<Value> {
+impl Resources for PackStack {
+  fn read_all(&self, path: &str) -> statsify_minecraft_font::Result<Vec<Cow<'_, [u8]>>> {
+    let files = self.packs.iter().rev().filter_map(|pack| pack.get(path));
+    Ok(files.map(Cow::Borrowed).collect())
+  }
+}
+
+pub(crate) fn parse_json<T: DeserializeOwned>(file: &[u8], path: &str) -> Result<T> {
   let file = file.strip_prefix(b"\xef\xbb\xbf").unwrap_or(file);
 
   serde_json::from_slice(file).map_err(|error| Error::InvalidJson {

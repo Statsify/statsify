@@ -43,6 +43,10 @@ impl ItemRenderer {
     }
   }
 
+  pub(crate) fn stack(&self) -> &PackStack {
+    &self.stack
+  }
+
   pub fn render(
     &self,
     item: &ItemStack,
