@@ -11,8 +11,7 @@ import { Logger, failRootSpan } from "./logger.ts";
 
 export type RequestOutcome = "success" | "message" | "error";
 
-// Sentry doesn't scrub these: no Discord usernames, API keys or message content.
-// Each app adds its own keys to this interface beside the code that sets them
+// Sentry doesn't scrub these: no Discord usernames, API keys or message content
 export interface RequestAttributes {
   "http.request.method"?: string;
   "http.route"?: string;
