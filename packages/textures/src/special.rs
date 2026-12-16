@@ -264,5 +264,12 @@ fn skin(skins: &Skins, url: &str) -> Result<RgbaImage> {
     }
   }
 
+  // The game draws the head's base layer opaque
+  for (x, y) in (0..16).flat_map(|y| (0..32).map(move |x| (x, y))) {
+    if let Some(pixel) = skin.get_pixel_mut_checked(x, y) {
+      pixel[3] = u8::MAX;
+    }
+  }
+
   Ok(skin)
 }
