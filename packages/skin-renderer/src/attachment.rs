@@ -6,12 +6,10 @@ use crate::geometry::axis_angle;
 use crate::model::{ModelKind, Part};
 use crate::pose::{Held, Pose};
 
-// Where the game draws a held item from: below the shoulder joint, at the hand. 1.8 starts a pixel
-// out from its arm pivot, at the middle of a classic arm, where this renderer's joint is.
+// Where the game draws a held item from: below the shoulder joint, at the hand
 const HAND: Vector3<f32> = Vector3::new(0.0, -7.0, -1.0);
 
-// 1.8 hangs a slim arm half a pixel in and down from this renderer's joint, and turns its held
-// item from a pixel further in. For the right arm.
+// 1.8 hangs a right slim arm half a pixel in and down, and holds from a pixel further in
 const SLIM_HAND_PIVOT: Vector3<f32> = Vector3::new(1.5, -0.5, 0.0);
 const SLIM_HAND: Vector3<f32> = Vector3::new(-1.0, -7.0, -1.0);
 
@@ -73,8 +71,7 @@ pub fn bone_transform(bone: Bone, wearer: &Wearer) -> Matrix4<f32> {
       ModelKind::Classic => joint(arm) * shift(HAND),
     };
 
-    // A sneaking player's held item misses the body's drop, which the game makes up for down the
-    // hand instead
+    // The game drops a sneaking player's held item down the hand, not with the body
     match pose {
       Pose::Sneak => held * Matrix4::from_translation(SNEAKING_HAND_DROP),
       _ => pose.placement() * held,
@@ -110,23 +107,20 @@ pub fn root_transform(display: Option<DisplayContext>) -> Matrix4<f32> {
   }
 }
 
-// The game's chain from a bone to a worn or held item baked in blocks. Its entity models have
-// y down and z back, so each chain is turned into this renderer's axes.
+// The game's chain from a bone to a worn or held item, turned out of its y-down, z-back axes
 pub fn item_transform(display: Option<DisplayContext>, model: &Display) -> Matrix4<f32> {
   let Some(context) = display else {
     return Matrix4::from_scale(UNITS_PER_BLOCK);
   };
 
-  // The item renderer doubles every worn or held item, applies its display entry, then
-  // halves it around its center
+  // The item renderer doubles a worn or held item, applies its display entry, then halves it
   let entry = context
     .entry(model)
     .map_or(Matrix4::identity(), |entry| Matrix4::from(entry.matrix()));
   let worn = Matrix4::from_scale(2.0) * entry * Matrix4::from_scale(0.5);
 
   match context {
-    // The game moves a worn item from the neck to the middle of the head, turns it to face
-    // forward and draws a block 0.625 blocks wide
+    // The game centers a worn item on the head, faces it forward and draws a block 0.625 wide
     DisplayContext::Head => {
       Matrix4::from_translation(Vector3::new(0.0, 4.0, 0.0))
         * Matrix4::from(axis_angle(Vector3::unit_y(), Deg(180.0)))
@@ -166,12 +160,9 @@ mod tests {
 
     let head = bone_transform(Bone::Head, &standing);
 
-    // With no display entry a block is 10 pixels wide around the head's middle, (0, 11, 0), so
-    // it overhangs the 8 pixel head by one on each side. Its north face turns to the front, +z.
     let plain = item_transform(Some(DisplayContext::Head), &Display::default());
     assert_close(place(head, plain, [0.5, 0.5, -0.5]), [-5.0, 16.0, 5.0]);
 
-    // Scaled 1.8 and moved by (0, 1, -2.5) sixteenths, which the doubling makes twice as far
     let display = Display {
       head: Some(Transform {
         rotation: [0.0; 3],
@@ -184,8 +175,6 @@ mod tests {
     let kart = item_transform(Some(DisplayContext::Head), &display);
     let root = root_transform(Some(DisplayContext::Head));
 
-    // On the player's head that's (0, 12.25, 3.125). A stand's head is a pixel lower, and the
-    // stand is 16/15 the player's size around the feet at -17.125.
     assert_close(place(root, kart, [0.0; 3]), [0.0, 13.142, 3.333]);
     assert_close(place(root, kart, [0.5, 0.5, -0.5]), [-9.6, 22.742, 12.933]);
   }
@@ -210,8 +199,6 @@ mod tests {
       [0.0, 7.0, 0.0],
     );
 
-    // The arms reach 36 degrees forward and lean 7 degrees out from the shoulders at (±6, 5, 0).
-    // Holding halves the rider's 36 before adding its own 18, so both arms match.
     assert_close(
       bone_transform(Bone::RightHand, &seated).transform_point(origin.into()),
       [-6.762, -1.204, 3.305],
@@ -228,7 +215,6 @@ mod tests {
       held: right,
     };
 
-    // A holding arm pitches 18 degrees forward
     assert_close(
       bone_transform(Bone::RightHand, &standing).transform_point(origin.into()),
       [-6.849, -1.914, 1.212],
@@ -239,7 +225,6 @@ mod tests {
       [6.853, -1.948, -1.0],
     );
 
-    // A slim arm turns its item about (-4, 4.5, 0) and steps (-1, -7, -1) from there
     let slim = Wearer {
       kind: ModelKind::Slim,
       ..standing
@@ -261,14 +246,11 @@ mod tests {
       held: right,
     };
 
-    // The head item drops 3.2 with the body, and the head's joint one more
     assert_close(
       bone_transform(Bone::Head, &sneaking).transform_point(origin.into()),
       [0.0, 2.8, 0.0],
     );
 
-    // A held item skips the body's drop for 3.25 down the hand, which sneaking swings 22.9
-    // degrees back and holding 18 forward
     assert_close(
       bone_transform(Bone::RightHand, &sneaking).transform_point(origin.into()),
       [-7.234, -5.052, -1.872],
