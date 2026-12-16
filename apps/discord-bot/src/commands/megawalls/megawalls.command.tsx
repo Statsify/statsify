@@ -8,7 +8,15 @@
 
 import { BaseHypixelCommand, BaseProfileProps, ProfileData } from "#commands/base.hypixel-command";
 import { Command } from "@statsify/discord";
-import { GameModeWithSubModes, MEGAWALLS_MODES, MegaWallsModes, Player } from "@statsify/schemas";
+import {
+  ApiModeFromGameModes,
+  GameModeWithSubModes,
+  MEGAWALLS_MODES,
+  MegaWallsKit,
+  MegaWallsModes,
+  Player,
+} from "@statsify/schemas";
+import { kitKey, megaWallsKitArmor } from "@statsify/hypixel-data";
 import { MegaWallsProfile } from "./megawalls.profile.js";
 
 @Command({ description: (t) => t("commands.megawalls") })
@@ -22,6 +30,14 @@ export class MegaWallsCommand extends BaseHypixelCommand<MegaWallsModes> {
     modes: GameModeWithSubModes<MegaWallsModes>[]
   ): GameModeWithSubModes<MegaWallsModes>[] {
     return filterMegaWallsKits(player, modes);
+  }
+
+  getArmor(player: Player, api: ApiModeFromGameModes<MegaWallsModes>) {
+    const { megawalls } = player.stats;
+    const kit =
+      api === "overall" ? (kitKey(megawalls.class) as ApiModeFromGameModes<MegaWallsModes>) : api;
+    const level = (megawalls[kit] as MegaWallsKit | undefined)?.kitLevel;
+    return level === undefined ? undefined : megaWallsKitArmor(kit, level);
   }
 
   getProfile(base: BaseProfileProps, { mode }: ProfileData<MegaWallsModes, never>): JSX.Element {
