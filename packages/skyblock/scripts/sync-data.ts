@@ -131,9 +131,11 @@ async function readAccessories(items: APIData[]) {
   const toApiId = (id: string) => apiIds.get(id) ?? id;
   const upgrades = new Map<string, Set<string>>();
   const supersede = (id: string, upgrade: string) => {
-    if (toApiId(id) === toApiId(upgrade)) return;
+    const rank = ranks.get(id);
+    const upgradeRank = ranks.get(upgrade);
+    if (rank === undefined || upgradeRank === undefined || toApiId(id) === toApiId(upgrade)) return;
     // NEU lists a few lower tiers as upgrades, like Powder of the Many.
-    if (ranks.get(upgrade)! < ranks.get(id)!) return;
+    if (upgradeRank < rank) return;
 
     const known = upgrades.get(toApiId(id)) ?? new Set();
     upgrades.set(toApiId(id), known.add(toApiId(upgrade)));
