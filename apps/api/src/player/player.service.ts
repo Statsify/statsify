@@ -231,7 +231,11 @@ export class PlayerService {
     if (response.status === 400 || response.status === 404) throw new PlayerNotFoundException();
 
     if (!response.ok) {
-      this.#logger.error(`Fetching ${url} failed with status code ${response.status}`);
+      const message = `Fetching ${url} failed with status code ${response.status}`;
+
+      if (response.status === 429) this.#logger.warn(message);
+      else this.#logger.error(message);
+
       throw new MojangUnavailableException();
     }
 
