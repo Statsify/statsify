@@ -20,7 +20,7 @@ const LEVELING_COLOR = new Color("§e").hex;
 function getPerkColor({ level, maxLevel, enabled }: TreeNode) {
   if (level === 0) return LOCKED_COLOR;
   if (!enabled) return DISABLED_COLOR;
-  return level === maxLevel ? MAXED_COLOR : LEVELING_COLOR;
+  return level >= maxLevel ? MAXED_COLOR : LEVELING_COLOR;
 }
 
 export const PerkTree = ({ nodes }: { nodes: TreeNode[] }) => {
