@@ -9,7 +9,6 @@
 import { type Constructor, type Flatten, flatten } from "@statsify/util";
 import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import {
-  Player,
   SkyBlockStats,
   type SkyBlockStatsRow,
   getLeaderboardField,
@@ -29,7 +28,6 @@ const toRemovedRow = (id: string) => ({ id }) as Flatten<SkyBlockStats>;
 export class SkyBlockLeaderboardService extends LeaderboardService {
   readonly #getPlayerService: () => PlayerService;
   readonly #statsModel = getModelForClass(SkyBlockStats);
-  readonly #playerModel = getModelForClass(Player);
 
   constructor(getPlayerService: () => PlayerService, redis: RedisClient) {
     super(redis);
@@ -142,18 +140,13 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
         .select(selector)
         .lean()
         .exec(),
-      this.#playerModel
-        .find({ uuid: { $in: ids.map(skyblockStatsUuid) } })
-        .select({ uuid: true, displayName: true })
-        .lean()
-        .exec(),
+      this.#playerService.getKnownPlayers(ids.map(skyblockStatsUuid)),
     ]);
 
-    const namesByUuid = new Map(players.map((player) => [player.uuid, player.displayName]));
     const stats = new Map<string, LeaderboardAdditionalStats>();
 
     for (const row of rows) {
-      const displayName = namesByUuid.get(row.uuid);
+      const displayName = players.get(row.uuid);
       if (!displayName) continue;
       stats.set(row.id, {
         ...flatten(row),
