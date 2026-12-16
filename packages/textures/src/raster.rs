@@ -1,6 +1,6 @@
 use cgmath::{Deg, ElementWise, Euler, InnerSpace, Matrix3, Quaternion, SquareMatrix, Vector3};
 use image::{Rgba, RgbaImage};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use statsify_minecraft_models::{GuiLight, ALPHA_CUTOFF};
 
 use crate::canvas::channel;
@@ -8,7 +8,7 @@ use crate::canvas::channel;
 pub(crate) type Vec3 = [f64; 3];
 
 /// A model's gui display transform: scale, then rotation, then translation in model units.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub(crate) struct Transform {
   pub rotation: [Vec3; 3],
   pub translation: Vec3,
@@ -38,7 +38,7 @@ impl From<statsify_minecraft_models::Transform> for Transform {
 }
 
 /// A special model's placement: rotations as quaternions around a scale, translation in blocks.
-#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Transformation {
   pub left_rotation: [f64; 4],
@@ -59,6 +59,7 @@ impl Default for Transformation {
 }
 
 /// A face in model units, with indices into the textures and tints drawn with it.
+#[derive(Serialize)]
 pub(crate) struct Quad {
   pub corners: [Vec3; 4],
   pub uvs: [[f64; 2]; 4],
