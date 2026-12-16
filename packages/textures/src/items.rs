@@ -4,7 +4,7 @@ use statsify_minecraft_models::{bake_quads, GuiLight, Version};
 
 use crate::legacy::max_damage;
 use crate::pack::{asset_path, namespaced, without_namespace, Layout};
-use crate::raster::{compose, Quad, Transform, Transformation};
+use crate::raster::{compose, transform_quads, Quad, Transform, Transformation};
 use crate::snbt::{parse_compound, Snbt};
 use crate::tint::TintSource;
 use crate::{Error, ItemStack, PackStack, Result};
@@ -98,6 +98,7 @@ impl Resolver<'_> {
 
   fn layers(&self, model: &Value, transformation: Option<&Value>) -> Result<Vec<Layer>> {
     let kind = id_field(model, "type");
+    let transformation = model.get("transformation").or(transformation);
 
     match kind.as_deref() {
       Some("minecraft:model") => {
@@ -110,9 +111,14 @@ impl Resolver<'_> {
           .collect::<Result<_>>()?;
 
         let id = self.item_model(self.string(model, "model")?);
+        let mut layer = self.model(&id)?;
+
+        if let Some(transformation) = self.transformation(transformation)? {
+          transform_quads(&mut layer.quads, &transformation);
+        }
 
         Ok(vec![Layer {
-          model: self.model(&id)?,
+          model: layer,
           tints,
           special: None,
         }])
@@ -122,13 +128,12 @@ impl Resolver<'_> {
         let mut layers = Vec::new();
 
         for child in self.children(model, "models")? {
-          layers.extend(self.layers(child, None)?);
+          layers.extend(self.layers(child, transformation)?);
         }
 
         Ok(layers)
       }
 
-      // Shields keep their special model's transformation on the condition
       Some("minecraft:condition") => {
         let branch = if self.condition(model)? {
           "on_true"
@@ -136,7 +141,6 @@ impl Resolver<'_> {
           "on_false"
         };
 
-        let transformation = model.get("transformation").or(transformation);
         self.layers(self.field(model, branch)?, transformation)
       }
 
@@ -160,7 +164,7 @@ impl Resolver<'_> {
           .or_else(|| model.get("fallback"))
           .ok_or_else(|| self.invalid(format!("it has no model for {property:?} {value:?}")))?;
 
-        self.layers(next, None)
+        self.layers(next, transformation)
       }
 
       // Compasses, clocks and bows sit at their first frame
@@ -178,17 +182,12 @@ impl Resolver<'_> {
           .or_else(|| model.get("fallback"))
           .ok_or_else(|| self.invalid("it has no model for 0"))?;
 
-        self.layers(next, None)
+        self.layers(next, transformation)
       }
 
       Some("minecraft:special") => {
         let special = self.field(model, "model")?;
         let text = |key: &str| special.get(key).and_then(Value::as_str).map(str::to_string);
-        // 26.3 also takes a list of 16 matrix numbers here, which draws untransformed
-        let transformation = model
-          .get("transformation")
-          .or(transformation)
-          .filter(|value| value.is_object());
 
         Ok(vec![Layer {
           model: self.model(self.string(model, "base")?)?,
@@ -198,11 +197,7 @@ impl Resolver<'_> {
             variant: text("kind"),
             texture: text("texture"),
             color: text("color"),
-            transformation: transformation
-              .map(Transformation::deserialize)
-              .transpose()
-              .map_err(|error| self.invalid(format!("transformation: {error}")))?
-              .unwrap_or_default(),
+            transformation: self.transformation(transformation)?.unwrap_or_default(),
           }),
         }])
       }
@@ -211,6 +206,15 @@ impl Resolver<'_> {
 
       _ => Err(self.invalid(format!("unknown item model type {kind:?}"))),
     }
+  }
+
+  // 26.3 also takes a list of 16 matrix numbers here, which draws untransformed
+  fn transformation(&self, value: Option<&Value>) -> Result<Option<Transformation>> {
+    value
+      .filter(|value| value.is_object())
+      .map(Transformation::deserialize)
+      .transpose()
+      .map_err(|error| self.invalid(format!("transformation: {error}")))
   }
 
   fn children<'v>(&self, value: &'v Value, key: &str) -> Result<&'v Vec<Value>> {
