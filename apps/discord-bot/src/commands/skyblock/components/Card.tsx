@@ -12,8 +12,9 @@ import type { SkyBlockProfileProps } from "../skyblock.command.js";
 
 export interface CardProps extends Pick<
   SkyBlockProfileProps,
-  "title" | "subtitle" | "skin" | "badge" | "background" | "logo" | "user"
+  "title" | "skin" | "badge" | "background" | "logo" | "user"
 > {
+  subtitle?: string;
   name: string;
   sidebar?: SidebarItem[];
   children: JSX.Children;

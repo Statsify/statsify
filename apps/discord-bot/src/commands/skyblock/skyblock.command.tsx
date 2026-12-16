@@ -24,13 +24,17 @@ import {
   type SkyBlockCardName,
   type SkyBlockProfile,
   getSkyBlockBackground,
+  getSkyBlockHeading,
   getSkyBlockTitle,
 } from "./cards.js";
 import { ItemArgument } from "./item.argument.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
+import { SkyBlockBingoProfile } from "./bingo.profile.js";
+import { SkyBlockCalendarProfile } from "./calendar.profile.js";
 import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
 import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
+import { SkyBlockRanksProfile } from "./ranks.profile.js";
 import { getItemIcon } from "./icons.js";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -276,6 +280,129 @@ export class SkyBlockCommand {
   })
   misc(context: CommandContext) {
     return this.#run(context, "misc");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-ranks"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  async ranks(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+    const ranks = await this.#apiService.getSkyBlockRankings(context.option("player"), user);
+
+    const [logo, skin, badge, background] = await Promise.all([
+      getLogo(user),
+      this.#apiService.getPlayerSkin(ranks.uuid, user),
+      this.#apiService.getUserBadge(ranks.uuid),
+      getSkyBlockBackground(),
+    ]);
+
+    const canvas = render(
+      <SkyBlockRanksProfile
+        ranks={ranks}
+        skin={skin}
+        badge={badge}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={getSkyBlockHeading(t("skyblock.titles.ranks"))}
+      />,
+      getTheme(user)
+    );
+
+    return {
+      files: [
+        {
+          name: "skyblock.png",
+          data: await canvas.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+    };
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-calendar"),
+    group: "more",
+  })
+  async calendar(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+
+    const [mayor, logo, background] = await Promise.all([
+      this.#apiService.getSkyBlockMayor(),
+      getLogo(user),
+      getSkyBlockBackground(),
+    ]);
+
+    const canvas = render(
+      <SkyBlockCalendarProfile
+        now={Date.now()}
+        mayor={mayor}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={getSkyBlockHeading(t("skyblock.titles.calendar"))}
+      />,
+      getTheme(user)
+    );
+
+    return {
+      files: [
+        {
+          name: "skyblock.png",
+          data: await canvas.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+    };
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-bingo"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  async bingo(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+    const bingo = await this.#apiService.getSkyBlockBingo(context.option("player"), user);
+
+    const [logo, skin, badge, background] = await Promise.all([
+      getLogo(user),
+      this.#apiService.getPlayerSkin(bingo.uuid, user),
+      this.#apiService.getUserBadge(bingo.uuid),
+      getSkyBlockBackground(),
+    ]);
+
+    const canvas = render(
+      <SkyBlockBingoProfile
+        bingo={bingo}
+        now={Date.now()}
+        skin={skin}
+        badge={badge}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={`${getSkyBlockHeading(t("skyblock.titles.bingo"))} §r(§e${bingo.name}§r)`}
+      />,
+      getTheme(user)
+    );
+
+    return {
+      files: [
+        {
+          name: "skyblock.png",
+          data: await canvas.toBuffer("png"),
+          type: "image/png",
+        },
+      ],
+    };
   }
 
   @SubCommand({

@@ -222,6 +222,34 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
+  override async getSkyBlockBingo(tag: string, user: User | null = null) {
+    const [formattedTag, type] = this.parseTag(tag);
+    const input = await this.resolveTag(formattedTag, type, user);
+
+    return super.getSkyBlockBingo(input).catch((err) => {
+      const error = err.response?.data as ErrorResponse | undefined;
+      if (error?.message === "player") throw this.missingPlayer(type, tag);
+      throw this.#skyBlockError(err, tag);
+    });
+  }
+
+  override async getSkyBlockRankings(tag: string, user: User | null = null) {
+    const [formattedTag, type] = this.parseTag(tag);
+    const input = await this.resolveTag(formattedTag, type, user);
+
+    return super.getSkyBlockRankings(input).catch((err) => {
+      const error = err.response?.data as ErrorResponse | undefined;
+      if (error?.message === "player") throw this.missingPlayer(type, tag);
+      throw this.#skyBlockError(err, tag);
+    });
+  }
+
+  override getSkyBlockMayor() {
+    return super.getSkyBlockMayor().catch((err) => {
+      throw this.#skyBlockError(err);
+    });
+  }
+
   async getSkyBlockProfile(
     tag: string,
     sections: SkyBlockSection[],
@@ -337,7 +365,7 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  #skyBlockError(err: ApiRequestError, tag: string) {
+  #skyBlockError(err: ApiRequestError, tag = "") {
     if (!err.response?.data) return this.unknownError();
 
     const error = err.response.data as ErrorResponse;

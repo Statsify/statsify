@@ -7,7 +7,14 @@
  */
 
 import { SuccessResponse } from "./success.response.ts";
-import type { ItemMatch, PriceView, SkyBlockProfileView } from "@statsify/skyblock";
+import type {
+  BingoView,
+  ItemMatch,
+  MayorView,
+  PlayerRef,
+  PriceView,
+  SkyBlockProfileView,
+} from "@statsify/skyblock";
 
 export class GetSkyBlockProfileResponse extends SuccessResponse {
   profile: SkyBlockProfileView;
@@ -19,4 +26,12 @@ export class GetSkyBlockPriceResponse extends SuccessResponse {
 
 export class GetSkyBlockItemsResponse extends SuccessResponse {
   items: ItemMatch[];
+}
+
+export class GetSkyBlockMayorResponse extends SuccessResponse {
+  mayor: MayorView;
+}
+
+export class GetSkyBlockBingoResponse extends SuccessResponse {
+  bingo: PlayerRef & BingoView;
 }
