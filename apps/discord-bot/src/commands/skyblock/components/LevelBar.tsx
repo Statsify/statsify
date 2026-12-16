@@ -65,6 +65,11 @@ export const LevelBar = ({
   );
 };
 
+export const getPastMaxNotes = (level: Level, t: LocalizeFunction) =>
+  level.xpForNext === undefined && level.xpCurrent > 0
+    ? [`§7${t("skyblock.xpPastMax", { xp: t(Math.floor(level.xpCurrent)) })}`]
+    : [];
+
 interface LevelBarRowsProps {
   bars: LevelBarProps[];
   columns: number;

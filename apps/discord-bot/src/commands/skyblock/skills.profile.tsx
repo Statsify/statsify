@@ -9,7 +9,7 @@
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { EmptySection } from "./components/EmptySection.js";
-import { type LevelBarProps, LevelBarRows } from "./components/LevelBar.js";
+import { type LevelBarProps, LevelBarRows, getPastMaxNotes } from "./components/LevelBar.js";
 import { SKILLS, type Skill } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -39,15 +39,13 @@ export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfilePr
   const bars: LevelBarProps[] = skills
     ? SKILLS.map((name) => {
         const level = skills.skills[name];
-        const maxed = level.xpForNext === undefined;
-        const xp = t(Math.floor(level.xpCurrent));
 
         return {
           title: prettify(name),
           level,
           color: SKILL_COLORS[name],
           t,
-          notes: maxed && level.xpCurrent > 0 ? [`§7${t("skyblock.xpPastMax", { xp })}`] : [],
+          notes: getPastMaxNotes(level, t),
         };
       })
     : [];

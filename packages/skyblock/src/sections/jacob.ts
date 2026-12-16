@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { prettify, type APIData } from "@statsify/util";
-import { getResourceTexture } from "#textures";
+import { describeItem } from "#textures";
 import type { ItemTexture, ItemsResource } from "#types";
+import type { APIData } from "@statsify/util";
 
 const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
@@ -51,16 +51,12 @@ export function getJacob(member: APIData, items: ItemsResource): JacobSection | 
     },
     contests,
     crops: [...crops]
-      .map((id) => {
-        const item = items.items[id];
-        return {
-          id,
-          name: item?.name ?? prettify(id),
-          texture: item && getResourceTexture(item),
-          bracket: JACOB_BRACKETS.findLast((bracket) => brackets[bracket]?.includes(id)),
-          personalBest: bests[id],
-        };
-      })
+      .map((id) => ({
+        id,
+        ...describeItem(items, id),
+        bracket: JACOB_BRACKETS.findLast((bracket) => brackets[bracket]?.includes(id)),
+        personalBest: bests[id],
+      }))
       .toSorted((a, b) => a.name.localeCompare(b.name)),
     perks: {
       farmingFortune: FARMING_FORTUNE_PER_DOUBLE_DROPS * (jacob.perks?.double_drops ?? 0),
