@@ -134,6 +134,9 @@ function fillRun(
   const glyphTop = top + glyphOffset;
   const baseline = glyphTop + 7 * size;
 
+  ctx.direction = RIGHT_TO_LEFT.test(text) ? "rtl" : "ltr";
+  ctx.textAlign = "left";
+
   const shadowFilter = gradient ? "brightness(15%)" : "brightness(25%)";
   ctx.filter = shadow ? shadowFilter : "none";
   ctx.fillStyle = color;
