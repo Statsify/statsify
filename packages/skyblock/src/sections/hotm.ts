@@ -6,9 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LEVELING } from "#data";
+import { HOTM_LAYOUT, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getLevel } from "#leveling";
+import { getTreeNodes, type TreeNode } from "../skill-tree.ts";
 import type { Level } from "#types";
 import type { APIData } from "@statsify/util";
 
@@ -18,14 +19,22 @@ export type Powder = (typeof POWDERS)[number];
 
 export interface HotmSection {
   level: Level;
+  coreLevel: number;
   loadout: { selected: number; total: number };
   tokens: { spent: number; total: number };
   ability?: string;
   powder: Record<Powder, { total: number; spent: number }>;
+  nodes: TreeNode[];
+  crystals: { found: number; placed: number };
+  nucleusRuns: number;
+  glacite: { corpses: number; fossils: number; mineshafts: number };
 }
 
 const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 3, 2, 2, 2];
 const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
+
+// A Crystal Nucleus run places each of these once.
+const NUCLEUS_CRYSTALS = ["amber", "amethyst", "jade", "sapphire", "topaz"] as const;
 
 export function getHotmLevel(member: APIData): Level {
   const xp = member.skill_tree?.experience?.mining ?? member.mining_core?.experience ?? 0;
@@ -55,9 +64,12 @@ export function getHotm(member: APIData): HotmSection {
   const loadouts = Object.keys(tree?.tokens_spent ?? {}).filter((key) =>
     /^mountain(_\d+)?$/.test(key)
   ).length;
+  const crystals = Object.values<APIData>(core.crystals ?? {});
+  const glacite = member.glacite_player_data;
 
   return {
     level,
+    coreLevel,
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
     tokens: {
       spent: tree?.tokens_spent?.[`mountain${suffix}`] ?? core.tokens_spent ?? 0,
@@ -77,5 +89,18 @@ export function getHotm(member: APIData): HotmSection {
         },
       ])
     ) as HotmSection["powder"],
+    nodes: getTreeNodes(HOTM_LAYOUT, { ...nodes, core_of_the_mountain: coreLevel }),
+    crystals: {
+      found: add(...crystals.map((crystal) => crystal.total_found ?? 0)),
+      placed: add(...crystals.map((crystal) => crystal.total_placed ?? 0)),
+    },
+    nucleusRuns: Math.min(
+      ...NUCLEUS_CRYSTALS.map((gem) => core.crystals?.[`${gem}_crystal`]?.total_placed ?? 0)
+    ),
+    glacite: {
+      corpses: add(...Object.values<number>(glacite?.corpses_looted ?? {})),
+      fossils: glacite?.fossils_donated?.length ?? 0,
+      mineshafts: glacite?.mineshafts_entered ?? 0,
+    },
   };
 }

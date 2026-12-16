@@ -12,13 +12,13 @@ import { arrayGroup } from "@statsify/util";
 import { useChildren } from "@statsify/rendering";
 import type { ItemTexture } from "@statsify/skyblock";
 
-interface GridRowsProps {
+export interface GridRowsProps {
   columns: number;
   children: JSX.Children;
 }
 
 // Table.tr splits its width by cell.
-const GridRows = ({ columns, children }: GridRowsProps) => (
+export const GridRows = ({ columns, children }: GridRowsProps) => (
   <>
     {arrayGroup(useChildren(children), columns).map((row) => (
       <Table.tr>
@@ -30,6 +30,7 @@ const GridRows = ({ columns, children }: GridRowsProps) => (
 
 export interface ItemGridEntry {
   texture?: ItemTexture;
+  badge?: ItemTexture;
   name: string;
   value: string;
 }
@@ -42,9 +43,14 @@ export interface ItemGridProps {
 }
 
 export const ItemGrid = ({ items, icons, columns = 2, stacked = false }: ItemGridProps) => {
-  const cells = items.map(({ texture, name, value }) => (
+  const cells = items.map(({ texture, badge, name, value }) => (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <ItemSlot icon={texture && icons.get(texture)} />
+      {badge && icons.has(badge) ? (
+        <img image={icons.get(badge)!} width={16} height={16} margin={{ left: -14, top: 18 }} />
+      ) : (
+        <></>
+      )}
       {stacked ? (
         <>
           <div direction="column" margin={{ left: 8, right: 4 }}>

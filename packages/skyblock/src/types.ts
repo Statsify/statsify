@@ -58,6 +58,7 @@ export interface Level {
   level: number;
   maxLevel: number;
   xp: number;
+  // At the max level, this is all the XP past it.
   xpCurrent: number;
   xpForNext?: number;
   progress: number;
@@ -85,9 +86,19 @@ interface BazaarProduct {
 
 export type Bazaar = Record<string, BazaarProduct>;
 
+export interface PowerStat {
+  name: string;
+  color: string;
+  value: number;
+}
+
 export interface ItemView {
   id: string;
+  name: string;
   rarity?: Rarity;
+  texture: ItemTexture;
+  // An accessory's enrichment is its stat id.
+  enrichment?: string;
 }
 
 export type ItemTexture =

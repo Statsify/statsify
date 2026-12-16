@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES } from "#data";
+import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
 import { getHotmLevel } from "./hotm.ts";
@@ -15,18 +15,30 @@ import { getSlayerLevel } from "./slayers.ts";
 import { getResourceTexture } from "#textures";
 import { setImmediate } from "node:timers/promises";
 import { toItemView } from "#items";
-import type { ItemTexture, ItemView, ItemsResource, PriceMap, Rarity } from "#types";
+import type { ItemTexture, ItemView, ItemsResource, PowerStat, PriceMap, Rarity } from "#types";
 import type { APIData } from "@statsify/util";
 
 export interface AccessoriesSection {
   accessoryPower: number;
   selectedPower?: string;
+  powerStats?: PowerStat[];
+  tuningPoints: number;
+  enrichments: number;
   pricesAsOf: number;
   market: boolean;
   activeCount: number;
+  inactive: InactiveAccessory[];
   missing: MissingAccessory[];
   missingCount: number;
 }
+
+type InactiveReason =
+  | { reason: "duplicate" }
+  | { reason: "replaced"; replacedBy: { id: string; name: string } };
+
+type InactiveAccessory = Pick<ItemView, "id" | "name" | "rarity" | "texture"> & {
+  count: number;
+} & InactiveReason;
 
 interface MissingAccessory {
   id: string;
@@ -55,6 +67,7 @@ interface Bag {
   accessoryPower: number;
   activeCount: number;
   active: (ItemView & { power: number })[];
+  inactive: InactiveAccessory[];
   owned: Set<string>;
   contacts: number;
 }
@@ -80,6 +93,30 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
   if (id === "ABICASE") return power + Math.floor(contacts / 2);
   return power;
+}
+
+// The wiki's scaling of a Power's stats with accessory power.
+const getPowerScale = (accessoryPower: number) =>
+  29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
+
+function getPowerStats(
+  { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
+  accessoryPower: number
+) {
+  const scale = getPowerScale(accessoryPower);
+  const listedScale = getPowerScale(listedAt);
+  const scaled = stats.map((stat) => ({
+    ...stat,
+    value: (stat.value * scale) / listedScale,
+  }));
+
+  for (const extra of bonus) {
+    const stat = scaled.find(({ name }) => name === extra.name);
+    if (stat) stat.value = add(stat.value, extra.value);
+    else scaled.push({ ...extra });
+  }
+
+  return scaled;
 }
 
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
@@ -130,17 +167,42 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
   const counted = new Set(hasPrism ? ["RIFT_PRISM"] : []);
   const owned = new Set([...counted, ...views.map(({ id }) => id)]);
   const active: typeof views = [];
+  const inactive = new Map<string, InactiveAccessory>();
+
+  const addInactive = ({ id, rarity, texture }: ItemView, reason: InactiveReason) => {
+    const listed = inactive.get(id);
+    if (listed) {
+      listed.count++;
+      return;
+    }
+
+    const resource = items.items[id];
+    if (!resource) return;
+
+    const { name, tier } = resource;
+    inactive.set(id, { id, name, rarity: rarity ?? tier, texture, count: 1, ...reason });
+  };
 
   for (const view of views) {
-    const replaced =
-      counted.has(view.id) ||
-      getUpgrades(view.id).some(
-        (id) => counted.has(id) || (owned.has(id) && !isVariant(view.id, id))
-      );
+    const { id } = view;
+    const upgrades = getUpgrades(id);
+    const replacedBy =
+      upgrades.find((upgrade) => counted.has(upgrade)) ??
+      upgrades.find((upgrade) => owned.has(upgrade) && !isVariant(id, upgrade));
 
-    if (!replaced) {
+    if (counted.has(id)) {
+      addInactive(view, { reason: "duplicate" });
+    } else if (replacedBy) {
+      const replacement = items.items[replacedBy];
+      if (!replacement) continue;
+
+      addInactive(view, {
+        reason: "replaced",
+        replacedBy: { id: replacedBy, name: replacement.name },
+      });
+    } else {
       active.push(view);
-      counted.add(view.id);
+      counted.add(id);
     }
   }
 
@@ -162,6 +224,7 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     accessoryPower,
     activeCount: eligible.length + Number(hasPrism),
     active,
+    inactive: [...inactive.values()],
     owned,
     contacts,
   };
@@ -273,12 +336,20 @@ export async function getAccessories(
   );
   const missing = keepBestPerChain(ranked);
 
+  const storage = member.accessory_bag_storage;
+  const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
+  const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
+
   return {
     accessoryPower: bag.accessoryPower,
-    selectedPower: member.accessory_bag_storage?.selected_power,
+    selectedPower: storage?.selected_power,
+    powerStats: stone && getPowerStats(stone, bag.accessoryPower),
+    tuningPoints: add(...Object.values(tuning)),
+    enrichments: bag.active.filter((view) => view.enrichment).length,
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,
+    inactive: bag.inactive,
     missing: missing.slice(0, MISSING_LIMIT),
     missingCount: missing.length,
   };
