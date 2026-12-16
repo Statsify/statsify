@@ -95,8 +95,8 @@ const ENRICHABLE_RARITIES = RARITIES.slice(RARITIES.indexOf("LEGENDARY"));
 
 type BagItem = ItemView & { nbt: APIData };
 
-const getAttributes = ({ nbt }: BagItem): APIData => nbt.tag?.ExtraAttributes ?? {};
-const isRecombobulated = (item: BagItem) => getAttributes(item).rarity_upgrades > 0;
+const getExtraAttributes = ({ nbt }: BagItem): APIData => nbt.tag?.ExtraAttributes ?? {};
+const isRecombobulated = (item: BagItem) => getExtraAttributes(item).rarity_upgrades > 0;
 
 interface Bag {
   accessoryPower: number;
@@ -490,7 +490,7 @@ function getInPlaceTiers({ active, contacts }: Bag, member: APIData, items: Item
       accessoryPower: power,
       texture,
       unit: upgrade.unit,
-      has: upgrade.getProgress(getAttributes(view), member),
+      has: upgrade.getProgress(getExtraAttributes(view), member),
       at,
     });
   }
