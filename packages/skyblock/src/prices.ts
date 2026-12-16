@@ -55,16 +55,18 @@ function getBinPrice(prices: number[]) {
 }
 
 function getPriceEntries(bins: Map<string, number[]>, bazaar: Bazaar, items: ItemsResource) {
+  const atLeastNpc = (id: string, coins: number) => Math.max(coins, items.items[id]?.npcPrice ?? 0);
+
   const entries: Record<string, PriceEntry> = {};
   for (const [key, prices] of bins) {
     if (prices.length < MIN_BIN_LISTINGS) continue;
-    entries[key] = { coins: getBinPrice(prices), source: "bin", listings: prices.length };
+    const coins = atLeastNpc(key, getBinPrice(prices));
+    entries[key] = { coins, source: "bin", listings: prices.length };
   }
 
   for (const [id, { sellPrice, buyPrice }] of Object.entries(bazaar)) {
     if (sellPrice <= 0) continue;
-    const coins = Math.max(sellPrice, items.items[id]?.npcPrice ?? 0);
-    entries[id] = { coins, source: "bazaar", buy: buyPrice };
+    entries[id] = { coins: atLeastNpc(id, sellPrice), source: "bazaar", buy: buyPrice };
   }
 
   for (const [id, { npcPrice }] of Object.entries(items.items)) {
@@ -121,6 +123,7 @@ if (import.meta.vitest) {
       const bins = new Map([
         ["HYPERION", [900]],
         ["TERMINATOR", [600, 500]],
+        ["HILT_OF_REVELATIONS", [129_999, 140_000]],
         ["ENCHANTED_DIAMOND", [5]],
       ]);
       const status = { buyMovingWeek: 1, sellMovingWeek: 1 };
@@ -133,12 +136,18 @@ if (import.meta.vitest) {
         items: {
           ARROW: { name: "Arrow", material: "ARROW", npcPrice: 2 },
           HYPERION: { name: "Hyperion", material: "IRON_SWORD", npcPrice: 100 },
+          HILT_OF_REVELATIONS: {
+            name: "Hilt of Revelations",
+            material: "STICK",
+            npcPrice: 150_000,
+          },
           LOW_BID: { name: "Low Bid", material: "STONE", npcPrice: 50 },
         },
       };
 
       expect(getPriceEntries(bins, bazaar, items)).toEqual({
         TERMINATOR: { coins: 500, source: "bin", listings: 2 },
+        HILT_OF_REVELATIONS: { coins: 150_000, source: "bin", listings: 2 },
         HYPERION: { coins: 100, source: "npc" },
         ENCHANTED_DIAMOND: { coins: 1700, source: "bazaar", buy: 2000 },
         LOW_BID: { coins: 50, source: "bazaar", buy: 2000 },
