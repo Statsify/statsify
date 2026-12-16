@@ -17,7 +17,12 @@ import { fetch } from "undici";
 import { getAssetPath, getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getHelmetModel, getKartModel, parseSuitPiece } from "./kart-cosmetics.ts";
-import { WARLORDS_ARMOR, WARLORDS_HELMETS, getWarlordsWeaponModel } from "./warlords-cosmetics.ts";
+import {
+  WARLORDS_ARMOR,
+  WARLORDS_HELMETS,
+  WARLORDS_MOUNTS,
+  getWarlordsWeaponModel,
+} from "./warlords-cosmetics.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 import { join } from "node:path";
 import { getSmashHero } from "./smash-cosmetics.ts";
@@ -36,6 +41,8 @@ import type {
   Skull,
   SkinRenderOptions,
   SmashRenderInput,
+  WarlordsMountId,
+  WarlordsMountRenderInput,
   WarlordsRenderInput,
   WarlordsWeaponRenderInput,
 } from "@statsify/contract";
@@ -176,6 +183,7 @@ export class SkinService {
     armor,
     team,
     weapon,
+    mount,
     extruded,
     ...camera
   }: WarlordsRenderInput): Promise<Buffer> {
@@ -192,16 +200,26 @@ export class SkinService {
     }
 
     const piece = WARLORDS_ARMOR[armor][team];
-    const [pack, player] = await Promise.all([
+    const [pack, player, sceneMount] = await Promise.all([
       this.#loadPack(WARLORDS_PACK, { chestplate: piece, leggings: piece, boots: piece }),
       this.#getScenePlayer(uuid),
+      mount && loadMount(mount),
     ]);
 
     return renderScene(
       pack.library,
-      { models, player: { ...player, armor: pack.armor, extruded } },
+      { models, mount: sceneMount, player: { ...player, armor: pack.armor, extruded } },
       camera
     );
+  }
+
+  async getWarlordsMountRender({ mount, ...camera }: WarlordsMountRenderInput): Promise<Buffer> {
+    const [{ library }, sceneMount] = await Promise.all([
+      this.#loadPack(WARLORDS_PACK, {}),
+      loadMount(mount),
+    ]);
+
+    return renderScene(library, { models: [], mount: sceneMount }, camera);
   }
 
   async getWarlordsWeaponRender({ weapon, ...camera }: WarlordsWeaponRenderInput): Promise<Buffer> {
@@ -432,6 +450,7 @@ const resourcePack = (name: string, folder: string): ResourcePack => ({
 const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
 const WARLORDS_PACK = resourcePack("Warlords", "warlords");
 const SMASH_PACK = resourcePack("Smash Heroes", "smash");
+const VANILLA_PACK = resourcePack("Minecraft 1.8.9", "vanilla-1.8.9");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
@@ -452,7 +471,7 @@ async function readPackFiles<T>(
   );
 }
 
-async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
+async function assertInstalled(pack: ResourcePack) {
   await access(pack.path).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
       throw new ORPCError("SERVICE_UNAVAILABLE", {
@@ -462,6 +481,10 @@ async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
 
     throw error;
   });
+}
+
+async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
+  await assertInstalled(pack);
 
   const [models, textures, mcmeta] = await Promise.all([
     readPackFiles(pack, "models", ".json", (path) => readFile(path, "utf8")),
@@ -484,6 +507,18 @@ async function resolvePackArmor(
   ]);
 
   return { chestplate, leggings, boots };
+}
+
+async function loadMount(mount: WarlordsMountId) {
+  await assertInstalled(VANILLA_PACK);
+
+  const { entity, textures } = WARLORDS_MOUNTS[mount];
+  const horse = join(VANILLA_PACK.path, "textures/entity/horse");
+  const layers = await Promise.all(
+    textures.map((texture) => readFile(join(horse, `${texture}.png`)))
+  );
+
+  return { entity, textures: layers };
 }
 
 function drawHeroSkin(color: number) {

@@ -838,6 +838,7 @@ module.exports = nativeBinding
 module.exports.ModelLibrary = nativeBinding.ModelLibrary
 module.exports.Bone = nativeBinding.Bone
 module.exports.DisplayContext = nativeBinding.DisplayContext
+module.exports.MountEntity = nativeBinding.MountEntity
 module.exports.Pose = nativeBinding.Pose
 module.exports.renderScene = nativeBinding.renderScene
 module.exports.renderSkin = nativeBinding.renderSkin

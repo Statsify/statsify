@@ -34,6 +34,10 @@ export const skinRouter = authed.skin.router({
     png(await context.skinService.getWarlordsWeaponRender(input))
   ),
 
+  warlordsMount: authed.skin.warlordsMount.handler(async ({ input, context }) =>
+    png(await context.skinService.getWarlordsMountRender(input))
+  ),
+
   smash: authed.skin.smash.handler(async ({ input, context }) =>
     png(await context.skinService.getSmashRender(input))
   ),
