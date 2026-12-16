@@ -404,6 +404,9 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
+      '@statsify/skyblock':
+        specifier: workspace:^
+        version: link:../../packages/skyblock
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
@@ -419,6 +422,9 @@ importers:
       fuse.js:
         specifier: ^7.0.0
         version: 7.5.0
+      lru-cache:
+        specifier: ^11.5.3
+        version: 11.5.4
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
