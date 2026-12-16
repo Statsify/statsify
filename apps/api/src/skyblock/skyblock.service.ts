@@ -261,10 +261,7 @@ export class SkyBlockService {
     const rows = await Promise.all(
       ranked.flatMap((profile, index) =>
         Object.entries<APIData>(profile.members)
-          .filter(
-            ([member]) =>
-              isMember(profile, member) && players.has(member) && (!profileId || member === uuid)
-          )
+          .filter(([member]) => isMember(profile, member) && players.has(member))
           .map(async ([member, raw]): Promise<SkyBlockStatsRow> => {
             const input: SectionInput = {
               uuid: member,
