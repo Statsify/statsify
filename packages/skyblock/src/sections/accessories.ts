@@ -25,6 +25,7 @@ export interface AccessoriesSection {
   market: boolean;
   activeCount: number;
   missing: MissingAccessory[];
+  missingCount: number;
 }
 
 interface MissingAccessory {
@@ -38,6 +39,8 @@ interface MissingAccessory {
   coinsPerAccessoryPower?: number;
   texture: ItemTexture;
 }
+
+const MISSING_LIMIT = 12;
 
 const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   COMMON: 3,
@@ -268,6 +271,7 @@ export async function getAccessories(
       b.accessoryPower - a.accessoryPower ||
       a.name.localeCompare(b.name)
   );
+  const missing = keepBestPerChain(ranked);
 
   return {
     accessoryPower: bag.accessoryPower,
@@ -275,6 +279,7 @@ export async function getAccessories(
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,
-    missing: keepBestPerChain(ranked),
+    missing: missing.slice(0, MISSING_LIMIT),
+    missingCount: missing.length,
   };
 }

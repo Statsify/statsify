@@ -40,6 +40,8 @@ export interface SkyBlockLevelSection {
 
 type Source = SkyBlockLevelSection["sources"][number];
 
+const SOURCES_LIMIT = 12;
+
 const compareSources = (a: Source, b: Source) =>
   Number(b.outsideBag) - Number(a.outsideBag) ||
   (a.coinsPerXp ?? Infinity) - (b.coinsPerXp ?? Infinity) ||
@@ -155,7 +157,7 @@ export async function getSkyBlockLevel(
     level: toSkyBlockLevel(member.leveling?.experience ?? 0),
     pricesAsOf: prices.asOf,
     market,
-    sources: sources.toSorted(compareSources),
+    sources: sources.toSorted(compareSources).slice(0, SOURCES_LIMIT),
   };
 }
 
