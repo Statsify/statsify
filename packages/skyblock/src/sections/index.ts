@@ -24,7 +24,7 @@ import { getMinions, type MinionsSection } from "./minions.ts";
 import { getMisc, type MiscSection } from "./misc.ts";
 import { getSkyBlockLevel, type SkyBlockLevelSection } from "./level.ts";
 import { getMuseum, type MuseumView } from "./museum.ts";
-import { getPets, type PetsSection } from "./pets.ts";
+import { getMissingPets, getPets, type MissingPetsSection, type PetsSection } from "./pets.ts";
 import { getRift, type RiftSection } from "./rift.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
@@ -32,7 +32,7 @@ import { getStats, type StatsSection } from "./stats.ts";
 import { hasMarket } from "../profiles.ts";
 import type { ItemsResource, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
-import type { NetworthSection, ValuesSection } from "../networth/index.ts";
+import type { NetworthSection } from "../networth/index.ts";
 
 type SectionNeed = "museum" | "garden" | "prices" | "items";
 
@@ -53,11 +53,11 @@ export interface MemberView {
   accessories?: AccessoriesSection | null;
   skills?: SkillsSection | null;
   pets?: PetsSection;
+  missingPets?: MissingPetsSection;
   hotm?: HotmSection;
   dungeons?: DungeonsSection;
   slayers?: SlayersSection;
   networth?: NetworthSection;
-  values?: ValuesSection;
   level?: SkyBlockLevelSection;
   crimson?: CrimsonSection | null;
   fishing?: FishingSection | null;
@@ -83,10 +83,9 @@ export interface Section<K extends keyof MemberView> {
 }
 
 export const NETWORTH_SECTION = "networth";
-export const VALUES_SECTION = "values";
 
 export const SECTIONS: {
-  [K in Exclude<keyof MemberView, typeof NETWORTH_SECTION | typeof VALUES_SECTION>]: Section<K>;
+  [K in Exclude<keyof MemberView, typeof NETWORTH_SECTION>]: Section<K>;
 } = {
   accessories: {
     needs: ["prices", "items"],
@@ -131,6 +130,11 @@ export const SECTIONS: {
     compute: async ({ profile, items }) => getMinions(profile, items!),
   },
   misc: { needs: [], compute: async ({ member }) => getMisc(member) },
+  missingPets: {
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, prices, items }) =>
+      getMissingPets(member, prices!, items!, hasMarket(profile)),
+  },
   museum: {
     needs: ["items", "museum"],
     compute: async ({ items, museum }) => getMuseum(museum, items!),
@@ -156,5 +160,4 @@ export type SkyBlockSection = keyof MemberView;
 export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
   ...(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]),
   NETWORTH_SECTION,
-  VALUES_SECTION,
 ];

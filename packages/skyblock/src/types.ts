@@ -61,25 +61,6 @@ export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
 
 export type Slots = (ItemView | null)[];
 
-export const INVENTORIES = [
-  "inventory",
-  "enderChest",
-  "backpacks",
-  "personalVault",
-  "accessoryBag",
-  "potionBag",
-  "fishingBag",
-  "quiver",
-  "sacksBag",
-  "farmingToolkit",
-  "huntingToolkit",
-  "riftInventory",
-  "riftEnderChest",
-  "sacks",
-] as const;
-
-export type InventoryId = (typeof INVENTORIES)[number];
-
 export interface Level {
   level: number;
   maxLevel: number;

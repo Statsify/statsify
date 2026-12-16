@@ -15,47 +15,20 @@ import {
   parseItems,
   setItems,
 } from "skyhelper-networth";
-import { ESSENCE_TEXTURES, PET_STATS, getPetName } from "#data";
-import {
-  type InventoryId,
-  type ItemTexture,
-  type ItemsResource,
-  type PriceMap,
-  RARITIES,
-  type Rarity,
-} from "#types";
+import { ESSENCE_TEXTURES } from "#data";
 import { add } from "@statsify/math";
-import { boostedRarity, getPetScorePoints } from "#leveling";
+import { boostedRarity } from "#leveling";
 import { decodeInventory } from "#nbt";
-import { petKey } from "#price-keys";
 import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
-import { hasMarket } from "../profiles.ts";
 import { normalizeItemText } from "#lore";
 import type { APIData } from "@statsify/util";
+import type { ItemTexture, ItemsResource, PriceMap } from "#types";
 import {
   NETWORTH_SECTION,
   SECTIONS,
   type Section,
   type SkyBlockSection,
-  VALUES_SECTION,
 } from "../sections/index.ts";
-
-interface MissingPet {
-  type: string;
-  name: string;
-  rarity: Rarity;
-  price?: number;
-  points: number;
-  texture: ItemTexture;
-}
-
-export interface ValuesSection {
-  pricesAsOf: number;
-  inventories: Partial<Record<InventoryId, number>> | null;
-  // Missing pets are cheapest first, or by name without the market.
-  missingPets: MissingPet[];
-  missingPetCount: number;
-}
 
 export interface NetworthSection {
   total: number;
@@ -127,6 +100,30 @@ const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => (
   texture: getPricedTexture(priced, items),
 });
 
+const RIFT_INVENTORIES = {
+  rift_inventory: "inv_contents",
+  rift_ender_chest: "ender_chest_contents",
+} as const;
+
+async function getRiftTotals(member: APIData, prices: Record<string, number>) {
+  const rift = member.rift?.inventory ?? {};
+  const options = { prices, onlyNetworth: true };
+
+  return Promise.all(
+    Object.entries(RIFT_INVENTORIES)
+      .filter(([, key]) => rift[key])
+      .map(async ([category, key]) => {
+        const priced = await Promise.all(
+          decodeInventory(rift[key])
+            // The item calculator throws on an item without ExtraAttributes.
+            .filter((item): item is APIData => item?.tag?.ExtraAttributes !== undefined)
+            .map((item) => new ItemNetworthCalculator(item).getNetworth(options))
+        );
+        return [category, add(...priced.map(({ price }) => Math.max(price, 0)))] as const;
+      })
+  );
+}
+
 let networthItemsUpdated: number | undefined;
 
 // Our patch stops the library fetching the items resource itself.
@@ -148,10 +145,11 @@ const NETWORTH: Section<"networth"> = {
       profile.banking?.balance ?? 0
     );
     const options = { prices: toNetworthPrices(prices!) };
-    const [total, unstacked, nonCosmetic] = await Promise.all([
+    const [total, unstacked, nonCosmetic, rift] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
       calculator.getNetworth({ ...options, stackItems: false }),
       calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true }),
+      getRiftTotals(member, options.prices),
     ]);
 
     // The library skips sacks and essence with an amount of 0 instead of pricing them.
@@ -167,9 +165,10 @@ const NETWORTH: Section<"networth"> = {
       nonCosmetic: nonCosmetic.networth,
       noInventory: total.noInventory,
       pricesAsOf: prices!.asOf,
-      categories: Object.fromEntries(
-        Object.entries(total.types).map(([name, category]) => [name, category.total])
-      ),
+      categories: Object.fromEntries([
+        ...Object.entries(total.types).map(([name, category]) => [name, category.total]),
+        ...rift,
+      ]),
       topItems: getPricedItems(total)
         .toSorted((a, b) => b.price - a.price)
         .slice(0, TOP_ITEMS)
@@ -179,124 +178,7 @@ const NETWORTH: Section<"networth"> = {
   },
 };
 
-const MISSING_PETS_LIMIT = 12;
-
-function getCheapestRarity(type: string, rarities: (typeof PET_STATS)[string], map: PriceMap) {
-  let cheapest: { rarity: Rarity; price: number } | undefined;
-  for (const rarity of Object.keys(rarities) as Rarity[]) {
-    const entry = map.entries[petKey({ tier: rarity, type }, 1)];
-    if (getPetScorePoints(rarity) === 0 || !entry) continue;
-    if (!cheapest || entry.coins < cheapest.price) {
-      cheapest = { rarity, price: entry.coins };
-    }
-  }
-  return cheapest;
-}
-
-function getMissingPets(
-  member: APIData,
-  map: PriceMap,
-  items: ItemsResource,
-  market: boolean
-): MissingPet[] {
-  const owned = new Set<string>(member.pets_data?.pets?.map(({ type }: APIData) => type));
-  const missing = Object.entries(PET_STATS).filter(([type]) => !owned.has(type));
-
-  const toMissingPet = (type: string, rarity: Rarity, price?: number): MissingPet => ({
-    type,
-    name: getPetName(type),
-    rarity,
-    price,
-    points: getPetScorePoints(rarity),
-    texture: getPetTexture(type, rarity, { items }),
-  });
-
-  if (!market) {
-    const pets: MissingPet[] = [];
-    for (const [type, rarities] of missing) {
-      const rarity = RARITIES.find((rarity) => rarity in rarities && getPetScorePoints(rarity) > 0);
-      if (rarity) pets.push(toMissingPet(type, rarity));
-    }
-    return pets.toSorted((a, b) => a.name.localeCompare(b.name));
-  }
-
-  const priced: { type: string; rarity: Rarity; price: number }[] = [];
-  for (const [type, rarities] of missing) {
-    const cheapest = getCheapestRarity(type, rarities, map);
-    if (cheapest) priced.push({ type, ...cheapest });
-  }
-
-  return priced
-    .toSorted((a, b) => a.price - b.price)
-    .map(({ type, rarity, price }) => toMissingPet(type, rarity, price));
-}
-
-const NETWORTH_CATEGORIES = {
-  inventory: "inventory",
-  enderChest: "enderchest",
-  backpacks: "storage",
-  personalVault: "personal_vault",
-  accessoryBag: "accessories",
-  potionBag: "potion_bag",
-  fishingBag: "fishing_bag",
-  quiver: "quiver",
-  sacksBag: "sacks_bag",
-  farmingToolkit: "farming_toolkit",
-  huntingToolkit: "hunting_toolkit",
-  sacks: "sacks",
-} as const satisfies Partial<Record<InventoryId, string>>;
-
-const RIFT_INVENTORIES = {
-  riftInventory: "inv_contents",
-  riftEnderChest: "ender_chest_contents",
-} as const satisfies Partial<Record<InventoryId, string>>;
-
-async function getInventoryValues(
-  member: APIData,
-  map: PriceMap
-): Promise<ValuesSection["inventories"]> {
-  if (!member.inventory?.inv_contents) return null;
-
-  const options = { prices: toNetworthPrices(map), onlyNetworth: true };
-  const { types } = await new ProfileNetworthCalculator(member, {}, 0).getNetworth(options);
-  const rift = member.rift?.inventory ?? {};
-  const riftTotals = await Promise.all(
-    Object.entries(RIFT_INVENTORIES)
-      .filter(([, key]) => rift[key])
-      .map(async ([id, key]) => {
-        const priced = await Promise.all(
-          decodeInventory(rift[key])
-            // The item calculator throws on an item without ExtraAttributes.
-            .filter((item): item is APIData => item?.tag?.ExtraAttributes !== undefined)
-            .map((item) => new ItemNetworthCalculator(item).getNetworth(options))
-        );
-        return [id, add(...priced.map(({ price }) => Math.max(price, 0)))];
-      })
-  );
-
-  return Object.fromEntries([
-    ...Object.entries(NETWORTH_CATEGORIES).map(([id, category]) => [id, types[category].total]),
-    ...riftTotals,
-  ]);
-}
-
-const VALUES: Section<"values"> = {
-  needs: ["prices", "items"],
-  async compute({ profile, member, prices, items, rawItems }) {
-    setNetworthItems(rawItems!);
-    const missingPets = getMissingPets(member, prices!, items!, hasMarket(profile));
-
-    return {
-      pricesAsOf: prices!.asOf,
-      inventories: await getInventoryValues(member, prices!),
-      missingPets: missingPets.slice(0, MISSING_PETS_LIMIT),
-      missingPetCount: missingPets.length,
-    };
-  },
-};
-
 export const ALL_SECTIONS: { [K in SkyBlockSection]: Section<K> } = {
   ...SECTIONS,
   [NETWORTH_SECTION]: NETWORTH,
-  [VALUES_SECTION]: VALUES,
 };
