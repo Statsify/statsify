@@ -25,7 +25,7 @@ const scales = values.scales.split(",").map(Number);
 if (!scales.every((scale) => Number.isInteger(scale) && scale > 0))
   throw new Error(`--scales takes whole numbers from 1 up, not ${values.scales}`);
 
-const OUT = new URL("../atlas/", import.meta.url);
+const ATLAS_URL = new URL("../atlas/", import.meta.url);
 const HASH = /^[\da-f]{16}\.png$/;
 
 const start = performance.now();
@@ -38,14 +38,14 @@ const hash = createHash("sha256").update(png).digest("hex").slice(0, 16);
 const image = `${name}.${hash}.png`;
 const data = { image, hash, ...JSON.parse(json) };
 
-await mkdir(OUT, { recursive: true });
-await writeFile(new URL(image, OUT), png);
-await writeFile(new URL(`${name}.json`, OUT), `${JSON.stringify(data)}\n`);
+await mkdir(ATLAS_URL, { recursive: true });
+await writeFile(new URL(image, ATLAS_URL), png);
+await writeFile(new URL(`${name}.json`, ATLAS_URL), `${JSON.stringify(data)}\n`);
 
-const stale = (await readdir(OUT)).filter(
+const stale = (await readdir(ATLAS_URL)).filter(
   (file) => file.startsWith(`${name}.`) && HASH.test(file.slice(name.length + 1)) && file !== image
 );
-await Promise.all(stale.map((file) => unlink(new URL(file, OUT))));
+await Promise.all(stale.map((file) => unlink(new URL(file, ATLAS_URL))));
 
 const seconds = ((performance.now() - start) / 1000).toFixed(1);
 console.log(
