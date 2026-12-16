@@ -54,6 +54,8 @@ export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
   member: MemberView;
 }
 
+export type Slots = (ItemView | null)[];
+
 export interface Level {
   level: number;
   maxLevel: number;
@@ -115,6 +117,7 @@ export type ItemRequirement =
   | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
 
 export interface ItemsResource {
+  museum: Record<string, string>;
   items: Record<
     string,
     {

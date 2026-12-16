@@ -12,8 +12,10 @@ import {
   type ItemView,
   type ItemsResource,
   type Rarity,
+  type Slots,
 } from "#types";
 import { getItemTexture, skinHash } from "#textures";
+import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
@@ -25,9 +27,11 @@ const RARITY_NAMES = new Map<string, Rarity>([
 
 const RARITY_LINE = new RegExp(`^(?:SHINY )?(${[...RARITY_NAMES.keys()].join("|")})\\b`);
 
+export const getRarityLine = (lore: string[]) =>
+  removeFormatting(normalizeItemText(lore.at(-1) ?? "")).trim();
+
 function getLoreRarity(lore: string[]): Rarity | undefined {
-  const line = removeFormatting(normalizeItemText(lore.at(-1) ?? "")).trim();
-  const name = RARITY_LINE.exec(line)?.[1];
+  const name = RARITY_LINE.exec(getRarityLine(lore))?.[1];
   return name === undefined ? undefined : RARITY_NAMES.get(name);
 }
 
@@ -45,13 +49,26 @@ export function toItemView(item: APIData): ItemView {
   };
 }
 
+export function decodeSlots(blob: APIData): Slots {
+  return decodeInventory(blob).map((item) => item && toItemView(item));
+}
+
 const CHECKED_REQUIREMENTS = ["SLAYER", "HEART_OF_THE_MOUNTAIN"];
 
 const toItemRequirement = ({ type, slayer_boss_type, level, tier }: APIData): ItemRequirement =>
   type === "SLAYER" ? { type, boss: slayer_boss_type, level } : { type, tier };
 
 export function parseItemsResource(raw: APIData): ItemsResource {
+  // The museum keeps an armor set under the set's key, which its pieces name.
+  const museum: Record<string, string> = {};
+  for (const { id, museum_data: data } of raw.items) {
+    if (!data?.category) continue;
+    museum[id] = data.category;
+    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
+  }
+
   return {
+    museum,
     items: Object.fromEntries(
       raw.items.map(
         ({

@@ -157,6 +157,7 @@ if (import.meta.vitest) {
         UNSOLD: { sellPrice: 0, buyPrice: 0, ...status },
       };
       const items: ItemsResource = {
+        museum: {},
         items: {
           ARROW: { name: "Arrow", material: "ARROW", npcPrice: 2 },
           HYPERION: { name: "Hyperion", material: "IRON_SWORD", npcPrice: 100 },

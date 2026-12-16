@@ -1,0 +1,62 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import type { APIData } from "@statsify/util";
+
+export interface MiscSection {
+  kills: number;
+  deaths: number;
+  topKills: { id: string; count: number }[];
+  topDeaths: { id: string; count: number }[];
+  highestCriticalDamage?: number;
+  auctions: {
+    created: number;
+    completed: number;
+    won: number;
+    bids: number;
+    highestBid: number;
+    goldSpent: number;
+    goldEarned: number;
+    fees: number;
+  };
+  giftsGiven: number;
+}
+
+const TOP_COUNT_LIMIT = 3;
+
+const getTopCounts = (counts: Record<string, number> = {}) =>
+  Object.entries(counts)
+    // Hypixel counts what it can't name under "unknown".
+    .filter(([id]) => id !== "total" && id !== "unknown")
+    .toSorted((a, b) => b[1] - a[1])
+    .slice(0, TOP_COUNT_LIMIT)
+    .map(([id, count]) => ({ id, count }));
+
+export function getMisc(member: APIData): MiscSection {
+  const stats = member.player_stats ?? {};
+  const auctions = stats.auctions ?? {};
+
+  return {
+    kills: stats.kills?.total ?? 0,
+    deaths: stats.deaths?.total ?? 0,
+    topKills: getTopCounts(stats.kills),
+    topDeaths: getTopCounts(stats.deaths),
+    highestCriticalDamage: stats.highest_critical_damage,
+    auctions: {
+      created: auctions.created ?? 0,
+      completed: auctions.completed ?? 0,
+      won: auctions.won ?? 0,
+      bids: auctions.bids ?? 0,
+      highestBid: auctions.highest_bid ?? 0,
+      goldSpent: auctions.gold_spent ?? 0,
+      goldEarned: auctions.gold_earned ?? 0,
+      fees: auctions.fees ?? 0,
+    },
+    giftsGiven: stats.gifts?.total_given ?? 0,
+  };
+}

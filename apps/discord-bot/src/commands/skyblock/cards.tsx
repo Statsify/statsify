@@ -15,13 +15,18 @@ import {
 import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
+import { SkyBlockExperimentsProfile } from "./experiments.profile.js";
 import { SkyBlockFishingProfile } from "./fishing.profile.js";
+import { SkyBlockGearProfile, getGearIcons } from "./gear.profile.js";
 import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockJacobProfile, getJacobIcons } from "./jacob.profile.js";
 import { SkyBlockLevelProfile, getLevelIcons } from "./level.profile.js";
+import { SkyBlockMiscProfile } from "./misc.profile.js";
+import { SkyBlockMuseumProfile } from "./museum.profile.js";
 import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
+import { SkyBlockRiftProfile } from "./rift.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
@@ -187,6 +192,32 @@ export const SKYBLOCK_CARDS = {
     title: (t) => t("skyblock.titles.hotf"),
     sections: ["hotf"],
     profile: SkyBlockHotfProfile,
+  },
+  gear: {
+    title: (t) => t("skyblock.titles.gear"),
+    sections: ["gear"],
+    icons: getGearIcons,
+    profile: SkyBlockGearProfile,
+  },
+  museum: {
+    title: (t) => t("skyblock.titles.museum"),
+    sections: ["museum"],
+    profile: SkyBlockMuseumProfile,
+  },
+  rift: {
+    title: (t) => t("skyblock.titles.rift"),
+    sections: ["rift"],
+    profile: SkyBlockRiftProfile,
+  },
+  experiments: {
+    title: (t) => t("skyblock.titles.experiments"),
+    sections: ["experiments"],
+    profile: SkyBlockExperimentsProfile,
+  },
+  misc: {
+    title: (t) => t("skyblock.titles.misc"),
+    sections: ["misc"],
+    profile: SkyBlockMiscProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 
