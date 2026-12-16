@@ -82,9 +82,13 @@ export class PlayerService {
       return { player: deserialize(Player, mongoPlayer) };
     }
 
-    const uuid = mongoPlayer?.uuid ?? (await this.#resolveUuid(tag));
-    if (!uuid) return { player: null };
-    if (!mongoPlayer && tag.length <= 16) return this.getWithFallback(uuid, cacheLevel, selector);
+    if (tag.length <= 16) {
+      const uuid = await this.#resolveUuid(tag, mongoPlayer);
+      if (!uuid) return { player: null };
+      if (uuid !== mongoPlayer?.uuid) return this.getWithFallback(uuid, cacheLevel, selector);
+    }
+
+    const uuid = mongoPlayer?.uuid ?? tag;
 
     let player: Player | null;
 
@@ -146,18 +150,18 @@ export class PlayerService {
   }
 
   async getStatus(tag: string) {
-    const storedPlayer = await this.get(tag, CacheLevel.CACHE_ONLY, { uuid: true });
-    if (!storedPlayer) throw new PlayerNotFoundException();
+    const uuid = await this.#findUuid(tag);
+    if (!uuid) throw new PlayerNotFoundException();
 
     const [player, status, games] = await Promise.all([
-      this.get(storedPlayer.uuid, CacheLevel.CACHE, {
+      this.get(uuid, CacheLevel.CACHE, {
         uuid: true,
         displayName: true,
         prefixName: true,
         status: true,
       }),
-      this.#hypixelService.getStatus(storedPlayer.uuid),
-      this.#hypixelService.getRecentGames(storedPlayer.uuid).catch((error) => {
+      this.#hypixelService.getStatus(uuid),
+      this.#hypixelService.getRecentGames(uuid).catch((error) => {
         if (error instanceof HypixelUnavailableException) return [];
         throw error;
       }),
@@ -227,7 +231,11 @@ export class PlayerService {
     if (response.status === 400 || response.status === 404) throw new PlayerNotFoundException();
 
     if (!response.ok) {
-      this.#logger.error(`Fetching ${url} failed with status code ${response.status}`);
+      const message = `Fetching ${url} failed with status code ${response.status}`;
+
+      if (response.status === 429) this.#logger.warn(message);
+      else this.#logger.error(message);
+
       throw new MojangUnavailableException();
     }
 
@@ -235,15 +243,24 @@ export class PlayerService {
     return data.id;
   }
 
-  async #resolveUuid(tag: string): Promise<string | null> {
-    if (tag.length > 16) return tag;
-
+  async #resolveUuid(name: string, mongoPlayer: Flatten<Player> | null) {
     try {
-      return await this.getUuid(tag);
+      return await this.getUuid(name);
     } catch (error) {
       if (error instanceof PlayerNotFoundException) return null;
+      if (mongoPlayer && error instanceof MojangUnavailableException) return mongoPlayer.uuid;
       throw error;
     }
+  }
+
+  async #findUuid(tag: string) {
+    if (tag.length > 16) return tag;
+
+    const mongoPlayer = await this.#findMongoDocument(tag, { uuid: true, expiresAt: true });
+    if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, CacheLevel.CACHE))
+      return mongoPlayer.uuid;
+
+    return this.#resolveUuid(tag, mongoPlayer);
   }
 
   async #findMongoDocument(
@@ -256,6 +273,8 @@ export class PlayerService {
       .findOne()
       .where(type)
       .equals(tag.replaceAll("-", "").toLowerCase())
+      // Two players can share a name after a rename
+      .sort({ expiresAt: -1 })
       .select(selector)
       .lean()
       .exec();
