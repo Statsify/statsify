@@ -9,10 +9,11 @@
 import { Empty } from "./Empty.js";
 import type { LocalizeFunction } from "@statsify/discord";
 
-type CardSetting = "inventory" | "skills";
+type CardSetting = "collections" | "inventory" | "skills";
 
 function getApiSettingName(t: LocalizeFunction, setting: CardSetting) {
   const names: Record<CardSetting, string> = {
+    collections: t("skyblock.apiSettings.collections"),
     inventory: t("skyblock.apiSettings.inventory"),
     skills: t("skyblock.apiSettings.skills"),
   };

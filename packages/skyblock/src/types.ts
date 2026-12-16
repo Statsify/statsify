@@ -302,6 +302,9 @@ export interface ItemsResource {
       requirements?: ItemRequirement[];
       riftOnly?: boolean;
       npcPrice?: number;
+      // Each of a minion's tiers carries the minion's type.
+      generator?: string;
+      generatorTier?: number;
     }
   >;
 }
