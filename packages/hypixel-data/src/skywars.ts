@@ -34,6 +34,9 @@ const MENUS: Record<string, string | undefined> = {
   mega: "mega",
 };
 
+// Only Normal's menu lists Rookie, yet Teams stores it as kit_supporting_team_rookie
+const OTHER_MENU: Record<string, string | undefined> = { normal: "insane", insane: "normal" };
+
 // Mega's Pyro is stored as pyromaniac
 const RENAMED: Record<string, string | undefined> = {
   mega_pyromaniac: "mega_pyro",
@@ -41,7 +44,7 @@ const RENAMED: Record<string, string | undefined> = {
 
 type MythicalMenu = "normal" | "insane";
 
-function skyWarsKit(kit: string, mythicalMenu?: MythicalMenu) {
+function findSkyWarsKit(kit: string, mythicalMenu?: MythicalMenu) {
   if (KITS[kit]) return KITS[kit];
 
   const mythical = /^kit_mythical_(.+)$/.exec(kit);
@@ -51,12 +54,14 @@ function skyWarsKit(kit: string, mythicalMenu?: MythicalMenu) {
   const menu = id && (id[1] === "mini" ? "mini" : MENUS[id[2]]);
   if (!id || !menu) return undefined;
 
-  const key = `${menu}_${kitKey(id[3])}`;
-  return KITS[RENAMED[key] ?? key];
+  const name = kitKey(id[3]);
+  const key = `${menu}_${name}`;
+  const otherMenu = OTHER_MENU[menu];
+  return KITS[RENAMED[key] ?? key] ?? (otherMenu && KITS[`${otherMenu}_${name}`]);
 }
 
 export function skyWarsKitArmor(kit: string, mythicalMenu?: MythicalMenu) {
-  const items = skyWarsKit(kit, mythicalMenu)?.items;
+  const items = findSkyWarsKit(kit, mythicalMenu)?.items;
   // A listed head, like Frog's Hat, starts in the hotbar, not on the head
   return (
     items &&
@@ -78,7 +83,7 @@ export function fromSkyWarsKit(
   kit: string
 ): (ItemStack | undefined)[] | undefined {
   const slots: (ItemStack | undefined)[] = Array.from({ length: INVENTORY_SIZE });
-  const dumpedKit = skyWarsKit(kit);
+  const dumpedKit = findSkyWarsKit(kit);
 
   if (!stored) {
     if (!dumpedKit || !hasDefault(dumpedKit)) return;
