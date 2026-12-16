@@ -18,6 +18,7 @@ import {
   SubPage,
 } from "@statsify/discord";
 import { Container } from "typedi";
+import type { Armor } from "@statsify/hypixel-data";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
 import { getBackground, getLogo } from "@statsify/assets";
@@ -67,6 +68,7 @@ export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
     mode: M,
     submodes: SubModeForMode<T, M>[]
   ): ModeEmoji[];
+  getArmor?(player: Player, mode: ApiModeFromGameModes<T>): Armor | undefined;
 }
 
 @Command({
@@ -90,17 +92,34 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
 
     const player = await this.apiService.getPlayer(context.option("player"), user);
 
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
-    ]);
+    const skins = new Map<string, Promise<Image>>();
+    const getSkin = (mode: ApiModeFromGameModes<T>) => {
+      const armor = this.getArmor?.(player, mode);
+      const key = JSON.stringify(armor ?? {});
+      let skin = skins.get(key);
 
-    const data = (await this.getPreProfileData?.(player)) as K;
+      if (!skin) {
+        skin = this.apiService.getPlayerSkin(player.uuid, user, armor).catch((error: unknown) => {
+          skins.delete(key);
+          throw error;
+        });
+        skins.set(key, skin);
+      }
+
+      return skin;
+    };
 
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes) ?? allModes;
     const emojis = this.getModeEmojis?.(filteredModes) ?? [];
+
+    const [logo, badge] = await Promise.all([
+      getLogo(user),
+      this.apiService.getUserBadge(player.uuid),
+      getSkin(filteredModes[0].api),
+    ]);
+
+    const data = (await this.getPreProfileData?.(player)) as K;
 
     const pages: Page[] = filteredModes.map((mode, index) => {
       const pageInput = {
@@ -126,7 +145,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
             const profile = this.getProfile(
               {
                 player,
-                skin,
+                skin: await getSkin(mode.api),
                 background,
                 logo,
                 t,
@@ -164,7 +183,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
           const profile = this.getProfile(
             {
               player,
-              skin,
+              skin: await getSkin(mode.api),
               background,
               logo,
               t,

@@ -171,10 +171,20 @@ export class ApiService {
     });
   }
 
-  getPlayerSkin(uuid: string, user: User | null) {
+  getPlayerSkin(uuid: string, user: User | null, armor: object = {}) {
     const route = User.hasExtrudedSkins(user) ? "skin/extruded" : "skin";
-    return this.#requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
+    const url = isProduction ? `https://api.statsify.net/${route}` : `/${route}`;
+    const hasArmor = Object.keys(armor).length > 0;
+
+    return this.#requestImage(url, {
       uuid,
+      armor: hasArmor ? JSON.stringify(armor) : undefined,
+    }).catch((error: unknown) => {
+      if (hasArmor && error instanceof ApiRequestError && error.response?.status === 404) {
+        return this.#requestImage(url, { uuid });
+      }
+
+      throw error;
     });
   }
 
