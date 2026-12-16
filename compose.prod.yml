@@ -45,6 +45,7 @@ services:
     configs:
       - source: redis
         target: /usr/local/etc/redis/redis.conf
+    # Compose doesn't recreate a container when only a config's content changes
     labels:
       statsify.redis-conf: *redis-conf
     volumes:
