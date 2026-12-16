@@ -78,7 +78,6 @@ async function getAccessorySources(
 
   const ranked = candidates.filter(({ xp }) => xp > 0).toSorted(compareSources);
 
-  // An unpriced step still wins its chain and hides the steps under it.
   return keepBestPerChain(ranked).filter(
     ({ outsideBag, cost }) => !market || outsideBag || cost !== undefined
   );
