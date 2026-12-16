@@ -9,10 +9,15 @@
 import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
 import { Player } from "@statsify/schemas";
 import { authed } from "../orpc.ts";
+import { setRequestAttributes } from "@statsify/logger";
 
 export const playerRouter = authed.player.router({
   get: authed.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
+    setRequestAttributes({ "statsify.player.tag": tag, "statsify.cache.level": cache });
+
     const player = await context.playerService.get(tag, cache);
+
+    if (player?.cached) setRequestAttributes({ "statsify.cache.hit": true });
 
     if (!player) throw new PlayerNotFoundException();
 

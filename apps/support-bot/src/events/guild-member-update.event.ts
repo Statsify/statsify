@@ -14,11 +14,17 @@ import {
   MessageService,
 } from "@statsify/discord";
 import { GatewayDispatchEvents, GatewayGuildMemberUpdateDispatchData } from "discord-api-types/v10";
-import { Logger, STATUS_COLORS } from "@statsify/logger";
+import { STATUS_COLORS, appendRequestAttribute } from "@statsify/logger";
 import { Service } from "typedi";
 import { User, UserTier } from "@statsify/schemas";
 import { UserService } from "#services";
 import { config } from "@statsify/config";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "statsify.premium.change"?: string[];
+  }
+}
 
 // Highest tier first, so findTier and findRoleTier pick the highest one a member has
 const PREMIUM_TIERS = [
@@ -55,7 +61,6 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   #patreons: Set<string>;
 
   #loadedPremium: boolean;
-  readonly #logger = new Logger("GuildMemberUpdateEventListener");
 
   readonly #userService: UserService;
   readonly #roleService: MemberService;
@@ -249,7 +254,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   #log(message: string) {
-    this.#logger.verbose(message);
+    appendRequestAttribute("statsify.premium.change", message);
 
     const embed = new EmbedBuilder()
       .color(message.includes("ADDING") ? STATUS_COLORS.success : STATUS_COLORS.error)

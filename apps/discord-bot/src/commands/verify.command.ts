@@ -21,7 +21,8 @@ import {
   TextInputBuilder,
 } from "@statsify/discord";
 import { ButtonStyle, InteractionResponseType, TextInputStyle } from "discord-api-types/v10";
-import { STATUS_COLORS } from "@statsify/logger";
+import { STATUS_COLORS, setDefaultOutcome, setRequestAttributes } from "@statsify/logger";
+import { User } from "@statsify/schemas";
 import { config } from "@statsify/config";
 
 const SUPPORT_BOT_GUILD_ID = await config("supportBot.guild");
@@ -78,6 +79,7 @@ export class VerifyCommand {
     listener.addHook(VERIFY_MODAL.getCustomId(), async (interaction) => {
       const savedUser = await this.#apiService.getUser(interaction.getUserId());
       if (savedUser?.locale) interaction.setLocale(savedUser.locale);
+      setRequestAttributes({ "statsify.user.tier": User.getTierName(savedUser) });
 
       const t = interaction.t();
       const data = interaction.getData();
@@ -85,6 +87,7 @@ export class VerifyCommand {
 
       if (!/^\d{4}$/.test(code)) {
         const error = this.#invalidCodeError();
+        setDefaultOutcome("message");
 
         return interaction.sendFollowup({
           ...error,
@@ -97,6 +100,7 @@ export class VerifyCommand {
 
       if (!user) {
         const error = this.#invalidCodeError();
+        setDefaultOutcome("message");
 
         return interaction.sendFollowup({
           ...error,
@@ -117,7 +121,7 @@ export class VerifyCommand {
         .description((t) => t("verification.successfulVerification", { displayName }))
         .color(STATUS_COLORS.success);
 
-      interaction.sendFollowup({ embeds: [embed], ephemeral: true });
+      return interaction.sendFollowup({ embeds: [embed], ephemeral: true });
     });
   }
 

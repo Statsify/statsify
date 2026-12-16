@@ -113,14 +113,14 @@ export class BaseLeaderboardCommand {
         currentPage = page || currentPage;
         const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
 
-        context.reply({
+        return context.reply({
           ...message,
           components: [row],
           attachments: [],
         });
-      } else {
-        interaction.sendFollowup({ ...message, ephemeral: true });
       }
+
+      return interaction.sendFollowup({ ...message, ephemeral: true });
     };
 
     const [message, page] = await this.#getLeaderboardMessage(
@@ -193,7 +193,9 @@ export class BaseLeaderboardCommand {
     listener.addHook(documentModal.getCustomId(), async (interaction) => {
       const data = interaction.getData();
       const documentInput = data.components[0].components[0].value;
-      changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(interaction);
+      return changePage(() => ({ input: documentInput, type: LeaderboardQuery.INPUT }))(
+        interaction
+      );
     });
 
     listener.addHook(positionModal.getCustomId(), async (interaction) => {
@@ -213,7 +215,7 @@ export class BaseLeaderboardCommand {
         });
       }
 
-      changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
+      return changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
     const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);

@@ -6,8 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
-import { Logger } from "@statsify/logger";
+import {
+  Logger,
+  setRequestAttributes,
+  tagRequestAttributes,
+  withRequestEvent,
+} from "@statsify/logger";
 import { UserLogo, VerifyCode } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
@@ -17,6 +23,15 @@ import { getLogoPath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "statsify.player"?: string;
+    "statsify.verify.code"?: "existing" | "created";
+  }
+}
+
+tagRequestAttributes(["statsify.player"]);
 
 const logger = new Logger("verify-server");
 
@@ -81,21 +96,27 @@ process.on("unhandledRejection", (reason) => logger.error(reason));
 logger.log("Server Started");
 
 server.on("login", async (client) => {
-  try {
-    logger.verbose(`${client.username} [${client.uuid}] has joined`);
+  await withRequestEvent(
+    () =>
+      Sentry.startSpan({ op: "login", name: "login" }, async () => {
+        const uuid = client.uuid.replaceAll("-", "");
+        setRequestAttributes({ "statsify.player": uuid });
 
-    const uuid = client.uuid.replaceAll("-", "");
+        const previousVerifyCode = await verifyCodesModel.findOne({ uuid }).lean().exec();
 
-    const previousVerifyCode = await verifyCodesModel.findOne({ uuid }).lean().exec();
+        if (previousVerifyCode) {
+          setRequestAttributes({ "statsify.verify.code": "existing" });
+          return client.end(
+            codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt)
+          );
+        }
 
-    if (previousVerifyCode)
-      return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
+        const code = await generateCode(verifyCodesModel);
+        const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
 
-    const code = await generateCode(verifyCodesModel);
-    const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
-
-    client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
-  } catch (error) {
-    logger.error(error);
-  }
+        setRequestAttributes({ "statsify.verify.code": "created" });
+        client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
+      }),
+    () => "login"
+  );
 });

@@ -6,15 +6,19 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import { AuthRole } from "@statsify/contract";
 import { Key } from "@statsify/schemas";
-import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { createHash, randomUUID } from "node:crypto";
+import { setRequestAttributes } from "@statsify/logger";
+
+const AUTH_ROLE_NAMES = Object.fromEntries(
+  Object.entries(AuthRole).map(([name, role]) => [role, name])
+);
 
 export class AuthService {
-  readonly #logger = new Logger("AuthGuard");
   readonly #redis: RedisClient;
 
   constructor(redis: RedisClient) {
@@ -24,11 +28,18 @@ export class AuthService {
   async limited(apiKey: string, weight: number, role: AuthRole) {
     const hash = this.#hash(apiKey);
 
-    const [name, ...keyInfo] = await this.#redis.hmGet(`key:${hash}`, ["name", "role", "limit"]);
+    const [name, ...keyInfo] = await Sentry.startSpan({ op: "redis", name: "get api key" }, () =>
+      this.#redis.hmGet(`key:${hash}`, ["name", "role", "limit"])
+    );
 
     if (name === null) throw new ORPCError("UNAUTHORIZED");
 
     const [apiKeyRole, apiKeyLimit] = keyInfo.map(Number);
+
+    setRequestAttributes({
+      "statsify.api.client": name,
+      "statsify.api.role": AUTH_ROLE_NAMES[apiKeyRole],
+    });
 
     if (apiKeyRole < role) throw new ORPCError("FORBIDDEN");
 
@@ -36,22 +47,25 @@ export class AuthService {
     const expirey = 60_000;
     const key = `ratelimit:${hash}`;
 
-    const [, , window] = await this.#redis
-      .multi()
-      .zRemRangeByScore(key, 0, time - expirey)
-      .zAdd(key, { score: time, value: `${randomUUID()}:${weight}` })
-      .zRangeWithScores(key, 0, -1)
-      .hIncrBy(`key:${hash}`, "requests", weight)
-      .expire(key, expirey / 1000)
-      .execAsPipelineTyped();
+    const [, , window] = await Sentry.startSpan({ op: "redis", name: "rate limit" }, () =>
+      this.#redis
+        .multi()
+        .zRemRangeByScore(key, 0, time - expirey)
+        .zAdd(key, { score: time, value: `${randomUUID()}:${weight}` })
+        .zRangeWithScores(key, 0, -1)
+        .hIncrBy(`key:${hash}`, "requests", weight)
+        .expire(key, expirey / 1000)
+        .execAsPipelineTyped()
+    );
 
     const weightedTotal = window.reduce((acc, { value }) => acc + Number(value.split(":")[1]), 0);
     const resetTime = 60_000 - (time - window[0].score);
 
     if (weightedTotal > apiKeyLimit) {
-      this.#logger.warn(
-        `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
-      );
+      setRequestAttributes({
+        "statsify.api.ratelimit.limit": apiKeyLimit,
+        "statsify.api.ratelimit.used": weightedTotal,
+      });
 
       throw new ORPCError("TOO_MANY_REQUESTS");
     }
