@@ -41,9 +41,6 @@ export function getAttributeLevel(
 
 export function getAttributes(member: APIData): AttributesSection {
   const shards: APIData[] = member.shards?.owned ?? [];
-  const owned = new Map<string, number>(
-    shards.map(({ type, amount_owned }) => [type, amount_owned ?? 0])
-  );
 
   const attributes = ATTRIBUTE_SHARDS.shards.map((shard) => {
     const { id, attributeName, rarity, unconsumable } = shard;
@@ -63,6 +60,6 @@ export function getAttributes(member: APIData): AttributesSection {
     unlocked: unlocked.length,
     maxed: leveled.filter(({ level, maxLevel }) => level === maxLevel).length,
     levelable: leveled.length,
-    owned: add(...attributes.map(({ id }) => owned.get(id) ?? 0)),
+    owned: add(...shards.map(({ amount_owned }) => amount_owned)),
   };
 }
