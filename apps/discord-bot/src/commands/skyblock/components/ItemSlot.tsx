@@ -7,7 +7,6 @@
  */
 
 import { type HeadLoader, getItemIcon } from "../icons.js";
-import { loadImage } from "@statsify/rendering";
 import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
@@ -15,16 +14,13 @@ export type ItemIcons = Map<ItemTexture, Image>;
 
 const ICON_SIZE = 32;
 
-export async function loadItemIcon(texture: ItemTexture, loadHead: HeadLoader, size = ICON_SIZE) {
-  const icon = await getItemIcon(texture, { size, loadHead });
-  return icon && loadImage(icon);
-}
-
 export async function loadItemIcons(
   textures: ItemTexture[],
   loadHead: HeadLoader
 ): Promise<ItemIcons> {
-  const images = await Promise.all(textures.map((texture) => loadItemIcon(texture, loadHead)));
+  const images = await Promise.all(
+    textures.map((texture) => getItemIcon(texture, { size: ICON_SIZE, loadHead }))
+  );
 
   const icons: ItemIcons = new Map();
   for (const [index, texture] of textures.entries()) {

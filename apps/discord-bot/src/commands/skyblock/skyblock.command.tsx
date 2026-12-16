@@ -28,7 +28,8 @@ import {
   getSkyBlockTitle,
 } from "./cards.js";
 import { ItemArgument } from "./item.argument.js";
-import { type ItemIcons, loadItemIcon, loadItemIcons } from "./components/ItemSlot.js";
+import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
+import { getItemIcon } from "./icons.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
 import { SkyBlockBingoProfile } from "./bingo.profile.js";
 import { SkyBlockCalendarProfile } from "./calendar.profile.js";
@@ -421,7 +422,8 @@ export class SkyBlockCommand {
     const price = await this.#apiService.getSkyBlockPrice(context.option("item"));
 
     const [icon, logo, background] = await Promise.all([
-      price.texture && loadItemIcon(price.texture, this.#loadHead, PRICE_ICON_SIZE),
+      price.texture &&
+        getItemIcon(price.texture, { size: PRICE_ICON_SIZE, loadHead: this.#loadHead }),
       getLogo(user),
       getSkyBlockBackground(),
     ]);

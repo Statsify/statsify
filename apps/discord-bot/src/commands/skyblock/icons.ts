@@ -10,8 +10,10 @@ import { type FlatIcon, FlatIcons, type FlatLayer, Textures } from "@statsify/te
 import { type ItemStack, getLegacyItem } from "@statsify/hypixel-data";
 import { type ItemTexture, TEXTURE_PATHS } from "@statsify/skyblock";
 import { getAssetPath, getResourcePackPath } from "@statsify/assets";
+import type { Image } from "skia-canvas";
 import { LRUCache } from "lru-cache";
 import { existsSync } from "node:fs";
+import { loadImage } from "@statsify/rendering";
 
 export type HeadLoader = (hash: string) => Promise<Buffer | undefined>;
 
@@ -196,15 +198,15 @@ async function drawIcon(texture: ItemTexture, key: string, size: number, loadHea
       if (UNDRAWABLE_ITEM_CODES.includes(error.code)) return undefined;
       throw error;
     }));
-  if (png) return png;
+  if (png) return loadImage(png);
 
   const plan = standIn ? { kind: "head" as const } : getPlan(texture);
   if (!plan) return undefined;
 
-  return flatIcons.render(plan, scale, skins);
+  return loadImage(await flatIcons.render(plan, scale, skins));
 }
 
-const icons = new LRUCache<string, Promise<Buffer | undefined>>({
+const icons = new LRUCache<string, Promise<Image | undefined>>({
   max: CACHE_SIZE,
 });
 
@@ -220,7 +222,7 @@ const getCacheKey = (texture: ItemTexture, size: number) => {
 export function getItemIcon(
   texture: ItemTexture,
   { size = BASE_SIZE, loadHead }: IconOptions
-): Promise<Buffer | undefined> {
+): Promise<Image | undefined> {
   const key = getCacheKey(texture, size);
   let icon = icons.get(key);
 
