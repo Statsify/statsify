@@ -1,6 +1,7 @@
-//! Bakes Minecraft 1.8 JSON models into meshes in blocks, centered on the origin as 1.8's item
-//! renderer centers them before applying a [`Transform`].
+//! Bakes 1.8 JSON models into block-unit meshes centered on the origin, and reads models with
+//! 1.8's or 26.3's rules into faces for drawing items.
 
+mod animation;
 mod bake;
 mod display;
 mod error;
@@ -10,16 +11,33 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-pub use bake::{bake_model, BakedModel, Submesh};
-pub use display::{Display, Transform};
+pub use animation::Animation;
+pub use bake::{bake_model, bake_quads, BakedModel, ModelQuads, Quad, Submesh};
+pub use display::{Display, GuiLight, Transform};
 pub use error::Error;
+pub use model::Version;
 
 pub const UNITS_PER_BLOCK: f32 = 16.0;
+
+/// The highest alpha 1.8's item alpha test at 0.1 hides.
+pub const ALPHA_CUTOFF: u8 = 25;
 
 /// Model files by path under `assets/minecraft/models` without the extension (`block/furnace`).
 #[derive(Clone, Debug, Default)]
 pub struct Pack {
   pub models: HashMap<String, String>,
+}
+
+/// Model files by the names models give their parents, with `minecraft:` left off: `block/furnace`,
+/// `pack:item/dagger`.
+pub trait ModelSource {
+  fn model(&self, name: &str) -> Option<&[u8]>;
+}
+
+impl ModelSource for Pack {
+  fn model(&self, name: &str) -> Option<&[u8]> {
+    self.models.get(name).map(String::as_bytes)
+  }
 }
 
 fn parse_json(text: &str) -> Result<Value, String> {
