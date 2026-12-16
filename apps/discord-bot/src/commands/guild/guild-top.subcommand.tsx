@@ -168,7 +168,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       theme
     );
 
-    return message;
+    return { ...message, ...this.apiService.hypixelBusyNotice(guild) };
   }
 
   protected getGuild(context: CommandContext) {

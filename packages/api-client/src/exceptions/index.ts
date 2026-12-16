@@ -7,6 +7,8 @@
  */
 
 export * from "./guild.404.ts";
+export * from "./hypixel.503.ts";
+export * from "./mojang.503.ts";
 export * from "./player.404.ts";
 export * from "./status.404.ts";
 export * from "./session.404.ts";

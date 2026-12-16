@@ -182,7 +182,8 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
       return { ...pageInput, subPages };
     });
 
-    return paginate(context, pages);
+    const message = await paginate(context, pages);
+    return { ...message, ...this.apiService.hypixelBusyNotice(player) };
   }
 
   abstract getProfile(base: BaseProfileProps, extra: ProfileData<T, K>): JSX.Element;
