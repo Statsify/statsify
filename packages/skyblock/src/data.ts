@@ -29,7 +29,7 @@ import stats from "./generated/stats.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type { PlayerStat, PowerStat, Rarity, Stats } from "#types";
+import type { PlayerStat, Rarity, Stats } from "#types";
 import type { Skill } from "./sections/skills.ts";
 import type { TreeLayout } from "./skill-tree.ts";
 
@@ -69,6 +69,7 @@ export const SKYBLOCK_XP = sblevels.core_task;
 export const PET_TEXTURES = petTextures as {
   pets: Record<string, Partial<Record<Rarity, string>>>;
   skins: Record<string, string>;
+  skinColors: Record<string, string>;
 };
 
 export const ESSENCE_TEXTURES: Record<string, string | undefined> = essenceTextures;
@@ -92,7 +93,7 @@ export const ESSENCE_SHOPS = essenceShops as Record<string, Record<string, numbe
 // Stats scale from the listed accessoryPower, but the bonus never scales.
 export const POWERS = powers as Record<
   string,
-  { accessoryPower: number; stats: PowerStat[]; bonus: PowerStat[] }
+  { accessoryPower: number; stats: Stats; bonus: Stats }
 >;
 
 export const RABBITS = hoppity as Record<string, string[]>;

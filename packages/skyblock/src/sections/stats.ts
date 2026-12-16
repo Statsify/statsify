@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ATTRIBUTE_SHARDS,
-  HOTF_LAYOUT,
-  HOTM_LAYOUT,
-  PET_ITEMS,
-  PET_STATS,
-  STAT_TABLES,
-} from "#data";
+import { ATTRIBUTE_SHARDS, HOTF_LAYOUT, HOTM_LAYOUT, STAT_TABLES } from "#data";
 import {
   type ItemsResource,
   PLAYER_STATS,
@@ -33,14 +26,14 @@ import {
   getSelectedPowerStats,
   readBag,
 } from "./accessories.ts";
-import { normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
+import { normalizeItemText, parsePieceBonuses, parseStatLine, scaleStats, sumStats } from "#lore";
 import { decodeInventory } from "#nbt";
 import { toItemView } from "#items";
 import { getAttributeLevel } from "./attributes.ts";
 import { getCatacombsLevel } from "./dungeons.ts";
 import { getHotf } from "./hotf.ts";
 import { getHotm } from "./hotm.ts";
-import { getPets, type PetView } from "./pets.ts";
+import { getPets } from "./pets.ts";
 import { isWeapon } from "./gear.ts";
 import { toSkyBlockLevel } from "#leveling";
 import type { APIData } from "@statsify/util";
@@ -60,25 +53,10 @@ const STAT_SLAYERS = SLAYER_BOSSES.filter(
   (boss): boss is Exclude<SlayerBoss, "vampire"> => boss !== "vampire"
 );
 
-function sumStats(all: Iterable<Stats>): Stats {
-  const sum: Stats = {};
-
-  for (const stats of all) {
-    for (const [stat, value] of Object.entries(stats) as [PlayerStat, number][]) {
-      sum[stat] = add(sum[stat] ?? 0, value);
-    }
-  }
-
-  return sum;
-}
-
 const sumValues = (values: StatValue[]) =>
   sumStats(values.map(({ stat, value }) => ({ [stat]: value })));
 
 const sumLevels = (levels: Stats[], level: number) => sumStats(levels.slice(0, level));
-
-const scaleStats = (stats: Stats, factor: number): Stats =>
-  Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
 function getLoreStats(items: (APIData | null)[]): Stats {
   const values: StatValue[] = [];
@@ -118,30 +96,6 @@ const getTuningStats = (points: Record<string, number>) =>
         return { [stat]: count * perPoint };
       })
   );
-
-function getPetStats(pet: PetView | undefined): Stats | undefined {
-  if (!pet) return undefined;
-
-  const table = PET_STATS[pet.type]?.[pet.rarity];
-  const item = pet.heldItem ? PET_ITEMS[pet.heldItem] : undefined;
-  const [from, to] = table?.levels ?? [1, 100];
-  const progress = (Math.min(pet.level.level, to) - from) / (to - from);
-
-  // A dragon below its table's first level is an egg with no stats.
-  const keys = pet.level.level < from ? [] : Object.keys({ ...table?.first, ...table?.last });
-
-  const own = keys.map((key) => {
-    const stat = key as PlayerStat;
-    const first = table?.first[stat] ?? 0;
-    const last = table?.last[stat] ?? 0;
-    const percent = (item?.allPetStats ?? 0) + (item?.petStats?.[stat] ?? 0);
-    return {
-      [stat]: (first + (last - first) * progress) * (1 + percent / 100),
-    };
-  });
-
-  return sumStats([...own, item?.stats ?? {}]);
-}
 
 const ESSENCE_PERKS: Record<string, Stats> = {
   permanent_health: { health: 2 },
@@ -306,10 +260,9 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
   const inventory = member.inventory;
   const bag = readBag(member, items);
   const storage = member.accessory_bag_storage;
-  const powerStats = bag
+  const power = bag
     ? getSelectedPowerStats(storage?.selected_power, bag.accessoryPower)
     : undefined;
-  const power = powerStats && sumValues(powerStats.map(({ id, value }) => ({ stat: id, value })));
   const tuning = getTuningStats(storage?.tuning?.slot_0 ?? {});
   const inventoryItems = inventory?.inv_contents ? decodeInventory(inventory.inv_contents) : [];
 
@@ -352,7 +305,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     bag ? getLoreStats(accessories.map(({ nbt }) => nbt)) : undefined,
     power,
     tuning,
-    getPetStats(pets.active),
+    pets.activeStats,
     skills
       ? sumStats(
           SKILLS.map((skill) => sumLevels(STAT_TABLES.skills[skill], skills.skills[skill].level))

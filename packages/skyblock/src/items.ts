@@ -36,6 +36,20 @@ function getLoreRarity(lore: string[]): Rarity | undefined {
   return name === undefined ? undefined : RARITY_NAMES.get(name);
 }
 
+// The decode leaves an NBT long as [high, low], with the low half signed.
+export const nbtNumber = (value: number | [number, number]) =>
+  Array.isArray(value) ? value[0] * 2 ** 32 + (value[1] >>> 0) : value;
+
+// A slot named for one gem holds its quality, while COMBAT_0 names its gem
+// in COMBAT_0_gem.
+export function countPerfectGems(slots: APIData = {}) {
+  return Object.entries<APIData>(slots).filter(([key, value]) => {
+    if (key === "unlocked_slots" || key.endsWith("_gem")) return false;
+    const quality = typeof value === "string" ? value : value?.quality;
+    return quality === "PERFECT";
+  }).length;
+}
+
 export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
@@ -80,11 +94,24 @@ const toItemRequirement = ({ type, slayer_boss_type, level, tier }: APIData): It
 
 export function parseItemsResource(raw: APIData): ItemsResource {
   // The museum keeps an armor set under the set's key, which its pieces name.
-  const museum: Record<string, string> = {};
+  const museum: ItemsResource["museum"] = {};
   for (const { id, museum_data: data } of raw.items) {
     if (!data?.category) continue;
-    museum[id] = data.category;
-    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
+
+    const { category, parent } = data;
+    if (data.donation_xp !== undefined) {
+      museum[id] = { category, xp: data.donation_xp, upgrade: parent?.[id] };
+    }
+
+    // Sponge's equipment gives a point less than its armor, with no upgrade.
+    for (const [set, xp] of Object.entries<number>(data.armor_set_donation_xp ?? {})) {
+      const seen = museum[set];
+      museum[set] = {
+        category,
+        xp: Math.max(xp, seen?.xp ?? 0),
+        upgrade: parent?.[set] ?? seen?.upgrade,
+      };
+    }
   }
 
   return {
@@ -149,6 +176,68 @@ if (import.meta.vitest) {
     it("should skip lore with no rarity", () => {
       expect(getLoreRarity(["§7A rare find"])).toBeUndefined();
       expect(getLoreRarity([])).toBeUndefined();
+    });
+  });
+
+  suite("countPerfectGems", () => {
+    it("should count a gem slot's quality and a mixed slot's", () => {
+      expect(
+        countPerfectGems({
+          unlocked_slots: ["JADE_0", "COMBAT_0", "COMBAT_1"],
+          RUBY_0: "FINE",
+          JADE_0: { uuid: "x", quality: "PERFECT" },
+          COMBAT_0: "PERFECT",
+          COMBAT_0_gem: "SAPPHIRE",
+        })
+      ).toBe(2);
+    });
+
+    it("should skip unlocked slots with nothing in them", () => {
+      expect(countPerfectGems({ unlocked_slots: ["RUBY_0"] })).toBe(0);
+    });
+  });
+
+  suite("nbtNumber", () => {
+    it("should join a long's halves", () => {
+      expect(nbtNumber([0, 7])).toBe(7);
+      expect(nbtNumber([0, -1])).toBe(2 ** 32 - 1);
+      expect(nbtNumber([406, -2_051_689_472])).toBe(1_746_000_000_000);
+    });
+
+    it("should keep an int", () => {
+      expect(nbtNumber(5)).toBe(5);
+    });
+  });
+
+  suite("parseItemsResource", () => {
+    it("should keep an armor set's most XP and its upgrade, in either order", () => {
+      const belt = {
+        id: "SPONGE_BELT",
+        name: "",
+        material: "",
+        museum_data: {
+          category: "FISHING",
+          armor_set_donation_xp: { SPONGE: 5 },
+        },
+      };
+      const helmet = {
+        id: "SPONGE_HELMET",
+        name: "",
+        material: "",
+        museum_data: {
+          category: "FISHING",
+          armor_set_donation_xp: { SPONGE: 6 },
+          parent: { SPONGE: "SHARK_SCALE" },
+        },
+      };
+      const sponge = { category: "FISHING", xp: 6, upgrade: "SHARK_SCALE" };
+
+      for (const items of [
+        [belt, helmet],
+        [helmet, belt],
+      ]) {
+        expect(parseItemsResource({ lastUpdated: 0, items }).museum.SPONGE).toEqual(sponge);
+      }
     });
   });
 }

@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { BankTier } from "./profiles.ts";
 import type { MemberView } from "./sections/index.ts";
 import type { PlayerSkyBlock } from "@statsify/schemas";
 
@@ -35,12 +36,13 @@ export interface PlayerRef {
   displayName: string;
 }
 
+export const MUSEUM_MILESTONES = 25;
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
   gameMode: GameMode;
   selected: boolean;
-  members: { current: number; left: number; invited: number };
   level: number;
   levelColor: string;
   xp: number;
@@ -48,12 +50,19 @@ export interface ProfileSummary {
   purse: number;
   bank?: number;
   personalBank?: number;
-  firstJoin?: number;
   fairySouls: number;
+}
+
+export interface ProfileDetails {
+  members: { current: number; left: number; invited: number };
+  bankTier: BankTier;
+  bankLimit: number;
+  personalBankLimit?: number;
+  firstJoin?: number;
   maxFairySouls?: number;
 }
 
-export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
+export interface SkyBlockProfileView extends PlayerRef, ProfileSummary, ProfileDetails {
   profiles: ProfileSummary[];
   member: MemberView;
   player: PlayerSkyBlock;
@@ -246,6 +255,8 @@ export interface StatValue {
   value: number;
 }
 
+export const PET_SKIN_PREFIX = "PET_SKIN_";
+
 // Prices are per unit.
 export type PriceEntry =
   | { coins: number; source: "bin"; listings: number }
@@ -268,12 +279,7 @@ interface BazaarProduct {
 
 export type Bazaar = Record<string, BazaarProduct>;
 
-export interface PowerStat {
-  id: PlayerStat;
-  name: string;
-  color: string;
-  value: number;
-}
+export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
 
 export interface ItemView {
   id: string;
@@ -293,7 +299,7 @@ export type ItemRequirement =
   | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
 
 export interface ItemsResource {
-  museum: Record<string, string>;
+  museum: Record<string, { category: string; xp: number; upgrade?: string }>;
   items: Record<
     string,
     {

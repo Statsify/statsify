@@ -39,12 +39,12 @@ export function readNeuStats(stats: Record<string, number>) {
 const WIKI_PET_SCORE_STEPS = { 375: 11, 450: 12, 500: 13 };
 
 export function readStats({
-  misc,
+  baseStats,
   bonuses,
   skills,
-}: Record<"misc" | "bonuses" | "skills", APIData>) {
+}: Record<"baseStats" | "bonuses" | "skills", APIData>) {
   return {
-    base: readNeuStats(misc.base_stats),
+    base: readNeuStats(baseStats),
     skills: Object.fromEntries(
       Object.entries<APIData>(skills).map(([id, { levels }]) => [
         id.toLowerCase(),

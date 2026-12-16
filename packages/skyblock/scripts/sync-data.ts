@@ -26,13 +26,15 @@ import { readStats } from "./sync/stats.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { RARITIES } from "#types";
+import { PET_SKIN_PREFIX, RARITIES } from "#types";
 import { getBestiaryBoards, getCollectionBoards } from "../src/sections/member-stats.ts";
 import { prettify, removeFormatting, type APIData } from "@statsify/util";
 import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
 
 const REPO = "NotEnoughUpdates/NotEnoughUpdates-REPO";
+// The last commit before NEU-REPO removed sblevels.json and the base stats.
+const NEU_BEFORE_REMOVAL = "5a5e9866a8578c8a36891acc508fc1e46e41eb31";
 const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
 const HYPIXEL_COLLECTIONS = "https://api.hypixel.net/v2/resources/skyblock/collections";
 const SYNC_TIMEOUT = 60_000;
@@ -62,6 +64,9 @@ const fetchMinecraftData = (file: "blocks" | "items") =>
 const readJson = async (path: string): Promise<APIData> =>
   JSON.parse(await readFile(join(dir, path), "utf8"));
 
+const readRemovedJson = (path: string): Promise<APIData> =>
+  fetchJson(`https://raw.githubusercontent.com/${REPO}/${NEU_BEFORE_REMOVAL}/${path}`);
+
 const sortKeys = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value === null || typeof value !== "object") return value;
@@ -90,12 +95,11 @@ function checkBoards(kind: string, old: string[][], next: string[][]) {
   }
 }
 
-async function readLeveling(skills: APIData) {
+async function readLeveling(skills: APIData, { sblevel_colours }: APIData) {
   const xpTable = (skill: string) =>
     toLevelCosts(skills[skill].levels.map(({ totalExpRequired }: APIData) => totalExpRequired));
 
   const leveling = await readJson("constants/leveling.json");
-  const { sblevel_colours } = await readJson("constants/sblevels.json");
   const fairySouls = await readJson("constants/fairy_souls.json");
   const slayerXp = leveling.slayer_xp;
   return {
@@ -156,8 +160,7 @@ async function readPets(items: APIData[]) {
   };
 }
 
-async function readSkyBlockLevels() {
-  const { core_task } = await readJson("constants/sblevels.json");
+function readSkyBlockLevels({ core_task }: APIData) {
   return {
     core_task: {
       accessory_bag_xp: core_task.accessory_bag_xp,
@@ -169,17 +172,23 @@ async function readSkyBlockLevels() {
 function readPetTextures(items: APIData[]) {
   const pets: Record<string, Record<string, string>> = {};
   const skins: Record<string, string> = {};
-  for (const { internalname, nbttag } of items) {
+  const skinColors: Record<string, string> = {};
+  for (const { internalname, nbttag, displayname } of items) {
     // A pet's internal name is "<TYPE>;<index in RARITIES>".
     const pet = nbttag.includes("petInfo") ? /^(.+);(\d)$/.exec(internalname) : null;
     const hash = pet && skullHash(nbttag);
     if (pet && hash) (pets[pet[1]] ??= {})[RARITIES[Number(pet[2])]] = hash;
 
-    const skin = internalname.startsWith("PET_SKIN_") && skullHash(nbttag);
-    if (skin) skins[internalname.slice("PET_SKIN_".length)] = skin;
+    const skin = internalname.startsWith(PET_SKIN_PREFIX) && skullHash(nbttag);
+    if (!skin) continue;
+
+    const id = internalname.slice(PET_SKIN_PREFIX.length);
+    skins[id] = skin;
+    const color = /^§./.exec(displayname)?.[0];
+    if (color) skinColors[id] = color;
   }
 
-  return { pets, skins };
+  return { pets, skins, skinColors };
 }
 
 const readEssenceTextures = (items: APIData[]) =>
@@ -212,6 +221,7 @@ async function readAccessories(items: APIData[]) {
   const supersede = (id: string, upgrade: string) => {
     const rank = ranks.get(id);
     const upgradeRank = ranks.get(upgrade);
+    // NEU still lists the anniversary hats, which are helmets since 0.27.3.
     if (rank === undefined || upgradeRank === undefined || toApiId(id) === toApiId(upgrade)) return;
     // NEU lists a few lower tiers as upgrades, like Powder of the Many.
     if (upgradeRank < rank) return;
@@ -249,12 +259,16 @@ try {
     { collections, version: collectionsVersion },
     minecraftItems,
     minecraftBlocks,
+    sblevels,
+    { base_stats: baseStats },
   ] = await Promise.all([
     fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
     fetchJson(HYPIXEL_SKILLS),
     fetchJson(HYPIXEL_COLLECTIONS),
     fetchMinecraftData("items"),
     fetchMinecraftData("blocks"),
+    readRemovedJson("constants/sblevels.json"),
+    readRemovedJson("constants/misc.json"),
   ]);
   await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await archive.arrayBuffer()));
   execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], { cwd: dir });
@@ -266,10 +280,10 @@ try {
   const syncedBestiary = readBestiary(bestiary);
 
   const generated: Record<string, unknown> = {
-    "leveling.json": await readLeveling(skills),
+    "leveling.json": await readLeveling(skills, sblevels),
     "collections.json": collectionList,
     "pets.json": await readPets(items),
-    "sblevels.json": await readSkyBlockLevels(),
+    "sblevels.json": readSkyBlockLevels(sblevels),
     "pet-textures.json": readPetTextures(items),
     "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
@@ -290,7 +304,7 @@ try {
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
     "pet-items.json": readPetItems(items),
     "stats.json": readStats({
-      misc: await readJson("constants/misc.json"),
+      baseStats,
       bonuses: await readJson("constants/bonuses.json"),
       skills,
     }),
@@ -323,7 +337,7 @@ try {
     writeFile(boardsFile, `${JSON.stringify(boards, null, 2)}\n`),
     writeFile(
       new URL("NOTICE.md", out),
-      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe other JSON files here, and the base and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe other JSON files here, and the pet score table in stats.json, are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}. sblevels.json, the level colors in leveling.json and the base table in stats.json are derived from it at ${NEU_BEFORE_REMOVAL}, before it removed them. All of it is under NEU-REPO's MIT license:\n\n${license}`
     ),
   ]);
 
