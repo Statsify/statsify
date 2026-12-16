@@ -194,7 +194,6 @@ async function drawIcon(texture: ItemTexture, key: string, size: number, loadHea
   const packs = await getTextures();
   const item = toItemStack(texture);
 
-  // The 1.8 icon stands in for an item the packs can't draw.
   const png =
     item &&
     (await packs?.renderItem(item, scale, 0, skins).catch((error) => {
