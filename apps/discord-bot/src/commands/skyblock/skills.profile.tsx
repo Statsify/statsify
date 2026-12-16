@@ -9,7 +9,7 @@
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { EmptySection } from "./components/EmptySection.js";
-import { type LevelBarProps, getLevelBarRows } from "./components/LevelBar.js";
+import { type LevelBarProps, LevelBarRows } from "./components/LevelBar.js";
 import { SKILLS, type Skill } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -55,7 +55,9 @@ export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfilePr
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {skills ? (
-        <Table.table>{getLevelBarRows(bars, 3)}</Table.table>
+        <Table.table>
+          <LevelBarRows bars={bars} columns={3} />
+        </Table.table>
       ) : (
         <EmptySection
           setting="skills"

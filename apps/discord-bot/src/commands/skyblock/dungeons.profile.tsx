@@ -15,7 +15,7 @@ import {
 } from "@statsify/skyblock";
 import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
-import { LevelBar, type LevelBarProps, getLevelBarRows } from "./components/LevelBar.js";
+import { LevelBar, type LevelBarProps, LevelBarRows } from "./components/LevelBar.js";
 import { arrayGroup, formatTime, prettify } from "@statsify/util";
 import { GridRows } from "./components/ItemGrid.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -113,7 +113,7 @@ export const SkyBlockDungeonsProfile = ({
         <Table.tr>
           <LevelBar title={t("skyblock.catacombs")} level={dungeons.catacombs} color="§c" t={t} />
         </Table.tr>
-        <>{getLevelBarRows(classes, 3)}</>
+        <LevelBarRows bars={classes} columns={3} />
         {floors.length > 0 ? (
           <>
             {arrayGroup(floors, 4).map((row) => (

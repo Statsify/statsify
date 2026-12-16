@@ -65,14 +65,22 @@ export const LevelBar = ({
   );
 };
 
-export const getLevelBarRows = (bars: LevelBarProps[], columns: number) =>
-  arrayGroup(bars, columns).map((row) => {
-    const lines = Math.max(...row.map(({ notes = [] }) => notes.length));
-    return (
-      <Table.tr>
-        {row.map((bar) => (
-          <LevelBar {...bar} lines={lines} />
-        ))}
-      </Table.tr>
-    );
-  });
+interface LevelBarRowsProps {
+  bars: LevelBarProps[];
+  columns: number;
+}
+
+export const LevelBarRows = ({ bars, columns }: LevelBarRowsProps) => (
+  <>
+    {arrayGroup(bars, columns).map((row) => {
+      const lines = Math.max(...row.map(({ notes = [] }) => notes.length));
+      return (
+        <Table.tr>
+          {row.map((bar) => (
+            <LevelBar {...bar} lines={lines} />
+          ))}
+        </Table.tr>
+      );
+    })}
+  </>
+);
