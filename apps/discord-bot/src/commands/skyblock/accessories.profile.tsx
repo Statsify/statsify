@@ -92,11 +92,16 @@ export const SkyBlockAccessoriesProfile = ({
   ];
 
   if (page === "inactive") {
+    const reasons = {
+      duplicate: t("skyblock.duplicate"),
+      requirement: t("skyblock.requirementNotMet"),
+    };
+
     const inactive = getTopInactive(profile.member).map((view) => {
       const reason =
-        view.reason === "duplicate"
-          ? t("skyblock.duplicate")
-          : t("skyblock.replacedBy", { name: view.replacedBy.name });
+        view.reason === "replaced"
+          ? t("skyblock.replacedBy", { name: view.replacedBy.name })
+          : reasons[view.reason];
       const count = view.count > 1 ? ` §8×${t(view.count)}` : "";
       return {
         texture: view.texture,

@@ -453,6 +453,7 @@
     "pricesAsOf": "Prices as of {{time}} ago",
     "purse": "Purse",
     "replacedBy": "Replaced by {{name}}",
+    "requirementNotMet": "Requirement not met",
     "secrets": "Secrets",
     "selectedPower": "Power",
     "skillAverage": "Skill Average",

@@ -34,6 +34,7 @@ export interface AccessoriesSection {
 
 type InactiveReason =
   | { reason: "duplicate" }
+  | { reason: "requirement" }
   | { reason: "replaced"; replacedBy: { id: string; name: string } };
 
 type InactiveAccessory = Pick<ItemView, "id" | "name" | "rarity" | "texture"> & {
@@ -170,7 +171,8 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
   const inactive = new Map<string, InactiveAccessory>();
 
   const addInactive = ({ id, rarity, texture }: ItemView, reason: InactiveReason) => {
-    const listed = inactive.get(id);
+    const key = `${id}:${reason.reason}`;
+    const listed = inactive.get(key);
     if (listed) {
       listed.count++;
       return;
@@ -180,7 +182,7 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     if (!resource) return;
 
     const { name, tier } = resource;
-    inactive.set(id, { id, name, rarity: rarity ?? tier, texture, count: 1, ...reason });
+    inactive.set(key, { id, name, rarity: rarity ?? tier, texture, count: 1, ...reason });
   };
 
   for (const view of views) {
@@ -214,7 +216,12 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
         : hotmTier >= requirement.tier
     );
 
-  const eligible = active.filter(meetsRequirements);
+  const eligible: typeof active = [];
+  for (const view of active) {
+    if (meetsRequirements(view)) eligible.push(view);
+    else addInactive(view, { reason: "requirement" });
+  }
+
   const accessoryPower = add(
     ...eligible.map(({ power }) => power),
     hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
