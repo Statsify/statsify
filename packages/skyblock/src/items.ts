@@ -14,16 +14,21 @@ import {
   type Rarity,
 } from "#types";
 import { skinHash } from "#textures";
+import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
-const RARITY_NAMES = RARITIES.map((rarity) => rarity.replace("_", " "));
+const RARITY_NAMES = new Map<string, Rarity>([
+  ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
+  // Jerry's cosmetics call Legendary "LEGENJERRY".
+  ["LEGENJERRY", "LEGENDARY"],
+]);
 
-// Recombobulated items open the rarity line with an obfuscated "a".
-const RARITY_LINE = new RegExp(`^(?:a )?(?:SHINY )?(${RARITY_NAMES.join("|")})\\b`);
+const RARITY_LINE = new RegExp(`^(?:SHINY )?(${[...RARITY_NAMES.keys()].join("|")})\\b`);
 
 function getLoreRarity(lore: string[]): Rarity | undefined {
-  const rarity = RARITY_LINE.exec(removeFormatting(lore.at(-1) ?? "").trim())?.[1];
-  return rarity?.replace(" ", "_") as Rarity | undefined;
+  const line = removeFormatting(normalizeItemText(lore.at(-1) ?? "")).trim();
+  const name = RARITY_LINE.exec(line)?.[1];
+  return name === undefined ? undefined : RARITY_NAMES.get(name);
 }
 
 export function toItemView(item: APIData): ItemView {

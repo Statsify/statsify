@@ -12,11 +12,15 @@ import {
   ApiRequestError,
   CacheLevel,
   type ErrorResponse,
+  type GetSkyBlockPriceResponse,
+  type GetSkyBlockProfileResponse,
   GUILD_ID_REGEX,
   GuildNotFoundException,
   GuildQuery,
   LeaderboardQuery,
   SessionNotFoundException,
+  type SkyBlockNotFoundException,
+  type SkyBlockUnavailableException,
   ApiService as StatsifyApiService,
   StatusNotFoundException,
   SuccessResponse,
@@ -26,8 +30,12 @@ import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
+import type { SkyBlockSection } from "@statsify/skyblock";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
+
+const getCacheLevel = (user: User | null) =>
+  User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE;
 
 const apiClientRoute = await config("apiClient.route");
 const apiClientKey = await config("apiClient.key");
@@ -48,16 +56,14 @@ export class ApiService extends StatsifyApiService {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
-    return super
-      .getCachedPlayer(input, User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE)
-      .catch((err) => {
-        if (!err.response || !err.response.data) throw this.unknownError();
-        const error = err.response.data as ErrorResponse;
+    return super.getCachedPlayer(input, getCacheLevel(user)).catch((err) => {
+      if (!err.response || !err.response.data) throw this.unknownError();
+      const error = err.response.data as ErrorResponse;
 
-        if (error.message === "player") throw this.missingPlayer(type, tag);
+      if (error.message === "player") throw this.missingPlayer(type, tag);
 
-        throw this.unknownError();
-      });
+      throw this.unknownError();
+    });
   }
 
   override async getPlayerSession(tag: string, userUuid?: string, user: User | null = null) {
@@ -212,6 +218,33 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
+  async getSkyBlockProfile(
+    tag: string,
+    sections: SkyBlockSection[],
+    user: User | null = null,
+    profileId?: string
+  ): Promise<GetSkyBlockProfileResponse["profile"]> {
+    const [formattedTag, type] = this.parseTag(tag);
+    const input = await this.resolveTag(formattedTag, type, user);
+
+    return super
+      .getCachedSkyBlockProfile(input, sections, getCacheLevel(user), profileId)
+      .catch((err) => {
+        const error = err.response?.data as ErrorResponse | undefined;
+        if (error?.message === "player") throw this.missingPlayer(type, tag);
+        throw this.#skyBlockError(err, tag);
+      });
+  }
+
+  /**
+   * @param item A price key, as autocomplete suggests, or the name typed without picking one
+   */
+  override getSkyBlockPrice(item: string): Promise<GetSkyBlockPriceResponse["price"]> {
+    return super.getSkyBlockPrice(item).catch((err) => {
+      throw this.#skyBlockError(err, item);
+    });
+  }
+
   override async deletePlayerSession(id: string): Promise<SuccessResponse> {
     return super.deletePlayerSession(id).catch(() => {
       throw new ErrorMessage("verification.requiredVerification");
@@ -298,6 +331,51 @@ export class ApiService extends StatsifyApiService {
 
   unknownError() {
     return new ErrorMessage("errors.unknown");
+  }
+
+  #skyBlockError(err: ApiRequestError, tag: string) {
+    if (!err.response?.data) return this.unknownError();
+
+    const error = err.response.data as ErrorResponse;
+
+    if (error.statusCode === 503) {
+      const { reason, retryAfter } = error as ErrorResponse<SkyBlockUnavailableException["data"]>;
+
+      return new ErrorMessage(
+        (t) => t("errors.skyblockUnavailable.title"),
+        (t) => {
+          const description = t("errors.skyblockUnavailable.description", { context: reason });
+          if (retryAfter === undefined) return description;
+
+          const time = Math.ceil((Date.now() + retryAfter) / 1000);
+          return `${description} ${t("errors.skyblockUnavailable.retry", { time })}`;
+        }
+      );
+    }
+
+    const { itemName } = error as ErrorResponse<SkyBlockNotFoundException["data"]>;
+    return this.#getSkyBlockNotFound(String(error.message), itemName ?? tag);
+  }
+
+  #getSkyBlockNotFound(message: string, tag: string) {
+    switch (message) {
+      case "skyblock":
+        return new ErrorMessage("errors.skyblockNoProfiles");
+      case "profile":
+        return new ErrorMessage("errors.skyblockProfileNotFound");
+      case "item":
+        return new ErrorMessage(
+          (t) => t("errors.skyblockItemNotFound.title"),
+          (t) => t("errors.skyblockItemNotFound.description", { tag })
+        );
+      case "price":
+        return new ErrorMessage(
+          (t) => t("errors.skyblockNoPrice.title"),
+          (t) => t("errors.skyblockNoPrice.description", { tag })
+        );
+      default:
+        return this.unknownError();
+    }
   }
 
   #isDiscordId(tag: string) {

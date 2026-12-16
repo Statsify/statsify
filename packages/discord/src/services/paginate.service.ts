@@ -42,13 +42,23 @@ interface PageInput {
 
 type PageId = `${number}|${number}`;
 
+interface PaginateOptions {
+  timeout?: number;
+  menu?: boolean;
+}
+
 /**
  *
  * @param context The context of the command
  * @param pages The array of pages to paginate against
- * @param timeout When to stop the pagination (ms), defaults to 300000
+ * @param options.timeout When to stop the pagination (ms), defaults to 300000
+ * @param options.menu Pick pages from a select menu even when there are five or fewer
  */
-export async function paginate(context: CommandContext, pages: Page[], timeout = 300_000) {
+export async function paginate(
+  context: CommandContext,
+  pages: Page[],
+  { timeout = 300_000, menu = false }: PaginateOptions = {}
+) {
   const cache = new Map<PageId, Message>();
   const t = context.t();
 
@@ -79,20 +89,28 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
   const listener = context.getListener();
 
   let currentIndex = 0;
-  let currentSubIndex = 0;
+  const editor = createPickEditor(context);
 
-  const mainController = new PageController(pages, currentIndex);
+  const mainController =
+    pages.length > 1 ? new PageController(pages, currentIndex, { menu }) : undefined;
 
-  const page = pages[currentIndex];
-  let subController =
+  const subControllers = pages.map((page) =>
     "subPages" in page && page.subPages.length > 1
-      ? new PageController(page.subPages, currentSubIndex)
-      : undefined;
-
-  mainController.register(listener, (interaction, index) => handler(interaction, index, 0));
-  subController?.register(listener, (interaction, subIndex) =>
-    handler(interaction, currentIndex, subIndex)
+      ? new PageController(page.subPages, 0)
+      : undefined
   );
+
+  const getActionRows = () =>
+    [mainController?.getActionRow(), subControllers[currentIndex]?.getActionRow()].filter(
+      (row) => row !== undefined
+    );
+
+  mainController?.register(listener, (interaction, index) => handler(interaction, index, 0));
+  for (const [index, subController] of subControllers.entries()) {
+    subController?.register(listener, (interaction, subIndex) =>
+      handler(interaction, index, subIndex)
+    );
+  }
 
   async function handler(interaction: Interaction, index: number, subIndex: number) {
     interaction.setLocale(t.locale);
@@ -107,48 +125,24 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       });
     }
 
-    if (index !== currentIndex) {
-      subController?.unregister(listener);
-      mainController.switchPage(index);
+    mainController?.switchPage(index);
+    subControllers[index]?.switchPage(subIndex);
+    currentIndex = index;
 
-      currentIndex = index;
-      currentSubIndex = 0;
-
-      if ("subPages" in pages[index] && pages[index].subPages.length > 1) {
-        subController = new PageController(pages[index].subPages, currentSubIndex);
-        subController.register(listener, (interaction, subIndex) =>
-          handler(interaction, currentIndex, subIndex)
-        );
-      } else {
-        subController = undefined;
-      }
-    } else if (subIndex !== currentSubIndex) {
-      subController?.switchPage(subIndex);
-      currentSubIndex = subIndex;
-    }
-
-    const message = await getMessage(index, subIndex);
-
-    message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
-      (row) => row !== undefined
-    );
-
-    return context.reply(message);
+    return editor.showPick(getMessage(index, subIndex), getActionRows);
   }
 
   function onTimeout() {
-    mainController.unregister(listener);
-    subController?.unregister(listener);
+    mainController?.unregister(listener);
+    for (const subController of subControllers) subController?.unregister(listener);
     cache.clear();
-    return context.reply({ components: [] });
+    return editor.timeOut();
   }
 
   setTimeout(onTimeout, timeout);
 
-  const message = await getMessage(currentIndex, currentSubIndex);
-  message.components = [mainController.getActionRow(), subController?.getActionRow()].filter(
-    (row) => row !== undefined
-  );
+  const message = await getMessage(currentIndex, 0);
+  message.components = getActionRows();
 
   return message;
 }
@@ -198,6 +192,8 @@ export async function scrollingPagination(
   if (invertButtons) controller.reverse();
 
   const listener = context.getListener();
+  const editor = createPickEditor(context);
+  const getActionRows = () => [new ActionRowBuilder(controller)];
 
   for (const [index, component] of controller.entries()) {
     listener.addHook(component.getCustomId(), async (interaction) => {
@@ -213,13 +209,12 @@ export async function scrollingPagination(
         page = currentIndex === pages.length - 1 ? 0 : currentIndex + 1;
       }
 
-      const message = await getMessage(page);
-
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        message.components = [new ActionRowBuilder(controller)];
-        return context.reply(message);
+        return editor.showPick(getMessage(page), getActionRows);
       }
+
+      const message = await getMessage(page);
 
       return interaction.sendFollowup({
         ...message,
@@ -233,14 +228,14 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
-    context.reply({ components: [] });
+    editor.timeOut();
     cache.clear();
   }
 
   setTimeout(onTimeout, timeout);
 
   const message = await getMessage(currentIndex);
-  message.components = [new ActionRowBuilder(controller)];
+  message.components = getActionRows();
 
   return message;
 }
@@ -263,11 +258,44 @@ async function contentToMessage(content: PaginateInteractionContent): Promise<Me
   return new Message(content);
 }
 
+function createPickEditor(context: CommandContext) {
+  let latestPick = 0;
+  let timedOut = false;
+  let lastEdit: Promise<unknown> = Promise.resolve();
+
+  const queueEdit = (edit: () => Promise<void> | undefined) => {
+    const sent = lastEdit.then(edit);
+    lastEdit = sent.catch(() => null);
+    return sent;
+  };
+
+  return {
+    async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
+      const pick = ++latestPick;
+      const picked = await message;
+
+      return queueEdit(() => {
+        if (pick !== latestPick) return;
+        picked.components = timedOut ? [] : getActionRows();
+        return context.reply(picked);
+      });
+    },
+    timeOut() {
+      timedOut = true;
+      return queueEdit(() => context.reply({ components: [] }));
+    },
+  };
+}
+
 class PageController {
   #menu: SelectMenuBuilder | ButtonBuilder[];
 
-  constructor(pages: PageInput[], selected: number) {
-    if (pages.length > 5) {
+  constructor(
+    pages: PageInput[],
+    selected: number,
+    { menu: forceMenu = false }: { menu?: boolean } = {}
+  ) {
+    if (forceMenu || pages.length > 5) {
       const menu = new SelectMenuBuilder();
 
       for (const [index, page] of pages.entries()) {
