@@ -8,7 +8,9 @@
 
 import { AVERAGED, SKILLS, type Skill, getSkillXp } from "./skills.ts";
 import { type KuudraTier, type Level, SLAYER_BOSSES } from "#types";
+import { BESTIARY, COLLECTIONS } from "#data";
 import { DUNGEON_CLASSES } from "./dungeons.ts";
+import { POWDERS } from "./hotm.ts";
 import { add } from "@statsify/math";
 import { isMember, toProfileSummary } from "../profiles.ts";
 import { readBag } from "./accessories.ts";
@@ -16,6 +18,7 @@ import type { MemberView, SectionInput, SkyBlockSection } from "./index.ts";
 import type { SkyBlockBoards } from "@statsify/schemas";
 
 export const MEMBER_STATS_SECTIONS: SkyBlockSection[] = [
+  "bestiary",
   "chocolate",
   "crimson",
   "dungeons",
@@ -39,6 +42,68 @@ const KUUDRA_STATS = {
 type LeveledSkill = Exclude<Skill, "social">;
 const LEVELED_SKILLS = SKILLS.filter((skill): skill is LeveledSkill => skill !== "social");
 
+const FLOOR_BOARDS = [
+  "entrance",
+  "floor1",
+  "floor2",
+  "floor3",
+  "floor4",
+  "floor5",
+  "floor6",
+  "floor7",
+  "master1",
+  "master2",
+  "master3",
+  "master4",
+  "master5",
+  "master6",
+  "master7",
+] as const;
+
+type FloorBoard = (typeof FLOOR_BOARDS)[number];
+
+// Jacob's contests name each crop by these item ids.
+const CROP_BOARDS = {
+  CACTUS: "cactus",
+  CARROT_ITEM: "carrot",
+  "INK_SACK:3": "cocoaBeans",
+  MELON: "melon",
+  MOONFLOWER: "moonflower",
+  MUSHROOM_COLLECTION: "mushroom",
+  NETHER_STALK: "netherWart",
+  POTATO_ITEM: "potato",
+  PUMPKIN: "pumpkin",
+  SUGAR_CANE: "sugarCane",
+  DOUBLE_PLANT: "sunflower",
+  WHEAT: "wheat",
+  WILD_ROSE: "wildRose",
+} as const;
+
+export const getCollectionBoards = (collections: { items: { id: string; name: string }[] }[]) =>
+  collections.flatMap(({ items }) =>
+    items.map(({ id, name }) => ({ key: id.replace(":", "-"), id, name }))
+  );
+
+const toSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .replaceAll(/[^\da-z]+/g, "_")
+    .replaceAll(/^_|_$/g, "");
+
+// Two bestiary pages can share a family name.
+export const getBestiaryBoards = (bestiary: {
+  pages: { name: string; families: { name: string }[] }[];
+}) =>
+  bestiary.pages.flatMap((page) =>
+    page.families.map((family) => ({
+      key: `${toSlug(page.name)}_${toSlug(family.name)}`,
+      name: `${family.name} (${page.name})`,
+    }))
+  );
+
+const COLLECTION_BOARDS = getCollectionBoards(COLLECTIONS);
+const BESTIARY_BOARDS = getBestiaryBoards(BESTIARY);
+
 // 13 bits hold hundredths of an average up to 60, and 40 bits the XP.
 const XP_SPAN = 2 ** 40;
 
@@ -51,7 +116,8 @@ export function toMemberStats(
   { uuid, profile, member, items }: Pick<SectionInput, "uuid" | "profile" | "member" | "items">,
   view: MemberView
 ): Partial<SkyBlockBoards> {
-  const { chocolate, crimson, dungeons, fishing, hotm, networth, pets, skills, slayers } = view;
+  const { bestiary, chocolate, crimson, dungeons, fishing, hotm, networth, pets, skills, slayers } =
+    view;
   const summary = toProfileSummary(profile, uuid);
   const stats: Partial<SkyBlockBoards> = {
     xp: summary.xp,
@@ -64,6 +130,7 @@ export function toMemberStats(
     const othersBank = networth.bank - networth.bank / members;
     stats.networth = Math.floor(networth.total - othersBank);
     stats.nonCosmeticNetworth = Math.floor(networth.nonCosmetic - othersBank);
+    stats.unsoulboundNetworth = Math.floor(networth.unsoulbound - othersBank);
   }
 
   if (skills) {
@@ -89,6 +156,17 @@ export function toMemberStats(
     }
 
     stats.secrets = dungeons.secrets;
+
+    const floors = [...dungeons.floors.normal, ...dungeons.floors.master];
+    stats.floors = Object.fromEntries(
+      FLOOR_BOARDS.map((board, index) => [
+        board,
+        {
+          completions: floors[index].completions,
+          fastestSPlus: floors[index].fastestSPlus ?? 0,
+        },
+      ])
+    ) as Record<FloorBoard, { completions: number; fastestSPlus: number }>;
   }
 
   if (slayers) {
@@ -102,11 +180,16 @@ export function toMemberStats(
 
   if (crimson) {
     for (const { tier, completions } of crimson.kuudra) stats[KUUDRA_STATS[tier]] = completions;
+    stats.magesReputation = crimson.reputation.mages;
+    stats.barbariansReputation = crimson.reputation.barbarians;
   }
 
   if (hotm) {
     stats.hotmXp = Math.floor(hotm.level.xp);
     stats.hotmLevel = hotm.level.level;
+    for (const powder of POWDERS) {
+      stats[`${powder}Powder`] = hotm.powder[powder].total;
+    }
   }
 
   stats.accessoryPower = readBag(member, items!)?.accessoryPower ?? 0;
@@ -114,6 +197,22 @@ export function toMemberStats(
   if (pets) stats.petScore = pets.score;
   if (fishing) stats.trophyFish = fishing.trophyFishCaught;
   if (chocolate) stats.chocolate = chocolate.total;
+
+  const bests = member.jacobs_contest?.personal_bests;
+  stats.crops = Object.fromEntries(
+    Object.entries(CROP_BOARDS).map(([id, board]) => [board, bests?.[id] ?? 0])
+  ) as SkyBlockBoards["crops"];
+
+  stats.collections = Object.fromEntries(
+    COLLECTION_BOARDS.map(({ key, id }) => [key, member.collection?.[id] ?? 0])
+  );
+
+  if (bestiary) {
+    const kills = bestiary.pages.flatMap(({ families }) => families.map((family) => family.kills));
+    stats.bestiary = Object.fromEntries(
+      BESTIARY_BOARDS.map(({ key }, index) => [key, kills[index]])
+    );
+  }
 
   return stats;
 }

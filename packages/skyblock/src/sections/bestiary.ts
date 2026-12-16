@@ -21,6 +21,7 @@ export interface BestiarySection {
 }
 
 interface BestiaryFamilyView {
+  kills: number;
   tier: number;
   maxTier: number;
 }
@@ -38,7 +39,8 @@ export function getBestiary(member: APIData): BestiarySection {
     name,
     families: families.map((family) => {
       const total = add(...family.ids.map((id) => kills[id] ?? 0));
-      return getBestiaryTier(total, family.cap, BESTIARY.brackets[family.bracket]);
+      const bracket = BESTIARY.brackets[family.bracket];
+      return { kills: total, ...getBestiaryTier(total, family.cap, bracket) };
     }),
   }));
 
