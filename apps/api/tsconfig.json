@@ -3,8 +3,9 @@
   "compilerOptions": {
     "verbatimModuleSyntax": true
   },
-  "include": ["src"],
+  "include": ["src", "vitest.config.ts"],
   "references": [
+    { "path": "../.." },
     { "path": "../../packages/api-client" },
     { "path": "../../packages/assets" },
     { "path": "../../packages/config" },
