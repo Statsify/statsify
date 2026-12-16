@@ -1,0 +1,353 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { HOTF_LAYOUT, HOTM_LAYOUT, PET_ITEMS, PET_STATS, STAT_TABLES } from "#data";
+import {
+  type ItemsResource,
+  PLAYER_STATS,
+  type PlayerStat,
+  SLAYER_BOSSES,
+  type SlayerBoss,
+  type StatValue,
+  type Stats,
+} from "#types";
+import type { TreeLayout, TreeNode } from "../skill-tree.ts";
+import { SKILLS, getSkills } from "./skills.ts";
+import { getSlayers } from "./slayers.ts";
+import { add, roundTo } from "@statsify/math";
+import {
+  getHeldAccessories,
+  getHighestTiers,
+  getSelectedPowerStats,
+  readBag,
+} from "./accessories.ts";
+import { normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
+import { decodeInventory } from "#nbt";
+import { toItemView } from "#items";
+import { getCatacombsLevel } from "./dungeons.ts";
+import { getHotf } from "./hotf.ts";
+import { getHotm } from "./hotm.ts";
+import { getPets, type PetView } from "./pets.ts";
+import { isWeapon } from "./gear.ts";
+import { toSkyBlockLevel } from "#leveling";
+import type { APIData } from "@statsify/util";
+
+interface StatTotal {
+  stat: PlayerStat;
+  total: number;
+}
+
+export interface StatsSection {
+  stats: StatTotal[];
+  weapon?: string;
+}
+
+// Vampire's level stats are Rift Time, a Rift-only stat.
+const STAT_SLAYERS = SLAYER_BOSSES.filter(
+  (boss): boss is Exclude<SlayerBoss, "vampire"> => boss !== "vampire"
+);
+
+function sumStats(all: Iterable<Stats>): Stats {
+  const sum: Stats = {};
+
+  for (const stats of all) {
+    for (const [stat, value] of Object.entries(stats) as [PlayerStat, number][]) {
+      sum[stat] = add(sum[stat] ?? 0, value);
+    }
+  }
+
+  return sum;
+}
+
+const sumValues = (values: StatValue[]) =>
+  sumStats(values.map(({ stat, value }) => ({ [stat]: value })));
+
+const sumLevels = (levels: Stats[], level: number) => sumStats(levels.slice(0, level));
+
+const scaleStats = (stats: Stats, factor: number): Stats =>
+  Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
+
+function getLoreStats(items: (APIData | null)[]): Stats {
+  const values: StatValue[] = [];
+
+  for (const item of items) {
+    if (!item) continue;
+
+    const lore: string[] = (item.tag?.display?.Lore ?? []).map(normalizeItemText);
+    for (const line of lore) {
+      const value = parseStatLine(line);
+      if (value) values.push(value);
+    }
+
+    values.push(...parsePieceBonuses(lore));
+  }
+
+  return sumValues(values);
+}
+
+const TUNING: Record<string, [PlayerStat, number]> = {
+  health: ["health", 5],
+  defense: ["defense", 1],
+  walk_speed: ["speed", 1.5],
+  strength: ["strength", 1],
+  critical_damage: ["crit_damage", 1],
+  critical_chance: ["crit_chance", 0.2],
+  attack_speed: ["attack_speed", 0.3],
+  intelligence: ["intelligence", 2],
+};
+
+const getTuningStats = (points: Record<string, number>) =>
+  sumStats(
+    Object.entries(points)
+      .filter(([key, count]) => TUNING[key] && count > 0)
+      .map(([key, count]) => {
+        const [stat, perPoint] = TUNING[key];
+        return { [stat]: count * perPoint };
+      })
+  );
+
+function getPetStats(pet: PetView | undefined): Stats | undefined {
+  if (!pet) return undefined;
+
+  const table = PET_STATS[pet.type]?.[pet.rarity];
+  const item = pet.heldItem ? PET_ITEMS[pet.heldItem] : undefined;
+  const [from, to] = table?.levels ?? [1, 100];
+  const progress = (Math.min(pet.level.level, to) - from) / (to - from);
+
+  // A dragon below its table's first level is an egg with no stats.
+  const keys = pet.level.level < from ? [] : Object.keys({ ...table?.first, ...table?.last });
+
+  const own = keys.map((key) => {
+    const stat = key as PlayerStat;
+    const first = table?.first[stat] ?? 0;
+    const last = table?.last[stat] ?? 0;
+    const percent = (item?.allPetStats ?? 0) + (item?.petStats?.[stat] ?? 0);
+    return {
+      [stat]: (first + (last - first) * progress) * (1 + percent / 100),
+    };
+  });
+
+  return sumStats([...own, item?.stats ?? {}]);
+}
+
+const ESSENCE_PERKS: Record<string, Stats> = {
+  permanent_health: { health: 2 },
+  permanent_defense: { defense: 1 },
+  permanent_speed: { speed: 1 },
+  permanent_intelligence: { intelligence: 2 },
+  permanent_strength: { strength: 1 },
+  unbreaking: { vitality: 1 },
+  frozen_skin: { cold_resistance: 1 },
+  extreme_pressure: { pressure_resistance: 3 },
+  lumberjack: { foraging_fortune: 2 },
+  // Its Speed and Mana Regen only count in the Rift.
+  blessing_of_time: { health: 5, strength: 2, intelligence: 2, defense: 2 },
+};
+
+const getEssenceStats = (perks: Record<string, number | boolean>) =>
+  sumStats(
+    Object.entries(perks)
+      .filter(([perk]) => ESSENCE_PERKS[perk])
+      .map(([perk, level]) => scaleStats(ESSENCE_PERKS[perk], Number(level)))
+  );
+
+const getTreeStats = (nodes: TreeNode[], layout: TreeLayout) =>
+  sumStats(
+    nodes
+      .filter(({ enabled }) => enabled)
+      .flatMap(({ id, level }) =>
+        (layout[id]?.stats ?? []).map((stat) => ({
+          [stat.id]: stat.base + stat.perLevel * level,
+        }))
+      )
+  );
+
+// Base stats NEU leaves out.
+const WIKI_BASE: Stats = {
+  swing_range: 3,
+  health_regen: 100,
+  vitality: 100,
+  mending: 100,
+  respiration: 30,
+};
+
+const BESTIARY_HEALTH = 2;
+const CATACOMBS_HEALTH = { perLevel: 2, maxLevel: 50 };
+const LEVEL_STATS = { health: 5, strengthEvery: 5 };
+const PEPPER_HEALTH = 1;
+
+// Each slayer level's rewards, from the wiki's slayer pages.
+const SLAYER_LEVELS: Record<(typeof STAT_SLAYERS)[number], Stats[]> = {
+  zombie: [
+    { health: 2 },
+    { health: 2 },
+    { health: 3 },
+    { health: 3 },
+    { health: 4 },
+    { health: 4 },
+    { health: 5 },
+    { health: 5, health_regen: 30 },
+    { health: 6 },
+  ],
+  spider: [
+    { crit_damage: 1 },
+    { crit_damage: 1 },
+    { crit_damage: 1 },
+    { crit_damage: 1 },
+    { crit_damage: 2 },
+    { crit_damage: 2 },
+    { crit_damage: 2 },
+    { crit_damage: 3, alchemy_wisdom: 5 },
+    { crit_damage: 3 },
+  ],
+  wolf: [
+    { speed: 1 },
+    { health: 2 },
+    { speed: 1 },
+    { health: 2 },
+    { crit_damage: 1 },
+    { health: 3 },
+    { crit_damage: 2 },
+    { speed: 1 },
+    { health: 5 },
+  ],
+  enderman: [
+    { health: 1 },
+    { intelligence: 2 },
+    { health: 2 },
+    { intelligence: 2 },
+    { health: 3 },
+    { intelligence: 5 },
+    { health: 4 },
+    { intelligence: 4 },
+    { health: 5, tracking: 5 },
+  ],
+  blaze: [
+    { health: 3 },
+    { strength: 1 },
+    { health: 4 },
+    { true_defense: 1 },
+    { health: 5 },
+    { strength: 2 },
+    { health: 6 },
+    { true_defense: 2 },
+    { health: 7 },
+  ],
+};
+
+// Each boss tier killed once gives 1 Combat Wisdom, or 2 from tier IV up.
+function getSlayerTierWisdom(bosses: Record<SlayerBoss, { kills: number[] }>) {
+  let wisdom = 0;
+
+  for (const boss of SLAYER_BOSSES) {
+    for (const [tier, count] of bosses[boss].kills.entries()) {
+      if (count > 0) wisdom += tier < 3 ? 1 : 2;
+    }
+  }
+
+  return wisdom;
+}
+
+const FORTUNE_PER_UPGRADE = 4;
+const SWEEP_PER_POWER_LEVEL = 5;
+
+const getPetScoreMagicFind = (score: number) =>
+  Math.max(
+    0,
+    ...Object.entries(STAT_TABLES.pet_score)
+      .filter(([at]) => score >= Number(at))
+      .map(([, magicFind]) => magicFind)
+  );
+
+// Each value rounds to two places, as lore shows stats.
+function toTotals(sources: (Stats | undefined)[]): StatTotal[] {
+  const totals: StatTotal[] = [];
+
+  for (const { id: stat } of PLAYER_STATS) {
+    const values = sources.map((stats) => roundTo(stats?.[stat] ?? 0));
+    if (values.some((value) => value !== 0)) totals.push({ stat, total: roundTo(add(...values)) });
+  }
+
+  return totals;
+}
+
+export function getStats(profile: APIData, member: APIData, items: ItemsResource): StatsSection {
+  const inventory = member.inventory;
+  const bag = readBag(member, items);
+  const storage = member.accessory_bag_storage;
+  const powerStats = bag
+    ? getSelectedPowerStats(storage?.selected_power, bag.accessoryPower)
+    : undefined;
+  const power = powerStats && sumValues(powerStats.map(({ id, value }) => ({ stat: id, value })));
+  const tuning = getTuningStats(storage?.tuning?.slot_0 ?? {});
+  const inventoryItems = inventory?.inv_contents ? decodeInventory(inventory.inv_contents) : [];
+
+  const weapon = inventoryItems
+    .slice(0, 9)
+    .find((item): item is APIData => item !== null && isWeapon(item));
+
+  const held = bag ? getHeldAccessories(inventoryItems, items, bag.owned) : [];
+  const accessories = bag ? getHighestTiers([...bag.active, ...held]) : [];
+
+  const skills = getSkills(profile, member);
+  const slayers = getSlayers(member).bosses;
+  const pets = getPets(member, items);
+  const perks = member.player_data?.perks ?? {};
+  const essence = getEssenceStats(perks);
+  const catacombs = getCatacombsLevel(member).level;
+  const level = toSkyBlockLevel(member.leveling?.experience ?? 0).level;
+  const peppers = member.player_data?.reaper_peppers_eaten ?? 0;
+  const bestiaryMilestone = member.bestiary?.milestone?.last_claimed_milestone ?? 0;
+
+  // Anita's Extra Farming Fortune upgrade is the API's double_drops.
+  const fortuneUpgrades = scaleStats(
+    {
+      farming_fortune: member.jacobs_contest?.perks?.double_drops ?? 0,
+      fig_fortune: Number(perks.agatha_fig_fortune ?? 0),
+      mangrove_fortune: Number(perks.agatha_mangrove_fortune ?? 0),
+      helix_fortune: Number(perks.miria_helix_fortune ?? 0),
+    },
+    FORTUNE_PER_UPGRADE
+  );
+
+  const stats = toTotals([
+    STAT_TABLES.base,
+    WIKI_BASE,
+    inventory?.inv_armor ? getLoreStats(decodeInventory(inventory.inv_armor)) : undefined,
+    inventory?.equipment_contents
+      ? getLoreStats(decodeInventory(inventory.equipment_contents))
+      : undefined,
+    weapon && getLoreStats([weapon]),
+    bag ? getLoreStats(accessories.map(({ nbt }) => nbt)) : undefined,
+    power,
+    tuning,
+    getPetStats(pets.active),
+    skills
+      ? sumStats(
+          SKILLS.map((skill) => sumLevels(STAT_TABLES.skills[skill], skills.skills[skill].level))
+        )
+      : undefined,
+    ...STAT_SLAYERS.map((boss) => sumLevels(SLAYER_LEVELS[boss], slayers[boss].level.level)),
+    { combat_wisdom: getSlayerTierWisdom(slayers) },
+    { magic_find: getPetScoreMagicFind(pets.score) },
+    essence,
+    fortuneUpgrades,
+    { sweep: SWEEP_PER_POWER_LEVEL * add(perks.agatha_power, perks.miria_power) },
+    getTreeStats(getHotm(member).nodes, HOTM_LAYOUT),
+    getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
+    { health: BESTIARY_HEALTH * bestiaryMilestone },
+    { health: CATACOMBS_HEALTH.perLevel * Math.min(catacombs, CATACOMBS_HEALTH.maxLevel) },
+    {
+      health: LEVEL_STATS.health * level,
+      strength: Math.floor(level / LEVEL_STATS.strengthEvery),
+    },
+    { health: PEPPER_HEALTH * peppers },
+  ]);
+
+  return { stats, weapon: weapon && toItemView(weapon).name };
+}

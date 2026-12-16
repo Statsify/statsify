@@ -12,12 +12,15 @@ import {
   readGarden,
   readHoppity,
   readKuudraKeys,
+  readPetItems,
+  readPetnums,
   readPowers,
   readSeaCreatures,
   readTreeLayout,
   readTrophyNames,
   skullHash,
 } from "./sync/neu.ts";
+import { readStats } from "./sync/stats.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -235,6 +238,13 @@ try {
     "powers.json": readPowers(items),
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
+    "pet-items.json": readPetItems(items),
+    "stats.json": readStats({
+      misc: await readJson("constants/misc.json"),
+      bonuses: await readJson("constants/bonuses.json"),
+      skills,
+    }),
+    "petnums.json": readPetnums(await readJson("constants/petnums.json")),
     "source.json": {
       minecraftData: {
         repo: `https://github.com/${MINECRAFT_DATA}`,
@@ -253,7 +263,7 @@ try {
     ),
     writeFile(
       new URL("NOTICE.md", out),
-      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe other JSON files here, and the base and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
     ),
   ]);
 
