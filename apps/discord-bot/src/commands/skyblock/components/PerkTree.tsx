@@ -7,6 +7,7 @@
  */
 
 import { Color } from "@statsify/schemas";
+import type { LocalizeFunction } from "@statsify/discord";
 import type { TreeNode } from "@statsify/skyblock";
 
 const TREE_WIDTH = 7;
@@ -28,7 +29,7 @@ export const PerkTree = ({ nodes }: { nodes: TreeNode[] }) => {
   const height = Math.max(...nodes.map(({ y }) => y)) + 1;
 
   return (
-    <div direction="column" margin={{ top: 8, bottom: 8, left: 6, right: 6 }}>
+    <div direction="column" align="center" margin={{ top: 8, bottom: 8, left: 6, right: 6 }}>
       {Array.from({ length: height }, (_, y) => (
         <div>
           {Array.from({ length: TREE_WIDTH }, (_, x) => {
@@ -59,3 +60,23 @@ export const PerkTree = ({ nodes }: { nodes: TreeNode[] }) => {
     </div>
   );
 };
+
+interface PerkCurrencyProps {
+  name: string;
+  color: string;
+  earned: number;
+  spent: number;
+  t: LocalizeFunction;
+}
+
+export const PerkCurrency = ({ name, color, earned, spent, t }: PerkCurrencyProps) => (
+  <box direction="column" location="center" width="100%">
+    <text margin={{ top: 8, bottom: 4, left: 6, right: 6 }}>{`${color}${name}`}</text>
+    <text
+      margin={{ top: 0, bottom: 2, left: 10, right: 10 }}
+    >{`§7${t("skyblock.earned")}: ${color}${t(earned)}`}</text>
+    <text
+      margin={{ top: 0, bottom: 8, left: 10, right: 10 }}
+    >{`§7${t("skyblock.spent")}: ${color}${t(spent)}`}</text>
+  </box>
+);

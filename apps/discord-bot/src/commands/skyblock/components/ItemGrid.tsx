@@ -14,15 +14,18 @@ import type { ItemTexture } from "@statsify/skyblock";
 
 export interface GridRowsProps {
   columns: number;
+  spreadLastRow?: boolean;
   children: JSX.Children;
 }
 
 // Table.tr splits its width by cell.
-export const GridRows = ({ columns, children }: GridRowsProps) => (
+export const GridRows = ({ columns, spreadLastRow = false, children }: GridRowsProps) => (
   <>
     {arrayGroup(useChildren(children), columns).map((row) => (
       <Table.tr>
-        {[...row, ...Array.from({ length: columns - row.length }, () => <div />)]}
+        {spreadLastRow
+          ? row
+          : [...row, ...Array.from({ length: columns - row.length }, () => <div />)]}
       </Table.tr>
     ))}
   </>
@@ -40,9 +43,16 @@ export interface ItemGridProps {
   icons: ItemIcons;
   columns?: number;
   stacked?: boolean;
+  spreadLastRow?: boolean;
 }
 
-export const ItemGrid = ({ items, icons, columns = 2, stacked = false }: ItemGridProps) => {
+export const ItemGrid = ({
+  items,
+  icons,
+  columns = 2,
+  stacked = false,
+  spreadLastRow = false,
+}: ItemGridProps) => {
   const cells = items.map(({ texture, badge, name, value }) => (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <ItemSlot icon={texture && icons.get(texture)} />
@@ -75,7 +85,9 @@ export const ItemGrid = ({ items, icons, columns = 2, stacked = false }: ItemGri
 
   return (
     <Table.table>
-      <GridRows columns={columns}>{cells}</GridRows>
+      <GridRows columns={columns} spreadLastRow={spreadLastRow}>
+        {cells}
+      </GridRows>
     </Table.table>
   );
 };
