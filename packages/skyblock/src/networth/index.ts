@@ -8,6 +8,7 @@
 
 import {
   type Item,
+  ItemNetworthCalculator,
   type Items,
   type NetworthResult,
   ProfileNetworthCalculator,
@@ -17,6 +18,7 @@ import {
 import { ESSENCE_TEXTURES } from "#data";
 import { add } from "@statsify/math";
 import { boostedRarity } from "#leveling";
+import { decodeInventory } from "#nbt";
 import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
 import { normalizeItemText } from "#lore";
 import type { APIData } from "@statsify/util";
@@ -98,6 +100,30 @@ const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => (
   texture: getPricedTexture(priced, items),
 });
 
+const RIFT_INVENTORIES = {
+  rift_inventory: "inv_contents",
+  rift_ender_chest: "ender_chest_contents",
+} as const;
+
+async function getRiftTotals(member: APIData, prices: Record<string, number>) {
+  const rift = member.rift?.inventory ?? {};
+  const options = { prices, onlyNetworth: true };
+
+  return Promise.all(
+    Object.entries(RIFT_INVENTORIES)
+      .filter(([, key]) => rift[key])
+      .map(async ([category, key]) => {
+        const priced = await Promise.all(
+          decodeInventory(rift[key])
+            // The item calculator throws on an item without ExtraAttributes.
+            .filter((item): item is APIData => item?.tag?.ExtraAttributes !== undefined)
+            .map((item) => new ItemNetworthCalculator(item).getNetworth(options))
+        );
+        return [category, add(...priced.map(({ price }) => Math.max(price, 0)))] as const;
+      })
+  );
+}
+
 let networthItemsUpdated: number | undefined;
 
 // Our patch stops the library fetching the items resource itself.
@@ -119,10 +145,11 @@ const NETWORTH: Section<"networth"> = {
       profile.banking?.balance ?? 0
     );
     const options = { prices: toNetworthPrices(prices!) };
-    const [total, unstacked, nonCosmetic] = await Promise.all([
+    const [total, unstacked, nonCosmetic, rift] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
       calculator.getNetworth({ ...options, stackItems: false }),
       calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true }),
+      getRiftTotals(member, options.prices),
     ]);
 
     // The library skips sacks and essence with an amount of 0 instead of pricing them.
@@ -138,9 +165,10 @@ const NETWORTH: Section<"networth"> = {
       nonCosmetic: nonCosmetic.networth,
       noInventory: total.noInventory,
       pricesAsOf: prices!.asOf,
-      categories: Object.fromEntries(
-        Object.entries(total.types).map(([name, category]) => [name, category.total])
-      ),
+      categories: Object.fromEntries([
+        ...Object.entries(total.types).map(([name, category]) => [name, category.total]),
+        ...rift,
+      ]),
       topItems: getPricedItems(total)
         .toSorted((a, b) => b.price - a.price)
         .slice(0, TOP_ITEMS)

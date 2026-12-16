@@ -39,7 +39,7 @@ const MIDAS_WEAPONS: Record<string, { maxBid: number; key: string }> = {
 };
 
 // Pet keys use the API's tier, without Tier Boost.
-const petKey = (pet: APIData, level: number) =>
+export const petKey = (pet: APIData, level: number) =>
   `LVL_${level}_${pet.tier}_${pet.type}${pet.skin ? `${SKINNED}${pet.skin}` : ""}`;
 
 const bookKeys = (attributes: APIData) =>

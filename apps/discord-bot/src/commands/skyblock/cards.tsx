@@ -30,7 +30,7 @@ import { SkyBlockMinionsProfile, getMinionIcons } from "./minions.profile.js";
 import { SkyBlockMiscProfile } from "./misc.profile.js";
 import { SkyBlockMuseumProfile } from "./museum.profile.js";
 import { SkyBlockNetworthProfile, getNetworthIcons } from "./networth.profile.js";
-import { SkyBlockPetsProfile, getPetIcons } from "./pets.profile.js";
+import { SkyBlockPetsProfile, getMissingPetIcons, getPetIcons } from "./pets.profile.js";
 import { SkyBlockRiftProfile } from "./rift.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
@@ -82,9 +82,19 @@ export const SKYBLOCK_CARDS = {
   },
   pets: {
     title: (t) => t("skyblock.titles.pets"),
-    sections: ["pets"],
-    icons: getPetIcons,
-    profile: SkyBlockPetsProfile,
+    sections: ["pets", "missingPets"],
+    profile: [
+      {
+        label: (t) => t("skyblock.pets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="owned" />,
+        icons: getPetIcons,
+      },
+      {
+        label: (t) => t("skyblock.missingPets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="missing" />,
+        icons: getMissingPetIcons,
+      },
+    ],
   },
   hotm: {
     title: (t) => t("skyblock.titles.hotm"),
