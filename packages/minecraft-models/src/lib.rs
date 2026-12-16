@@ -1,6 +1,7 @@
 //! Bakes 1.8 JSON models into block-unit meshes centered on the origin, and reads models with
 //! 1.8's or 26.3's rules into faces for drawing items.
 
+mod animation;
 mod bake;
 mod display;
 mod error;
@@ -10,6 +11,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
+pub use animation::Animation;
 pub use bake::{bake_model, bake_quads, BakedModel, ModelQuads, Quad, Submesh};
 pub use display::{Display, GuiLight, Transform};
 pub use error::Error;

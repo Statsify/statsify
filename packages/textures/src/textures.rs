@@ -1,18 +1,9 @@
 use image::RgbaImage;
-use serde_json::Value;
+use statsify_minecraft_models::{Animation, Version};
 
 use crate::canvas::{crop, decode_png, mix};
 use crate::pack::asset_path;
 use crate::{Error, PackStack, Result};
-
-struct Animation {
-  width: Option<f64>,
-  height: Option<f64>,
-  interpolate: bool,
-  frametime: f64,
-  /// Index and ticks shown, or every frame in order when the animation lists none.
-  frames: Option<Vec<(f64, f64)>>,
-}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Frame {
@@ -35,52 +26,22 @@ fn animation(stack: &PackStack, path: &str) -> Result<Option<Animation>> {
     return Ok(None);
   };
 
-  let Some(animation) = meta.get("animation") else {
-    return Ok(None);
-  };
-
-  let number = |key: &str| animation.get(key).and_then(Value::as_f64);
-  let frametime = number("frametime").unwrap_or(1.0);
-
-  let frames = match animation.get("frames") {
-    None => None,
-    Some(frames) => Some(
-      frames
-        .as_array()
-        .ok_or_else(|| invalid(path, "frames isn't an array"))?
-        .iter()
-        .map(|frame| match frame {
-          Value::Object(frame) => {
-            let index = frame.get("index").and_then(Value::as_f64);
-            let time = frame.get("time").and_then(Value::as_f64);
-            index.map(|index| (index, time.unwrap_or(frametime)))
-          }
-          frame => frame.as_f64().map(|index| (index, frametime)),
-        })
-        .collect::<Option<Vec<_>>>()
-        .ok_or_else(|| invalid(path, "a frame has no index"))?,
-    ),
-  };
-
-  Ok(Some(Animation {
-    width: number("width"),
-    height: number("height"),
-    interpolate: animation.get("interpolate").and_then(Value::as_bool) == Some(true),
-    frametime,
-    frames,
-  }))
+  Animation::read(&meta, Version::Modern).map_err(|reason| invalid(path, &reason))
 }
 
 /// Frames are square unless the animation gives their size.
 fn frame_size(width: f64, height: f64, animation: &Animation) -> (f64, f64) {
-  let given = |size: Option<f64>| size.filter(|size| *size != 0.0);
+  let (frame_width, frame_height) = (
+    animation.width.map(f64::from),
+    animation.height.map(f64::from),
+  );
 
   (
-    animation.width.unwrap_or(match given(animation.height) {
+    frame_width.unwrap_or(match frame_height {
       Some(_) => width,
       None => width.min(height),
     }),
-    animation.height.unwrap_or(match given(animation.width) {
+    frame_height.unwrap_or(match frame_width {
       Some(_) => height,
       None => width.min(height),
     }),
@@ -120,7 +81,7 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
     }
 
     let count = f64::from(count);
-    let time = animation.frametime;
+    let time = f64::from(animation.frametime);
     let remaining = tick % (count * time);
     let position = (remaining / time).floor();
 
@@ -132,19 +93,21 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
     });
   };
 
-  let length: f64 = frames.iter().map(|(_, time)| time).sum();
+  let length: f64 = frames.iter().map(|&(_, time)| f64::from(time)).sum();
   let mut remaining = tick % length;
 
   for (position, &(index, time)) in frames.iter().enumerate() {
+    let time = f64::from(time);
+
     if remaining < time {
       let (next, _) = frames[(position + 1) % frames.len()];
-      return Some(shown(index, next, time, remaining));
+      return Some(shown(f64::from(index), f64::from(next), time, remaining));
     }
 
     remaining -= time;
   }
 
-  frames.first().map(|&(index, _)| still(index))
+  frames.first().map(|&(index, _)| still(f64::from(index)))
 }
 
 pub(crate) struct Texture {
@@ -233,8 +196,8 @@ mod tests {
       width: None,
       height: None,
       interpolate: true,
-      frametime: 2.0,
-      frames: Some(vec![(2.0, 4.0), (0.0, 2.0)]),
+      frametime: 2,
+      frames: Some(vec![(2, 4), (0, 2)]),
     };
 
     let at = |tick: f64| frame_at(16.0, 48.0, &strip, tick).unwrap();
