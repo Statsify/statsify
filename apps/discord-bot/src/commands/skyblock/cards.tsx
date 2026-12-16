@@ -255,7 +255,10 @@ export function getSkyBlockTitle(
   profile: SkyBlockProfileView,
   card: SkyBlockCard
 ) {
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${formatProfileName(profile)}§r)`;
+  return {
+    title: `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}`,
+    subtitle: `§r(${formatProfileName(profile)}§r)`,
+  };
 }
 
 export function getSkyBlockBackground() {

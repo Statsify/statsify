@@ -6,15 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES, POWERS } from "#data";
+import { ACCESSORY_UPGRADES, ATTRIBUTE_SHARDS, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
+import { getAttributeLevel } from "./attributes.ts";
 import { getHotmLevel } from "./hotm.ts";
 import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
 import { getResourceTexture } from "#textures";
-import { setImmediate } from "node:timers/promises";
-import { toItemView } from "#items";
+import { decodeContainers, toItemView } from "#items";
 import {
   type ItemTexture,
   type ItemView,
@@ -33,6 +33,7 @@ export interface AccessoriesSection {
   selectedPower?: string;
   powerStats?: PowerStat[];
   tuningPoints: number;
+  tuningTotal?: number;
   enrichments: number;
   pricesAsOf: number;
   market: boolean;
@@ -241,28 +242,13 @@ const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
   item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
 async function getStoredAccessories(member: APIData, items: ItemsResource) {
-  const { inv_contents, ender_chest_contents, personal_vault_contents, backpack_contents } =
-    member.inventory ?? {};
-  const blobs = [
-    inv_contents,
-    ender_chest_contents,
-    personal_vault_contents,
-    ...Object.values(backpack_contents ?? {}),
-  ];
-
   const stored: ItemView[] = [];
-  for (const blob of blobs) {
-    if (!blob) continue;
+  for await (const item of decodeContainers(member)) {
+    const id = item.tag?.ExtraAttributes?.id;
+    if (id === undefined) continue;
 
-    // oxlint-disable-next-line no-await-in-loop -- decodes one blob per turn of the event loop
-    await setImmediate();
-    for (const item of decodeInventory(blob)) {
-      const id = item?.tag?.ExtraAttributes?.id;
-      if (!item || id === undefined) continue;
-
-      const resource = items.items[id];
-      if (resource && isBagAccessory(id, resource)) stored.push(toItemView(item));
-    }
+    const resource = items.items[id];
+    if (resource && isBagAccessory(id, resource)) stored.push(toItemView(item));
   }
 
   return stored;
@@ -463,6 +449,27 @@ export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   return best;
 }
 
+const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute === "tuning_box")!;
+const MAX_TUNING_BOX = ATTRIBUTE_SHARDS.levels[TUNING_BOX.rarity].length;
+const MAX_TUNING_BOX_POINTS = 13;
+const ACCESSORY_POWER_PER_TUNING_POINT = 10;
+
+function getTuningTotal(
+  member: APIData,
+  accessoryPower: number,
+  enrichments: number,
+  spent: number
+) {
+  const box = getAttributeLevel(TUNING_BOX, member);
+  if (box > 0 && box < MAX_TUNING_BOX) return;
+
+  const total =
+    Math.floor(accessoryPower / ACCESSORY_POWER_PER_TUNING_POINT) +
+    enrichments +
+    (box === 0 ? 0 : MAX_TUNING_BOX_POINTS);
+  return total < spent ? undefined : total;
+}
+
 export async function getAccessorySteps(
   member: APIData,
   items: ItemsResource,
@@ -496,13 +503,16 @@ export async function getAccessories(
 
   const storage = member.accessory_bag_storage;
   const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
+  const tuningPoints = add(...Object.values(tuning));
+  const enrichments = bag.active.filter((view) => view.enrichment).length;
 
   return {
     accessoryPower: bag.accessoryPower,
     selectedPower: storage?.selected_power,
     powerStats: getSelectedPowerStats(storage?.selected_power, bag.accessoryPower),
-    tuningPoints: add(...Object.values(tuning)),
-    enrichments: bag.active.filter((view) => view.enrichment).length,
+    tuningPoints,
+    tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
+    enrichments,
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,

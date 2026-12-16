@@ -17,11 +17,14 @@ export const WHISPERS = ["forest", "desert"] as const;
 
 export type Whisper = (typeof WHISPERS)[number];
 
+const TOKENS_PER_TIER = [1, 2, 2, 2, 2, 2, 2, 2];
+const TOKENS_PER_CENTER_LEVEL = [0, 1, 1, 1, 1, 2];
+
 export interface HotfSection {
   level: Level;
   centerLevel: number;
   loadout: { selected: number; total: number };
-  tokens: { spent: number };
+  tokens: { spent: number; total: number };
   ability?: string;
   // Spent counts the selected loadout's only.
   whispers: Record<Whisper, { total: number; spent: number }>;
@@ -42,11 +45,17 @@ export function getHotf(member: APIData): HotfSection | null {
   );
   const loadouts = new Set([...used.map(([key]) => key), `forest${suffix}`]).size;
 
+  const level = getLevel(xp, LEVELING.HOTF, LEVELING.leveling_caps.HOTF);
+  const centerLevel = Number(nodes.center_of_the_forest ?? 0);
+
   return {
-    level: getLevel(xp, LEVELING.HOTF, LEVELING.leveling_caps.HOTF),
-    centerLevel: Number(nodes.center_of_the_forest ?? 0),
+    level,
+    centerLevel,
     loadout: { selected: slot, total: Math.max(slot, loadouts) },
-    tokens: { spent: tree.tokens_spent?.[`forest${suffix}`] ?? 0 },
+    tokens: {
+      spent: tree.tokens_spent?.[`forest${suffix}`] ?? 0,
+      total: add(TOKENS_PER_CENTER_LEVEL[centerLevel], ...TOKENS_PER_TIER.slice(0, level.level)),
+    },
     ability: tree.selected_ability?.[`foraging${suffix}`],
     whispers: Object.fromEntries(
       WHISPERS.map((type) => {

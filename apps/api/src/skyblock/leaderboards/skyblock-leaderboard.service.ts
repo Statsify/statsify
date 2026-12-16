@@ -146,7 +146,7 @@ export class SkyBlockLeaderboardService extends LeaderboardService {
     const stats = new Map<string, LeaderboardAdditionalStats>();
 
     for (const row of rows) {
-      const displayName = players.get(row.uuid);
+      const displayName = players.get(row.uuid)?.displayName;
       if (!displayName) continue;
       stats.set(row.id, {
         ...flatten(row),

@@ -86,7 +86,7 @@ export const SkyBlockDungeonsProfile = ({
 
   const floors = dungeons.floors[mode]
     .filter(({ played }) => played > 0)
-    .map(({ floor, completions, best, fastest, fastestS, fastestSPlus }) => (
+    .map(({ floor, completions, best, fastest, fastestS, fastestSPlus, bestRunClass }) => (
       <box direction="column" location="center" width="100%">
         <text margin={{ top: 8, bottom: 4, left: 6, right: 6 }}>{`§l§c${floorName(floor)}`}</text>
         <text
@@ -102,8 +102,13 @@ export const SkyBlockDungeonsProfile = ({
           margin={{ top: 0, bottom: 2 }}
         >{`§7${t("skyblock.fastestS")}: §6${time(fastestS)}`}</text>
         <text
-          margin={{ top: 0, bottom: 8 }}
+          margin={{ top: 0, bottom: 2 }}
         >{`§7${t("skyblock.fastestSPlus")}: §6${time(fastestSPlus)}`}</text>
+        <text margin={{ top: 0, bottom: 8 }}>
+          {`§7${t("skyblock.bestRun")}: ${
+            bestRunClass ? `${CLASS_COLORS[bestRunClass]}${prettify(bestRunClass)}` : `§6${none}`
+          }`}
+        </text>
       </box>
     ));
 

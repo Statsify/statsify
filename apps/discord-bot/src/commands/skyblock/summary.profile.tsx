@@ -8,6 +8,7 @@
 
 import { Card } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
+import { format } from "date-fns";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
@@ -28,6 +29,14 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
 
   if (profile.personalBank !== undefined)
     sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§6"]);
+
+  const { firstJoin = 0, maxFairySouls = 0 } = profile;
+  const joined = firstJoin > 0 ? format(firstJoin, "MM/dd/yy") : t("skyblock.none");
+
+  const { current, left, invited } = profile.members;
+  const coop = [t(current)];
+  if (left > 0) coop.push(`§7${t("skyblock.membersLeft", { count: left })}`);
+  if (invited > 0) coop.push(`§7${t("skyblock.membersInvited", { count: invited })}`);
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
@@ -68,7 +77,19 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
               ? { value: t(accessories.accessoryPower), color: "§d" }
               : missing("§d"))}
           />
-          <Table.td title={t("skyblock.fairySouls")} value={t(profile.fairySouls)} color="§d" />
+          <Table.td
+            title={t("skyblock.fairySouls")}
+            value={
+              maxFairySouls > 0
+                ? `${t(profile.fairySouls)}§7/${t(maxFairySouls)}`
+                : t(profile.fairySouls)
+            }
+            color="§d"
+          />
+        </Table.tr>
+        <Table.tr>
+          <Table.td title={t("skyblock.firstJoin")} value={joined} color="§b" />
+          <Table.td title={t("skyblock.coopMembers")} value={coop.join(" §8• ")} color="§e" />
         </Table.tr>
       </Table.table>
     </Card>

@@ -14,14 +14,12 @@ import type { SidebarItem } from "#components";
 import type { GearSection, ItemView, MemberView, Slots } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-const WEAPON_LIMIT = 4;
-
 const getFilledSlots = (slots: Slots) => slots.filter((item): item is ItemView => item !== null);
 
 const getGearKinds = (gear: GearSection) => [
   getFilledSlots(gear.armor),
   getFilledSlots(gear.equipment),
-  gear.weapons.slice(0, WEAPON_LIMIT),
+  gear.weapons,
 ];
 
 export const getGearIcons = ({ gear }: MemberView) =>
@@ -50,7 +48,7 @@ export const SkyBlockGearProfile = ({ profile, t, icons, ...card }: SkyBlockProf
   const sidebar: SidebarItem[] = [
     [t("skyblock.wardrobeSets"), t(gear.wardrobeSets), "§b"],
     [t("skyblock.equipmentSets"), t(gear.equipmentSets), "§b"],
-    [t("skyblock.weapons"), t(gear.weapons.length), "§c"],
+    [t("skyblock.weapons"), t(gear.weaponCount), "§c"],
   ];
 
   const kinds = getGearKinds(gear).filter((kind) => kind.length > 0);

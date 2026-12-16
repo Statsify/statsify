@@ -25,6 +25,14 @@ export interface MiscSection {
     fees: number;
   };
   giftsGiven: number;
+  dragons: Dragons;
+}
+
+interface Dragons {
+  summoned: number;
+  eyesPlaced: number;
+  fastestKill?: number;
+  mostDamage?: number;
 }
 
 const TOP_COUNT_LIMIT = 3;
@@ -36,6 +44,16 @@ const getTopCounts = (counts: Record<string, number> = {}) =>
     .toSorted((a, b) => b[1] - a[1])
     .slice(0, TOP_COUNT_LIMIT)
     .map(([id, count]) => ({ id, count }));
+
+function getDragons(member: APIData): Dragons {
+  const fight = member.player_stats?.end_island?.dragon_fight;
+  return {
+    summoned: fight?.amount_summoned?.total ?? 0,
+    eyesPlaced: fight?.summoning_eyes_contributed?.total ?? 0,
+    fastestKill: fight?.fastest_kill?.best,
+    mostDamage: fight?.most_damage?.best,
+  };
+}
 
 export function getMisc(member: APIData): MiscSection {
   const stats = member.player_stats ?? {};
@@ -58,5 +76,6 @@ export function getMisc(member: APIData): MiscSection {
       fees: auctions.fees ?? 0,
     },
     giftsGiven: stats.gifts?.total_given ?? 0,
+    dragons: getDragons(member),
   };
 }

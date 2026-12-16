@@ -49,6 +49,7 @@ const GAME_MODE_EMOJI: Record<GameMode, string | false> = {
 export interface SkyBlockProfileProps {
   profile: SkyBlockProfileView;
   title: string;
+  subtitle: string;
   skin: Image;
   badge?: Image;
   background: Image;
@@ -356,12 +357,10 @@ export class SkyBlockCommand {
       async (t: LocalizeFunction) => {
         const view = await getView(id);
         const icons = await loadItemIcons(getIcons?.(view.member) ?? [], this.#loadHead);
-        const title = getSkyBlockTitle(t, view, card);
-
         const canvas = render(
           <Profile
             profile={view}
-            title={title}
+            {...getSkyBlockTitle(t, view, card)}
             skin={skin}
             badge={badge}
             background={background}

@@ -104,12 +104,19 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
   const { level } = toSkyBlockLevel(xp);
+  const gameMode = getGameMode(profile);
+  const members = Object.values<APIData>(profile.members);
 
   return {
     id: profile.profile_id,
     cuteName: profile.cute_name,
-    gameMode: getGameMode(profile),
+    gameMode,
     selected: profile.selected ?? false,
+    members: {
+      current: Object.keys(profile.members).filter((id) => isMember(profile, id)).length,
+      left: members.filter((other) => other.profile?.deletion_notice !== undefined).length,
+      invited: members.filter(isPending).length,
+    },
     level,
     levelColor: (LEVEL_COLORS.findLast(({ from }) => level >= from) ?? LEVEL_COLORS[0]).code,
     xp,
@@ -117,7 +124,10 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     purse: member.currencies?.coin_purse ?? 0,
     bank: profile.banking?.balance,
     personalBank: member.profile?.bank_account,
+    firstJoin: member.profile?.first_join,
     fairySouls: member.fairy_soul?.total_collected ?? 0,
+    maxFairySouls:
+      gameMode === "normal" || gameMode === "ironman" ? LEVELING.fairy_souls : undefined,
   };
 }
 
