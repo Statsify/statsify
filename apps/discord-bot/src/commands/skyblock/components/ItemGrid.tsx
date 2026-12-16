@@ -9,13 +9,24 @@
 import { type ItemIcons, ItemSlot } from "./ItemSlot.js";
 import { Table } from "#components";
 import { arrayGroup } from "@statsify/util";
+import { useChildren } from "@statsify/rendering";
 import type { ItemTexture } from "@statsify/skyblock";
 
+interface GridRowsProps {
+  columns: number;
+  children: JSX.Children;
+}
+
 // Table.tr splits its width by cell.
-const getGridRows = (cells: JSX.Element[], columns: number) =>
-  arrayGroup(cells, columns).map((row) => (
-    <Table.tr>{[...row, ...Array.from({ length: columns - row.length }, () => <div />)]}</Table.tr>
-  ));
+const GridRows = ({ columns, children }: GridRowsProps) => (
+  <>
+    {arrayGroup(useChildren(children), columns).map((row) => (
+      <Table.tr>
+        {[...row, ...Array.from({ length: columns - row.length }, () => <div />)]}
+      </Table.tr>
+    ))}
+  </>
+);
 
 export interface ItemGridEntry {
   texture?: ItemTexture;
@@ -56,5 +67,9 @@ export const ItemGrid = ({ items, icons, columns = 2, stacked = false }: ItemGri
     </box>
   ));
 
-  return <Table.table>{getGridRows(cells, columns)}</Table.table>;
+  return (
+    <Table.table>
+      <GridRows columns={columns}>{cells}</GridRows>
+    </Table.table>
+  );
 };
