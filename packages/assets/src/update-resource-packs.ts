@@ -7,7 +7,7 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { PINS, type PinnedPack, get, hash, readPins } from "./resource-packs.ts";
+import { PINS_URL, type PinnedPack, downloadBytes, hash, readPins } from "./resource-packs.ts";
 import { readZipFile } from "@statsify/textures";
 import { writeFile } from "node:fs/promises";
 
@@ -33,7 +33,7 @@ async function repin(listing: APIData, id: string, pinned: PinnedPack): Promise<
     return pinned;
   }
 
-  const zip = await get(version.url);
+  const zip = await downloadBytes(version.url);
   if (hash("sha1", zip) !== version.hash)
     throw new Error(`${version.url} doesn't match the sha1 it's listed with, ${version.hash}`);
 
@@ -57,10 +57,10 @@ async function repin(listing: APIData, id: string, pinned: PinnedPack): Promise<
   };
 }
 
-const [pins, body] = await Promise.all([readPins(), get(HYPIXEL_PACKS)]);
+const [pins, body] = await Promise.all([readPins(), downloadBytes(HYPIXEL_PACKS)]);
 const listing: APIData = JSON.parse(new TextDecoder().decode(body));
 
 const repinned = await Promise.all(
   Object.entries(pins).map(async ([id, pinned]) => [id, await repin(listing, id, pinned)])
 );
-await writeFile(PINS, `${JSON.stringify(Object.fromEntries(repinned), null, 2)}\n`);
+await writeFile(PINS_URL, `${JSON.stringify(Object.fromEntries(repinned), null, 2)}\n`);

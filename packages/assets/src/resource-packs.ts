@@ -17,17 +17,17 @@ export interface PinnedPack {
   licenseSha256: string;
 }
 
-export const PINS = new URL("../resource-packs.json", import.meta.url);
+export const PINS_URL = new URL("../resource-packs.json", import.meta.url);
 
 const DOWNLOAD_TIMEOUT = 120_000;
 
 export const readPins = async (): Promise<Record<string, PinnedPack>> =>
-  JSON.parse(await readFile(PINS, "utf8"));
+  JSON.parse(await readFile(PINS_URL, "utf8"));
 
 export const hash = (algorithm: "sha1" | "sha256", data: Uint8Array) =>
   createHash(algorithm).update(data).digest("hex");
 
-export async function get(url: string) {
+export async function downloadBytes(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT) });
   if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
   return new Uint8Array(await response.arrayBuffer());
