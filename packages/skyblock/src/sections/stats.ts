@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HOTF_LAYOUT, HOTM_LAYOUT, PET_ITEMS, PET_STATS, POWERS, STAT_TABLES } from "#data";
+import { HOTF_LAYOUT, HOTM_LAYOUT, PET_ITEMS, PET_STATS, STAT_TABLES } from "#data";
 import {
   type ItemsResource,
   PLAYER_STATS,
@@ -23,8 +23,7 @@ import { add, roundTo } from "@statsify/math";
 import {
   getHeldAccessories,
   getHighestTiers,
-  getPowerScale,
-  getPowerStats,
+  getSelectedPowerStats,
   readBag,
 } from "./accessories.ts";
 import { normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
@@ -89,104 +88,6 @@ function getLoreStats(items: (APIData | null)[]): Stats {
   }
 
   return sumValues(values);
-}
-
-// Learned Powers' stats per unit of power scale, from the wiki's Powers page.
-const LEARNED_POWERS: Record<string, Stats> = {
-  fortuitous: {
-    health: 3.35,
-    defense: 1.2,
-    strength: 4.8,
-    crit_chance: 4.35,
-    crit_damage: 4.8,
-  },
-  pretty: {
-    health: 1.65,
-    defense: 1.2,
-    speed: 0.65,
-    strength: 4.8,
-    intelligence: 10.8,
-    crit_chance: 0.475,
-    crit_damage: 1.2,
-  },
-  protected: {
-    health: 11.75,
-    defense: 10.8,
-    strength: 2.4,
-    crit_chance: 0.475,
-    crit_damage: 1.2,
-  },
-  simple: {
-    health: 5.02,
-    defense: 3.6,
-    speed: 1.2,
-    strength: 3.6,
-    intelligence: 5.4,
-    crit_chance: 1.45,
-    crit_damage: 3.6,
-  },
-  warrior: {
-    health: 3.35,
-    defense: 1.2,
-    strength: 8.4,
-    crit_chance: 2.4,
-    crit_damage: 6,
-  },
-  commando: {
-    health: 5.02,
-    defense: 2.4,
-    strength: 8.4,
-    crit_chance: 0.475,
-    crit_damage: 8.4,
-  },
-  disciplined: {
-    health: 5.02,
-    defense: 2.4,
-    strength: 7.2,
-    crit_chance: 1.45,
-    crit_damage: 7.2,
-  },
-  inspired: {
-    health: 1.65,
-    defense: 1.2,
-    strength: 4.8,
-    intelligence: 16.2,
-    crit_chance: 0.95,
-    crit_damage: 3.6,
-  },
-  ominous: {
-    health: 5.02,
-    speed: 0.95,
-    strength: 3.6,
-    intelligence: 6.1,
-    crit_chance: 1.45,
-    crit_damage: 3.6,
-    attack_speed: 0.9,
-  },
-  prepared: {
-    health: 12.4,
-    defense: 11.3,
-    strength: 1.95,
-    crit_chance: 0.4,
-    crit_damage: 0.95,
-  },
-};
-
-function getSelectedPowerStats(
-  power: string | undefined,
-  accessoryPower: number
-): Stats | undefined {
-  if (!power) return undefined;
-
-  const stone = POWERS[power];
-  if (stone) {
-    return sumValues(
-      getPowerStats(stone, accessoryPower).map(({ id, value }) => ({ stat: id, value }))
-    );
-  }
-
-  const learned = LEARNED_POWERS[power];
-  return learned && scaleStats(learned, getPowerScale(accessoryPower));
 }
 
 const TUNING: Record<string, [PlayerStat, number]> = {
@@ -379,9 +280,10 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
   const inventory = member.inventory;
   const bag = readBag(member, items);
   const storage = member.accessory_bag_storage;
-  const power = bag
+  const powerStats = bag
     ? getSelectedPowerStats(storage?.selected_power, bag.accessoryPower)
     : undefined;
+  const power = powerStats && sumValues(powerStats.map(({ id, value }) => ({ stat: id, value })));
   const tuning = getTuningStats(storage?.tuning?.slot_0 ?? {});
   const inventoryItems = inventory?.inv_contents ? decodeInventory(inventory.inv_contents) : [];
 

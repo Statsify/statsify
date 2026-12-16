@@ -15,8 +15,18 @@ import { getSlayerLevel } from "./slayers.ts";
 import { getResourceTexture } from "#textures";
 import { setImmediate } from "node:timers/promises";
 import { toItemView } from "#items";
-import type { ItemTexture, ItemView, ItemsResource, PowerStat, PriceMap, Rarity } from "#types";
-import type { APIData } from "@statsify/util";
+import {
+  type ItemTexture,
+  type ItemView,
+  type ItemsResource,
+  PLAYER_STATS,
+  type PlayerStat,
+  type PowerStat,
+  type PriceMap,
+  type Rarity,
+  type Stats,
+} from "#types";
+import { type APIData, prettify } from "@statsify/util";
 
 export interface AccessoriesSection {
   accessoryPower: number;
@@ -99,10 +109,10 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
 }
 
 // The wiki's scaling of a Power's stats with accessory power.
-export const getPowerScale = (accessoryPower: number) =>
+const getPowerScale = (accessoryPower: number) =>
   29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
 
-export function getPowerStats(
+function getPowerStats(
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
   accessoryPower: number
 ) {
@@ -122,99 +132,93 @@ export function getPowerStats(
   return scaled;
 }
 
-const STAT_COLORS: Record<string, string> = {
-  Health: "§c",
-  Defense: "§a",
-  Speed: "§f",
-  Strength: "§c",
-  Intelligence: "§b",
-  "Crit Chance": "§9",
-  "Crit Damage": "§9",
-  "Attack Speed": "§e",
-};
+const STAT_COLORS = new Map<PlayerStat, string>(PLAYER_STATS.map(({ id, color }) => [id, color]));
 
 // The wiki's stats for the Powers that need no Power Stone, at a scale of 1.
-const LEARNED_POWERS: Record<string, Record<string, number>> = {
+const LEARNED_POWERS: Record<string, Stats> = {
   fortuitous: {
-    Health: 3.35,
-    Defense: 1.2,
-    Strength: 4.8,
-    "Crit Chance": 4.35,
-    "Crit Damage": 4.8,
+    health: 3.35,
+    defense: 1.2,
+    strength: 4.8,
+    crit_chance: 4.35,
+    crit_damage: 4.8,
   },
   pretty: {
-    Health: 1.65,
-    Defense: 1.2,
-    Speed: 0.65,
-    Strength: 4.8,
-    Intelligence: 10.8,
-    "Crit Chance": 0.475,
-    "Crit Damage": 1.2,
+    health: 1.65,
+    defense: 1.2,
+    speed: 0.65,
+    strength: 4.8,
+    intelligence: 10.8,
+    crit_chance: 0.475,
+    crit_damage: 1.2,
   },
   protected: {
-    Health: 11.75,
-    Defense: 10.8,
-    Strength: 2.4,
-    "Crit Chance": 0.475,
-    "Crit Damage": 1.2,
+    health: 11.75,
+    defense: 10.8,
+    strength: 2.4,
+    crit_chance: 0.475,
+    crit_damage: 1.2,
   },
   simple: {
-    Health: 5.02,
-    Defense: 3.6,
-    Speed: 1.2,
-    Strength: 3.6,
-    Intelligence: 5.4,
-    "Crit Chance": 1.45,
-    "Crit Damage": 3.6,
+    health: 5.02,
+    defense: 3.6,
+    speed: 1.2,
+    strength: 3.6,
+    intelligence: 5.4,
+    crit_chance: 1.45,
+    crit_damage: 3.6,
   },
   warrior: {
-    Health: 3.35,
-    Defense: 1.2,
-    Strength: 8.4,
-    "Crit Chance": 2.4,
-    "Crit Damage": 6,
+    health: 3.35,
+    defense: 1.2,
+    strength: 8.4,
+    crit_chance: 2.4,
+    crit_damage: 6,
   },
   commando: {
-    Health: 5.02,
-    Defense: 2.4,
-    Strength: 8.4,
-    "Crit Chance": 0.475,
-    "Crit Damage": 8.4,
+    health: 5.02,
+    defense: 2.4,
+    strength: 8.4,
+    crit_chance: 0.475,
+    crit_damage: 8.4,
   },
   disciplined: {
-    Health: 5.02,
-    Defense: 2.4,
-    Strength: 7.2,
-    "Crit Chance": 1.45,
-    "Crit Damage": 7.2,
+    health: 5.02,
+    defense: 2.4,
+    strength: 7.2,
+    crit_chance: 1.45,
+    crit_damage: 7.2,
   },
   inspired: {
-    Health: 1.65,
-    Defense: 1.2,
-    Strength: 4.8,
-    Intelligence: 16.2,
-    "Crit Chance": 0.95,
-    "Crit Damage": 3.6,
+    health: 1.65,
+    defense: 1.2,
+    strength: 4.8,
+    intelligence: 16.2,
+    crit_chance: 0.95,
+    crit_damage: 3.6,
   },
   ominous: {
-    Health: 5.02,
-    Speed: 0.95,
-    Strength: 3.6,
-    Intelligence: 6.1,
-    "Crit Chance": 1.45,
-    "Crit Damage": 3.6,
-    "Attack Speed": 0.9,
+    health: 5.02,
+    speed: 0.95,
+    strength: 3.6,
+    intelligence: 6.1,
+    crit_chance: 1.45,
+    crit_damage: 3.6,
+    attack_speed: 0.9,
   },
   prepared: {
-    Health: 12.4,
-    Defense: 11.3,
-    Strength: 1.95,
-    "Crit Chance": 0.4,
-    "Crit Damage": 0.95,
+    health: 12.4,
+    defense: 11.3,
+    strength: 1.95,
+    crit_chance: 0.4,
+    crit_damage: 0.95,
   },
 };
 
-function getSelectedPowerStats(power: string | undefined, accessoryPower: number) {
+export function getSelectedPowerStats(
+  power: string | undefined,
+  accessoryPower: number
+): PowerStat[] | undefined {
   if (!power) return undefined;
 
   const stone = POWERS[power];
@@ -224,9 +228,10 @@ function getSelectedPowerStats(power: string | undefined, accessoryPower: number
   const scale = getPowerScale(accessoryPower);
   return (
     learned &&
-    Object.entries(learned).map(([name, value]) => ({
-      name,
-      color: STAT_COLORS[name],
+    (Object.entries(learned) as [PlayerStat, number][]).map(([id, value]) => ({
+      id,
+      name: prettify(id),
+      color: STAT_COLORS.get(id)!,
       value: value * scale,
     }))
   );
