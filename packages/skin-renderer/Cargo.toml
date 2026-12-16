@@ -29,6 +29,7 @@ tokio = { version = "1.45.1", features = ["sync"] }
 napi = { workspace = true, features = ["async"] }
 napi-derive = { workspace = true }
 wgpu = { workspace = true }
+statsify-minecraft-models = { path = "../minecraft-models" }
 
 [build-dependencies]
 napi-build = { workspace = true }

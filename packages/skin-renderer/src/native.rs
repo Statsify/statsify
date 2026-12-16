@@ -13,6 +13,14 @@ const MIN_CAMERA_RADIUS: f32 = 50.0;
 
 static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
 
+pub(crate) async fn renderer() -> crate::error::Result<&'static Renderer<NativeBackend>> {
+  Ok(
+    SKIN_RENDERER
+      .get_or_try_init(|| Renderer::new(460, 800))
+      .await?,
+  )
+}
+
 #[napi(object)]
 #[derive(Default)]
 pub struct RenderOptions {
@@ -34,10 +42,7 @@ pub async fn render_skin(
   extruded: bool,
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER
-    .get_or_try_init(|| Renderer::new(460, 800))
-    .await
-    .map_err(crate::error::Error::Render)?;
+  let renderer = renderer().await?;
   let options = options.unwrap_or_default();
 
   let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
@@ -78,6 +83,7 @@ fn draw_skin(
       glint: options.glint.as_deref(),
       cape: options.cape.as_deref(),
       pose: options.pose.unwrap_or_default(),
+      ..ModelOptions::default()
     },
   )?;
 
