@@ -152,7 +152,10 @@ let textures: Promise<Textures | undefined> | undefined;
 
 const getTextures = () =>
   (textures ??= PACKS.every((pack) => existsSync(pack))
-    ? Textures.load(PACKS)
+    ? Textures.load(PACKS).catch((error) => {
+        textures = undefined;
+        throw error;
+      })
     : Promise.resolve(undefined));
 
 function toItemStack(texture: ItemTexture) {
