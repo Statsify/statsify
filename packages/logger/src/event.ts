@@ -67,11 +67,17 @@ export const setRequestAttributes = (attributes: RequestAttributes) => {
   if (Object.keys(tags).length > 0) scope.setTags(tags);
 };
 
-const removeRequestAttribute = (key: keyof RequestAttributes) =>
-  Sentry.getIsolationScope().removeAttribute(key);
+const ERROR_CONTEXT = "statsify.error";
 
-export const getRequestAttributes = () =>
-  Sentry.getIsolationScope().getScopeData().attributes as RequestAttributes;
+type ErrorAttributes = Pick<
+  RequestAttributes,
+  "error.type" | "error.message" | "statsify.error.code" | "statsify.error.retryable"
+>;
+
+export const getRequestAttributes = (): RequestAttributes => {
+  const { attributes, contexts } = Sentry.getIsolationScope().getScopeData();
+  return { ...(contexts[ERROR_CONTEXT] as ErrorAttributes | undefined), ...attributes };
+};
 
 export const setDefaultOutcome = (outcome: RequestOutcome) =>
   setRequestAttributes({
@@ -116,15 +122,19 @@ const setErrorDetails = (error: unknown, details: ErrorDetails) => {
       ? error.retryable
       : undefined);
 
-  if (code === undefined) removeRequestAttribute("statsify.error.code");
-  if (retryable === undefined) removeRequestAttribute("statsify.error.retryable");
-
-  setRequestAttributes({
+  const attributes: ErrorAttributes = {
     "error.type": error instanceof Error ? error.name : typeof error,
     "error.message": error instanceof Error ? error.message : String(error),
-    "statsify.error.code": code,
-    "statsify.error.retryable": retryable,
-  });
+    ...(code === undefined ? {} : { "statsify.error.code": code }),
+    ...(retryable === undefined ? {} : { "statsify.error.retryable": retryable }),
+  };
+
+  const span = Sentry.getActiveSpan();
+  if (span) Sentry.getRootSpan(span).setAttributes(attributes);
+
+  // Sentry copies scope attributes onto every later span and log, marking healthy ones failed
+  const scope = Sentry.getIsolationScope();
+  if (scope !== processScope) scope.setContext(ERROR_CONTEXT, attributes);
 };
 
 export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) => {
