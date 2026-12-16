@@ -346,14 +346,6 @@ mod tests {
         "block/both",
         r#"{ "parent": "block/base", "elements": [{ "from": [0, 0, 0], "to": [1, 1, 1], "faces": {} }] }"#,
       ),
-      (
-        "block/huge",
-        r#"{ "elements": [{ "from": [1e100, 0, 0], "to": [16, 16, 16], "faces": {} }] }"#,
-      ),
-      (
-        "item/listed_display",
-        r#"{ "parent": "block/base", "display": { "head": [] } }"#,
-      ),
     ]);
 
     let model = bake_model(&pack, "item/child").unwrap();
@@ -382,14 +374,7 @@ mod tests {
       Err(Error::MissingModel(_))
     ));
 
-    for invalid in [
-      "block/loop_a",
-      "block/array",
-      "block/neither",
-      "block/both",
-      "block/huge",
-      "item/listed_display",
-    ] {
+    for invalid in ["block/loop_a", "block/array", "block/neither", "block/both"] {
       let model = bake_model(&pack, invalid);
       assert!(
         matches!(model, Err(Error::InvalidModel { .. })),

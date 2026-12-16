@@ -4,7 +4,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
 use crate::display::Display;
-use crate::{finite, Error, Pack};
+use crate::{Error, Pack};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -27,7 +27,6 @@ pub(crate) enum Axis {
 
 #[derive(Deserialize)]
 pub(crate) struct ElementRotation {
-  #[serde(deserialize_with = "finite")]
   pub origin: [f32; 3],
   pub axis: Axis,
   #[serde(deserialize_with = "angle")]
@@ -38,7 +37,6 @@ pub(crate) struct ElementRotation {
 
 #[derive(Deserialize)]
 pub(crate) struct Face {
-  #[serde(default, deserialize_with = "uv")]
   pub uv: Option<[f32; 4]>,
   pub texture: String,
   #[serde(default, rename = "rotation", deserialize_with = "quarter_turns")]
@@ -47,16 +45,11 @@ pub(crate) struct Face {
 
 #[derive(Deserialize)]
 pub(crate) struct Element {
-  #[serde(deserialize_with = "finite")]
   pub from: [f32; 3],
-  #[serde(deserialize_with = "finite")]
   pub to: [f32; 3],
   pub rotation: Option<ElementRotation>,
   // Faces bake in `Direction` order like 1.8's, whatever order the file lists them in
   pub faces: BTreeMap<Direction, Face>,
-  // Items ignore shade, but 1.8 still rejects a model whose shade isn't a boolean
-  #[serde(rename = "shade")]
-  _shade: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -194,8 +187,4 @@ fn quarter_turns<'de, D: Deserializer<'de>>(deserializer: D) -> Result<usize, D:
       "face rotation {rotation} is not 0, 90, 180 or 270"
     ))),
   }
-}
-
-fn uv<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<[f32; 4]>, D::Error> {
-  finite(deserializer).map(Some)
 }

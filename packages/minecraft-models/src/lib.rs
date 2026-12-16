@@ -8,8 +8,6 @@ mod model;
 
 use std::collections::HashMap;
 
-use serde::de::Error as _;
-use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
 pub use bake::{bake_model, BakedModel, Submesh, Vertex};
@@ -36,21 +34,6 @@ fn parse_json(text: &str) -> Result<Value, String> {
   }
 
   Ok(value)
-}
-
-// serde reads a number past f32's range as infinity
-fn finite<'de, D, T>(deserializer: D) -> Result<T, D::Error>
-where
-  D: Deserializer<'de>,
-  T: Deserialize<'de> + AsRef<[f32]>,
-{
-  let floats = T::deserialize(deserializer)?;
-
-  if !floats.as_ref().iter().all(|float| float.is_finite()) {
-    return Err(D::Error::custom("a number is past f32's range"));
-  }
-
-  Ok(floats)
 }
 
 /// Drops the stray commas packs rely on: empty array slots (`[,1]`, `[1,,2]`, `[1,]`), which 1.8

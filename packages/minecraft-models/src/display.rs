@@ -1,16 +1,12 @@
 use cgmath::{Deg, Matrix4, Vector3};
-use serde::de::Error as _;
-use serde::{Deserialize, Deserializer};
-use serde_json::{Map, Value};
+use serde::Deserialize;
 use statsify_render_core::geometry::axis_angle;
 
-use crate::{finite, UNITS_PER_BLOCK};
+use crate::UNITS_PER_BLOCK;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
 pub struct Display {
-  #[serde(default, deserialize_with = "object")]
   pub thirdperson: Option<Transform>,
-  #[serde(default, deserialize_with = "object")]
   pub head: Option<Transform>,
 }
 
@@ -34,12 +30,9 @@ impl Display {
 #[serde(default)]
 pub struct Transform {
   /// Degrees about x, y and z.
-  #[serde(deserialize_with = "finite")]
   pub rotation: [f32; 3],
   /// Sixteenths of a block.
-  #[serde(deserialize_with = "finite")]
   pub translation: [f32; 3],
-  #[serde(deserialize_with = "finite")]
   pub scale: [f32; 3],
 }
 
@@ -83,14 +76,6 @@ impl Transform {
     let (translation, scale) = self.clamped();
     self.rotation == [0.0; 3] && translation == [0.0; 3] && scale == [1.0; 3]
   }
-}
-
-// Derived structs also read a JSON array as their fields in order, which 1.8 rejects
-fn object<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Transform>, D::Error> {
-  let entry = Map::deserialize(deserializer)?;
-  Transform::deserialize(Value::Object(entry))
-    .map(Some)
-    .map_err(D::Error::custom)
 }
 
 #[cfg(test)]
