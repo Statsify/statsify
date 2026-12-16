@@ -83,7 +83,7 @@ impl Pose {
       (Pose::Fly, Part::RightArm) => part_pose([0.0, 0.0, -10.0], [0.0; 3]),
       (Pose::Fly, Part::LeftArm) => part_pose([0.0, 0.0, 10.0], [0.0; 3]),
 
-      // Riding. The body stays put: the game seats a rider by moving the whole player
+      // The game seats a rider by moving the whole player, not the body
       (Pose::Sit, Part::RightArm | Part::LeftArm) => part_pose([-36.0, 0.0, 0.0], [0.0; 3]),
       (Pose::Sit, Part::RightLeg) => part_pose([-72.0, -18.0, 0.0], [0.0; 3]),
       (Pose::Sit, Part::LeftLeg) => part_pose([-72.0, 18.0, 0.0], [0.0; 3]),
@@ -94,8 +94,7 @@ impl Pose {
     Some(pose)
   }
 
-  // 1.8 halves the swing a holding arm has so far (walking or riding) and pitches it π/10 forward,
-  // before the attack swing and sneaking add theirs. Swimming and flying aren't 1.8 poses.
+  // 1.8 halves a holding arm's walking or riding swing and pitches it π/10 forward
   pub fn holding(self, part: Part) -> Option<PartPose> {
     let mut pose = self
       .part(part)
