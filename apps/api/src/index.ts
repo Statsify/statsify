@@ -16,6 +16,7 @@ import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#p
 import { SessionService } from "#session";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
+import { SkyBlockPricesService, SkyBlockSearchService, SkyBlockService } from "#skyblock";
 import { UserService } from "#user";
 import { config } from "@statsify/config";
 import { createApp } from "./app.ts";
@@ -50,6 +51,12 @@ const playerService = new PlayerService(
   playerSearchService
 );
 const guildLeaderboardService = new GuildLeaderboardService(redis);
+const skyblockSearchService = new SkyBlockSearchService(redis);
+const skyblockPricesService = new SkyBlockPricesService(
+  hypixelService,
+  skyblockSearchService,
+  redis
+);
 
 const app = createApp(
   {
@@ -63,6 +70,14 @@ const app = createApp(
     playerSearchService,
     sessionService: new SessionService(playerService),
     skinService: new SkinService(),
+    skyblockService: new SkyBlockService(
+      playerService,
+      hypixelService,
+      skyblockPricesService,
+      redis
+    ),
+    skyblockPricesService,
+    skyblockSearchService,
     userService: new UserService(),
   },
   { mongo, redis }

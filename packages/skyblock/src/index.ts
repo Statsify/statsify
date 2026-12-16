@@ -7,9 +7,15 @@
  */
 
 export * from "./types.ts";
-export { buildPriceMap, parseBazaar } from "./prices.ts";
-export { toProfileSummary } from "./profiles.ts";
+export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
+export { describeKey, labelVariants } from "./price-keys.ts";
+export { getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
-export { SECTIONS, type MemberView, type SectionInput } from "./sections/index.ts";
+export {
+  SKYBLOCK_SECTIONS,
+  type MemberView,
+  type SectionInput,
+  type SkyBlockSection,
+} from "./sections/index.ts";
 export { POWDERS } from "./sections/hotm.ts";
 export { SKILLS } from "./sections/skills.ts";

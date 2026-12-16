@@ -7,11 +7,15 @@
  */
 
 import { Logger } from "@statsify/logger";
-import { createClient } from "redis";
+import { RESP_TYPES, type RedisClientType, createClient } from "redis";
 
 const logger = new Logger("Redis");
 
+const BUFFER_TYPE_MAPPING = { [RESP_TYPES.BLOB_STRING]: Buffer };
+
 export type RedisClient = Awaited<ReturnType<typeof createRedisConnection>>;
+// oxlint-disable-next-line typescript/no-empty-object-type -- node-redis's own defaults
+export type BufferRedisClient = RedisClientType<{}, {}, {}, 3, typeof BUFFER_TYPE_MAPPING>;
 
 export async function createRedisConnection(url: string) {
   const client = createClient({ url });
@@ -20,3 +24,6 @@ export async function createRedisConnection(url: string) {
   await client.connect();
   return client;
 }
+
+export const withBuffers = (client: RedisClient): BufferRedisClient =>
+  client.withTypeMapping(BUFFER_TYPE_MAPPING);

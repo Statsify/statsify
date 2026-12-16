@@ -6,18 +6,61 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Agent, fetch } from "undici";
+import { Agent, type Response, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
+import { secondsToMilliseconds } from "date-fns";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
 const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
+
+export const SKYBLOCK_TIMEOUT = 10_000;
+
+class HypixelResponseError extends Error {
+  readonly response: Response;
+
+  constructor(response: Response) {
+    super(`Request failed with status code ${response.status}`);
+    this.response = response;
+  }
+}
+
+export class HypixelUnavailableError extends Error {}
+
+export class HypixelThrottledError extends HypixelUnavailableError {
+  readonly retryAfter: number | undefined;
+
+  constructor(retryAfter: number | undefined) {
+    super("Hypixel throttled the request");
+    this.retryAfter = retryAfter;
+  }
+}
+
+// fetch rejects with a TypeError when it can't connect or the body is cut off.
+const isOutage = (cause: unknown) =>
+  cause instanceof HypixelResponseError
+    ? cause.response.status >= 500
+    : cause instanceof TypeError ||
+      (cause instanceof DOMException && cause.name === "TimeoutError");
+
+function toSkyBlockError(error: Error) {
+  const { cause } = error;
+  if (cause instanceof HypixelResponseError && cause.response.status === 429) {
+    const reset = cause.response.headers.get("ratelimit-reset");
+    return new HypixelThrottledError(
+      reset === null ? undefined : secondsToMilliseconds(Number(reset))
+    );
+  }
+
+  if (!isOutage(cause)) return error;
+  return new HypixelUnavailableError(`Hypixel did not answer (${error.message})`, { cause: error });
+}
 
 export class HypixelService {
   readonly #logger = new Logger("HypixelService");
@@ -109,18 +152,58 @@ export class HypixelService {
     return this.#resources.get(resource);
   }
 
-  async #request<T>(url: string, params?: Record<string, string>): Promise<T> {
+  async getSkyBlockProfiles(uuid: string) {
+    const { profiles } = await this.#getSkyBlock<{ profiles?: APIData[] | null }>(
+      "/v2/skyblock/profiles",
+      { params: { uuid } }
+    );
+
+    return profiles ?? null;
+  }
+
+  getSkyBlockMuseum(profileId: string) {
+    return this.#getSkyBlock<APIData>("/v2/skyblock/museum", {
+      params: { profile: profileId },
+    });
+  }
+
+  getSkyBlockBazaar() {
+    return this.#getSkyBlock<APIData>("/v2/skyblock/bazaar", { keyless: true });
+  }
+
+  getSkyBlockItems() {
+    return this.#getSkyBlock<APIData>("/v2/resources/skyblock/items", {
+      keyless: true,
+    });
+  }
+
+  async #getSkyBlock<T>(
+    url: string,
+    { params, keyless }: { params?: Record<string, string>; keyless?: boolean } = {}
+  ) {
+    try {
+      return await this.#request<T>(url, params, { timeout: SKYBLOCK_TIMEOUT, keyless });
+    } catch (error) {
+      throw toSkyBlockError(error as Error);
+    }
+  }
+
+  async #request<T>(
+    url: string,
+    params?: Record<string, string>,
+    { timeout, keyless }: { timeout?: number; keyless?: boolean } = {}
+  ): Promise<T> {
     const requestUrl = new URL(url, HYPIXEL_API_URL);
     requestUrl.search = new URLSearchParams(params).toString();
 
     try {
       const response = await fetch(requestUrl, {
-        headers: { "API-Key": hypixelApiKey },
+        headers: keyless ? {} : { "API-Key": hypixelApiKey },
         dispatcher: keepAliveAgent,
-        signal: AbortSignal.timeout(hypixelApiTimeout),
+        signal: AbortSignal.timeout(timeout ?? hypixelApiTimeout),
       });
 
-      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+      if (!response.ok) throw new HypixelResponseError(response);
 
       const body = (await response.json()) as T;
       return body;

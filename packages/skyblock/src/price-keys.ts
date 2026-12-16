@@ -6,10 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { RARITIES } from "#types";
+import { RARITIES, type ItemMatch, type ItemsResource, type PriceView } from "#types";
 import { getPetLevel } from "#leveling";
 import { getPetName } from "#data";
-import { prettify, type APIData } from "@statsify/util";
+import { getPetTexture, getResourceTexture } from "#textures";
+import { prettify, removeFormatting, romanNumeral, type APIData } from "@statsify/util";
 
 const COLOR_HATS = [
   "PARTY_HAT_CRAB",
@@ -25,6 +26,8 @@ const PRICED_PET_LEVELS = [1, 100, 200] as const;
 const SKINNED = "_SKINNED_";
 
 const PET_KEY = /^LVL_(\d+)_(VERY_SPECIAL|[A-Z]+)_(.+)$/;
+
+const BOOK_KEY = /^ENCHANTMENT_(.+)_(\d{1,2})$/;
 
 const CROWNS = ["CROWN_OF_AVARICE", "CROWN_OF_AVARICE_1B"] as const;
 
@@ -128,6 +131,67 @@ type PetKey = NonNullable<ReturnType<typeof parsePetKey>>;
 export const getPetKeyName = ({ type, rarity, level }: PetKey) =>
   `[Lvl ${level}] ${prettify(rarity)} ${getPetName(type)}`;
 
+// "__proto__" typed into /price mustn't read the prototype.
+export const getOwn = <T>(record: Record<string, T>, key: string) =>
+  Object.hasOwn(record, key) ? record[key] : undefined;
+
+function getItemName(key: string, { name, tier, category }: ItemsResource["items"][string]) {
+  const plain = removeFormatting(name);
+  if (key.startsWith("STARRED_")) return `${plain} ⚚`;
+  if (category === "PET_ITEM" && tier) return `${plain} (${prettify(tier)})`;
+  return plain;
+}
+
+export function describeKey(key: string, items: ItemsResource) {
+  const item = getOwn(items.items, key);
+  if (item) {
+    return {
+      id: key,
+      name: getItemName(key, item),
+      rarity: item.tier,
+      texture: getResourceTexture(item),
+    };
+  }
+
+  const book = BOOK_KEY.exec(key);
+  if (book) {
+    const [, enchantment, level] = book;
+    const resource = items.items.ENCHANTED_BOOK;
+    return {
+      id: key,
+      name: `${prettify(enchantment)} ${romanNumeral(Number(level))}`,
+      texture: resource && getResourceTexture(resource),
+    };
+  }
+
+  const pet = parsePetKey(key);
+  if (!pet) return;
+
+  return {
+    id: key,
+    name: getPetKeyName(pet),
+    rarity: pet.rarity,
+    texture: getPetTexture(pet.type, pet.rarity),
+  };
+}
+
+export function labelVariants(name: string, keys: Pick<PriceView, "id" | "rarity">[]): ItemMatch[] {
+  if (keys.length === 1) return [{ id: keys[0].id, name }];
+
+  const rarities = new Set(keys.map(({ rarity }) => rarity));
+  if (rarities.size === keys.length && !rarities.has(undefined)) {
+    return keys.map(({ id, rarity }) => ({ id, name: `${name} (${prettify(rarity!)})` }));
+  }
+
+  const words = keys.map(({ id }) => id.split("_"));
+  const shared = words[0].filter((word) => words.every((other) => other.includes(word)));
+
+  return keys.map(({ id }, index) => {
+    const differs = words[index].filter((word) => !shared.includes(word));
+    return { id, name: differs.length > 0 ? `${name} (${prettify(differs.join("_"))})` : name };
+  });
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
@@ -141,6 +205,9 @@ if (import.meta.vitest) {
     item("PET", {
       petInfo: JSON.stringify({ type, tier, exp, active: false, skin }),
     });
+
+  const getNames = (name: string, keys: Parameters<typeof labelVariants>[1]) =>
+    labelVariants(name, keys).map((match) => match.name);
 
   suite("listingKey", () => {
     it("should key an item by its id", () => {
@@ -230,6 +297,30 @@ if (import.meta.vitest) {
       expect(parsePetKey("LVL_100_LEGENDARY_REINDEER_SKINNED_REINDEER_AURORA")).toBeUndefined();
       expect(parsePetKey("LVL_1_SHINY_GRIFFIN")).toBeUndefined();
       expect(parsePetKey("HYPERION")).toBeUndefined();
+    });
+  });
+
+  suite("labelVariants", () => {
+    it("should keep a name only one key has", () => {
+      expect(getNames("Apple", [{ id: "APPLE", rarity: "COMMON" }])).toEqual(["Apple"]);
+    });
+
+    it("should tell keys apart by rarity", () => {
+      expect(
+        getNames("Salmon Helmet", [
+          { id: "SALMON_HELMET_NEW", rarity: "RARE" },
+          { id: "SALMON_HELMET", rarity: "EPIC" },
+        ])
+      ).toEqual(["Salmon Helmet (Rare)", "Salmon Helmet (Epic)"]);
+    });
+
+    it("should tell keys apart by the words their ids don't share", () => {
+      expect(
+        getNames("Melon", [
+          { id: "MELON_BLOCK", rarity: "COMMON" },
+          { id: "BUILDER_MELON", rarity: "COMMON" },
+        ])
+      ).toEqual(["Melon (Block)", "Melon (Builder)"]);
     });
   });
 }
