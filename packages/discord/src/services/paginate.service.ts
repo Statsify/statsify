@@ -82,9 +82,6 @@ export async function paginate(
     return message;
   };
 
-  const getMessageOrError = (index: number, subIndex: number) =>
-    getMessage(index, subIndex).catch(errorToMessage);
-
   // If there is only one page with no sub pages, return the message immediately without pagination
   if (pages.length === 1 && "generator" in pages[0]) return getMessage(0, 0);
 
@@ -93,10 +90,10 @@ export async function paginate(
 
   let currentIndex = 0;
   let currentSubIndex = 0;
-  const editor = new ReplyEditor(context);
+  const editor = createPickEditor(context);
 
   const mainController =
-    pages.length > 1 ? new PageController(pages, currentIndex, menu) : undefined;
+    pages.length > 1 ? new PageController(pages, currentIndex, { menu }) : undefined;
 
   const page = pages[currentIndex];
   let subController =
@@ -119,7 +116,7 @@ export async function paginate(
 
     // Send an ephemeral preview if the user is not the one who initiated the interaction
     if (interaction.getUserId() !== userId) {
-      const message = await getMessageOrError(index, subIndex);
+      const message = await getMessage(index, subIndex);
       return interaction.sendFollowup({
         ...message,
         components: [],
@@ -147,7 +144,7 @@ export async function paginate(
       currentSubIndex = subIndex;
     }
 
-    return editor.showPick(getMessageOrError(index, subIndex), getActionRows());
+    return editor.showPick(getMessage(index, subIndex), getActionRows);
   }
 
   function onTimeout() {
@@ -210,7 +207,8 @@ export async function scrollingPagination(
   if (invertButtons) controller.reverse();
 
   const listener = context.getListener();
-  const editor = new ReplyEditor(context);
+  const editor = createPickEditor(context);
+  const getActionRows = () => [new ActionRowBuilder(controller)];
 
   for (const [index, component] of controller.entries()) {
     listener.addHook(component.getCustomId(), async (interaction) => {
@@ -226,15 +224,15 @@ export async function scrollingPagination(
         page = currentIndex === pages.length - 1 ? 0 : currentIndex + 1;
       }
 
-      const message = getMessage(page).catch(errorToMessage);
-
       if (interaction.getUserId() === userId) {
         currentIndex = page;
-        return editor.showPick(message, [new ActionRowBuilder(controller)]);
+        return editor.showPick(getMessage(page), getActionRows);
       }
 
+      const message = await getMessage(page);
+
       return interaction.sendFollowup({
-        ...(await message),
+        ...message,
         components: [],
         ephemeral: true,
       });
@@ -252,7 +250,7 @@ export async function scrollingPagination(
   setTimeout(onTimeout, timeout);
 
   const message = await getMessage(currentIndex);
-  message.components = [new ActionRowBuilder(controller)];
+  message.components = getActionRows();
 
   return message;
 }
@@ -275,54 +273,43 @@ async function contentToMessage(content: PaginateInteractionContent): Promise<Me
   return new Message(content);
 }
 
-function errorToMessage(error: unknown) {
-  if (!(error instanceof Message)) throw error;
-  return error;
-}
+function createPickEditor(context: CommandContext) {
+  let latestPick = 0;
+  let timedOut = false;
+  let lastEdit: Promise<unknown> = Promise.resolve();
 
-class ReplyEditor {
-  #latestPick = 0;
-  #timedOut = false;
-  #lastEdit: Promise<unknown> = Promise.resolve();
-
-  readonly #context: CommandContext;
-
-  constructor(context: CommandContext) {
-    this.#context = context;
-  }
-
-  async showPick(message: Promise<Message>, actionRows: ActionRowBuilder[]) {
-    const pick = ++this.#latestPick;
-    const picked = await message;
-
-    return this.#queueEdit(() => {
-      if (pick !== this.#latestPick) return;
-
-      picked.content ??= "";
-      picked.attachments ??= [];
-      picked.embeds ??= [];
-      picked.components = this.#timedOut ? [] : actionRows;
-
-      return this.#context.reply(picked);
-    });
-  }
-
-  timeOut() {
-    this.#timedOut = true;
-    return this.#queueEdit(() => this.#context.reply({ components: [] }));
-  }
-
-  #queueEdit(edit: () => Promise<void> | undefined) {
-    const sent = this.#lastEdit.then(edit);
-    this.#lastEdit = sent.catch(() => null);
+  const queueEdit = (edit: () => Promise<void> | undefined) => {
+    const sent = lastEdit.then(edit);
+    lastEdit = sent.catch(() => null);
     return sent;
-  }
+  };
+
+  return {
+    async showPick(message: Promise<Message>, getActionRows: () => ActionRowBuilder[]) {
+      const pick = ++latestPick;
+      const picked = await message;
+
+      return queueEdit(() => {
+        if (pick !== latestPick) return;
+        picked.components = timedOut ? [] : getActionRows();
+        return context.reply(picked);
+      });
+    },
+    timeOut() {
+      timedOut = true;
+      return queueEdit(() => context.reply({ components: [] }));
+    },
+  };
 }
 
 class PageController {
   #menu: SelectMenuBuilder | ButtonBuilder[];
 
-  constructor(pages: PageInput[], selected: number, forceMenu = false) {
+  constructor(
+    pages: PageInput[],
+    selected: number,
+    { menu: forceMenu = false }: { menu?: boolean } = {}
+  ) {
     if (forceMenu || pages.length > 5) {
       const menu = new SelectMenuBuilder();
 
