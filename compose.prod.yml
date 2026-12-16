@@ -4,7 +4,6 @@ x-redis-conf: &redis-conf |
   bind 127.0.0.1 -::1
   save 1800 1
   maxmemory 20gb
-  maxmemory-policy noeviction
 
 services:
   mongo:
