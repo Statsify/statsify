@@ -24,6 +24,7 @@ export interface DungeonFloor {
   fastest?: number;
   fastestS?: number;
   fastestSPlus?: number;
+  bestRunClass?: DungeonClass;
 }
 
 export interface DungeonsSection {
@@ -66,6 +67,17 @@ function getGrade(score: number) {
   return GRADES.find(([, lowest]) => score >= lowest)![0];
 }
 
+function getBestRunClass(runs: APIData[] = []): DungeonClass | undefined {
+  const scored = runs.map((run) => ({
+    run,
+    score: add(run.score_exploration, run.score_speed, run.score_skill, run.score_bonus),
+  }));
+  const best = scored.toSorted(
+    (a, b) => b.score - a.score || a.run.elapsed_time - b.run.elapsed_time
+  )[0];
+  return best?.run.dungeon_class;
+}
+
 function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: FLOOR_COUNT - first }, (_, i) => {
     const key = String(first + i);
@@ -80,6 +92,7 @@ function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
       fastest: type?.fastest_time?.[key],
       fastestS: type?.fastest_time_s?.[key],
       fastestSPlus: type?.fastest_time_s_plus?.[key],
+      bestRunClass: getBestRunClass(type?.best_runs?.[key]),
     };
   });
 }

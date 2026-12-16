@@ -12,7 +12,7 @@ import type { SkyBlockProfileProps } from "../skyblock.command.js";
 
 export interface CardProps extends Pick<
   SkyBlockProfileProps,
-  "title" | "skin" | "badge" | "background" | "logo" | "user"
+  "title" | "subtitle" | "skin" | "badge" | "background" | "logo" | "user"
 > {
   name: string;
   sidebar?: SidebarItem[];
@@ -23,6 +23,7 @@ export const Card = ({
   name,
   sidebar = [],
   title,
+  subtitle,
   skin,
   badge,
   background,
@@ -31,7 +32,15 @@ export const Card = ({
   children,
 }: CardProps) => (
   <Container background={background}>
-    <Header skin={skin} name={name} badge={badge} sidebar={sidebar} title={title} time="LIVE" />
+    <Header
+      skin={skin}
+      name={name}
+      badge={badge}
+      sidebar={sidebar}
+      title={title}
+      subtitle={subtitle}
+      time="LIVE"
+    />
     <>{children}</>
     <Footer logo={logo} user={user} />
   </Container>

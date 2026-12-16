@@ -154,13 +154,15 @@ export class PlayerService {
     return true;
   }
 
-  async getKnownPlayers(uuids: string[]): Promise<Map<string, string>> {
+  async getKnownPlayers(
+    uuids: string[]
+  ): Promise<Map<string, { displayName: string; rank: string | undefined }>> {
     const players = await this.#playerModel
       .find({ uuid: { $in: uuids } })
-      .select({ uuid: true, displayName: true })
+      .select({ uuid: true, displayName: true, rank: true })
       .lean()
       .exec();
-    return new Map(players.map(({ uuid, displayName }) => [uuid, displayName]));
+    return new Map(players.map(({ uuid, displayName, rank }) => [uuid, { displayName, rank }]));
   }
 
   async saveOne(player: Player, registerAutocomplete: boolean) {

@@ -11,7 +11,7 @@ import { type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
 import { GridRows } from "./components/ItemGrid.js";
 import { MEDAL_COLORS } from "./skyblock-format.js";
-import { type FishingSection, TROPHY_TIERS } from "@statsify/skyblock";
+import { type FishingSection, TROPHY_TIERS, type TrophyHunterRank } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -34,10 +34,22 @@ export const SkyBlockFishingProfile = ({
     return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noFishing")} />;
   }
 
+  const trophyHunterNames: Record<TrophyHunterRank, string> = {
+    novice: t("skyblock.trophyHunterRanks.novice"),
+    adept: t("skyblock.trophyHunterRanks.adept"),
+    expert: t("skyblock.trophyHunterRanks.expert"),
+    master: t("skyblock.trophyHunterRanks.master"),
+  };
+
   const sidebar: SidebarItem[] = [
     [t("skyblock.itemsFished"), t(fishing.itemsFished.total), "§b"],
     [t("skyblock.trophyFishCaught"), t(fishing.trophyFishCaught), "§6"],
     [t("skyblock.seaCreatureKills"), t(fishing.seaCreatureKills), "§3"],
+    [
+      t("skyblock.trophyHunter"),
+      fishing.trophyHunter ? trophyHunterNames[fishing.trophyHunter] : t("skyblock.none"),
+      "§6",
+    ],
   ];
 
   return (
