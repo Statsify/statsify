@@ -56,7 +56,7 @@ services:
     logging:
       driver: local
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-e", "ping"]
       interval: 10s
       timeout: 5s
       start_period: 3m
