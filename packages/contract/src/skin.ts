@@ -49,15 +49,10 @@ const armor = z.object({
 });
 
 const SkinRenderInput = UuidInput.extend({
-  yaw: z
-    .literal("")
-    .transform(() => undefined)
-    .or(
-      z.coerce
-        .number()
-        .min(-Math.PI * 2)
-        .max(Math.PI * 2)
-    )
+  yaw: z.coerce
+    .number()
+    .min(-Math.PI * 2)
+    .max(Math.PI * 2)
     .optional()
     .describe("Camera angle around the player in radians: 0 faces the front, π the back"),
   pose: z.enum(POSES).optional(),

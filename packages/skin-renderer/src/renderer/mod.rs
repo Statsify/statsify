@@ -11,20 +11,21 @@ use winit::dpi::PhysicalSize;
 #[cfg(target_arch = "wasm32")]
 use winit::event::{ElementState, MouseScrollDelta};
 
-use self::backend::{Backend, OutputTexture};
-use crate::armor::Armor;
+pub use self::backend::Backend;
+use self::backend::OutputTexture;
 use crate::camera::{Camera, CameraUniform, OrbitalCamera};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
 use crate::light::LightUniform;
-use crate::model::{DrawModel, Model, ModelKind, ModelOuterLayer};
-use crate::pose::Pose;
-use crate::skin_loader::{load_cape_from_memory, load_skin_from_memory};
+use crate::model::{DrawModel, Model};
 use crate::texture::Texture;
 
 #[cfg(not(target_arch = "wasm32"))]
-pub type PngBytes = Vec<u8>;
+const MIN_CAMERA_RADIUS: f32 = 50.0;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub type SkinRender = Vec<u8>;
 
 pub struct SkinRenderer<T: Backend> {
   backend: T,
@@ -384,56 +385,24 @@ impl<T: Backend> SkinRenderer<T> {
     (encoder, output_texture)
   }
 
-  // Options are separate arguments because the wasm renderer has no RenderOptions
-  #[allow(clippy::too_many_arguments)]
-  pub fn load_skin(
-    &self,
-    skin: &[u8],
-    model_kind: ModelKind,
-    model_outer_layer: ModelOuterLayer,
-    armor: &Armor,
-    glint: Option<&[u8]>,
-    cape: Option<&[u8]>,
-    pose: Pose,
-  ) -> Result<Model> {
-    let device = self.backend.device();
-    let queue = self.backend.queue();
+  pub fn device(&self) -> &wgpu::Device {
+    self.backend.device()
+  }
 
-    let mut model = Model::new(
-      device,
-      queue,
-      &self.texture_bind_group_layout,
-      &self.sampler,
-      load_skin_from_memory(skin)?,
-      model_kind,
-      model_outer_layer,
-      pose,
-      armor,
-    )?;
+  pub fn queue(&self) -> &wgpu::Queue {
+    self.backend.queue()
+  }
 
-    if armor.pieces().any(|(piece, ..)| piece.enchanted) {
-      let glint = image::load_from_memory(glint.ok_or(Error::MissingGlint)?)?;
-      model.attach_glint(
-        device,
-        queue,
-        &self.texture_bind_group_layout,
-        &self.glint_sampler,
-        &glint,
-      )?;
-    }
+  pub fn texture_bind_group_layout(&self) -> &wgpu::BindGroupLayout {
+    &self.texture_bind_group_layout
+  }
 
-    if let Some(cape) = cape {
-      model.attach_cape(
-        device,
-        queue,
-        &self.texture_bind_group_layout,
-        &self.sampler,
-        &load_cape_from_memory(cape)?,
-        armor.chestplate.is_some(),
-      )?;
-    }
+  pub fn sampler(&self) -> &wgpu::Sampler {
+    &self.sampler
+  }
 
-    Ok(model)
+  pub fn glint_sampler(&self) -> &wgpu::Sampler {
+    &self.glint_sampler
   }
 }
 
@@ -518,8 +487,7 @@ impl SkinRenderer<native::NativeBackend> {
     Self::create(backend).await
   }
 
-  // Concurrent renders can't share the camera and light buffers
-  pub fn render(&self, model: &Model, yaw: Option<f32>) -> Result<PngBytes> {
+  pub fn render(&self, model: &Model, yaw: Option<f32>) -> Result<SkinRender> {
     let camera = OrbitalCamera::new(
       (0.0, 0.0, 0.0).into(),
       self.config.width as f32,
@@ -531,7 +499,7 @@ impl SkinRenderer<native::NativeBackend> {
       None => camera,
     };
 
-    let camera = Camera::Orbital(camera.fitted(model.points(), model.camera_radius()));
+    let camera = Camera::Orbital(camera.fitted(model.points(), MIN_CAMERA_RADIUS));
 
     let camera_bind_group = self.uniform_bind_group(
       &self.camera_bind_group_layout,

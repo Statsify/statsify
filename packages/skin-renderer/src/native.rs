@@ -3,10 +3,10 @@ use napi_derive::napi;
 use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
-use crate::model::{ModelKind, ModelOuterLayer};
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
 use crate::renderer::native::NativeBackend;
-use crate::renderer::{PngBytes, SkinRenderer};
+use crate::renderer::{SkinRender, SkinRenderer};
 
 static SKIN_RENDERER: OnceCell<SkinRenderer<NativeBackend>> = OnceCell::const_new();
 
@@ -49,7 +49,7 @@ fn draw_skin(
   slim: bool,
   extruded: bool,
   options: RenderOptions,
-) -> Result<PngBytes> {
+) -> Result<SkinRender> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -62,17 +62,19 @@ fn draw_skin(
     ModelOuterLayer::D2
   };
 
-  let armor = options.armor.unwrap_or_default();
   let yaw = options.yaw.map(|yaw| yaw as f32);
 
-  let model = renderer.load_skin(
+  let model = Model::load(
+    renderer,
     skin,
     model_kind,
     model_outer_layer,
-    &armor,
-    options.glint.as_deref(),
-    options.cape.as_deref(),
-    options.pose.unwrap_or_default(),
+    &ModelOptions {
+      armor: options.armor.unwrap_or_default(),
+      glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
+    },
   )?;
 
   Ok(renderer.render(&model, yaw)?)

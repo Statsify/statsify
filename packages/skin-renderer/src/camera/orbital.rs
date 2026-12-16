@@ -5,6 +5,7 @@ use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{sin_cos, tan};
 
 const TWO_PI: f32 = std::f32::consts::PI * 2.0;
+const FIT_MARGIN: f32 = 4.0;
 
 const FIT_ROUNDS: usize = 3;
 
@@ -122,11 +123,7 @@ impl OrbitalCamera {
 
       let target = self.target.to_vec();
 
-      self.radius = if radius_for(target, 1.0) > radius {
-        radius_for(target, 4.0)
-      } else {
-        radius
-      };
+      self.radius = radius.max(radius_for(target, FIT_MARGIN));
     }
 
     self

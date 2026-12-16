@@ -120,11 +120,7 @@ pub(super) struct Prism {
 }
 
 impl Prism {
-  pub fn new(dimensions: Vector3<f32>, position: Vector3<f32>) -> Self {
-    Self::inflated(dimensions, position, 0.0)
-  }
-
-  pub fn inflated(dimensions: Vector3<f32>, position: Vector3<f32>, inflation: f32) -> Self {
+  pub fn new(dimensions: Vector3<f32>, position: Vector3<f32>, inflation: f32) -> Self {
     // Scale the prism from the center
     let half_width = dimensions.x / 2.0 + inflation;
     let half_height = dimensions.y / 2.0 + inflation;

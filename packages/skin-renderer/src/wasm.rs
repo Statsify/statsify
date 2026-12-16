@@ -11,10 +11,8 @@ use winit::event_loop::{ControlFlow, EventLoop, EventLoopWindowTarget};
 use winit::platform::web::{EventLoopExtWebSys, WindowBuilderExtWebSys};
 use winit::window::{Window, WindowBuilder, WindowId};
 
-use crate::armor::Armor;
 use crate::error::{Error, Result};
-use crate::model::{Model, ModelKind, ModelOuterLayer};
-use crate::pose::Pose;
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::renderer::wasm::WasmBackend;
 use crate::renderer::SkinRenderer;
 
@@ -143,14 +141,12 @@ impl JsSkinRenderer {
               continue;
             };
 
-            if let Ok(model) = renderer.load_skin(
+            if let Ok(model) = Model::load(
+              renderer,
               &model.bytes,
               model.model_kind,
               model.model_outer_layer,
-              &Armor::default(),
-              None,
-              None,
-              Pose::default(),
+              &ModelOptions::default(),
             ) {
               models.insert(*window_id, model);
             }
@@ -171,17 +167,14 @@ impl JsSkinRenderer {
       receivers.retain(|window_id, rx| match rx.try_recv() {
         Ok(Some(renderer)) => {
           if let Some(model) = staged_models.remove(window_id).and_then(|model| {
-            renderer
-              .load_skin(
-                &model.bytes,
-                model.model_kind,
-                model.model_outer_layer,
-                &Armor::default(),
-                None,
-                None,
-                Pose::default(),
-              )
-              .ok()
+            Model::load(
+              &renderer,
+              &model.bytes,
+              model.model_kind,
+              model.model_outer_layer,
+              &ModelOptions::default(),
+            )
+            .ok()
           }) {
             models.insert(*window_id, model);
           }
