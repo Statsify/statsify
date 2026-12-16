@@ -7,7 +7,7 @@
  */
 
 import { KUUDRA_TIERS, type PlayerStat, type PowerStat, type StatValue } from "#types";
-import { normalizeItemText, parseStatName, parseStatRewards } from "#lore";
+import { normalizeItemText, parseStatName, parseStatRewards, readAttributeGrants } from "#lore";
 import { readNeuStats, sumStatValues } from "./stats.ts";
 import { removeFormatting, type APIData } from "@statsify/util";
 import { roundTo } from "@statsify/math";
@@ -333,32 +333,6 @@ export function readBestiary({ brackets, bracketSets, ...islands }: APIData) {
   );
 
   return { brackets: all, pages };
-}
-
-const GRANT_TERM = /^(?:([+-][\d,.]+)[^\s\w%]? )?(?:[^\s\w] )?([A-Z][\w']*(?: [A-Z][\w']*)*)$/;
-
-// An attribute's level I lore can grant stats, as in "Grants +0.5 Magic Find."
-function readAttributeGrants(lore: string[]) {
-  const lines = lore.slice(1).map((line) => removeFormatting(normalizeItemText(line)).trim());
-  const end = lines.findIndex((line) => line.endsWith(".")) + 1;
-  const sentence = lines.slice(0, end).join(" ").replaceAll(/\s+/g, " ");
-  // A "which" clause only describes the stat.
-  const list = /^Grants (.+?)(?: which [^.]+)?\.$/.exec(sentence)?.[1];
-  if (!list) return;
-
-  const grants: { stat: PlayerStat; value: number }[] = [];
-  // One amount covers the stats after it, as in "+1 ☘ Mining, ☘ Farming".
-  let value: number | undefined;
-  for (const term of list.split(/,? and |, /)) {
-    const [, amount, name] = GRANT_TERM.exec(term) ?? [];
-    if (amount) value = Number(amount.replaceAll(",", ""));
-    const stat = name && parseStatName(name);
-    // A conditional grant, like one against some mobs, gives no stats.
-    if (!stat || value === undefined) return;
-    grants.push({ stat, value });
-  }
-
-  return grants;
 }
 
 // NEU still has the old names of these three attributes.
