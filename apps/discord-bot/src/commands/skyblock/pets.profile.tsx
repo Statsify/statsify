@@ -10,14 +10,20 @@ import { Card } from "./components/Card.js";
 import type { SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { ItemGrid } from "./components/ItemGrid.js";
+import type { MemberView, PetView } from "@statsify/skyblock";
 import { RARITY_COLORS, formatPriceAge } from "./skyblock-format.js";
-import type { MemberView } from "@statsify/skyblock";
+import { StatLines } from "./components/StatLines.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const PETS_SHOWN = 18;
 
 // The section sorts the active pet first, then by rarity and XP.
 const getTopPets = ({ pets }: MemberView) => pets!.pets.slice(0, PETS_SHOWN);
+
+const formatPetName = ({ name, rarity, skinColor, skinRarity }: PetView) => {
+  const starColor = skinColor ?? (skinRarity && RARITY_COLORS[skinRarity]);
+  return `${RARITY_COLORS[rarity]}${name}${starColor ? `${starColor} ✦` : ""}`;
+};
 
 interface SkyBlockPetsProfileProps extends SkyBlockProfileProps {
   page: "owned" | "missing";
@@ -38,19 +44,17 @@ export const SkyBlockPetsProfile = ({
   page,
   ...card
 }: SkyBlockPetsProfileProps) => {
-  const { score, active, pets, totalXp } = profile.member.pets!;
+  const { score, active, pets, totalXp, skinned, candyUsed, activeStats } = profile.member.pets!;
   const missingPets = profile.member.missingPets!;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.petScore"), t(score), "§b"],
     [t("skyblock.pets"), t(pets.length), "§a"],
     [t("skyblock.missingPets"), t(missingPets.count), "§d"],
+    [t("skyblock.skinnedPets"), t(skinned), "§d"],
     [t("skyblock.totalPetXp"), t(Math.floor(totalXp)), "§d"],
-    [
-      t("skyblock.activePet"),
-      active ? `${RARITY_COLORS[active.rarity]}${active.name}` : t("skyblock.none"),
-      "§e",
-    ],
+    [t("skyblock.petCandyUsed"), t(candyUsed), "§c"],
+    [t("skyblock.activePet"), active ? formatPetName(active) : t("skyblock.none"), "§e"],
   ];
 
   if (page === "missing") {
@@ -79,13 +83,18 @@ export const SkyBlockPetsProfile = ({
     return {
       texture: pet.texture,
       badge: pet.heldItemTexture,
-      name: `${RARITY_COLORS[pet.rarity]}${pet.name}`,
+      name: formatPetName(pet),
       value: pet.candyUsed > 0 ? `${level} §8• §c${candy}` : level,
     };
   });
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
+      {activeStats ? (
+        <StatLines label={t("skyblock.activePet")} stats={activeStats} t={t} />
+      ) : (
+        <></>
+      )}
       {items.length > 0 ? (
         <ItemGrid items={items} icons={icons} columns={3} stacked />
       ) : (

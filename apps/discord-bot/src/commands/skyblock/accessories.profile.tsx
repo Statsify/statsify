@@ -10,51 +10,35 @@ import { Card } from "./components/Card.js";
 import type { SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { EmptySection } from "./components/EmptySection.js";
-import { RARITY_COLORS, formatPriceAge } from "./skyblock-format.js";
+import { RARITY_COLORS, formatFraction, formatPriceAge } from "./skyblock-format.js";
 import { ItemGrid } from "./components/ItemGrid.js";
-import { arrayGroup, prettify } from "@statsify/util";
-import type { MemberView, PowerStat } from "@statsify/skyblock";
-import type { LocalizeFunction } from "@statsify/discord";
+import { StatLines } from "./components/StatLines.js";
+import { prettify } from "@statsify/util";
+import type { MemberView, MissingAccessory, NextTier, TierUnit } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const INACTIVE_SHOWN = 12;
-const MAX_POWER_STATS_PER_LINE = 3;
 
 const getTopInactive = ({ accessories }: MemberView) =>
   accessories?.inactive.slice(0, INACTIVE_SHOWN) ?? [];
+
+const getNextTiers = ({ accessories }: MemberView) => accessories?.nextTiers ?? [];
+
+const toEntry = (step: MissingAccessory | NextTier, value: string) => ({
+  texture: step.texture,
+  name: `${RARITY_COLORS[step.rarity]}${step.name}`,
+  value,
+});
 
 interface SkyBlockAccessoriesProfileProps extends SkyBlockProfileProps {
   page: "missing" | "inactive";
 }
 
-export const getMissingIcons = ({ accessories }: MemberView) =>
-  accessories?.missing.map(({ texture }) => texture) ?? [];
+export const getMissingIcons = (member: MemberView) =>
+  [...getNextTiers(member), ...(member.accessories?.missing ?? [])].map(({ texture }) => texture);
 
 export const getInactiveIcons = (member: MemberView) =>
   getTopInactive(member).map(({ texture }) => texture);
-
-interface PowerStatsProps {
-  power: string;
-  stats: PowerStat[];
-  t: LocalizeFunction;
-}
-
-const PowerStats = ({ power, stats, t }: PowerStatsProps) => {
-  const label = `§7${t("skyblock.powerStats", { power: prettify(power) })}:`;
-  const lineCount = Math.ceil(stats.length / MAX_POWER_STATS_PER_LINE);
-  const lines = arrayGroup(
-    stats.map(({ name, color, value }) => `${color}${value < 0 ? "" : "+"}${t(value)} ${name}`),
-    Math.ceil(stats.length / lineCount)
-  );
-
-  return (
-    <box width="100%" direction="column">
-      {lines.map((line, index) => (
-        <text>{(index === 0 ? [label, ...line] : line).join(" ")}</text>
-      ))}
-    </box>
-  );
-};
 
 export const SkyBlockAccessoriesProfile = ({
   profile,
@@ -85,9 +69,15 @@ export const SkyBlockAccessoriesProfile = ({
       accessories.selectedPower ? prettify(accessories.selectedPower) : t("skyblock.none"),
       "§e",
     ],
-    [t("skyblock.accessories"), t(accessories.activeCount), "§a"],
+    [
+      t("skyblock.accessories"),
+      formatFraction(t, accessories.unique, accessories.chains, "§a"),
+      "§a",
+    ],
     [t("skyblock.missing"), t(accessories.missingCount), "§c"],
     [t("skyblock.enrichments"), t(accessories.enrichments), "§b"],
+    [t("skyblock.unenriched"), t(accessories.unenriched), "§c"],
+    [t("skyblock.recombobulated"), t(accessories.recombobulated), "§d"],
     [
       t("skyblock.tuningPoints"),
       accessories.tuningTotal === undefined
@@ -129,21 +119,36 @@ export const SkyBlockAccessoriesProfile = ({
 
   const stacked = accessories.market || accessories.missing.some(({ outsideBag }) => outsideBag);
 
-  const missing = accessories.missing.map(
-    ({ name, rarity, accessoryPower, outsideBag, cost, coinsPerAccessoryPower, texture }) => {
-      const ap = t(accessoryPower);
-      const price =
-        cost !== undefined && coinsPerAccessoryPower !== undefined
-          ? `§6${t(Math.floor(cost))} §7(${t("skyblock.perAp", { coins: t(Math.floor(coinsPerAccessoryPower)) })})`
-          : `§c${t("skyblock.noBinListing")}`;
+  const tierUnits: Record<TierUnit, string> = {
+    level: t("skyblock.tierProgress.level"),
+    milestone: t("skyblock.tierProgress.milestone"),
+    charges: t("skyblock.tierProgress.charges"),
+    perfectGems: t("skyblock.tierProgress.perfectGems"),
+    runicKills: t("skyblock.tierProgress.runicKills"),
+  };
 
-      let value = `§d${t("skyblock.apGain", { ap })}`;
-      if (outsideBag) value = `§d${t("skyblock.apOnceInBag", { ap })}`;
-      else if (accessories.market) value += ` §8• ${price}`;
+  const getGain = (accessoryPower: number) =>
+    `§d${t("skyblock.apGain", { ap: t(accessoryPower) })}`;
 
-      return { texture, name: `${RARITY_COLORS[rarity]}${name}`, value };
+  const getStepValue = (step: MissingAccessory) => {
+    const { accessoryPower, outsideBag, cost, coinsPerAccessoryPower } = step;
+    const gain = getGain(accessoryPower);
+
+    if (outsideBag) return `§d${t("skyblock.apOnceInBag", { ap: t(accessoryPower) })}`;
+    if (!accessories.market) return gain;
+    if (cost === undefined || coinsPerAccessoryPower === undefined) {
+      return `${gain} §8• §c${t("skyblock.noBinListing")}`;
     }
-  );
+
+    const perAp = t("skyblock.perAp", { coins: t(Math.floor(coinsPerAccessoryPower)) });
+    return `${gain} §8• §6${t(Math.floor(cost))} §7(${perAp})`;
+  };
+
+  const getTierValue = ({ accessoryPower, unit, has, at }: NextTier) =>
+    `${getGain(accessoryPower)} §8• §7${tierUnits[unit]} ${t(has)}/${t(at)}`;
+
+  const missing = accessories.missing.map((step) => toEntry(step, getStepValue(step)));
+  const nextTiers = getNextTiers(profile.member).map((tier) => toEntry(tier, getTierValue(tier)));
 
   const footnote = accessories.market
     ? formatPriceAge(t, accessories.pricesAsOf)
@@ -152,7 +157,23 @@ export const SkyBlockAccessoriesProfile = ({
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       {accessories.selectedPower && accessories.powerStats ? (
-        <PowerStats power={accessories.selectedPower} stats={accessories.powerStats} t={t} />
+        <StatLines
+          label={t("skyblock.powerStats", {
+            power: prettify(accessories.selectedPower),
+          })}
+          stats={accessories.powerStats}
+          t={t}
+        />
+      ) : (
+        <></>
+      )}
+      {nextTiers.length > 0 ? (
+        <>
+          <box width="100%">
+            <text>{`§l${t("skyblock.nextTiers")}`}</text>
+          </box>
+          <ItemGrid items={nextTiers} icons={icons} stacked spreadLastRow />
+        </>
       ) : (
         <></>
       )}

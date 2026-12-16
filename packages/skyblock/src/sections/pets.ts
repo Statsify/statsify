@@ -6,17 +6,22 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { getLeveledPet, getPetScore, getPetScorePoints } from "#leveling";
+import { PET_ITEMS, PET_STATS, PET_TEXTURES, getPetName } from "#data";
 import {
+  PET_SKIN_PREFIX,
   RARITIES,
   type ItemTexture,
   type ItemsResource,
   type Level,
+  type PlayerStat,
   type PriceMap,
   type Rarity,
+  type Stats,
 } from "#types";
-import { PET_STATS, getPetName } from "#data";
+import { getLeveledPet, getPetScore, getPetScorePoints } from "#leveling";
+import { add } from "@statsify/math";
 import { getPetTexture, getResourceTexture } from "#textures";
+import { sumStats } from "#lore";
 import { petKey } from "#price-keys";
 import type { APIData } from "@statsify/util";
 
@@ -25,6 +30,9 @@ export interface PetsSection {
   active?: PetView;
   pets: PetView[];
   totalXp: number;
+  skinned: number;
+  candyUsed: number;
+  activeStats?: Stats;
 }
 
 interface MissingPet {
@@ -51,9 +59,21 @@ export interface PetView {
   level: Level;
   heldItem?: string;
   heldItemTexture?: ItemTexture;
+  skinColor?: string;
+  skinRarity?: Rarity;
   candyUsed: number;
   active: boolean;
   texture: ItemTexture;
+}
+
+function getSkinColor(
+  skin: string,
+  items: ItemsResource
+): Pick<PetView, "skinColor" | "skinRarity"> {
+  const color = PET_TEXTURES.skinColors[skin];
+  if (color) return { skinColor: color };
+
+  return { skinRarity: items.items[`${PET_SKIN_PREFIX}${skin}`]?.tier };
 }
 
 function toPetView(pet: APIData, items: ItemsResource): PetView {
@@ -68,10 +88,35 @@ function toPetView(pet: APIData, items: ItemsResource): PetView {
     level,
     heldItem: pet.heldItem ?? undefined,
     heldItemTexture: heldItem && getResourceTexture(heldItem),
+    ...(pet.skin && getSkinColor(pet.skin, items)),
     candyUsed: pet.candyUsed ?? 0,
     active: pet.active,
     texture: getPetTexture(pet.type, rarity, { skin: pet.skin, items }),
   };
+}
+
+function getPetStats(pet: PetView | undefined): Stats | undefined {
+  if (!pet) return undefined;
+
+  const table = PET_STATS[pet.type]?.[pet.rarity];
+  const item = pet.heldItem ? PET_ITEMS[pet.heldItem] : undefined;
+  const [from, to] = table?.levels ?? [1, 100];
+  const progress = (Math.min(pet.level.level, to) - from) / (to - from);
+
+  // A dragon below its table's first level is an egg with no stats.
+  const keys = pet.level.level < from ? [] : Object.keys({ ...table?.first, ...table?.last });
+
+  const own = keys.map((key) => {
+    const stat = key as PlayerStat;
+    const first = table?.first[stat] ?? 0;
+    const last = table?.last[stat] ?? 0;
+    const percent = (item?.allPetStats ?? 0) + (item?.petStats?.[stat] ?? 0);
+    return {
+      [stat]: (first + (last - first) * progress) * (1 + percent / 100),
+    };
+  });
+
+  return sumStats([...own, item?.stats ?? {}]);
 }
 
 export function getPets(member: APIData, items: ItemsResource): PetsSection {
@@ -90,11 +135,16 @@ export function getPets(member: APIData, items: ItemsResource): PetsSection {
       b.level.xp - a.level.xp
   );
 
+  const active = pets.find((pet) => pet.active);
+
   return {
     score,
-    active: pets.find((pet) => pet.active),
+    active,
     pets,
     totalXp: member.player_stats?.pets?.total_exp_gained ?? 0,
+    skinned: raw.filter((pet) => pet.skin).length,
+    candyUsed: add(...pets.map(({ candyUsed }) => candyUsed)),
+    activeStats: getPetStats(active),
   };
 }
 
