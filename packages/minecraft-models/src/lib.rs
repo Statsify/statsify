@@ -10,7 +10,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-pub use bake::{bake_model, BakedModel, Submesh, Vertex};
+pub use bake::{bake_model, BakedModel, Submesh};
 pub use display::{Display, Transform};
 pub use error::Error;
 
