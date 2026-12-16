@@ -16,19 +16,14 @@ import { prettify } from "@statsify/util";
 import type { MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-const SOURCES_SHOWN = 12;
-
-const getTopSources = ({ level }: MemberView) => level!.sources.slice(0, SOURCES_SHOWN);
-
-export const getLevelIcons = (member: MemberView) =>
-  getTopSources(member).map(({ texture }) => texture);
+export const getLevelIcons = ({ level }: MemberView) =>
+  level!.sources.map(({ texture }) => texture);
 
 export const SkyBlockLevelProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
-  const { level, pricesAsOf, market } = profile.member.level!;
+  const { level, pricesAsOf, market, sources } = profile.member.level!;
 
   const sidebar: SidebarItem[] = [[t("skyblock.xp"), t(level.xp), "§3"]];
 
-  const sources = getTopSources(profile.member);
   const stacked = market || sources.some(({ outsideBag }) => outsideBag);
 
   const cheapest = sources.map(({ name, xp, outsideBag, cost, coinsPerXp, texture }) => {

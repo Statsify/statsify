@@ -16,10 +16,8 @@ import { prettify } from "@statsify/util";
 import type { MemberView } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-const MISSING_SHOWN = 12;
-
 export const getAccessoryIcons = ({ accessories }: MemberView) =>
-  accessories?.missing.slice(0, MISSING_SHOWN).map(({ texture }) => texture) ?? [];
+  accessories?.missing.map(({ texture }) => texture) ?? [];
 
 export const SkyBlockAccessoriesProfile = ({
   profile,
@@ -50,12 +48,11 @@ export const SkyBlockAccessoriesProfile = ({
       "§e",
     ],
     [t("skyblock.accessories"), t(accessories.activeCount), "§a"],
-    [t("skyblock.missing"), t(accessories.missing.length), "§c"],
+    [t("skyblock.missing"), t(accessories.missingCount), "§c"],
   ];
 
-  const missing = accessories.missing
-    .slice(0, MISSING_SHOWN)
-    .map(({ name, rarity, accessoryPower, outsideBag, cost, coinsPerAccessoryPower, texture }) => {
+  const missing = accessories.missing.map(
+    ({ name, rarity, accessoryPower, outsideBag, cost, coinsPerAccessoryPower, texture }) => {
       const ap = t(accessoryPower);
       const price =
         cost !== undefined && coinsPerAccessoryPower !== undefined
@@ -67,7 +64,8 @@ export const SkyBlockAccessoriesProfile = ({
       else if (accessories.market) value += ` §8• ${price}`;
 
       return { texture, name: `${RARITY_COLORS[rarity]}${name}`, value };
-    });
+    }
+  );
 
   const footnote = accessories.market
     ? formatPriceAge(t, accessories.pricesAsOf)
