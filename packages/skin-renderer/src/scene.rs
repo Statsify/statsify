@@ -8,8 +8,6 @@ use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use statsify_minecraft_models::{bake_model, load_texture, Display, Pack, ALPHA_CUTOFF};
 use statsify_render_core::camera::{Camera, OrbitalCamera};
-use statsify_render_core::geometry::vertex::Vertex;
-use statsify_render_core::geometry::Geometry;
 use statsify_render_core::material::Material;
 use statsify_render_core::mesh::Mesh;
 use statsify_render_core::renderer::native::NativeBackend;
@@ -191,12 +189,13 @@ impl ModelLibrary {
         }
       };
 
-      let mut shown = vec![false; submesh.vertices.len()];
+      let geometry = submesh.geometry;
+      let mut shown = vec![false; geometry.vertices.len()];
 
-      for triangle in submesh.indices.as_chunks::<3>().0 {
+      for triangle in geometry.indices.as_chunks::<3>().0 {
         let uvs = triangle
           .iter()
-          .map(|&index| submesh.vertices[index as usize].uv);
+          .map(|&index| geometry.vertices[index as usize].textures);
 
         if texture.shows(uvs) {
           for &index in triangle {
@@ -205,7 +204,7 @@ impl ModelLibrary {
         }
       }
 
-      let points = submesh
+      let points = geometry
         .vertices
         .iter()
         .zip(shown)
@@ -213,14 +212,8 @@ impl ModelLibrary {
         .map(|(vertex, _)| Point3::from(vertex.position))
         .collect();
 
-      let vertices = submesh
-        .vertices
-        .iter()
-        .map(|vertex| Vertex::new(vertex.position, vertex.uv, vertex.normal))
-        .collect();
-
       parts.push(LoadedPart {
-        mesh: Mesh::from_geometry(renderer.device(), Geometry::new(vertices, submesh.indices)),
+        mesh: Mesh::from_geometry(renderer.device(), geometry),
         texture,
         points,
       });
