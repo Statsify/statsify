@@ -18,8 +18,11 @@ const ELECTION_MAX_AGE = 30 * 60_000;
 const BINGO_MAX_AGE = 30 * 60_000;
 
 // Hypixel can still send the last mayor after its term ends.
-const isOutdated = ({ value, fetchedAt }: Copy<MayorView>) =>
+const isMayorOutdated = ({ value, fetchedAt }: Copy<MayorView>) =>
   getTerm(value, fetchedAt) !== undefined && getTerm(value, Date.now()) === undefined;
+
+const isBingoOutdated = ({ value, fetchedAt }: Copy<APIData>) =>
+  fetchedAt < value.end && value.end <= Date.now();
 
 export class SkyBlockResourcesService {
   #mayor?: Copy<MayorView>;
@@ -38,7 +41,7 @@ export class SkyBlockResourcesService {
       maxAge: ELECTION_MAX_AGE,
       fetch: () => this.#hypixelService.getSkyBlockElection().then(toMayorView),
       last: this.#mayor,
-      isOutdated,
+      isOutdated: isMayorOutdated,
     });
 
     return this.#mayor?.value;
@@ -49,6 +52,7 @@ export class SkyBlockResourcesService {
       maxAge: BINGO_MAX_AGE,
       fetch: () => this.#hypixelService.getSkyBlockBingoResource(),
       last: this.#bingo,
+      isOutdated: isBingoOutdated,
     });
 
     return this.#bingo?.value;
