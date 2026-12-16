@@ -1,24 +1,59 @@
-use async_once::AsyncOnce;
-use lazy_static::lazy_static;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use statsify_render_core::camera::Camera;
+use statsify_render_core::renderer::native::NativeBackend;
+use statsify_render_core::renderer::Renderer;
+use tokio::sync::OnceCell;
 
-use crate::model::{ModelKind, ModelOuterLayer};
-use crate::renderer::native::NativeBackend;
-use crate::renderer::SkinRenderer;
+use crate::armor::Armor;
+use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
+use crate::pose::Pose;
 
-lazy_static! {
-  static ref SKIN_RENDERER: AsyncOnce<SkinRenderer<NativeBackend>> = AsyncOnce::new(async {
-    SkinRenderer::new(460, 800)
-      .await
-      .expect("skin renderer initialized")
-  });
+const MIN_CAMERA_RADIUS: f32 = 50.0;
+
+static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
+
+#[napi(object)]
+#[derive(Default)]
+pub struct RenderOptions {
+  pub armor: Option<Armor>,
+  /// Enchantment glint texture (PNG), needed when an armor piece is enchanted.
+  pub glint: Option<Uint8Array>,
+  /// Cape texture (PNG).
+  pub cape: Option<Uint8Array>,
+  /// Camera angle around the player in radians: 0 faces the front, π the back.
+  /// Defaults to -0.3.
+  pub yaw: Option<f64>,
+  pub pose: Option<Pose>,
 }
 
 #[napi]
-pub async fn render_skin(skin: &[u8], slim: bool, extruded: bool) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER.get().await;
+pub async fn render_skin(
+  skin: Uint8Array,
+  slim: bool,
+  extruded: bool,
+  options: Option<RenderOptions>,
+) -> Result<Buffer> {
+  let renderer = SKIN_RENDERER
+    .get_or_try_init(|| Renderer::new(460, 800))
+    .await
+    .map_err(crate::error::Error::Render)?;
+  let options = options.unwrap_or_default();
 
+  let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
+    .await
+    .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
+
+  Ok(buffer.into())
+}
+
+fn draw_skin(
+  renderer: &Renderer<NativeBackend>,
+  skin: &[u8],
+  slim: bool,
+  extruded: bool,
+  options: RenderOptions,
+) -> crate::error::Result<Vec<u8>> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -31,8 +66,27 @@ pub async fn render_skin(skin: &[u8], slim: bool, extruded: bool) -> Result<Buff
     ModelOuterLayer::D2
   };
 
-  let model = renderer.load_skin(skin, model_kind, model_outer_layer)?;
-  let buffer = renderer.render(&model).await?;
+  let yaw = options.yaw.map(|yaw| yaw as f32);
 
-  Ok(buffer.into())
+  let model = Model::load(
+    renderer,
+    skin,
+    model_kind,
+    model_outer_layer,
+    &ModelOptions {
+      armor: options.armor.unwrap_or_default(),
+      glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
+    },
+  )?;
+
+  let camera = match yaw {
+    Some(yaw) => renderer.camera().with_theta(yaw),
+    None => renderer.camera(),
+  };
+
+  let camera = Camera::Orbital(camera.fitted(model.points(), MIN_CAMERA_RADIUS));
+
+  Ok(renderer.render(&model.draw_items(), &camera)?)
 }

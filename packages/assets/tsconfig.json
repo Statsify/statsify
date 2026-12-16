@@ -4,5 +4,5 @@
     "verbatimModuleSyntax": true
   },
   "include": ["src"],
-  "references": [{ "path": "../schemas" }]
+  "references": [{ "path": "../schemas" }, { "path": "../util" }]
 }

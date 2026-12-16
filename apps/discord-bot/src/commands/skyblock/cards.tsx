@@ -19,7 +19,7 @@ import { SkyBlockCollectionsProfile, getCollectionIcons } from "./collections.pr
 import { SkyBlockCrimsonProfile, getCrimsonIcons } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockExperimentsProfile } from "./experiments.profile.js";
-import { SkyBlockFishingProfile } from "./fishing.profile.js";
+import { SkyBlockFishingProfile, getTrophyFishIcons } from "./fishing.profile.js";
 import { SkyBlockGearProfile, getGearIcons } from "./gear.profile.js";
 import { SkyBlockGardenProfile, getGardenIcons } from "./garden.profile.js";
 import { SkyBlockHotfProfile } from "./hotf.profile.js";
@@ -156,6 +156,7 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.trophyFish"),
         profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
+        icons: getTrophyFishIcons,
       },
       {
         label: (t) => t("skyblock.trophyFrogs"),

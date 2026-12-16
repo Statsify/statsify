@@ -1,31 +1,20 @@
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-  #[error(transparent)]
-  Io(#[from] std::io::Error),
-
   #[error("The provided image is not a valid skin texture")]
   InvalidSkinTexture,
+
+  #[error("Enchanted armor needs a glint texture")]
+  MissingGlint,
+
+  #[cfg(not(target_arch = "wasm32"))]
+  #[error("Failed to render: {0}")]
+  RenderPanicked(String),
 
   #[error(transparent)]
   Image(#[from] image::ImageError),
 
-  #[error("Failed to render skin")]
-  RenderFailure,
-
   #[error(transparent)]
-  RequestDevice(#[from] wgpu::RequestDeviceError),
-
-  #[error(transparent)]
-  Poll(#[from] wgpu::PollError),
-
-  #[error(transparent)]
-  MapRange(#[from] wgpu::MapRangeError),
-
-  #[error("Instance did not provide any adapters")]
-  MissingAdapter,
-
-  #[error(transparent)]
-  CreateSurface(#[from] wgpu::CreateSurfaceError),
+  Render(#[from] statsify_render_core::Error),
 
   #[cfg(target_arch = "wasm32")]
   #[error("Failed to access canvas")]

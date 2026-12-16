@@ -13,6 +13,7 @@ import {
   readEssenceShops,
   readGarden,
   readHoppity,
+  readItemModels,
   readKuudraKeys,
   readPetItems,
   readPetnums,
@@ -303,6 +304,7 @@ try {
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
     "pet-items.json": readPetItems(items),
+    "item-models.json": readItemModels(items, minecraftItems),
     "stats.json": readStats({
       baseStats,
       bonuses: await readJson("constants/bonuses.json"),

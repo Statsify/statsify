@@ -27,6 +27,7 @@
     "sync-data": "node scripts/sync-data.ts"
   },
   "dependencies": {
+    "@statsify/hypixel-data": "workspace:^",
     "@statsify/math": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
