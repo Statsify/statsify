@@ -197,7 +197,6 @@ mod tests {
     matches!(bake_one(element), Err(Error::InvalidModel { .. }))
   }
 
-  /// Bakes one element and returns its vertices with positions and uvs back in model units.
   fn bake_element(element: &str) -> Vec<Vertex> {
     let model = bake_one(element).unwrap();
 
@@ -356,8 +355,6 @@ mod tests {
       .map(|submesh| (submesh.texture.as_str(), submesh.vertices.len() / 4))
       .collect();
 
-    // `particle` resolves `#side` from the child, the undefined variable's face is dropped, and the
-    // child's identity `head` leaves the parent's in place
     assert_eq!(faces, [("blocks/base_top", 1), ("items/child_side", 2)]);
     assert_eq!(model.display.head.unwrap().scale, [2.0; 3]);
 
