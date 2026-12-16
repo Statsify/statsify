@@ -1,5 +1,3 @@
-use image::GenericImageView;
-
 use crate::error::Result;
 
 pub struct Texture {
@@ -40,11 +38,10 @@ impl Texture {
   pub fn from_image(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
-    img: &image::DynamicImage,
+    rgba: &image::RgbaImage,
     format: wgpu::TextureFormat,
   ) -> Result<Self> {
-    let dimensions = img.dimensions();
-    let rgba = img.to_rgba8();
+    let dimensions = rgba.dimensions();
 
     let size = wgpu::Extent3d {
       width: dimensions.0,
@@ -70,7 +67,7 @@ impl Texture {
         mip_level: 0,
         origin: wgpu::Origin3d::ZERO,
       },
-      &rgba,
+      rgba,
       wgpu::TexelCopyBufferLayout {
         offset: 0,
         bytes_per_row: Some(4 * dimensions.0),
