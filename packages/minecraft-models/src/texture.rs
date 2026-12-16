@@ -1,11 +1,6 @@
-use std::io::Cursor;
-
-use image::codecs::png::PngDecoder;
-use image::{DynamicImage, ImageDecoder};
+use image::ImageFormat;
 
 use crate::{Animation, Error, Pack, Version};
-
-const MAX_TEXTURE_PIXELS: u64 = 4096 * 4096;
 
 pub struct Texture {
   pub width: u32,
@@ -22,14 +17,9 @@ pub fn load_texture(pack: &Pack, name: &str) -> Result<Texture, Error> {
     .get(name)
     .ok_or_else(|| Error::MissingTexture(name.to_string()))?;
 
-  let decoder = PngDecoder::new(Cursor::new(bytes))?;
-  let (width, mut height) = decoder.dimensions();
-
-  if u64::from(width) * u64::from(height) > MAX_TEXTURE_PIXELS {
-    return Err(Error::TextureTooLarge(name.to_string()));
-  }
-
-  let mut rgba = DynamicImage::from_decoder(decoder)?.into_rgba8().into_raw();
+  let image = image::load_from_memory_with_format(bytes, ImageFormat::Png)?.into_rgba8();
+  let (width, mut height) = image.dimensions();
+  let mut rgba = image.into_raw();
 
   if let Some(mcmeta) = pack.mcmeta.get(name) {
     let shown =
