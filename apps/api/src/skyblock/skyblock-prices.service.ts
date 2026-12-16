@@ -160,6 +160,13 @@ export class SkyBlockPricesService {
     });
     if (lock === null) return;
 
+    await this.#buildAndStore(reads).catch(async (error: unknown) => {
+      await this.#redis.pExpire(LOCK_KEY, FAILURE_BACKOFF);
+      throw error;
+    });
+  }
+
+  async #buildAndStore(reads: MarketReads) {
     const [bazaar, loaded] = await Promise.all([
       reads.bazaar ?? this.#getBazaar(),
       reads.items ?? this.getItems(),
