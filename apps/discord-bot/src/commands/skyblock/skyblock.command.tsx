@@ -224,6 +224,7 @@ export class SkyBlockCommand {
             type: "image/png",
           },
         ],
+        attachments: [],
       };
     };
 
