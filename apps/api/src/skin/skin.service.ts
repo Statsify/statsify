@@ -21,10 +21,11 @@ import { type Armor, type ArmorPiece, renderSkin } from "@statsify/skin-renderer
 import type { ArmorInput, ArmorPieceInput, Skull, SkinRenderOptions } from "@statsify/contract";
 import type { RedisClient } from "#redis";
 import { readFile } from "node:fs/promises";
+import { secondsInDay } from "date-fns/constants";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
-const HEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
+const HEAD_TTL_SECONDS = secondsInDay * 30;
 
 const PRONE_POSE_YAW = -0.9;
 
