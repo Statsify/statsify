@@ -113,7 +113,7 @@ const WARLORDS_CAMERA = {
 };
 
 const WARLORDS_TEAMS = ["blue", "red"] as const;
-const WARLORDS_MOUNTS = [
+const WARLORDS_MOUNT_IDS = [
   "noble_steed",
   "undying_mare",
   "corpse_mare",
@@ -132,7 +132,7 @@ const warlordsWeapon = z
   .string()
   .describe("The weapon's stored weapon_inventory material, such as STONE_HOE");
 
-const warlordsMount = z.enum(WARLORDS_MOUNTS).describe("The player's stored selected_mount");
+const warlordsMount = z.enum(WARLORDS_MOUNT_IDS).describe("The player's stored selected_mount");
 
 const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player)
   .extend({
@@ -214,7 +214,7 @@ const SkinRenderInput = UuidInput.extend({
 
 export type Skull = (typeof SKULLS)[number];
 export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
-export type WarlordsMountId = (typeof WARLORDS_MOUNTS)[number];
+export type WarlordsMountId = (typeof WARLORDS_MOUNT_IDS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
