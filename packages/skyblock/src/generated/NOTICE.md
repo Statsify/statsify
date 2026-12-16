@@ -2,7 +2,7 @@ textures-1.8.json takes 1.8's block and item ids, names and variants from minecr
 
 The skill XP tables in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (https://api.hypixel.net/v2/resources/skyblock/skills), version 0.27.2.25.
 
-The other JSON files here, and the base, slayer and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) at 5a5e9866a8578c8a36891acc508fc1e46e41eb31, under its MIT license:
+The other JSON files here, and the base and pet score tables in stats.json, are derived from NEU-REPO (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) at 5a5e9866a8578c8a36891acc508fc1e46e41eb31, under its MIT license:
 
 MIT License
 
