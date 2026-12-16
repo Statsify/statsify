@@ -2,7 +2,7 @@ use image::RgbaImage;
 use statsify_minecraft_models::{Animation, Version};
 
 use crate::canvas::{crop, decode_png, mix};
-use crate::pack::asset_path;
+use crate::pack::{asset_path, png_size};
 use crate::{Error, PackStack, Result};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -110,9 +110,34 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
   frames.first().map(|&(index, _)| still(f64::from(index)))
 }
 
+/// Whether a texture shows more than one frame.
+pub(crate) fn animates(stack: &PackStack, id: &str) -> Result<bool> {
+  let path = asset_path(id, "textures", ".png");
+
+  let (Some(animation), Some(file)) = (animation(stack, &path)?, stack.get(&path)) else {
+    return Ok(false);
+  };
+
+  if let Some(frames) = &animation.frames {
+    return Ok(frames.windows(2).any(|pair| pair[0].0 != pair[1].0));
+  }
+
+  let (width, height) = png_size(file, &path)?;
+  Ok(strip_frames(f64::from(width), f64::from(height), &animation) > 1)
+}
+
 pub(crate) struct Texture {
   image: RgbaImage,
   animation: Option<Animation>,
+}
+
+impl From<RgbaImage> for Texture {
+  fn from(image: RgbaImage) -> Self {
+    Self {
+      image,
+      animation: None,
+    }
+  }
 }
 
 impl Texture {
@@ -182,8 +207,19 @@ impl Texture {
   }
 }
 
-pub(crate) fn texture(stack: &PackStack, id: &str) -> Result<RgbaImage> {
-  Ok(Texture::load(stack, id)?.at(0.0))
+/// Where items take their textures from: packs, or an atlas, whose textures don't animate.
+pub(crate) trait Source {
+  fn texture(&self, id: &str) -> Result<Texture>;
+}
+
+impl Source for PackStack {
+  fn texture(&self, id: &str) -> Result<Texture> {
+    Texture::load(self, id)
+  }
+}
+
+pub(crate) fn texture(source: &impl Source, id: &str) -> Result<RgbaImage> {
+  Ok(source.texture(id)?.at(0.0))
 }
 
 #[cfg(test)]

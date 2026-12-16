@@ -42,6 +42,9 @@ pub enum Error {
   #[error("The packs' default font is invalid: {0}")]
   Font(#[from] statsify_minecraft_font::Error),
 
+  #[error("{0} isn't in the atlas")]
+  NotInAtlas(String),
+
   #[error(transparent)]
   Model(#[from] statsify_minecraft_models::Error),
 
