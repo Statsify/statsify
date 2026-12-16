@@ -161,24 +161,27 @@ impl InventoryRenderer {
     tick: u32,
     skins: &Skins,
   ) -> Result<()> {
-    let icon = |item: &ItemStack| self.items.render(item, size.scale, tick, skins);
+    let icon = |item: &ItemStack| self.items.render(item, size.scale, tick, skins).map(Some);
     draw_slots(canvas, Some(&self.gui()?.font), slots, size, icon)
   }
 }
 
-/// Draws slots row by row, leaving out those past the last row, and counts only with a font.
+/// Draws slots row by row, leaving out those past the last row or without an icon, and counts
+/// only with a font.
 pub(crate) fn draw_slots(
   canvas: &mut RgbaImage,
   font: Option<&Font>,
   slots: &[Option<ItemStack>],
   size: &InventorySize,
-  icon: impl Fn(&ItemStack) -> Result<RgbaImage>,
+  icon: impl Fn(&ItemStack) -> Result<Option<RgbaImage>>,
 ) -> Result<()> {
   let shown = (size.rows * size.cols) as usize;
 
   for (slot, item) in (0..).zip(slots.iter().take(shown)) {
     if let Some(item) = item {
-      draw_slot(canvas, font, size, slot, item, &icon(item)?);
+      if let Some(icon) = icon(item)? {
+        draw_slot(canvas, font, size, slot, item, &icon);
+      }
     }
   }
 

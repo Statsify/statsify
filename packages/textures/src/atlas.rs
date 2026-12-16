@@ -126,7 +126,8 @@ impl AtlasRenderer {
     Ok(canvas)
   }
 
-  /// Draws slots over an inventory as [`crate::InventoryRenderer::draw_slots`] does.
+  /// Draws slots over an inventory as [`crate::InventoryRenderer::draw_slots`] does, leaving an
+  /// item the atlas build skipped out.
   pub fn draw_slots(
     &self,
     canvas: &mut RgbaImage,
@@ -135,7 +136,10 @@ impl AtlasRenderer {
     tick: u32,
     skins: &Skins,
   ) -> Result<()> {
-    let icon = |item: &ItemStack| self.render(item, size.scale, tick, skins);
+    let icon = |item: &ItemStack| match self.render(item, size.scale, tick, skins) {
+      Err(Error::NotInAtlas(_)) => Ok(None),
+      icon => icon.map(Some),
+    };
     draw_slots(canvas, None, slots, size, icon)
   }
 
