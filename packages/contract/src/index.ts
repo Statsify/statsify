@@ -31,3 +31,4 @@ export const contract = {
 };
 
 export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
+export type { ArmorInput, ArmorPieceInput, SkinRenderOptions, Skull } from "./skin.ts";

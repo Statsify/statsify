@@ -6,52 +6,36 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
-import { loadImage } from "@statsify/rendering";
+import type { RedisClient } from "#redis";
 import { Logger } from "@statsify/logger";
-import { requestTexture } from "#skin";
+import type { SkinService } from "#skin";
 
-const SKIN_URL = "https://textures.minecraft.net/texture/";
-const HEAD_CACHE_SECONDS = 30 * 24 * 60 * 60;
 const FAILED_HEAD_CACHE_SECONDS = 5 * 60;
 
-const headKey = (hash: string) => `skyblock:head:${hash}`;
 const failedHeadKey = (hash: string) => `skyblock:head:failed:${hash}`;
 
 export class SkyBlockHeadsService {
   readonly #logger = new Logger("SkyBlockHeadsService");
 
-  readonly #redis: BufferRedisClient;
+  readonly #skinService: SkinService;
+  readonly #redis: RedisClient;
 
-  constructor(redis: RedisClient) {
-    this.#redis = withBuffers(redis);
+  constructor(skinService: SkinService, redis: RedisClient) {
+    this.#skinService = skinService;
+    this.#redis = redis;
   }
 
   async getHead(hash: string): Promise<Buffer | undefined> {
-    const [stored, failed] = await this.#redis
-      .multi()
-      .get(headKey(hash))
-      .exists(failedHeadKey(hash))
-      .execAsPipelineTyped();
-    if (stored) return stored;
-    if (failed > 0) return undefined;
+    if ((await this.#redis.exists(failedHeadKey(hash))) > 0) return undefined;
 
-    const skin = await requestTexture(`${SKIN_URL}${hash}`).catch((error) => {
+    try {
+      return await this.#skinService.getHeadTexture(hash);
+    } catch (error) {
       this.#logger.warn(`Couldn't load the head ${hash}: ${String(error)}`);
-      return undefined;
-    });
-
-    const image = skin && (await loadImage(skin).catch(() => undefined));
-    if (!skin || !image) {
       await this.#redis.set(failedHeadKey(hash), "1", {
         expiration: { type: "EX", value: FAILED_HEAD_CACHE_SECONDS },
       });
       return undefined;
     }
-
-    await this.#redis.set(headKey(hash), skin, {
-      expiration: { type: "EX", value: HEAD_CACHE_SECONDS },
-    });
-    return skin;
   }
 }

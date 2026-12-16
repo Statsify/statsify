@@ -62,6 +62,7 @@ const skyblockPricesService = new SkyBlockPricesService(
   skyblockSearchService,
   redis
 );
+const skinService = new SkinService(redis);
 
 const app = createApp(
   {
@@ -74,14 +75,14 @@ const app = createApp(
     playerLeaderboardService,
     playerSearchService,
     sessionService: new SessionService(playerService),
-    skinService: new SkinService(),
+    skinService,
     skyblockService: new SkyBlockService(
       playerService,
       hypixelService,
       skyblockPricesService,
       redis
     ),
-    skyblockHeadsService: new SkyBlockHeadsService(redis),
+    skyblockHeadsService: new SkyBlockHeadsService(skinService, redis),
     skyblockPricesService,
     skyblockSearchService,
     userService: new UserService(),

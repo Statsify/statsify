@@ -34,7 +34,7 @@ import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type { Image } from "skia-canvas";
-import type { SkyBlockProfileView } from "@statsify/skyblock";
+import type { SkyBlockProfileView, SkyBlockSection } from "@statsify/skyblock";
 import type { User } from "@statsify/schemas";
 
 export interface SkyBlockProfileProps {
@@ -256,17 +256,23 @@ export class SkyBlockCommand {
   async #run(context: CommandContext, name: SkyBlockCardName) {
     const card: SkyBlockCard = SKYBLOCK_CARDS[name];
     const user = context.getUser();
+    const sections: SkyBlockSection[] = [...card.sections, "armor"];
     const shown = await this.#apiService.getSkyBlockProfile(
       context.option("player"),
-      card.sections,
+      sections,
       user
     );
 
-    const views = new Map([[shown.id, Promise.resolve(shown)]]);
+    const addSkin = async (view: SkyBlockProfileView) => ({
+      view,
+      skin: await this.#apiService.getPlayerSkin(view.uuid, user, view.member.armor ?? undefined),
+    });
+
+    const views = new Map([[shown.id, addSkin(shown)]]);
     const getView = (id: string) => {
       let view = views.get(id);
       if (!view) {
-        view = this.#apiService.getSkyBlockProfile(shown.uuid, card.sections, user, id);
+        view = this.#apiService.getSkyBlockProfile(shown.uuid, sections, user, id).then(addSkin);
         view.catch(() => views.delete(id));
         views.set(id, view);
       }
@@ -274,17 +280,17 @@ export class SkyBlockCommand {
       return view;
     };
 
-    const [logo, skin, badge, background] = await Promise.all([
+    const [logo, badge, background] = await Promise.all([
       getLogo(user),
-      this.#apiService.getPlayerSkin(shown.uuid, user),
       this.#apiService.getUserBadge(shown.uuid),
       getSkyBlockBackground(),
+      getView(shown.id),
     ]);
 
     const generator =
       (id: string, Profile: SkyBlockProfile, getIcons = card.icons) =>
       async (t: LocalizeFunction) => {
-        const view = await getView(id);
+        const { view, skin } = await getView(id);
         const icons = await loadItemIcons(getIcons?.(view.member) ?? [], this.#loadHead);
         const title = getSkyBlockTitle(t, view, card);
 
