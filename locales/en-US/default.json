@@ -191,6 +191,14 @@
       "description": "You need to purchase a higher premium tier to unlock this icon!",
       "title": "Higher Tier Required"
     },
+    "hypixelRateLimited": {
+      "description": "Statsify has reached its Hypixel API limit. Please try again in about {{time, duration}}!",
+      "title": "$t(errors.hypixelUnavailable.title)"
+    },
+    "hypixelUnavailable": {
+      "description": "The Hypixel API is having trouble right now. Please try again in a few minutes!",
+      "title": "Hypixel API Unavailable"
+    },
     "invalidGuild": {
       "description_id": "A guild with the id of `{{tag}}` could not be found!",
       "description_name": "A guild by the name of `{{tag}}` could not be found!",
@@ -246,6 +254,10 @@
     "missingSelfVerification": {
       "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
       "title": "Missing Verification"
+    },
+    "mojangUnavailable": {
+      "description": "Minecraft's account servers are having trouble looking up usernames right now. Please try again in a few minutes!",
+      "title": "Minecraft Accounts Unavailable"
     },
     "noCape": {
       "description": "**{{username}}** doesn't have any capes!",
@@ -307,6 +319,10 @@
     "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
     "setSessionReset": "Successfully reset your session stats.",
     "deleteSession": "Successfully deleted your session stats."
+  },
+  "hypixelBusy": {
+    "age": "Hypixel is busy right now, so these stats are from {{time, duration}} ago.",
+    "noAge": "Hypixel is busy right now, so these stats may be out of date."
   },
   "leaderboard": {
     "guildInput": {

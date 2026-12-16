@@ -11,4 +11,6 @@ import { SuccessResponse } from "./success.response.ts";
 
 export class GetPlayerResponse extends SuccessResponse {
   player: Player;
+  hypixelUnavailable?: boolean;
+  cachedAt?: number;
 }

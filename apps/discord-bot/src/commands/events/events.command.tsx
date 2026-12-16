@@ -41,7 +41,7 @@ export class EventsCommand {
       this.#apiService.getUserBadge(player.uuid),
     ]);
 
-    return scrollingPagination(
+    const message = await scrollingPagination(
       context,
       arrayGroup(EVENT_TYPES, 4).map((events) => async () => {
         const background = await getBackground(
@@ -63,5 +63,7 @@ export class EventsCommand {
         );
       })
     );
+
+    return { ...message, ...this.#apiService.hypixelBusyNotice(player) };
   }
 }

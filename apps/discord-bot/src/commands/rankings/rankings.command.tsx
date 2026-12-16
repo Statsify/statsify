@@ -342,7 +342,7 @@ export class RankingsCommand {
 
     const formattedGame = isGameNotAll ? games.find((g) => g.key === game)?.formatted : undefined;
 
-    return scrollingPagination(
+    const message = await scrollingPagination(
       context,
       groups.map(
         (group) => () =>
@@ -365,5 +365,7 @@ export class RankingsCommand {
       new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger),
       true
     );
+
+    return { ...message, ...this.#apiService.hypixelBusyNotice(player) };
   }
 }

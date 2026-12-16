@@ -7,18 +7,21 @@
  */
 
 import { LeaderboardQuery, PlayerNotFoundException } from "@statsify/api-client";
+import { PLAYER_CACHE_DURATION } from "./player.service.ts";
 import { Player } from "@statsify/schemas";
 import { authed } from "../orpc.ts";
 
 export const playerRouter = authed.player.router({
   get: authed.player.get.handler(async ({ input: { player: tag, cache }, context }) => {
-    const player = await context.playerService.get(tag, cache);
+    const { player, hypixelError } = await context.playerService.getWithFallback(tag, cache);
 
     if (!player) throw new PlayerNotFoundException();
 
     return {
       success: !!player,
       player,
+      hypixelUnavailable: Boolean(hypixelError),
+      cachedAt: player.expiresAt - PLAYER_CACHE_DURATION,
     };
   }),
 
