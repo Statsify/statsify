@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer};
 use serde_json::{Map, Value};
 
 use crate::display::{Display, GuiLight};
-use crate::{finite, Error, ModelSource};
+use crate::{Error, ModelSource};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Version {
@@ -65,7 +65,6 @@ struct RawRotation {
 
 #[derive(Deserialize)]
 pub(crate) struct Face {
-  #[serde(default, deserialize_with = "uv")]
   pub uv: Option<[f32; 4]>,
   pub texture: String,
   #[serde(default, rename = "rotation", deserialize_with = "quarter_turns")]
@@ -76,9 +75,7 @@ pub(crate) struct Face {
 
 #[derive(Deserialize)]
 pub(crate) struct Element {
-  #[serde(deserialize_with = "finite")]
   pub from: [f32; 3],
-  #[serde(deserialize_with = "finite")]
   pub to: [f32; 3],
   #[serde(rename = "rotation")]
   raw_rotation: Option<RawRotation>,
@@ -326,13 +323,6 @@ fn parse_model(text: &str, version: Version) -> Result<ModelFile, String> {
 
 impl RawRotation {
   fn read(self, version: Version) -> Result<ElementRotation, String> {
-    let euler = [self.x, self.y, self.z];
-    let numbers = self.origin.into_iter().flatten().chain(self.angle);
-
-    if !numbers.chain(euler).all(f32::is_finite) {
-      return Err("a number is past f32's range".to_string());
-    }
-
     let origin = match (version, self.origin) {
       (_, Some(origin)) => origin,
       (Version::Legacy, None) => return Err("origin is missing".to_string()),
@@ -341,7 +331,7 @@ impl RawRotation {
 
     let turn = match (version, self.axis, self.angle) {
       // Later versions also turn by x, y and z, with no axis
-      (Version::Modern, None, _) => Turn::Euler(euler),
+      (Version::Modern, None, _) => Turn::Euler([self.x, self.y, self.z]),
       (Version::Legacy, None, _) => return Err("axis is missing".to_string()),
       (_, Some(_), None) => return Err("angle is missing".to_string()),
       (Version::Legacy, Some(_), Some(angle)) if ![0.0, 22.5, 45.0].contains(&angle.abs()) => {
@@ -368,10 +358,6 @@ fn quarter_turns<'de, D: Deserializer<'de>>(deserializer: D) -> Result<usize, D:
       "face rotation {rotation} is not 0, 90, 180 or 270"
     ))),
   }
-}
-
-fn uv<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<[f32; 4]>, D::Error> {
-  finite(deserializer).map(Some)
 }
 
 // A tintindex that isn't a whole number leaves the face untinted

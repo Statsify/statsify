@@ -74,4 +74,4 @@ jobs:
 
       - name: Test Rust crates
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm turbo run test --affected --only
+        run: pnpm turbo run test --affected

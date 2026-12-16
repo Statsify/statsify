@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
-use std::io::{BufRead, BufReader, Cursor};
+use std::io::{self, Cursor};
 
 use serde::Deserialize;
 
@@ -26,24 +26,26 @@ struct Provider {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum Kind {
-  Reference {
-    id: String,
-  },
-  Space {
-    advances: HashMap<String, f32>,
-  },
-  Bitmap {
-    file: String,
-    #[serde(default = "default_height")]
-    height: u32,
-    ascent: i32,
-    chars: Vec<String>,
-  },
-  Unihex {
-    hex_file: String,
-    #[serde(default)]
-    size_overrides: Vec<SizeOverride>,
-  },
+  Reference { id: String },
+  Space { advances: HashMap<char, f32> },
+  Bitmap(BitmapProvider),
+  Unihex(UnihexProvider),
+}
+
+#[derive(Deserialize)]
+pub(crate) struct BitmapProvider {
+  pub file: String,
+  #[serde(default = "default_height")]
+  pub height: u32,
+  pub ascent: i32,
+  pub chars: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct UnihexProvider {
+  hex_file: String,
+  #[serde(default)]
+  size_overrides: Vec<SizeOverride>,
 }
 
 #[derive(Deserialize)]
@@ -106,17 +108,9 @@ fn add_font(
     for provider in providers {
       match provider.kind {
         Kind::Reference { id } => add_font(resources, &id, include, stack, glyphs)?,
-        Kind::Space { advances } => add_spaces(advances, include, glyphs)?,
-        Kind::Bitmap {
-          file,
-          height,
-          ascent,
-          chars,
-        } => add_bitmap(resources, &file, height, ascent, &chars, include, glyphs)?,
-        Kind::Unihex {
-          hex_file,
-          size_overrides,
-        } => add_unihex(resources, &hex_file, &size_overrides, include, glyphs)?,
+        Kind::Space { advances } => add_spaces(advances, include, glyphs),
+        Kind::Bitmap(bitmap) => add_bitmap(resources, &bitmap, include, glyphs)?,
+        Kind::Unihex(unihex) => add_unihex(resources, &unihex, include, glyphs)?,
       }
     }
   }
@@ -131,7 +125,7 @@ fn resource_path(id: &str, folder: &str, extension: &str) -> String {
   format!("assets/{namespace}/{folder}{path}{extension}")
 }
 
-fn is_wanted(
+pub(crate) fn is_wanted(
   character: char,
   include: &dyn Fn(char) -> bool,
   glyphs: &BTreeMap<char, Glyph>,
@@ -140,17 +134,11 @@ fn is_wanted(
 }
 
 pub(crate) fn add_spaces(
-  advances: HashMap<String, f32>,
+  advances: impl IntoIterator<Item = (char, f32)>,
   include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
-) -> Result<()> {
-  for (key, advance) in advances {
-    let mut characters = key.chars();
-
-    let (Some(character), None) = (characters.next(), characters.next()) else {
-      return Err(format!("space advance key {key:?} must be one character").into());
-    };
-
+) {
+  for (character, advance) in advances {
     if is_wanted(character, include, glyphs) {
       let glyph = Glyph {
         bitmap: Bitmap::default(),
@@ -164,35 +152,32 @@ pub(crate) fn add_spaces(
       glyphs.insert(character, glyph);
     }
   }
-
-  Ok(())
 }
 
 pub(crate) fn add_bitmap(
   resources: &dyn Resources,
-  file: &str,
-  height: u32,
-  ascent: i32,
-  chars: &[String],
+  provider: &BitmapProvider,
   include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
-  let png = require(resources, &resource_path(file, "textures/", ""))?;
+  let png = require(resources, &resource_path(&provider.file, "textures/", ""))?;
   let image = image::load_from_memory(&png)?.into_rgba8();
-  let rows = chars
+  let rows = provider
+    .chars
     .iter()
     .map(|row| row.chars().collect::<Vec<_>>())
     .collect::<Vec<_>>();
   let columns = rows.first().map_or(0, Vec::len);
 
   if columns == 0 || rows.iter().any(|row| row.len() != columns) {
+    let file = &provider.file;
     return Err(format!("{file}: every chars row needs the same nonzero length").into());
   }
 
   let cell_width = image.width() / columns as u32;
   let cell_height = image.height() / rows.len() as u32;
-  let texel = units_per_texel(cell_height, height)?;
-  let scale = height as f32 / cell_height as f32;
+  let texel = units_per_texel(cell_height, provider.height)?;
+  let scale = provider.height as f32 / cell_height as f32;
   let is_ink = |x: u32, y: u32| image.get_pixel(x, y)[3] != 0;
 
   for (row, line) in rows.iter().enumerate() {
@@ -216,7 +201,7 @@ pub(crate) fn add_bitmap(
       let glyph = Glyph {
         bitmap,
         units_per_texel: texel,
-        top: ascent * UNITS_PER_PIXEL,
+        top: provider.ascent * UNITS_PER_PIXEL,
         advance,
         bold_offset: UNITS_PER_PIXEL,
         hang: None,
@@ -231,17 +216,14 @@ pub(crate) fn add_bitmap(
 
 fn add_unihex(
   resources: &dyn Resources,
-  hex_file: &str,
-  overrides: &[SizeOverride],
+  provider: &UnihexProvider,
   include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
 ) -> Result<()> {
-  let mut archive = zip::ZipArchive::new(Cursor::new(require(
-    resources,
-    &resource_path(hex_file, "", ""),
-  )?))?;
+  let hex_file = &provider.hex_file;
+  let zip = require(resources, &resource_path(hex_file, "", ""))?;
+  let mut archive = zip::ZipArchive::new(Cursor::new(zip))?;
   let mut provided = BTreeMap::new();
-  let mut buffer = String::new();
 
   for index in 0..archive.len() {
     let entry = archive.by_index(index)?;
@@ -250,17 +232,7 @@ fn add_unihex(
       continue;
     }
 
-    let mut reader = BufReader::new(entry);
-
-    loop {
-      buffer.clear();
-
-      if reader.read_line(&mut buffer)? == 0 {
-        break;
-      }
-
-      let line = buffer.trim_end_matches(['\n', '\r']);
-
+    for line in io::read_to_string(entry)?.lines() {
       if line.is_empty() {
         continue;
       }
@@ -276,7 +248,8 @@ fn add_unihex(
         continue;
       };
 
-      let size = overrides
+      let size = provider
+        .size_overrides
         .iter()
         .find(|size| (size.from..=size.to).contains(&character));
       provided.insert(

@@ -1,28 +1,19 @@
 use std::f64::consts::PI;
 
 use cgmath::{BaseFloat, Deg, ElementWise, Matrix3, SquareMatrix, Vector3, Zero};
-use statsify_render_core::geometry::{axis_angle, sin_cos};
+use statsify_render_core::geometry::vertex::Vertex;
+use statsify_render_core::geometry::{axis_angle, sin_cos, Geometry};
 
 use crate::display::{Display, GuiLight};
 use crate::model::{Axis, Direction, Element, ElementRotation, Model, Turn, Version};
 use crate::{Error, ModelSource, Pack, UNITS_PER_BLOCK};
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Vertex {
-  pub position: [f32; 3],
-  pub uv: [f32; 2],
-  pub normal: [f32; 3],
-}
-
-#[derive(Clone, Debug, PartialEq)]
 pub struct Submesh {
   /// Texture name as the pack keys it, such as `blocks/stone`.
   pub texture: String,
-  pub vertices: Vec<Vertex>,
-  pub indices: Vec<u32>,
+  pub geometry: Geometry,
 }
 
-#[derive(Clone, Debug, PartialEq)]
 pub struct BakedModel {
   pub submeshes: Vec<Submesh>,
   pub display: Display,
@@ -93,29 +84,30 @@ pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
     let index = existing.unwrap_or_else(|| {
       submeshes.push(Submesh {
         texture: quad.texture,
-        vertices: Vec::new(),
-        indices: Vec::new(),
+        geometry: Geometry::new(Vec::new(), Vec::new()),
       });
 
       submeshes.len() - 1
     });
 
-    let submesh = &mut submeshes[index];
-    let base = submesh.vertices.len() as u32;
+    let geometry = &mut submeshes[index].geometry;
+    let base = geometry.vertices.len() as u32;
 
     // 1.8's quads hold f32 values
     for (corner, uv) in quad.corners.into_iter().zip(quad.uvs) {
       let corner = Vector3::from(corner.map(|c| c as f32));
       let position = corner / UNITS_PER_BLOCK - Vector3::new(0.5, 0.5, 0.5);
 
-      submesh.vertices.push(Vertex {
-        position: position.into(),
-        uv: uv.map(|c| c as f32),
-        normal: quad.normal.map(|c| c as f32),
-      });
+      geometry.vertices.push(Vertex::new(
+        position,
+        uv.map(|c| c as f32),
+        quad.normal.map(|c| c as f32),
+      ));
     }
 
-    submesh.indices.extend([0, 1, 2, 0, 2, 3].map(|i| base + i));
+    geometry
+      .indices
+      .extend([0, 1, 2, 0, 2, 3].map(|i| base + i));
   }
 
   Ok(BakedModel {
@@ -378,17 +370,19 @@ mod tests {
     matches!(bake_one(element), Err(Error::InvalidModel { .. }))
   }
 
-  /// Bakes one element and returns its vertices with positions and uvs back in model units.
   fn bake_element(element: &str) -> Vec<Vertex> {
     let model = bake_one(element).unwrap();
 
     model.submeshes[0]
+      .geometry
       .vertices
       .iter()
-      .map(|vertex| Vertex {
-        position: vertex.position.map(|c| (c + 0.5) * 16.0),
-        uv: vertex.uv.map(|c| c * 16.0),
-        normal: vertex.normal,
+      .map(|vertex| {
+        Vertex::new(
+          vertex.position.map(|c| (c + 0.5) * 16.0),
+          vertex.textures.map(|c| c * 16.0),
+          vertex.normals,
+        )
       })
       .collect()
   }
@@ -432,9 +426,9 @@ mod tests {
     }
 
     // Normals turn with the element and ignore the stretch
-    assert_close(turned_corner("z", 22.5, true).normal, [0.383, -0.924, 0.0]);
+    assert_close(turned_corner("z", 22.5, true).normals, [0.383, -0.924, 0.0]);
     assert_close(
-      turned_corner("x", -22.5, false).normal,
+      turned_corner("x", -22.5, false).normals,
       [0.0, -0.924, 0.383],
     );
 
@@ -469,7 +463,7 @@ mod tests {
       let landing = |texel: [f32; 2]| {
         vertices
           .iter()
-          .find(|vertex| vertex.uv == texel)
+          .find(|vertex| vertex.textures == texel)
           .unwrap()
           .position
       };
@@ -530,14 +524,6 @@ mod tests {
         "block/both",
         r#"{ "parent": "block/base", "elements": [{ "from": [0, 0, 0], "to": [1, 1, 1], "faces": {} }] }"#,
       ),
-      (
-        "block/huge",
-        r#"{ "elements": [{ "from": [1e100, 0, 0], "to": [16, 16, 16], "faces": {} }] }"#,
-      ),
-      (
-        "item/listed_display",
-        r#"{ "parent": "block/base", "display": { "head": [] } }"#,
-      ),
     ]);
 
     let model = bake_model(&pack, "item/child").unwrap();
@@ -545,11 +531,14 @@ mod tests {
     let faces: Vec<_> = model
       .submeshes
       .iter()
-      .map(|submesh| (submesh.texture.as_str(), submesh.vertices.len() / 4))
+      .map(|submesh| {
+        (
+          submesh.texture.as_str(),
+          submesh.geometry.vertices.len() / 4,
+        )
+      })
       .collect();
 
-    // `particle` resolves `#side` from the child, the undefined variable's face is dropped, and the
-    // child's identity `head` leaves the parent's in place
     assert_eq!(faces, [("blocks/base_top", 1), ("items/child_side", 2)]);
     assert_eq!(model.display.head.unwrap().scale, [2.0; 3]);
 
@@ -566,14 +555,7 @@ mod tests {
       Err(Error::MissingModel(_))
     ));
 
-    for invalid in [
-      "block/loop_a",
-      "block/array",
-      "block/neither",
-      "block/both",
-      "block/huge",
-      "item/listed_display",
-    ] {
+    for invalid in ["block/loop_a", "block/array", "block/neither", "block/both"] {
       let model = bake_model(&pack, invalid);
       assert!(
         matches!(model, Err(Error::InvalidModel { .. })),

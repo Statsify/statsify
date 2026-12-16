@@ -29,6 +29,8 @@ const ASCII = new Set(
 
 const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 const LETTER = /\p{L}/u;
+const RIGHT_TO_LEFT_MARK = "\u200F";
+const TRAILING_SPACES = / *$/;
 
 const GRADIENT_TOP = "rgb(255 255 255 / 0.85)";
 const GRADIENT_BOTTOM = "rgb(0 0 0 / 0.60)";
@@ -116,7 +118,11 @@ function splitByAscii(text: string) {
     }
   }
 
-  return parts;
+  return parts.map((part) =>
+    part.rightToLeft
+      ? { ...part, text: part.text.replace(TRAILING_SPACES, `${RIGHT_TO_LEFT_MARK}$&`) }
+      : part
+  );
 }
 
 function fillRun(
@@ -134,7 +140,8 @@ function fillRun(
   const glyphTop = top + glyphOffset;
   const baseline = glyphTop + 7 * size;
 
-  ctx.filter = shadow ? `brightness(${gradient ? 15 : 25}%)` : "none";
+  const shadowFilter = gradient ? "brightness(15%)" : "brightness(25%)";
+  ctx.filter = shadow ? shadowFilter : "none";
   ctx.fillStyle = color;
   ctx.fillText(text, glyphX, baseline);
 
@@ -179,12 +186,12 @@ if (import.meta.vitest) {
 
   suite("splitByAscii", () => {
     it("should keep digits, spaces and punctuation in a right-to-left run", () => {
-      expect(partTexts("שלום 123 עולם")).toEqual(["שלום 123 עולם"]);
-      expect(partTexts("مرحبا، 2,450!")).toEqual(["مرحبا، 2,450!"]);
+      expect(partTexts("שלום 123 עולם")).toEqual([`שלום 123 עולם${RIGHT_TO_LEFT_MARK}`]);
+      expect(partTexts("مرحبا، 2,450!")).toEqual([`مرحبا، 2,450!${RIGHT_TO_LEFT_MARK}`]);
     });
 
     it("should split latin letters out of a right-to-left run", () => {
-      expect(partTexts("שלום 12 abc")).toEqual(["שלום 12 ", "abc"]);
+      expect(partTexts("שלום 12 abc")).toEqual([`שלום 12${RIGHT_TO_LEFT_MARK} `, "abc"]);
     });
 
     it("should split digits from other symbols", () => {

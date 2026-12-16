@@ -6,12 +6,12 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type PinnedPack, get, hash, readPins } from "./resource-packs.ts";
+import { type PinnedPack, downloadBytes, hash, readPins } from "./resource-packs.ts";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { getAssetPath, getResourcePackPath } from "./paths.ts";
 import { existsSync } from "node:fs";
 
-const OUT = getAssetPath("resource-packs", "public");
+const RESOURCE_PACKS_PATH = getAssetPath("resource-packs", "public");
 
 async function download(id: string, pack: PinnedPack) {
   const path = getResourcePackPath(id);
@@ -21,11 +21,11 @@ async function download(id: string, pack: PinnedPack) {
     return;
   }
 
-  const zip = await get(pack.url);
+  const zip = await downloadBytes(pack.url);
   if (hash("sha1", zip) !== pack.sha1)
     throw new Error(`${pack.url} doesn't match the pinned sha1, ${pack.sha1}`);
 
-  await mkdir(OUT, { recursive: true });
+  await mkdir(RESOURCE_PACKS_PATH, { recursive: true });
   await writeFile(path, zip);
   console.log(`Downloaded ${id} ${pack.deployId} to ${path}`);
 }

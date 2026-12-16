@@ -33,10 +33,11 @@ static DATA: LazyLock<MinecraftData> = LazyLock::new(|| {
     .expect("data/minecraft-data.json matches MinecraftData")
 });
 
-// 1.8's banner patterns are opaque masks, where 26.3's use alpha
-const DROPPED: [&str; 2] = [
+// 26.3's models can't draw 1.8's opaque banner masks or its upside-down chest sheets
+const DROPPED: [&str; 3] = [
   "assets/minecraft/blockstates/",
   "assets/minecraft/textures/entity/banner/",
+  "assets/minecraft/textures/entity/chest/",
 ];
 
 const MODELS: &str = "assets/minecraft/models/";

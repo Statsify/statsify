@@ -31,6 +31,11 @@ const BOTTOM_ROW = (SHOP_ROWS - 1) * SHOP_COLUMNS;
 // Older quick buys store Wood as wood
 const RENAMED: Record<string, string | undefined> = { wood: "oak_wood_planks" };
 
+const ROTATION_ITEM_PREFIX = "rotation_item_";
+
+const isUndumpedRotationItem = (token: string) =>
+  token.startsWith(ROTATION_ITEM_PREFIX) && !SHOP_ITEMS[token];
+
 const QUICK_BUY_SLOTS = [2, 3, 4].flatMap((row) =>
   Array.from({ length: SHOP_COLUMNS - 2 }, (_, column) => row * SHOP_COLUMNS + column + 1)
 );
@@ -76,7 +81,7 @@ export function fromBedwarsQuickBuy(
   for (const [index, slot] of QUICK_BUY_SLOTS.entries()) {
     const token = tokens[index];
 
-    if (token === undefined || token === "null") {
+    if (token === undefined || token === "null" || isUndumpedRotationItem(token)) {
       slots[slot] = EMPTY_SLOT;
       continue;
     }

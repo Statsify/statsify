@@ -85,6 +85,8 @@ pub(crate) fn transform_quads(quads: &mut [Quad], transformation: &Transformatio
   }
 }
 
+const SHEET_WIDTH: f64 = 64.0;
+
 /// An entity model's box, its texture laid out as the game's: top and bottom above the sides.
 pub(crate) fn box_quads(
   origin: Vec3,
@@ -107,7 +109,11 @@ pub(crate) fn box_quads(
   let hh = [x1, y2, z2];
 
   let (index, image) = texture;
-  let (width, height) = (f64::from(image.width()), f64::from(image.height()));
+  // Every entity model lays its boxes out on a sheet 64 texels wide, which a pack may draw larger
+  let (width, height) = (
+    SHEET_WIDTH,
+    f64::from(image.height()) * SHEET_WIDTH / f64::from(image.width()),
+  );
 
   let polygon = |corners: [Vec3; 4], u1: f64, v1: f64, u2: f64, v2: f64| Quad {
     corners,
