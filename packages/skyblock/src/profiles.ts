@@ -23,13 +23,52 @@ const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) =
   code: minecraftColors.find((color) => color.id === id)!.code,
 }));
 
-const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
+export const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
 
 export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
 export function hasMuseum(profile: APIData) {
   const gameMode = getGameMode(profile);
   return gameMode !== "bingo" && gameMode !== "stranded";
+}
+
+const GAME_MODE_BADGES: Record<GameMode, string> = {
+  normal: "",
+  ironman: "§7♲",
+  stranded: "§a☀",
+  bingo: "§6Ⓑ",
+};
+
+const FORMATTED_PROFILES: Record<string, string | undefined> = {
+  Apple: "§cApple",
+  Banana: "§eBanana",
+  Blueberry: "§9Blueberry",
+  Coconut: "§6Coco§fnut",
+  Cucumber: "§2Cucumber",
+  Grapes: "§5Grapes",
+  Kiwi: "§aKiwi",
+  Lemon: "§eLemon",
+  Lime: "§aLime",
+  Mango: "§6Mango",
+  Orange: "§6Orange",
+  Papaya: "§6Papaya",
+  Peach: "§dPeach",
+  Pear: "§aPear",
+  Pineapple: "§ePineapple",
+  Pomegranate: "§4Pomegranate",
+  Raspberry: "§dRaspberry",
+  Strawberry: "§cStrawberry",
+  Tomato: "§cTomato",
+  Watermelon: "§aWater§cmelon",
+  Zucchini: "§2Zucchini",
+};
+
+export function formatProfileName({
+  cuteName,
+  gameMode,
+}: Pick<ProfileSummary, "cuteName" | "gameMode">) {
+  const badge = GAME_MODE_BADGES[gameMode];
+  return `${FORMATTED_PROFILES[cuteName] ?? cuteName}${badge && ` ${badge}`}`;
 }
 
 function isNewProfile(member: APIData) {
@@ -55,7 +94,7 @@ export const getCoopMembers = (profile: APIData) =>
   Object.values<APIData>(profile.members).filter((member) => !isPending(member));
 
 // A member who left keeps a deletion_notice.
-function isMember(profile: APIData, uuid: string) {
+export function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
   return member.profile?.deletion_notice === undefined && !isPending(member);

@@ -10,7 +10,15 @@ export * from "./types.ts";
 export { TEXTURE_PATHS } from "./data.ts";
 export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
 export { describeKey, labelVariants } from "./price-keys.ts";
-export { getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
+export {
+  formatProfileName,
+  getGameMode,
+  getProfileSummaries,
+  hasMuseum,
+  isMember,
+  selectProfile,
+} from "./profiles.ts";
+export { MEMBER_STATS_SECTIONS, toMemberStats } from "./sections/member-stats.ts";
 export { parseItemsResource } from "./items.ts";
 export {
   SKYBLOCK_SECTIONS,

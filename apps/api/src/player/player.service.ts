@@ -12,22 +12,26 @@ import type { HypixelService } from "#hypixel";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
+import type { SkyBlockLeaderboardService } from "#skyblock";
 import { getModelForClass } from "@typegoose/typegoose";
 
 export class PlayerService {
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
   readonly #playerSearchService: PlayerSearchService;
+  readonly #skyblockLeaderboardService: SkyBlockLeaderboardService;
   readonly #playerModel = getModelForClass(Player);
 
   constructor(
     hypixelService: HypixelService,
     playerLeaderboardService: PlayerLeaderboardService,
-    playerSearchService: PlayerSearchService
+    playerSearchService: PlayerSearchService,
+    skyblockLeaderboardService: SkyBlockLeaderboardService
   ) {
     this.#hypixelService = hypixelService;
     this.#playerLeaderboardService = playerLeaderboardService;
     this.#playerSearchService = playerSearchService;
+    this.#skyblockLeaderboardService = skyblockLeaderboardService;
   }
 
   /**
@@ -144,9 +148,19 @@ export class PlayerService {
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
       this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.#skyblockLeaderboardService.removePlayer(player.uuid),
     ]);
 
     return true;
+  }
+
+  async getKnownPlayers(uuids: string[]): Promise<Map<string, string>> {
+    const players = await this.#playerModel
+      .find({ uuid: { $in: uuids } })
+      .select({ uuid: true, displayName: true })
+      .lean()
+      .exec();
+    return new Map(players.map(({ uuid, displayName }) => [uuid, displayName]));
   }
 
   async saveOne(player: Player, registerAutocomplete: boolean) {
