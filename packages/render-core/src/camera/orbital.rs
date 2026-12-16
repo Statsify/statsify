@@ -9,6 +9,8 @@ const FIT_MARGIN: f32 = 4.0;
 
 const FIT_ROUNDS: usize = 3;
 
+const NEAR_PLANE_FLOOR_RATIO: f32 = 1.0 / 16.0;
+
 #[derive(Debug)]
 pub struct OrbitalCamera {
   target: Point3<f32>,
@@ -184,12 +186,17 @@ impl OrbitalCamera {
     self.radius = (eye - self.target.to_vec()).dot(back);
     self.target = Point3::from_vec(eye - back * self.radius);
 
-    let depths = points
+    let depth = |point: &Vector3<f32>| (eye - point).dot(back);
+    let framed_nearest = points.iter().map(depth).fold(f32::MAX, f32::min);
+    let nearest = unframed.iter().map(depth).fold(framed_nearest, f32::min);
+    let farthest = points
       .iter()
       .chain(unframed)
-      .map(|point| (eye - point).dot(back));
-    self.znear = depths.clone().fold(f32::MAX, f32::min) / 2.0;
-    self.zfar = depths.fold(f32::MIN, f32::max) * 2.0;
+      .map(depth)
+      .fold(f32::MIN, f32::max);
+
+    self.znear = (nearest / 2.0).max(framed_nearest * NEAR_PLANE_FLOOR_RATIO);
+    self.zfar = farthest * 2.0;
     self
   }
 
@@ -323,11 +330,13 @@ mod tests {
     let nearest = points().iter().map(depth).fold(f32::MAX, f32::min);
     let farthest = points().iter().map(depth).fold(f32::MIN, f32::max);
 
-    // Nearer the eye than the framed points' near plane, past their far plane, and off to the side
+    // Nearer the eye than the framed points' near plane, past their far plane, off to the side,
+    // and last behind the eye, where it's clipped
     let unframed = [
       eye - back * nearest / 4.0,
       eye - back * farthest * 3.0,
       points()[0] + Vector3::unit_y().cross(back).normalize() * 100.0,
+      eye + back * nearest,
     ];
 
     let camera = camera().framed(&points(), &unframed, 10.0);
@@ -335,7 +344,7 @@ mod tests {
 
     let view_projection = camera.view_projection_matrix();
 
-    for point in unframed {
+    for point in &unframed[..3] {
       let clip = view_projection * point.extend(1.0);
       assert!(clip.z.abs() < clip.w, "{clip:?}");
     }
