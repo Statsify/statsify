@@ -16,9 +16,6 @@ pub use error::Error;
 
 pub const UNITS_PER_BLOCK: f32 = 16.0;
 
-/// The highest alpha 1.8's item alpha test at 0.1 hides.
-pub const ALPHA_CUTOFF: u8 = 25;
-
 /// Model files by path under `assets/minecraft/models` without the extension (`block/furnace`).
 #[derive(Clone, Debug, Default)]
 pub struct Pack {
@@ -26,74 +23,11 @@ pub struct Pack {
 }
 
 fn parse_json(text: &str) -> Result<Value, String> {
-  let value: Value =
-    serde_json::from_str(&strip_stray_commas(text)).map_err(|error| error.to_string())?;
+  let value: Value = serde_json::from_str(text).map_err(|error| error.to_string())?;
 
   if !value.is_object() {
     return Err("the file is not a JSON object".to_string());
   }
 
   Ok(value)
-}
-
-/// Drops the stray commas packs rely on: empty array slots (`[,1]`, `[1,,2]`, `[1,]`), which 1.8
-/// reads as null, and trailing commas in objects.
-fn strip_stray_commas(text: &str) -> String {
-  const WHITESPACE: [char; 4] = [' ', '\t', '\n', '\r'];
-
-  let mut out = String::with_capacity(text.len());
-  let mut in_string = false;
-  let mut escaped = false;
-
-  for (at, c) in text.char_indices() {
-    if in_string {
-      match c {
-        _ if escaped => escaped = false,
-        '\\' => escaped = true,
-        '"' => in_string = false,
-        _ => {}
-      }
-    } else if c == '"' {
-      in_string = true;
-    } else if c == ','
-      && (out.trim_end_matches(WHITESPACE).ends_with('[')
-        || text[at + 1..]
-          .trim_start_matches(WHITESPACE)
-          .starts_with([',', ']', '}']))
-    {
-      continue;
-    }
-
-    out.push(c);
-  }
-
-  out
-}
-
-#[cfg(test)]
-mod tests {
-  use serde_json::json;
-
-  use super::*;
-
-  #[test]
-  fn drops_stray_commas_outside_strings() {
-    let text = r#"{ "frames": [0,, 1,,, 2,
-      ], "lead": [,0], "leads": [ ,, 1], "name": "a,,]\",}\\", "b": { "c": [], }, }"#;
-
-    assert_eq!(
-      parse_json(text),
-      Ok(json!({
-        "frames": [0, 1, 2],
-        "lead": [0],
-        "leads": [1],
-        "name": "a,,]\",}\\",
-        "b": { "c": [] }
-      }))
-    );
-
-    for invalid in [r#"{ "a": 1 } 2"#, r#"{ , "a": 1 }"#, "[1, 2,]"] {
-      assert!(parse_json(invalid).is_err(), "{invalid} should not parse");
-    }
-  }
 }
