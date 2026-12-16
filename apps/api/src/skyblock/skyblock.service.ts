@@ -54,6 +54,11 @@ const toIsoTime = (fetchedAt: number) => new Date(fetchedAt).toISOString();
 
 const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 
+interface StoredFailure {
+  throttled: boolean;
+  retryAt?: number;
+}
+
 interface StoredResponse {
   fetchedAt: number;
   data: Buffer;
@@ -205,7 +210,13 @@ export class SkyBlockService {
     if (stored && isFresh(stored.fetchedAt, cache)) return readStored<T>(stored);
     if (cache === CacheLevel.CACHE_ONLY) return;
 
-    if (stored && (await this.#failedRecently(key, stored.fetchedAt))) {
+    const failure = await this.#getRecentFailure(key);
+    if (failure) {
+      if (!stored) throw failure;
+
+      this.#logger.warn(
+        `Serving ${key} from ${toIsoTime(stored.fetchedAt)}: a refetch failed under a minute ago`
+      );
       return readStored<T>(stored);
     }
 
@@ -228,19 +239,25 @@ export class SkyBlockService {
     }
   }
 
-  async #failedRecently(key: string, storedAt: number) {
-    const failed = await this.#redis.exists(getFailureKey(key));
-    if (failed) {
-      this.#logger.warn(
-        `Serving ${key} from ${toIsoTime(storedAt)}: a refetch failed under a minute ago`
-      );
-    }
+  async #getRecentFailure(key: string) {
+    const failure = await this.#redis.get(getFailureKey(key));
+    if (failure === null) return;
 
-    return failed > 0;
+    const { throttled, retryAt }: StoredFailure = JSON.parse(failure);
+    if (!throttled) return new HypixelUnavailableError("a refetch failed under a minute ago");
+    return new HypixelThrottledError(
+      retryAt === undefined ? undefined : Math.max(0, retryAt - Date.now())
+    );
   }
 
-  async #recordFailure(key: string, error: Error, storedAt?: number) {
-    await this.#redis.set(getFailureKey(key), "1", {
+  async #recordFailure(key: string, error: HypixelUnavailableError, storedAt?: number) {
+    const throttled = error instanceof HypixelThrottledError;
+    const retryAfter = throttled ? error.retryAfter : undefined;
+    const failure: StoredFailure = {
+      throttled,
+      retryAt: retryAfter === undefined ? undefined : Date.now() + retryAfter,
+    };
+    await this.#redis.set(getFailureKey(key), JSON.stringify(failure), {
       expiration: { type: "PX", value: FAILURE_BACKOFF },
     });
 
