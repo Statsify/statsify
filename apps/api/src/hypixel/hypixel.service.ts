@@ -13,7 +13,7 @@ import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
 import {
   appendRequestAttribute,
-  captureRequestError,
+  captureRecoveredError,
   incrementRequestAttributes,
   isRetryableStatus,
   setRequestAttributes,
@@ -41,7 +41,7 @@ const recover =
     const isRequestError = error instanceof HypixelRequestError;
     const status = isRequestError ? error.status : undefined;
 
-    captureRequestError(error, {
+    captureRecoveredError(error, {
       code: status,
       retryable: isRequestError && isRetryableStatus(status),
     });

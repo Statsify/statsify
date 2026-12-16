@@ -102,7 +102,7 @@ type ErrorDetails = { code?: string | number; retryable?: boolean };
 export const isRetryableStatus = (status: number | undefined) =>
   status === undefined || status === 429 || status >= 500;
 
-export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) => {
+const setErrorDetails = (error: unknown, details: ErrorDetails) => {
   const code =
     details.code ??
     (error instanceof Error &&
@@ -120,9 +120,7 @@ export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) =
   if (code === undefined) removeRequestAttribute("statsify.error.code");
   if (retryable === undefined) removeRequestAttribute("statsify.error.retryable");
 
-  failRootSpan();
   setRequestAttributes({
-    "statsify.outcome": "error",
     "error.type": error instanceof Error ? error.name : typeof error,
     "error.message": error instanceof Error ? error.message : String(error),
     "statsify.error.code": code,
@@ -130,8 +128,19 @@ export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) =
   });
 };
 
+export const setErrorAttributes = (error: unknown, details: ErrorDetails = {}) => {
+  failRootSpan();
+  setErrorDetails(error, details);
+  setRequestAttributes({ "statsify.outcome": "error" });
+};
+
 export const captureRequestError = (error: unknown, details: ErrorDetails = {}) => {
   setErrorAttributes(error, details);
+  Sentry.captureException(error);
+};
+
+export const captureRecoveredError = (error: unknown, details: ErrorDetails = {}) => {
+  setErrorDetails(error, details);
   Sentry.captureException(error);
 };
 
