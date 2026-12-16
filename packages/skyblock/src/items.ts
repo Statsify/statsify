@@ -13,7 +13,7 @@ import {
   type ItemsResource,
   type Rarity,
 } from "#types";
-import { skinHash } from "#textures";
+import { getItemTexture, skinHash } from "#textures";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
@@ -38,7 +38,10 @@ export function toItemView(item: APIData): ItemView {
 
   return {
     id,
+    name: normalizeItemText(item.tag?.display?.Name ?? id),
     rarity: getLoreRarity(lore),
+    texture: getItemTexture(item),
+    enrichment: attributes.talisman_enrichment,
   };
 }
 

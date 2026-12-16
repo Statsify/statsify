@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES } from "#data";
+import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
 import { getHotmLevel } from "./hotm.ts";
@@ -15,18 +15,31 @@ import { getSlayerLevel } from "./slayers.ts";
 import { getResourceTexture } from "#textures";
 import { setImmediate } from "node:timers/promises";
 import { toItemView } from "#items";
-import type { ItemTexture, ItemView, ItemsResource, PriceMap, Rarity } from "#types";
+import type { ItemTexture, ItemView, ItemsResource, PowerStat, PriceMap, Rarity } from "#types";
 import type { APIData } from "@statsify/util";
 
 export interface AccessoriesSection {
   accessoryPower: number;
   selectedPower?: string;
+  powerStats?: PowerStat[];
+  tuningPoints: number;
+  enrichments: number;
   pricesAsOf: number;
   market: boolean;
   activeCount: number;
+  inactive: InactiveAccessory[];
   missing: MissingAccessory[];
   missingCount: number;
 }
+
+type InactiveReason =
+  | { reason: "duplicate" }
+  | { reason: "requirement" }
+  | { reason: "replaced"; replacedBy: { id: string; name: string } };
+
+type InactiveAccessory = Pick<ItemView, "id" | "name" | "rarity" | "texture"> & {
+  count: number;
+} & InactiveReason;
 
 interface MissingAccessory {
   id: string;
@@ -55,6 +68,7 @@ interface Bag {
   accessoryPower: number;
   activeCount: number;
   active: (ItemView & { power: number })[];
+  inactive: InactiveAccessory[];
   owned: Set<string>;
   contacts: number;
 }
@@ -80,6 +94,140 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
   if (id === "HEGEMONY_ARTIFACT") return power * 2;
   if (id === "ABICASE") return power + Math.floor(contacts / 2);
   return power;
+}
+
+// The wiki's scaling of a Power's stats with accessory power.
+const getPowerScale = (accessoryPower: number) =>
+  29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
+
+function getPowerStats(
+  { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
+  accessoryPower: number
+) {
+  const scale = getPowerScale(accessoryPower);
+  const listedScale = getPowerScale(listedAt);
+  const scaled = stats.map((stat) => ({
+    ...stat,
+    value: (stat.value * scale) / listedScale,
+  }));
+
+  for (const extra of bonus) {
+    const stat = scaled.find(({ name }) => name === extra.name);
+    if (stat) stat.value = add(stat.value, extra.value);
+    else scaled.push({ ...extra });
+  }
+
+  return scaled;
+}
+
+const STAT_COLORS: Record<string, string> = {
+  Health: "§c",
+  Defense: "§a",
+  Speed: "§f",
+  Strength: "§c",
+  Intelligence: "§b",
+  "Crit Chance": "§9",
+  "Crit Damage": "§9",
+  "Attack Speed": "§e",
+};
+
+// The wiki's stats for the Powers that need no Power Stone, at a scale of 1.
+const LEARNED_POWERS: Record<string, Record<string, number>> = {
+  fortuitous: {
+    Health: 3.35,
+    Defense: 1.2,
+    Strength: 4.8,
+    "Crit Chance": 4.35,
+    "Crit Damage": 4.8,
+  },
+  pretty: {
+    Health: 1.65,
+    Defense: 1.2,
+    Speed: 0.65,
+    Strength: 4.8,
+    Intelligence: 10.8,
+    "Crit Chance": 0.475,
+    "Crit Damage": 1.2,
+  },
+  protected: {
+    Health: 11.75,
+    Defense: 10.8,
+    Strength: 2.4,
+    "Crit Chance": 0.475,
+    "Crit Damage": 1.2,
+  },
+  simple: {
+    Health: 5.02,
+    Defense: 3.6,
+    Speed: 1.2,
+    Strength: 3.6,
+    Intelligence: 5.4,
+    "Crit Chance": 1.45,
+    "Crit Damage": 3.6,
+  },
+  warrior: {
+    Health: 3.35,
+    Defense: 1.2,
+    Strength: 8.4,
+    "Crit Chance": 2.4,
+    "Crit Damage": 6,
+  },
+  commando: {
+    Health: 5.02,
+    Defense: 2.4,
+    Strength: 8.4,
+    "Crit Chance": 0.475,
+    "Crit Damage": 8.4,
+  },
+  disciplined: {
+    Health: 5.02,
+    Defense: 2.4,
+    Strength: 7.2,
+    "Crit Chance": 1.45,
+    "Crit Damage": 7.2,
+  },
+  inspired: {
+    Health: 1.65,
+    Defense: 1.2,
+    Strength: 4.8,
+    Intelligence: 16.2,
+    "Crit Chance": 0.95,
+    "Crit Damage": 3.6,
+  },
+  ominous: {
+    Health: 5.02,
+    Speed: 0.95,
+    Strength: 3.6,
+    Intelligence: 6.1,
+    "Crit Chance": 1.45,
+    "Crit Damage": 3.6,
+    "Attack Speed": 0.9,
+  },
+  prepared: {
+    Health: 12.4,
+    Defense: 11.3,
+    Strength: 1.95,
+    "Crit Chance": 0.4,
+    "Crit Damage": 0.95,
+  },
+};
+
+function getSelectedPowerStats(power: string | undefined, accessoryPower: number) {
+  if (!power) return undefined;
+
+  const stone = POWERS[power];
+  if (stone) return getPowerStats(stone, accessoryPower);
+
+  const learned = LEARNED_POWERS[power];
+  const scale = getPowerScale(accessoryPower);
+  return (
+    learned &&
+    Object.entries(learned).map(([name, value]) => ({
+      name,
+      color: STAT_COLORS[name],
+      value: value * scale,
+    }))
+  );
 }
 
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
@@ -130,17 +278,43 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
   const counted = new Set(hasPrism ? ["RIFT_PRISM"] : []);
   const owned = new Set([...counted, ...views.map(({ id }) => id)]);
   const active: typeof views = [];
+  const inactive = new Map<string, InactiveAccessory>();
+
+  const addInactive = ({ id, rarity, texture }: ItemView, reason: InactiveReason) => {
+    const key = `${id}:${reason.reason}`;
+    const listed = inactive.get(key);
+    if (listed) {
+      listed.count++;
+      return;
+    }
+
+    const resource = items.items[id];
+    if (!resource) return;
+
+    const { name, tier } = resource;
+    inactive.set(key, { id, name, rarity: rarity ?? tier, texture, count: 1, ...reason });
+  };
 
   for (const view of views) {
-    const replaced =
-      counted.has(view.id) ||
-      getUpgrades(view.id).some(
-        (id) => counted.has(id) || (owned.has(id) && !isVariant(view.id, id))
-      );
+    const { id } = view;
+    const upgrades = getUpgrades(id);
+    const replacedBy =
+      upgrades.find((upgrade) => counted.has(upgrade)) ??
+      upgrades.find((upgrade) => owned.has(upgrade) && !isVariant(id, upgrade));
 
-    if (!replaced) {
+    if (counted.has(id)) {
+      addInactive(view, { reason: "duplicate" });
+    } else if (replacedBy) {
+      const replacement = items.items[replacedBy];
+      if (!replacement) continue;
+
+      addInactive(view, {
+        reason: "replaced",
+        replacedBy: { id: replacedBy, name: replacement.name },
+      });
+    } else {
       active.push(view);
-      counted.add(view.id);
+      counted.add(id);
     }
   }
 
@@ -152,7 +326,12 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
         : hotmTier >= requirement.tier
     );
 
-  const eligible = active.filter(meetsRequirements);
+  const eligible: typeof active = [];
+  for (const view of active) {
+    if (meetsRequirements(view)) eligible.push(view);
+    else addInactive(view, { reason: "requirement" });
+  }
+
   const accessoryPower = add(
     ...eligible.map(({ power }) => power),
     hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0
@@ -162,6 +341,7 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     accessoryPower,
     activeCount: eligible.length + Number(hasPrism),
     active,
+    inactive: [...inactive.values()],
     owned,
     contacts,
   };
@@ -273,12 +453,19 @@ export async function getAccessories(
   );
   const missing = keepBestPerChain(ranked);
 
+  const storage = member.accessory_bag_storage;
+  const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
+
   return {
     accessoryPower: bag.accessoryPower,
-    selectedPower: member.accessory_bag_storage?.selected_power,
+    selectedPower: storage?.selected_power,
+    powerStats: getSelectedPowerStats(storage?.selected_power, bag.accessoryPower),
+    tuningPoints: add(...Object.values(tuning)),
+    enrichments: bag.active.filter((view) => view.enrichment).length,
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,
+    inactive: bag.inactive,
     missing: missing.slice(0, MISSING_LIMIT),
     missingCount: missing.length,
   };

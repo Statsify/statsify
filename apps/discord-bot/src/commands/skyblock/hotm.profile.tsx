@@ -7,9 +7,11 @@
  */
 
 import { Card } from "./components/Card.js";
+import { Empty } from "./components/Empty.js";
 import { type SidebarItem, Table } from "#components";
 import { LevelBar } from "./components/LevelBar.js";
 import { POWDERS, type Powder } from "@statsify/skyblock";
+import { PerkTree } from "./components/PerkTree.js";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -20,10 +22,22 @@ const POWDER_COLORS: Record<Powder, string> = {
 };
 
 export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
-  const { level, loadout, tokens, ability, powder } = profile.member.hotm!;
+  const {
+    level,
+    coreLevel,
+    loadout,
+    tokens,
+    ability,
+    powder,
+    nodes,
+    crystals,
+    nucleusRuns,
+    glacite,
+  } = profile.member.hotm!;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.tokensSpent"), `${t(tokens.spent)}§7/§5${t(tokens.total)}`, "§5"],
+    [t("skyblock.coreOfTheMountain"), t(coreLevel), "§6"],
     [t("skyblock.pickaxeAbility"), ability ? prettify(ability) : t("skyblock.none"), "§e"],
   ];
 
@@ -53,13 +67,38 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     );
   });
 
+  const stats: [string, number, string][] = [
+    [t("skyblock.crystalsFound"), crystals.found, "§d"],
+    [t("skyblock.crystalsPlaced"), crystals.placed, "§d"],
+    [t("skyblock.nucleusRuns"), nucleusRuns, "§5"],
+    [t("skyblock.corpsesLooted"), glacite.corpses, "§b"],
+    [t("skyblock.fossilsDonated"), glacite.fossils, "§6"],
+    [t("skyblock.mineshafts"), glacite.mineshafts, "§3"],
+  ];
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
         <Table.tr>
-          <LevelBar title={t("skyblock.hotmLevel")} level={level} color="§5" t={t} />
+          {level.level > 0 ? (
+            <LevelBar title={t("skyblock.hotmLevel")} level={level} color="§5" t={t} />
+          ) : (
+            <Empty text={t("skyblock.hotmLocked")} />
+          )}
         </Table.tr>
         <Table.tr>{powders}</Table.tr>
+        <Table.tr>
+          <box width="100%" location="center">
+            <PerkTree nodes={nodes} />
+          </box>
+          <box direction="column" location="center" width="100%">
+            {stats.map(([name, value, color]) => (
+              <text
+                margin={{ top: 2, bottom: 2, left: 10, right: 10 }}
+              >{`§7${name}: ${color}${t(value)}`}</text>
+            ))}
+          </box>
+        </Table.tr>
       </Table.table>
     </Card>
   );

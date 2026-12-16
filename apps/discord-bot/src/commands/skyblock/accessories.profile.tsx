@@ -12,19 +12,57 @@ import { Empty } from "./components/Empty.js";
 import { EmptySection } from "./components/EmptySection.js";
 import { RARITY_COLORS, formatPriceAge } from "./skyblock-format.js";
 import { ItemGrid } from "./components/ItemGrid.js";
-import { prettify } from "@statsify/util";
-import type { MemberView } from "@statsify/skyblock";
+import { arrayGroup, prettify } from "@statsify/util";
+import type { MemberView, PowerStat } from "@statsify/skyblock";
+import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const getAccessoryIcons = ({ accessories }: MemberView) =>
+const INACTIVE_SHOWN = 12;
+const MAX_POWER_STATS_PER_LINE = 3;
+
+const getTopInactive = ({ accessories }: MemberView) =>
+  accessories?.inactive.slice(0, INACTIVE_SHOWN) ?? [];
+
+interface SkyBlockAccessoriesProfileProps extends SkyBlockProfileProps {
+  page: "missing" | "inactive";
+}
+
+export const getMissingIcons = ({ accessories }: MemberView) =>
   accessories?.missing.map(({ texture }) => texture) ?? [];
+
+export const getInactiveIcons = (member: MemberView) =>
+  getTopInactive(member).map(({ texture }) => texture);
+
+interface PowerStatsProps {
+  power: string;
+  stats: PowerStat[];
+  t: LocalizeFunction;
+}
+
+const PowerStats = ({ power, stats, t }: PowerStatsProps) => {
+  const label = `§7${t("skyblock.powerStats", { power: prettify(power) })}:`;
+  const lineCount = Math.ceil(stats.length / MAX_POWER_STATS_PER_LINE);
+  const lines = arrayGroup(
+    stats.map(({ name, color, value }) => `${color}${value < 0 ? "" : "+"}${t(value)} ${name}`),
+    Math.ceil(stats.length / lineCount)
+  );
+
+  return (
+    <box width="100%" direction="column">
+      {lines.map((line, index) => (
+        <text>{(index === 0 ? [label, ...line] : line).join(" ")}</text>
+      ))}
+    </box>
+  );
+};
 
 export const SkyBlockAccessoriesProfile = ({
   profile,
   t,
   icons,
+  page,
   ...card
-}: SkyBlockProfileProps) => {
+}: SkyBlockAccessoriesProfileProps) => {
   const { accessories } = profile.member;
 
   if (!accessories) {
@@ -49,7 +87,41 @@ export const SkyBlockAccessoriesProfile = ({
     ],
     [t("skyblock.accessories"), t(accessories.activeCount), "§a"],
     [t("skyblock.missing"), t(accessories.missingCount), "§c"],
+    [t("skyblock.enrichments"), t(accessories.enrichments), "§b"],
+    [t("skyblock.tuningPoints"), t(accessories.tuningPoints), "§6"],
   ];
+
+  if (page === "inactive") {
+    const reasons = {
+      duplicate: t("skyblock.duplicate"),
+      requirement: t("skyblock.requirementNotMet"),
+    };
+
+    const inactive = getTopInactive(profile.member).map((view) => {
+      const reason =
+        view.reason === "replaced"
+          ? t("skyblock.replacedBy", { name: view.replacedBy.name })
+          : reasons[view.reason];
+      const count = view.count > 1 ? ` §8×${t(view.count)}` : "";
+      return {
+        texture: view.texture,
+        name: `${view.rarity ? RARITY_COLORS[view.rarity] : "§f"}${view.name}`,
+        value: `§7${reason}${count}`,
+      };
+    });
+
+    return (
+      <Card {...card} name={profile.displayName} sidebar={sidebar}>
+        {inactive.length > 0 ? (
+          <ItemGrid items={inactive} icons={icons} columns={1} />
+        ) : (
+          <Empty text={t("skyblock.noInactiveAccessories")} color="§a" />
+        )}
+      </Card>
+    );
+  }
+
+  const stacked = accessories.market || accessories.missing.some(({ outsideBag }) => outsideBag);
 
   const missing = accessories.missing.map(
     ({ name, rarity, accessoryPower, outsideBag, cost, coinsPerAccessoryPower, texture }) => {
@@ -73,12 +145,17 @@ export const SkyBlockAccessoriesProfile = ({
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
+      {accessories.selectedPower && accessories.powerStats ? (
+        <PowerStats power={accessories.selectedPower} stats={accessories.powerStats} t={t} />
+      ) : (
+        <></>
+      )}
       {missing.length > 0 ? (
         <>
           <box width="100%">
             <text>{`§l${t(accessories.market ? "skyblock.cheapestAccessoryPower" : "skyblock.mostAccessoryPower")}`}</text>
           </box>
-          <ItemGrid items={missing} icons={icons} />
+          <ItemGrid items={missing} icons={icons} stacked={stacked} />
         </>
       ) : (
         <Empty text={t("skyblock.noMissingAccessories")} color="§a" />
