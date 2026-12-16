@@ -89,27 +89,28 @@ export async function paginate(
   const listener = context.getListener();
 
   let currentIndex = 0;
-  let currentSubIndex = 0;
   const editor = createPickEditor(context);
 
   const mainController =
     pages.length > 1 ? new PageController(pages, currentIndex, { menu }) : undefined;
 
-  const page = pages[currentIndex];
-  let subController =
+  const subControllers = pages.map((page) =>
     "subPages" in page && page.subPages.length > 1
-      ? new PageController(page.subPages, currentSubIndex)
-      : undefined;
+      ? new PageController(page.subPages, 0)
+      : undefined
+  );
 
   const getActionRows = () =>
-    [mainController?.getActionRow(), subController?.getActionRow()].filter(
+    [mainController?.getActionRow(), subControllers[currentIndex]?.getActionRow()].filter(
       (row) => row !== undefined
     );
 
   mainController?.register(listener, (interaction, index) => handler(interaction, index, 0));
-  subController?.register(listener, (interaction, subIndex) =>
-    handler(interaction, currentIndex, subIndex)
-  );
+  for (const [index, subController] of subControllers.entries()) {
+    subController?.register(listener, (interaction, subIndex) =>
+      handler(interaction, index, subIndex)
+    );
+  }
 
   async function handler(interaction: Interaction, index: number, subIndex: number) {
     interaction.setLocale(t.locale);
@@ -124,39 +125,23 @@ export async function paginate(
       });
     }
 
-    if (index !== currentIndex) {
-      subController?.unregister(listener);
-      mainController?.switchPage(index);
-
-      currentIndex = index;
-      currentSubIndex = 0;
-
-      if ("subPages" in pages[index] && pages[index].subPages.length > 1) {
-        subController = new PageController(pages[index].subPages, currentSubIndex);
-        subController.register(listener, (interaction, subIndex) =>
-          handler(interaction, currentIndex, subIndex)
-        );
-      } else {
-        subController = undefined;
-      }
-    } else if (subIndex !== currentSubIndex) {
-      subController?.switchPage(subIndex);
-      currentSubIndex = subIndex;
-    }
+    mainController?.switchPage(index);
+    subControllers[index]?.switchPage(subIndex);
+    currentIndex = index;
 
     return editor.showPick(getMessage(index, subIndex), getActionRows);
   }
 
   function onTimeout() {
     mainController?.unregister(listener);
-    subController?.unregister(listener);
+    for (const subController of subControllers) subController?.unregister(listener);
     cache.clear();
     return editor.timeOut();
   }
 
   setTimeout(onTimeout, timeout);
 
-  const message = await getMessage(currentIndex, currentSubIndex);
+  const message = await getMessage(currentIndex, 0);
   message.components = getActionRows();
 
   return message;
