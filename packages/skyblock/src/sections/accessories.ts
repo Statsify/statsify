@@ -120,6 +120,116 @@ function getPowerStats(
   return scaled;
 }
 
+const STAT_COLORS: Record<string, string> = {
+  Health: "§c",
+  Defense: "§a",
+  Speed: "§f",
+  Strength: "§c",
+  Intelligence: "§b",
+  "Crit Chance": "§9",
+  "Crit Damage": "§9",
+  "Attack Speed": "§e",
+};
+
+// The wiki's stats for the Powers that need no Power Stone, at a scale of 1.
+const LEARNED_POWERS: Record<string, Record<string, number>> = {
+  fortuitous: {
+    Health: 3.35,
+    Defense: 1.2,
+    Strength: 4.8,
+    "Crit Chance": 4.35,
+    "Crit Damage": 4.8,
+  },
+  pretty: {
+    Health: 1.65,
+    Defense: 1.2,
+    Speed: 0.65,
+    Strength: 4.8,
+    Intelligence: 10.8,
+    "Crit Chance": 0.475,
+    "Crit Damage": 1.2,
+  },
+  protected: {
+    Health: 11.75,
+    Defense: 10.8,
+    Strength: 2.4,
+    "Crit Chance": 0.475,
+    "Crit Damage": 1.2,
+  },
+  simple: {
+    Health: 5.02,
+    Defense: 3.6,
+    Speed: 1.2,
+    Strength: 3.6,
+    Intelligence: 5.4,
+    "Crit Chance": 1.45,
+    "Crit Damage": 3.6,
+  },
+  warrior: {
+    Health: 3.35,
+    Defense: 1.2,
+    Strength: 8.4,
+    "Crit Chance": 2.4,
+    "Crit Damage": 6,
+  },
+  commando: {
+    Health: 5.02,
+    Defense: 2.4,
+    Strength: 8.4,
+    "Crit Chance": 0.475,
+    "Crit Damage": 8.4,
+  },
+  disciplined: {
+    Health: 5.02,
+    Defense: 2.4,
+    Strength: 7.2,
+    "Crit Chance": 1.45,
+    "Crit Damage": 7.2,
+  },
+  inspired: {
+    Health: 1.65,
+    Defense: 1.2,
+    Strength: 4.8,
+    Intelligence: 16.2,
+    "Crit Chance": 0.95,
+    "Crit Damage": 3.6,
+  },
+  ominous: {
+    Health: 5.02,
+    Speed: 0.95,
+    Strength: 3.6,
+    Intelligence: 6.1,
+    "Crit Chance": 1.45,
+    "Crit Damage": 3.6,
+    "Attack Speed": 0.9,
+  },
+  prepared: {
+    Health: 12.4,
+    Defense: 11.3,
+    Strength: 1.95,
+    "Crit Chance": 0.4,
+    "Crit Damage": 0.95,
+  },
+};
+
+function getSelectedPowerStats(power: string | undefined, accessoryPower: number) {
+  if (!power) return undefined;
+
+  const stone = POWERS[power];
+  if (stone) return getPowerStats(stone, accessoryPower);
+
+  const learned = LEARNED_POWERS[power];
+  const scale = getPowerScale(accessoryPower);
+  return (
+    learned &&
+    Object.entries(learned).map(([name, value]) => ({
+      name,
+      color: STAT_COLORS[name],
+      value: value * scale,
+    }))
+  );
+}
+
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
   item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
@@ -345,12 +455,11 @@ export async function getAccessories(
 
   const storage = member.accessory_bag_storage;
   const tuning: Record<string, number> = storage?.tuning?.slot_0 ?? {};
-  const stone = storage?.selected_power ? POWERS[storage.selected_power] : undefined;
 
   return {
     accessoryPower: bag.accessoryPower,
     selectedPower: storage?.selected_power,
-    powerStats: stone && getPowerStats(stone, bag.accessoryPower),
+    powerStats: getSelectedPowerStats(storage?.selected_power, bag.accessoryPower),
     tuningPoints: add(...Object.values(tuning)),
     enrichments: bag.active.filter((view) => view.enrichment).length,
     pricesAsOf: prices.asOf,
