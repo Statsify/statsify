@@ -324,6 +324,7 @@
       "label": "Search by a Guild",
       "placeholder": "Enter a guild's name, eg: Quote"
     },
+    "jumpToMe": "Jump to Me",
     "modal": {
       "title": "Leaderboard Search"
     },
