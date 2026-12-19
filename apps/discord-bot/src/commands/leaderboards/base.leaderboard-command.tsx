@@ -14,7 +14,9 @@ import {
   IMessage,
   Interaction,
   MediaGalleryBuilder,
+  MenuActionItemBuilder,
   ModalBuilder,
+  OverflowMenuBuilder,
   TextInputBuilder,
   withControls,
   withoutControls,
@@ -85,13 +87,15 @@ export class BaseLeaderboardCommand {
 
     const down = new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger);
 
-    const searchDocument = new ButtonBuilder()
-      .emoji(t(`emojis:search.${type}`))
-      .style(ButtonStyle.Primary);
+    const searchDocument = new MenuActionItemBuilder((t) => t(`leaderboard.${type}Input.label`));
+    const searchPosition = new MenuActionItemBuilder((t) => t("leaderboard.positionInput.label"));
 
-    const searchPosition = new ButtonBuilder()
-      .emoji(t("emojis:search.position"))
-      .style(ButtonStyle.Primary);
+    const jumpToUser = new MenuActionItemBuilder((t) => t("leaderboard.jumpToMe"));
+    const userUuid = type === "player" ? user?.uuid : undefined;
+
+    const menu = new OverflowMenuBuilder(
+      userUuid ? [searchDocument, searchPosition, jumpToUser] : [searchDocument, searchPosition]
+    );
 
     let currentPage = 0;
     let currentMessage: IMessage;
@@ -116,7 +120,7 @@ export class BaseLeaderboardCommand {
         up.disable(page === 0);
         currentPage = page || currentPage;
         currentMessage = message;
-        const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
+        const row = new ActionRowBuilder([up, down, menu]);
 
         context.reply(withControls(message, [row]));
       } else {
@@ -217,13 +221,20 @@ export class BaseLeaderboardCommand {
       changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
-    const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
+    if (userUuid)
+      listener.addHook(
+        jumpToUser.getCustomId(),
+        changePage(() => ({ input: userUuid, type: LeaderboardQuery.INPUT }))
+      );
+
+    const row = new ActionRowBuilder([up, down, menu]);
 
     setTimeout(() => {
       listener.removeHook(up.getCustomId());
       listener.removeHook(down.getCustomId());
       listener.removeHook(searchDocument.getCustomId());
       listener.removeHook(searchPosition.getCustomId());
+      listener.removeHook(jumpToUser.getCustomId());
       listener.removeHook(documentModal.getCustomId());
       listener.removeHook(positionModal.getCustomId());
 
