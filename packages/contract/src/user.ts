@@ -41,6 +41,7 @@ export const user = {
                 font: z.string().nullish(),
                 palette: z.string().nullish(),
                 boxes: z.string().nullish(),
+                boxColor: z.number().nullish(),
               })
               .optional(),
             footer: z
