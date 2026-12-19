@@ -1,4 +1,17 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"]
+  "compilerOptions": {
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/api-client" },
+    { "path": "../../packages/assets" },
+    { "path": "../../packages/config" },
+    { "path": "../../packages/contract" },
+    { "path": "../../packages/logger" },
+    { "path": "../../packages/rendering" },
+    { "path": "../../packages/schemas" },
+    { "path": "../../packages/util" }
+  ]
 }

@@ -13,7 +13,7 @@ import { Progression } from "#progression";
 import { add, ratio } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
-export const TURBO_KART_RACERS_MODES = new GameModes([{ api: "overall" }] as const);
+export const TURBO_KART_RACERS_MODES = new GameModes([{ api: "overall" }]);
 
 export type TurboKartRacersModes = ExtractGameModes<typeof TURBO_KART_RACERS_MODES>;
 

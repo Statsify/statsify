@@ -21,7 +21,7 @@ export const COPS_AND_CRIMS_MODES = new GameModes([
   { api: "deathmatch", hypixel: "deathmatch" },
   { api: "gunGame", hypixel: "gungame" },
   { hypixel: "normal_party", formatted: "Challenge" },
-] as const);
+]);
 
 export type CopsAndCrimsModes = ExtractGameModes<typeof COPS_AND_CRIMS_MODES>;
 

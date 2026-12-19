@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { Logger } from "@statsify/logger";
 import { UserLogo, VerifyCode } from "@statsify/schemas";
@@ -21,8 +20,6 @@ import { readFileSync } from "node:fs";
 
 const logger = new Logger("verify-server");
 
-const handleError = logger.error.bind(logger);
-
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
   let expireTime = time.getTime() + 300 * 1000;
@@ -33,18 +30,6 @@ const codeCreatedMessage = (code: string, time: Date) => {
     { short: false }
   )}§r§7.`;
 };
-
-const sentryDsn = await config("sentry.verifyServerDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [new Sentry.Integrations.Mongo({ useMongoose: true })],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
 
 await connect(await config("database.mongoUri"));
 
@@ -90,8 +75,8 @@ const server = createServer({
 
 await once(server, "listening");
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));
 
 logger.log("Server Started");
 
@@ -110,7 +95,6 @@ server.on("login", async (client) => {
     const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
 
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
-    logger.verbose(`${client.username} has been assigned to the code ${verifyCode.code}`);
   } catch (error) {
     logger.error(error);
   }

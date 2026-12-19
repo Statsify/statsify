@@ -60,7 +60,7 @@ export const BEDWARS_MODES = new GameModes([
   { hypixel: "BEDWARS_FOUR_FOUR_UNDERWORLD", formatted: "Underworld Fours" },
   { hypixel: "BEDWARS_EIGHT_TWO_VOIDLESS", formatted: "Voidless Doubles" },
   { hypixel: "BEDWARS_FOUR_FOUR_VOIDLESS", formatted: "Voidless Fours" },
-] as const);
+]);
 
 export type BedWarsModes = ExtractGameModes<typeof BEDWARS_MODES>;
 

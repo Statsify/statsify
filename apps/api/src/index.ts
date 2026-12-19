@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import mongoose from "mongoose";
 import { AuthService } from "#auth";
 import { CommandsService } from "#commands";
@@ -25,22 +24,6 @@ import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
 
 const logger = new Logger("api");
-const handleError = logger.error.bind(logger);
-
-const sentryDsn = await config("sentry.apiDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: false, breadcrumbs: true }),
-      new Sentry.Integrations.Mongo({ useMongoose: true }),
-    ],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
 
 const mediaRoot = await config("api.mediaRoot");
 
@@ -92,5 +75,5 @@ app.listen({ host, port }, () => {
   logger.log(`Listening on http://${host}:${port}`);
 });
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));

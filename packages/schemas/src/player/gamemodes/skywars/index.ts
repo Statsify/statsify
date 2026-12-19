@@ -41,7 +41,7 @@ export const SKYWARS_MODES = new GameModes([
   { hypixel: "teams_insane_tnt_madness", formatted: "TNT Madness Doubles" },
   { hypixel: "mega_normal", formatted: "Mega" },
   { hypixel: "mega_doubles", formatted: "Mega Doubles" },
-] as const);
+]);
 
 export type SkyWarsModes = ExtractGameModes<typeof SKYWARS_MODES>;
 
