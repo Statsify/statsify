@@ -17,7 +17,7 @@ catalog:
   '@types/node': ^26.6.11
   chalk: ^6.0.1
   date-fns: ^4.1.0
-  discord-api-types: ^0.38.22
+  discord-api-types: ^0.38.64
   mongoose: ^8.18.0
   redis: ^6.4.0
   reflect-metadata: ^0.2.2
