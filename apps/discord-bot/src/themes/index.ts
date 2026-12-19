@@ -8,7 +8,7 @@
 
 import { Background } from "#components";
 import { Image, Theme } from "@statsify/rendering";
-import { User, UserBoxes, UserFont, UserPalette } from "@statsify/schemas";
+import { User, UserBoxes, UserFont } from "@statsify/schemas";
 import { getBoxRenderer } from "./boxes/index.js";
 import { getColorPalette } from "./palette.js";
 import { getFontRenderer } from "./renderer.js";
@@ -18,15 +18,11 @@ export const getTheme = (user: User | null): Theme | undefined => {
   if (!User.isGold(user)) return undefined;
   if (!user.theme) return undefined;
 
-  const {
-    boxes = UserBoxes.DEFAULT,
-    font = UserFont.DEFAULT,
-    palette = UserPalette.DEFAULT,
-  } = user.theme;
+  const { boxes = UserBoxes.DEFAULT, font = UserFont.DEFAULT } = user.theme;
 
   const renderer = getFontRenderer(font);
   const box = getBoxRenderer(boxes);
-  const colorPalette = User.isDiamond(user) ? getColorPalette(palette) : undefined;
+  const colorPalette = User.isDiamond(user) ? getColorPalette(user.theme) : undefined;
 
   return {
     context: { renderer },

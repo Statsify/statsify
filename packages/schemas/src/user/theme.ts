@@ -42,4 +42,7 @@ export class UserTheme {
 
   @Field({ store: { required: false }, type: () => String })
   boxes?: UserBoxes;
+
+  @Field({ store: { required: false }, type: () => Number })
+  boxColor?: number | null;
 }

@@ -21,7 +21,6 @@ import {
   QuestModes,
   QuestTime,
   User,
-  UserPalette,
   WeeklyQuests,
   getWeeklyQuestReset,
   scanMetadata,
@@ -222,9 +221,7 @@ export const QuestsProfile = ({
   const { api, formatted } = mode;
   let table: JSX.Element;
 
-  const colorPalette = User.isDiamond(user)
-    ? getColorPalette(user?.theme?.palette ?? UserPalette.DEFAULT)
-    : undefined;
+  const colorPalette = User.isDiamond(user) ? getColorPalette(user?.theme ?? {}) : undefined;
 
   switch (api) {
     case "overall":
