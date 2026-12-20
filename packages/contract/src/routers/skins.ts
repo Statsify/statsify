@@ -6,31 +6,46 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PlayerInput, UuidInput } from "../inputs.ts";
+import { UuidSchema } from "../inputs.ts";
 import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { GetSkinTexturesResponse } from "@statsify/api-client";
 import { authed, AuthRole } from "../auth.ts";
+import { PlayerNotFoundError } from "./players.ts";
+
+const UuidParams = z.object({ id: UuidSchema });
 
 export const skins = {
   head: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/skins/{id}/head" }))
-    .input(z.object({ params: UuidInput }))
-    .output(type<Blob>()),
+    .input(z.object({ params: UuidParams }))
+    .output(type<Blob>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+    }),
 
   render: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/skins/{id}" }))
-    .input(UuidInput)
-    .output(type<Blob>()),
+    .input(z.object({ params: UuidParams }))
+    .output(type<Blob>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+    }),
 
   extrudedRender: authed({ weight: 1, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/skin/{id}/extruded" }))
-    .input(UuidInput)
-    .output(type<Blob>()),
+    .meta(openapi({ method: "GET", path: "/skins/{id}/extruded" }))
+    .input(z.object({ params: UuidParams }))
+    .output(type<Blob>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+    }),
 
   textures: authed({ weight: 1, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/skin/{id}/textures" }))
-    .input(PlayerInput)
-    .output(type<GetSkinTexturesResponse>()),
+    .meta(openapi({ method: "GET", path: "/skins/{id}/textures" }))
+    .input(z.object({ params: UuidParams }))
+    .output(type<GetSkinTexturesResponse>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+    }),
 };

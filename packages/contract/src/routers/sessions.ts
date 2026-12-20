@@ -6,25 +6,25 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PlayerInput } from "../inputs.ts";
+import { PlayerInputSchema } from "../inputs.ts";
 import { UserIdInput } from "./user.ts";
 import { authed, AuthRole } from "../auth.ts";
 import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { GetPlayerResponse } from "@statsify/api-client";
 import type { Player } from "@statsify/schemas";
 
 export const sessions = {
   get: authed({ weight: 2, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/sessions/{slug}" }))
-    .input(PlayerInput.extend({ userUuid: z.string().optional() }))
-    .output(type<{ success: boolean; player: Player | null }>()),
+    // .input(z.object({ params: PlayerInputSchema.extend({ userUuid: z.string().optional() }) }))
+    .input(z.object({ params: z.object({ slug: PlayerInputSchema }) }))
+    .output(type<Player>()),
 
   reset: authed({ weight: 2, role: AuthRole.ADMIN })
     .meta(openapi({ method: "PATCH", path: "/sessions/{slug}" }))
-    .input(z.object({ query: PlayerInput }))
-    .output(type<GetPlayerResponse>()),
+    .input(z.object({ params: z.object({ slug: PlayerInputSchema }) }))
+    .output(type<Player>()),
 
   delete: authed({ weight: 1, role: AuthRole.ADMIN })
     .meta(openapi({ method: "DELETE", path: "/sessions/{id}", successStatus: 204 }))

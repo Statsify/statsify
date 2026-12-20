@@ -7,19 +7,21 @@
  */
 
 import { authed, AuthRole } from "../auth.ts";
-import { PlayerSlug } from "../inputs.ts";
+import { CacheLevelSchema, PlayerInputSchema } from "../inputs.ts";
 import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { Player, Status } from "@statsify/schemas";
 import { rankings } from "./leaderboards.ts";
 
-export const PlayerNotFoundError = error("PLAYER_NOT_FOUND");
+export const PlayerNotFoundError = error("PlayerNotFound");
+
+const PlayerSlugParams = z.object({ slug: PlayerInputSchema });
 
 export const players = {
   get: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/players/{slug}" }))
-    .input(z.object({ params: z.object({ slug: PlayerSlug }) }))
+    .input(z.object({ params: PlayerSlugParams, query: z.object({ cache: CacheLevelSchema }) }))
     .output(type<Player>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
@@ -34,15 +36,15 @@ export const players = {
     ),
 
   delete: authed({ weight: 1, role: AuthRole.ADMIN })
-    .meta(openapi({ method: "DELETE", path: "/players", successStatus: 204 }))
-    .input(z.object({ query: PlayerInput }))
+    .meta(openapi({ method: "DELETE", path: "/players/{slug}", successStatus: 204 }))
+    .input(z.object({ params: PlayerSlugParams }))
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
     }),
 
   status: authed({ weight: 3, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/players/{slug}/status" }))
-    .input(z.object({ params: PlayerInput }))
+    .input(z.object({ params: PlayerSlugParams }))
     .output(type<Status>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,

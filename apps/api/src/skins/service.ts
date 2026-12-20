@@ -7,11 +7,11 @@
  */
 
 import type { APIData } from "@statsify/util";
-import type { Image } from "skia-canvas";
+import { Canvas, type Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
-import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
+import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
@@ -20,6 +20,30 @@ import { renderSkin } from "@statsify/skin-renderer";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
+async function getSkinTextures(id: string): Promise<Image | undefined> {}
+
+async function drawHead(textures: Image): Promise<Buffer> {
+  const size = 8;
+
+  await using canvas = new Canvas(size, size);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.drawImage(textures, 8, 8, 8, 8, 0, 0, size, size);
+  ctx.drawImage(textures, 40, 8, 8, 8, 0, 0, size, size);
+
+  return canvas.toBuffer("jpg");
+}
+
+export async function getHead(id: string): Promise<Buffer | undefined> {
+  await using textures = await getSkinTextures(id);
+  if (!textures) return undefined;
+  return drawHead(textures);
+}
+
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
 
@@ -27,18 +51,6 @@ export class SkinService {
     const { skin } = await this.getSkin(uuid)
       .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
       .catch(() => this.#resolveSkin(undefined, false));
-
-    const canvas = createCanvas(size, size);
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.drawImage(skin, 8, 8, 8, 8, 0, 0, size, size);
-    ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, size, size);
-
-    return canvas.toBuffer("png");
   }
 
   async getRender(uuid: string, extruded: boolean): Promise<Buffer> {

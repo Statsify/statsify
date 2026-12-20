@@ -17,6 +17,6 @@ export const commands = {
     .output(type<Record<string, number>>()),
 
   run: authed({ weight: 1, role: AuthRole.ADMIN })
-    .meta(openapi({ method: "PATCH", path: "/commands", successStatus: 204 }))
-    .input(z.object({ query: z.object({ command: z.string() }) })),
+    .meta(openapi({ method: "PATCH", path: "/commands/{command}", successStatus: 204 }))
+    .input(z.object({ params: z.object({ command: z.string() }) })),
 };

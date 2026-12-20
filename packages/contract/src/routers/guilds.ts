@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CacheLevelSchema, GuildInput } from "../inputs.ts";
+import { CacheLevelSchema, GuildInputSchema } from "../inputs.ts";
 import { Guild } from "@statsify/schemas";
 import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
@@ -19,7 +19,7 @@ export const GuildNotFoundError = error("GUILD_NOT_FOUND");
 export const PlayerNotInGuildError = error("PLAYER_NOT_IN_GUILD");
 
 const GetGuildInput = z.object({
-  params: GuildInput,
+  params: GuildInputSchema,
   query: z.object({ cache: CacheLevelSchema }),
 });
 

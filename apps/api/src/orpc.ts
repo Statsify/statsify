@@ -8,44 +8,31 @@
 
 import { AuthRole, contract, getAuthMeta } from "@statsify/contract";
 import { implement, ORPCError } from "@orpc/server";
-import type { AuthService } from "./auth/auth.service.ts";
-import type { CommandsService } from "#commands";
-import type { GuildLeaderboardService, GuildService } from "#guild";
-import type { HypixelService } from "#hypixel";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
-import type { SessionService } from "#session";
-import type { SkinService } from "#skin";
-import type { UserService } from "#user";
-import type { RedisClient } from "#redis";
+import type { RedisClient } from "./redis.ts";
 import type { Connection as MongoConnection } from "mongoose";
 import { config } from "@statsify/config";
+import type { ReturnModelType } from "@typegoose/typegoose";
+import type { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
 
-export interface Services {
-  authService: AuthService;
-  commandsService: CommandsService;
-  guildService: GuildService;
-  guildLeaderboardService: GuildLeaderboardService;
-  hypixelService: HypixelService;
-  playerService: PlayerService;
-  playerLeaderboardService: PlayerLeaderboardService;
-  playerSearchService: PlayerSearchService;
-  sessionService: SessionService;
-  skinService: SkinService;
-  userService: UserService;
-}
-
-export interface Connections {
+export interface AppContext {
   redis: RedisClient;
   mongo: MongoConnection;
+  commands: ReturnModelType<typeof Commands>;
+  guilds: ReturnModelType<typeof Guild>;
+  players: ReturnModelType<typeof Player>;
+  sessions: ReturnModelType<typeof Session>;
+  skins: ReturnModelType<typeof Skin>;
+  users: ReturnModelType<typeof User>;
+  verifyCodes: ReturnModelType<typeof VerifyCode>;
 }
 
-export interface Context extends Services, Connections {
+export interface RequestContext extends AppContext {
   request: IncomingMessage;
   response: ServerResponse;
 }
 
-export const os = implement(contract).$context<Context>();
+export const os = implement(contract).$context<RequestContext>();
 
 export const authMiddleware = os.middleware(async ({ context, procedure, next }) => {
   if (await config("api.ignoreAuth", { required: false })) {

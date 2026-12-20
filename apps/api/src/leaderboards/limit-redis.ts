@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { createRedisConnection } from "#redis";
+import { createRedisConnection } from "../redis.ts";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { Logger } from "@statsify/logger";
 import { config } from "@statsify/config";

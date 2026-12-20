@@ -6,5 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export * from "./user.router.ts";
-export * from "./user.service.ts";
+import { Player } from "#player";
+import { ModelOptions } from "@typegoose/typegoose";
+
+@ModelOptions({ schemaOptions: { collection: "session" } })
+export class Session extends Player {}

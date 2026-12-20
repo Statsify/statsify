@@ -38,7 +38,7 @@ const link = new OpenAPILink(contract, {
   origin: "https://api.example.com",
   url: "/api",
   headers: ({ context }) => ({
-    "x-api-key": "test"
+    "x-api-key": "test",
   }),
   interceptors: [
     async ({ next, path }) => {
@@ -63,7 +63,7 @@ const link = new OpenAPILink(contract, {
 
 const client: RouterContractClient<typeof contract> = createORPCClient(link);
 
-const [error, data] = await safe(client.players.get({headers }));
+const [error, data] = await safe(client.players.get({ headers }));
 
 if (isDefinedError(error)) {
   error.data.kind;

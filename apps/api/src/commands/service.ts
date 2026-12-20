@@ -6,12 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Commands } from "@statsify/schemas";
-import { getModelForClass } from "@typegoose/typegoose";
+import type { AppContext } from "../orpc.ts";
 
-const commandsModel = getModelForClass(Commands);
+const COMMANDS_DOCUMENT_NAME = "commands";
 
-export async function incrementCommandRuns(command: string) {
+export async function incrementCommandRuns(ctx: AppContext, command: string) {
   const commands = command.split(" ");
 
   const incrementedCommands = Object.fromEntries(
@@ -20,14 +19,13 @@ export async function incrementCommandRuns(command: string) {
 
   incrementedCommands["usage.commands"] = 1;
 
-  await commandsModel
-    .updateOne({ name: "commands" }, { $inc: incrementedCommands }, { upsert: true })
-    .lean()
+  await ctx.commands
+    .updateOne({ name: COMMANDS_DOCUMENT_NAME }, { $inc: incrementedCommands }, { upsert: true })
     .exec();
 }
 
-export async function getCommandUsage() {
-  const commands = await commandsModel.findOne({ name: "commands" }).lean().exec();
+export async function getCommandUsage(ctx: AppContext) {
+  const commands = await ctx.commands.findOne({ name: COMMANDS_DOCUMENT_NAME }).lean().exec();
 
   if (!commands) return { commands: 0 };
 

@@ -6,33 +6,34 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { AuthRole, auth } from "../auth.ts";
-import { UuidInput } from "../inputs.ts";
-import { oc, type } from "@orpc/contract";
+import { AuthRole, authed } from "../auth.ts";
+import { UserInputSchema } from "../inputs.ts";
+import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { PutUserBadgeResponse } from "@statsify/api-client";
 import type { User } from "@statsify/schemas";
 
-export const UserIdInput = z.object({ id: z.string().min(17).max(20).describe("Discord ID") });
+const admin = authed({ role: AuthRole.ADMIN, weight: 1 });
 
-const UserInput = z.object({ tag: z.string().min(17).max(36).describe("Discord ID or UUID") });
-
-const admin = oc.meta(auth({ role: AuthRole.ADMIN }));
-
+const UserParams = z.object({ slug: UserInputSchema });
 const userResponse = type<{ success: boolean; user: User | null }>();
+
+export const UserNotFoundError = error("UserNotFound");
 
 export const users = {
   get: admin
-    .meta(openapi({ method: "GET", path: "/user" }))
-    .input(UserInput)
-    .output(userResponse),
+    .meta(openapi({ method: "GET", path: "/users/{slug}" }))
+    .input(z.object({ params: UserParams }))
+    .output(type<User>())
+    .errors({
+      [UserNotFoundError.code]: UserNotFoundError,
+    }),
 
   update: admin
-    .meta(openapi({ method: "PATCH", path: "/user", inputStructure: "detailed" }))
+    .meta(openapi({ method: "PATCH", path: "/users/{slug}" }))
     .input(
       z.object({
-        query: UserInput,
+        params: UserParams,
         body: z
           .looseObject({
             serverMember: z.boolean().nullish(),
@@ -54,25 +55,26 @@ export const users = {
           .default({}),
       })
     )
-    .output(userResponse),
+    .output(type<User>())
+    .errors({
+      [UserNotFoundError.code]: UserNotFoundError,
+    }),
 
   badge: admin
-    .meta(openapi({ method: "GET", path: "/user/badge" }))
-    .input(UserInput)
+    .meta(openapi({ method: "GET", path: "/users/{slug}/badge" }))
+    .input(z.object({ params: UserParams }))
     .output(type<Blob>()),
 
-  setBadge: admin
-    .meta(openapi({ method: "PUT", path: "/user/badge", inputStructure: "detailed" }))
-    .input(z.object({ query: UserInput, body: z.instanceof(Blob) }))
-    .output(type<PutUserBadgeResponse>()),
+  updateBadge: admin
+    .meta(openapi({ method: "PUT", path: "/users/{slug}/badge", successStatus: 204 }))
+    .input(z.object({ params: UserParams, body: z.instanceof(Blob) })),
 
   deleteBadge: admin
-    .meta(openapi({ method: "DELETE", path: "/user/badge", inputStructure: "detailed" }))
-    .input(z.object({ query: UserInput }))
-    .output(type<PutUserBadgeResponse>()),
+    .meta(openapi({ method: "DELETE", path: "/users/{slug}/badge", successStatus: 204 }))
+    .input(z.object({ params: UserParams })),
 
   verify: admin
-    .meta(openapi({ method: "PUT", path: "/user", inputStructure: "detailed" }))
+    .meta(openapi({ method: "PUT", path: "/users" }))
     .input(
       z.object({
         query: z.object({
@@ -85,7 +87,7 @@ export const users = {
     .output(userResponse),
 
   unverify: admin
-    .meta(openapi({ method: "DELETE", path: "/user", inputStructure: "detailed" }))
-    .input(z.object({ query: UserInput }))
+    .meta(openapi({ method: "DELETE", path: "/users/{slug}", inputStructure: "detailed" }))
+    .input(z.object({ params: UserParams }))
     .output(userResponse),
 };

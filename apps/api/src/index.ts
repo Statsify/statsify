@@ -7,21 +7,14 @@
  */
 
 import mongoose from "mongoose";
-import { AuthService } from "#auth";
-import { CommandsService } from "#commands";
-import { GuildLeaderboardService, GuildService } from "#guild";
-import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
-import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
-import { SessionService } from "#session";
-import { Severity, setGlobalOptions } from "@typegoose/typegoose";
-import { SkinService } from "#skin";
-import { UserService } from "#user";
+import { Severity, getModelForClass, setGlobalOptions } from "@typegoose/typegoose";
 import { config } from "@statsify/config";
 import { createApp } from "./app.ts";
-import { createRedisConnection } from "#redis";
+import { createRedisConnection } from "./redis.ts";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
+import { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
 
 const logger = new Logger("api");
 
@@ -39,34 +32,20 @@ const { connection: mongo } = await mongoose.connect(await config("database.mong
   maxPoolSize: 200,
   minPoolSize: 20,
 });
+
 const redis = await createRedisConnection(await config("database.redisUrl"));
 
-const hypixelService = new HypixelService();
-const playerSearchService = new PlayerSearchService(redis);
-const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
-const playerService = new PlayerService(
-  hypixelService,
-  playerLeaderboardService,
-  playerSearchService
-);
-const guildLeaderboardService = new GuildLeaderboardService(redis);
-
-const app = createApp(
-  {
-    authService: new AuthService(redis),
-    commandsService: new CommandsService(),
-    guildService: new GuildService(hypixelService, playerService, guildLeaderboardService),
-    guildLeaderboardService,
-    hypixelService,
-    playerService,
-    playerLeaderboardService,
-    playerSearchService,
-    sessionService: new SessionService(playerService),
-    skinService: new SkinService(),
-    userService: new UserService(),
-  },
-  { mongo, redis }
-);
+const app = createApp({
+  mongo,
+  redis,
+  commands: getModelForClass(Commands),
+  guilds: getModelForClass(Guild),
+  players: getModelForClass(Player),
+  sessions: getModelForClass(Session),
+  skins: getModelForClass(Skin),
+  users: getModelForClass(User),
+  verifyCodes: getModelForClass(VerifyCode),
+});
 
 const host = "127.0.0.1";
 const port = await config("api.port");

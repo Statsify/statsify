@@ -341,6 +341,9 @@ importers:
       '@typegoose/typegoose':
         specifier: 'catalog:'
         version: 12.22.0(mongoose@8.24.12(supports-color@10.2.2))
+      better-all:
+        specifier: ^0.0.10
+        version: 0.0.10
       chalk:
         specifier: 'catalog:'
         version: 6.0.1
@@ -4203,6 +4206,9 @@ packages:
 
   before-after-hook@4.0.0:
     resolution: {integrity: sha512-q6tR3RPqIB1pMiTRMFcZwuG5T8vwp+vUvEG0vuI6B+Rikh5BfPp2fQ82c925FOs+b0lcFQ8CFrL+KbilfZFhOQ==}
+
+  better-all@0.0.10:
+    resolution: {integrity: sha512-xjT8etIijc7026iD5bx7BDc1pbjzPu2cVi5Pf76i9PFnPS8hesw+vMlVTc3Edjije2Gjnsb+/3+TKLVKa5JOpQ==}
 
   binary-version-check@6.1.0:
     resolution: {integrity: sha512-REKdLKmuViV2WrtWXvNSiPX04KbIjfUV3Cy8batUeOg+FtmowavzJorfFhWq95cVJzINnL/44ixP26TrdJZACA==}
@@ -9572,6 +9578,8 @@ snapshots:
   baseline-browser-mapping@2.11.42: {}
 
   before-after-hook@4.0.0: {}
+
+  better-all@0.0.10: {}
 
   binary-version-check@6.1.0:
     dependencies:

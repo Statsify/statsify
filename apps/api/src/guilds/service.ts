@@ -19,6 +19,26 @@ import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
+import type { AppContext } from "../orpc.ts";
+import type { GuildInput } from "@statsify/contract";
+
+export async function getGuild(
+  ctx: AppContext,
+  input: GuildInput,
+  cache: CacheLevel
+): Promise<Guild> {}
+
+export async function getGuildWithMaster(
+  ctx: AppContext,
+  input: GuildInput,
+  cache: CacheLevel
+): Promise<Guild> {}
+
+export async function getGuildWithMembers(
+  ctx: AppContext,
+  input: GuildInput,
+  cache: CacheLevel
+): Promise<Guild> {}
 
 export class GuildService {
   readonly #logger = new Logger("GuildService");
@@ -253,10 +273,10 @@ export class GuildService {
       member.expiresAt = Date.now() + 600_000;
     }
   }
+}
 
-  #scaleGexp(exp: number) {
-    if (exp <= 200_000) return exp;
-    if (exp <= 700_000) return (exp - 200_000) / 10 + 200_000;
-    return Math.round((exp - 700_000) / 33 + 250_000);
-  }
+function scaleGexp(exp: number) {
+  if (exp <= 200_000) return exp;
+  if (exp <= 700_000) return (exp - 200_000) / 10 + 200_000;
+  return Math.round((exp - 700_000) / 33 + 250_000);
 }

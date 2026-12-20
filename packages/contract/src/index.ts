@@ -34,3 +34,12 @@ export const contract = {
 };
 
 export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
+export {
+  UserSearchBy,
+  GuildSearchBy,
+  PlayerSearchBy,
+  type UserInput,
+  type PlayerInput,
+  type GuildInput,
+  HypixelUsernameSchema,
+} from "./inputs.ts";

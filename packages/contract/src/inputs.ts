@@ -10,32 +10,37 @@ import { getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
 import type { Constructor } from "@statsify/util";
 
-const UuidSchema = z.string().min(32).max(36);
-const HypixelUsernameSchema = z.string().min(1).max(16);
-const DiscordIdSchema = z
+export const UuidSchema = z.string().min(32).max(36);
+export const HypixelUsernameSchema = z.string().min(1).max(16);
+
+export const DiscordIdSchema = z
   .string()
   .min(17)
   .max(20)
   .regex(/^\d{17,20}$/);
-// Guild Name is optional: ^[A-Za-z0-9_'# ]{1,32}$
+
+// guild name is optional hence 0 length
 const GuildNameSchema = z
   .string()
   .min(0)
   .max(32)
   .regex(/^[A-Za-z0-9_'# ]{0,32}$/);
+
 const GuildIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/);
 
 export const PlayerSearchBy = {
-  ID: "ID",
-  NAME: "NAME",
+  Id: "ID",
+  Name: "NAME",
 } as const;
 
 export type PlayerSearchBy = (typeof PlayerSearchBy)[keyof typeof PlayerSearchBy];
 
-export const PlayerSlug = z.union([
-  UuidSchema.transform((id) => ({ kind: PlayerSearchBy.ID, id })),
-  HypixelUsernameSchema.transform((name) => ({ kind: PlayerSearchBy.NAME, name })),
+export const PlayerInputSchema = z.union([
+  UuidSchema.transform((id) => ({ kind: PlayerSearchBy.Id, id })),
+  HypixelUsernameSchema.transform((name) => ({ kind: PlayerSearchBy.Name, name })),
 ]);
+
+export type PlayerInput = z.infer<typeof PlayerInputSchema>;
 
 export const GuildSearchBy = {
   ID: "ID",
@@ -45,11 +50,25 @@ export const GuildSearchBy = {
 
 export type GuildSearchBy = (typeof GuildSearchBy)[keyof typeof GuildSearchBy];
 
-export const GuildInput = z.discriminatedUnion("by", [
+export const GuildInputSchema = z.discriminatedUnion("by", [
   z.object({ by: z.literal(GuildSearchBy.ID), slug: GuildIdSchema }),
   z.object({ by: z.literal(GuildSearchBy.NAME), slug: GuildNameSchema }),
-  z.object({ by: z.literal(GuildSearchBy.PLAYER), slug: PlayerSlug }),
+  z.object({ by: z.literal(GuildSearchBy.PLAYER), slug: PlayerInputSchema }),
 ]);
+
+export type GuildInput = z.infer<typeof GuildInputSchema>;
+
+export const UserSearchBy = {
+  DiscordId: "DISCORD_ID",
+  Uuid: "UUID",
+} as const;
+
+export const UserInputSchema = z.union([
+  UuidSchema.transform((id) => ({ kind: UserSearchBy.Uuid, id })),
+  DiscordIdSchema.transform((id) => ({ kind: UserSearchBy.DiscordId, id })),
+]);
+
+export type UserInput = z.infer<typeof UserInputSchema>;
 
 export const CacheLevel = {
   CACHE: "CACHE",

@@ -7,12 +7,12 @@
  */
 
 import { authed, AuthRole } from "../auth.ts";
-import { PlayerInput } from "../inputs.ts";
+import { HypixelUsernameSchema } from "../inputs.ts";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 
 export const search = {
   players: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/search/players" }))
-    .input(z.object({ query: PlayerInput })),
+    .input(z.object({ query: z.object({ q: HypixelUsernameSchema }) })),
 };
