@@ -61,7 +61,7 @@ export function measureText(nodes: TextNode[]): { width: number; height: number 
   if (nodes.length === 0) return { width: 0, height: 0 };
 
   let width = 0;
-  for (const run of runs(measureContext, nodes, DEFAULT_FONT.family)) width += run.width;
+  for (const run of measureRuns(measureContext, nodes, DEFAULT_FONT.family)) width += run.width;
 
   return { width, height: Math.max(...nodes.map((node) => node.size)) * 10 };
 }
@@ -76,7 +76,7 @@ export function fillText(
   const largestSize = Math.max(...nodes.map((node) => node.size));
   let cursor = x;
 
-  for (const run of runs(ctx, nodes, family)) {
+  for (const run of measureRuns(ctx, nodes, family)) {
     const { size } = run.node;
     const left = Math.round(cursor);
     const top = Math.round(y + size + (largestSize - size) * 5);
@@ -87,7 +87,11 @@ export function fillText(
   }
 }
 
-function* runs(ctx: CanvasRenderingContext2D, nodes: TextNode[], family: string): Generator<Run> {
+function* measureRuns(
+  ctx: CanvasRenderingContext2D,
+  nodes: TextNode[],
+  family: string
+): Generator<Run> {
   for (const node of nodes) {
     const { bold, italic, size } = node;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
