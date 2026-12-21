@@ -58,23 +58,11 @@ fn draw_skin(
   extruded: bool,
   options: RenderOptions,
 ) -> crate::error::Result<Vec<u8>> {
-  let model_kind = if slim {
-    ModelKind::Slim
-  } else {
-    ModelKind::Classic
-  };
-
-  let model_outer_layer = if extruded {
-    ModelOuterLayer::D3
-  } else {
-    ModelOuterLayer::D2
-  };
-
   let model = Model::load(
     renderer,
     skin,
-    model_kind,
-    model_outer_layer,
+    ModelKind::new(slim),
+    ModelOuterLayer::new(extruded),
     &ModelOptions {
       armor: options.armor.unwrap_or_default(),
       glint: options.glint.as_deref(),

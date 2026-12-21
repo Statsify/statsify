@@ -21,6 +21,14 @@ pub enum ModelKind {
 }
 
 impl ModelKind {
+  pub fn new(slim: bool) -> Self {
+    if slim {
+      Self::Slim
+    } else {
+      Self::Classic
+    }
+  }
+
   pub(crate) fn arm_width(&self) -> f32 {
     match self {
       ModelKind::Classic => 4.0,
@@ -35,6 +43,16 @@ pub enum ModelOuterLayer {
   D3,
   // Scale outer layer up (2D)
   D2,
+}
+
+impl ModelOuterLayer {
+  pub fn new(extruded: bool) -> Self {
+    if extruded {
+      Self::D3
+    } else {
+      Self::D2
+    }
+  }
 }
 
 const VOXEL_3D_THICKNESS: f32 = 0.75;

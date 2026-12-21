@@ -266,18 +266,7 @@ fn draw_scene(
 ) -> Result<Vec<u8>> {
   let player = match scene.player {
     Some(player) => {
-      let kind = if player.slim {
-        ModelKind::Slim
-      } else {
-        ModelKind::Classic
-      };
-
-      let outer_layer = if player.extruded {
-        ModelOuterLayer::D3
-      } else {
-        ModelOuterLayer::D2
-      };
-
+      let kind = ModelKind::new(player.slim);
       let holds = |bone: Bone| scene.models.iter().any(|instance| instance.bone == bone);
 
       let wearer = Wearer {
@@ -293,7 +282,7 @@ fn draw_scene(
         renderer,
         &player.skin,
         kind,
-        outer_layer,
+        ModelOuterLayer::new(player.extruded),
         &ModelOptions {
           armor: player.armor.unwrap_or_default(),
           glint: player.glint.as_deref(),
