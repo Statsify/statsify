@@ -19,10 +19,10 @@ pub(crate) struct Pass {
 }
 
 impl Pass {
-  fn from_boxes(texture: RgbaImage, parts: &[(Vec3, Vec3, [f64; 2])], inflate: f64) -> Self {
+  fn from_boxes(texture: RgbaImage, parts: &[(Vec3, Vec3, [f64; 2])]) -> Self {
     let quads = parts
       .iter()
-      .flat_map(|&(origin, size, uv)| box_quads(origin, size, uv, (0, &texture), inflate))
+      .flat_map(|&(origin, size, uv)| box_quads(origin, size, uv, &texture, 0.0))
       .collect();
 
     Self {
@@ -80,7 +80,6 @@ pub(crate) fn passes(
         ([1.0, 9.0, 1.0], [14.0, 5.0, 14.0], [0.0, 0.0]),
         ([7.0, 7.0, 15.0], [2.0, 4.0, 1.0], [0.0, 0.0]),
       ],
-      0.0,
     )],
 
     ("minecraft:shulker_box", Some(texture), _) => vec![Pass::from_boxes(
@@ -89,21 +88,13 @@ pub(crate) fn passes(
         ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
         ([-8.0, 8.0, -8.0], [16.0, 12.0, 16.0], [0.0, 0.0]),
       ],
-      0.0,
     )],
 
     ("minecraft:banner", _, Some(color)) => {
-      let pose = flag_pose();
-      let flag = |pass: &mut Pass| {
-        let mut quads = box_quads(
-          BANNER_FLAG.0,
-          BANNER_FLAG.1,
-          [0.0; 2],
-          (0, &pass.textures[0]),
-          0.0,
-        );
-        transform_quads(&mut quads, &pose);
-        pass.quads.extend(quads);
+      let flag = |texture: &RgbaImage| {
+        let mut quads = box_quads(BANNER_FLAG.0, BANNER_FLAG.1, [0.0; 2], texture, 0.0);
+        transform_quads(&mut quads, &flag_pose());
+        quads
       };
 
       let mut pole = Pass::from_boxes(
@@ -112,10 +103,9 @@ pub(crate) fn passes(
           ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
           ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
         ],
-        0.0,
       );
 
-      flag(&mut pole);
+      pole.quads.extend(flag(&pole.textures[0]));
       let mut passes = vec![pole];
       passes.extend(patterns(stack, "banner", color, item, flag)?);
       passes
@@ -125,16 +115,8 @@ pub(crate) fn passes(
     ("minecraft:shield", ..) => {
       let patterned =
         item.base_color.is_some() || item.patterns.as_ref().is_some_and(|p| !p.is_empty());
-      let plate = |pass: &mut Pass| {
-        let quads = box_quads(
-          SHIELD_PLATE.0,
-          SHIELD_PLATE.1,
-          [0.0; 2],
-          (0, &pass.textures[0]),
-          0.0,
-        );
-        pass.quads.extend(quads);
-      };
+      let plate =
+        |texture: &RgbaImage| box_quads(SHIELD_PLATE.0, SHIELD_PLATE.1, [0.0; 2], texture, 0.0);
 
       let base = if patterned {
         "entity/shield/shield_base"
@@ -145,10 +127,9 @@ pub(crate) fn passes(
       let mut handle = Pass::from_boxes(
         texture(stack, base)?,
         &[([-1.0, -3.0, -1.0], [2.0, 6.0, 6.0], [26.0, 0.0])],
-        0.0,
       );
 
-      plate(&mut handle);
+      handle.quads.extend(plate(&handle.textures[0]));
       let mut passes = vec![handle];
 
       if patterned {
@@ -186,10 +167,10 @@ pub(crate) fn passes(
         (mob, _) => texture(stack, mob.unwrap_or(DEFAULT_SKIN))?,
       };
 
-      let mut quads = box_quads(HEAD.0, HEAD.1, [0.0, 0.0], (0, &skin), 0.0);
+      let mut quads = box_quads(HEAD.0, HEAD.1, [0.0, 0.0], &skin, 0.0);
 
       if hat {
-        quads.extend(box_quads(HEAD.0, HEAD.1, [32.0, 0.0], (0, &skin), 0.25));
+        quads.extend(box_quads(HEAD.0, HEAD.1, [32.0, 0.0], &skin, 0.25));
       }
 
       vec![Pass {
@@ -213,7 +194,7 @@ fn patterns(
   folder: &str,
   base: &str,
   item: &ItemStack,
-  part: impl Fn(&mut Pass),
+  part: impl Fn(&RgbaImage) -> Vec<Quad>,
 ) -> Result<Vec<Pass>> {
   let layers = item
     .patterns
@@ -224,19 +205,18 @@ fn patterns(
   std::iter::once(("minecraft:base", base))
     .chain(layers)
     .map(|(pattern, color)| {
-      let mut pass = Pass {
-        textures: vec![texture(stack, &entity_texture(folder, pattern))?],
-        tints: vec![dye_color(color)?],
-        quads: Vec::new(),
-      };
+      let texture = texture(stack, &entity_texture(folder, pattern))?;
+      let mut quads = part(&texture);
 
-      part(&mut pass);
-
-      for quad in &mut pass.quads {
+      for quad in &mut quads {
         quad.tint = Some(0);
       }
 
-      Ok(pass)
+      Ok(Pass {
+        textures: vec![texture],
+        tints: vec![dye_color(color)?],
+        quads,
+      })
     })
     .collect()
 }

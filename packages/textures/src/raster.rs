@@ -91,7 +91,7 @@ pub(crate) fn box_quads(
   origin: Vec3,
   size: Vec3,
   [u, v]: [f64; 2],
-  texture: (usize, &RgbaImage),
+  texture: &RgbaImage,
   inflate: f64,
 ) -> Vec<Quad> {
   let [w, h, d] = size;
@@ -107,11 +107,10 @@ pub(crate) fn box_quads(
   let g = [x2, y2, z2];
   let hh = [x1, y2, z2];
 
-  let (index, image) = texture;
   // Every entity model lays its boxes out on a sheet 64 texels wide, which a pack may draw larger
   let (width, height) = (
     SHEET_WIDTH,
-    f64::from(image.height()) * SHEET_WIDTH / f64::from(image.width()),
+    f64::from(texture.height()) * SHEET_WIDTH / f64::from(texture.width()),
   );
 
   let polygon = |corners: [Vec3; 4], u1: f64, v1: f64, u2: f64, v2: f64| Quad {
@@ -122,7 +121,7 @@ pub(crate) fn box_quads(
       [u1 / width, v2 / height],
       [u2 / width, v2 / height],
     ],
-    texture: index,
+    texture: 0,
     tint: None,
     shade: true,
   };
