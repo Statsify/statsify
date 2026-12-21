@@ -157,6 +157,8 @@ export class ThemeCommand {
     });
 
     listener.addHook(modal.getCustomId(), async (interaction) => {
+      context.setUser(await this.#apiService.getUser(userId));
+
       const boxColor: number | null = interaction.getData().components[0].component.value;
       colorPicker.default(boxColor ?? undefined);
 
