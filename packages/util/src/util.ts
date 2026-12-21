@@ -217,14 +217,14 @@ export const parseTime = (input: string) => {
   return Math.round(time);
 };
 
-const LEVEL_SYMBOL_REGEX = /\p{S}+$/u;
+const LEVEL_DECORATION_REGEX = /[[\]\p{S}]/gu;
 
 /**
  * @param getLevel Must never drop as the exp rises
- * @returns A parser that reads a level like `500✫` into the lowest exp at that level
+ * @returns A parser that reads a level like `[500✫]` into the lowest exp at that level
  */
 export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
-  const level = parseNumber(input.replace(LEVEL_SYMBOL_REGEX, ""));
+  const level = parseNumber(input.replaceAll(LEVEL_DECORATION_REGEX, ""));
   let low = 0;
   let high = Number.MAX_SAFE_INTEGER;
 
@@ -415,6 +415,7 @@ if (import.meta.vitest) {
       expect(parseLevel("5")).toBe(500);
       expect(parseLevel("2.5")).toBe(250);
       expect(parseLevel("50✫")).toBe(5000);
+      expect(parseLevel("[50✫]")).toBe(5000);
     });
 
     it("should return NaN past the max level or for unreadable input", () => {
