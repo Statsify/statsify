@@ -26,7 +26,7 @@ if (!scales.every((scale) => Number.isInteger(scale) && scale > 0))
   throw new Error(`--scales takes whole numbers from 1 up, not ${values.scales}`);
 
 const ATLAS_URL = new URL("../atlas/", import.meta.url);
-const HASH = /^[\da-f]{16}\.png$/;
+const HASHED_IMAGE = /^[\da-f]{16}\.png$/;
 
 const start = performance.now();
 
@@ -43,7 +43,8 @@ await writeFile(new URL(image, ATLAS_URL), png);
 await writeFile(new URL(`${name}.json`, ATLAS_URL), `${JSON.stringify(data)}\n`);
 
 const stale = (await readdir(ATLAS_URL)).filter(
-  (file) => file.startsWith(`${name}.`) && HASH.test(file.slice(name.length + 1)) && file !== image
+  (file) =>
+    file.startsWith(`${name}.`) && HASHED_IMAGE.test(file.slice(name.length + 1)) && file !== image
 );
 await Promise.all(stale.map((file) => unlink(new URL(file, ATLAS_URL))));
 
