@@ -3,7 +3,7 @@ use std::f32::consts::FRAC_PI_2;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use cgmath::{EuclideanSpace, Matrix4, Point3, Transform as _, Vector3, Zero};
-use image::{DynamicImage, RgbaImage};
+use image::RgbaImage;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use statsify_minecraft_models::{bake_model, load_texture, Display, Pack, ALPHA_CUTOFF};
@@ -233,16 +233,11 @@ impl ModelLibrary {
     renderer: &Renderer<NativeBackend>,
     name: &str,
   ) -> crate::error::Result<LoadedTexture> {
-    let texture = load_texture(&self.pack, name)?;
-
-    let image = DynamicImage::ImageRgba8(
-      RgbaImage::from_raw(texture.width, texture.height, texture.rgba)
-        .expect("a loaded texture holds every texel"),
-    );
+    let image = load_texture(&self.pack, name)?;
 
     Ok(LoadedTexture {
       material: renderer.material(&image),
-      image: image.into_rgba8(),
+      image,
     })
   }
 }

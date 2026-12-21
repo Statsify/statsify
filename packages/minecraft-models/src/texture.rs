@@ -1,49 +1,36 @@
-use image::ImageFormat;
+use image::{imageops, ImageFormat, RgbaImage};
 
 use crate::{Animation, Error, Pack, Version};
 
-pub struct Texture {
-  pub width: u32,
-  pub height: u32,
-  /// RGBA8, row by row from the top.
-  pub rgba: Vec<u8>,
-}
-
 /// Decodes a texture, cutting an animated strip to the frame it holds longest at once, the first of
 /// equal holds.
-pub fn load_texture(pack: &Pack, name: &str) -> Result<Texture, Error> {
+pub fn load_texture(pack: &Pack, name: &str) -> Result<RgbaImage, Error> {
   let bytes = pack
     .textures
     .get(name)
     .ok_or_else(|| Error::MissingTexture(name.to_string()))?;
 
   let image = image::load_from_memory_with_format(bytes, ImageFormat::Png)?.into_rgba8();
-  let (width, mut height) = image.dimensions();
-  let mut rgba = image.into_raw();
 
-  if let Some(mcmeta) = pack.mcmeta.get(name) {
-    let shown =
-      animation_frame(mcmeta, height / width).map_err(|reason| Error::InvalidAnimation {
-        name: name.to_string(),
-        reason,
-      })?;
+  let Some(mcmeta) = pack.mcmeta.get(name) else {
+    return Ok(image);
+  };
 
-    // 1.8 cuts strips into squares as wide as the image and ignores the metadata's width and height
-    if let Some(frame) = shown {
-      let frame_bytes = width as usize * width as usize * 4;
-      rgba = rgba[frame * frame_bytes..][..frame_bytes].to_vec();
-      height = width;
-    }
-  }
+  let (width, height) = image.dimensions();
+  let shown =
+    animation_frame(mcmeta, height / width).map_err(|reason| Error::InvalidAnimation {
+      name: name.to_string(),
+      reason,
+    })?;
 
-  Ok(Texture {
-    width,
-    height,
-    rgba,
+  // 1.8 cuts strips into squares as wide as the image and ignores the metadata's width and height
+  Ok(match shown {
+    Some(frame) => imageops::crop_imm(&image, 0, frame * width, width, width).to_image(),
+    None => image,
   })
 }
 
-fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, String> {
+fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<u32>, String> {
   let Some(animation) = Animation::read(&crate::parse_json(mcmeta)?, Version::Legacy)? else {
     return Ok(None);
   };
@@ -67,7 +54,7 @@ fn animation_frame(mcmeta: &str, frame_count: u32) -> Result<Option<usize>, Stri
   let resting = frames.iter().rev().max_by_key(|(_, time)| time);
 
   match resting {
-    Some((index, _)) => Ok(Some(*index as usize)),
+    Some((index, _)) => Ok(Some(*index)),
     // With none listed, every frame of the strip holds for frametime and the first rests
     None if frame_count > 0 => Ok(Some(0)),
     None => Err("the strip has no frames".to_string()),

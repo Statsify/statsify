@@ -19,7 +19,7 @@ pub use bake::{bake_model, bake_quads, BakedModel, ModelQuads, Quad, Submesh};
 pub use display::{Display, GuiLight, Transform};
 pub use error::Error;
 pub use model::Version;
-pub use texture::{load_texture, Texture};
+pub use texture::load_texture;
 
 pub const UNITS_PER_BLOCK: f32 = 16.0;
 
