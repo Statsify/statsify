@@ -6,6 +6,7 @@ use crate::geometry::{axis_angle, Geometry, Rotation};
 use crate::model::Part;
 
 const SNEAK_DROP: f32 = 3.2;
+const SNEAK_CAPE_DROP: f32 = 2.27;
 
 #[cfg_attr(not(target_arch = "wasm32"), napi(string_enum = "lowercase"))]
 #[derive(Clone, Copy, Default)]
@@ -66,8 +67,7 @@ impl Pose {
 
   pub fn cape(self) -> PartPose {
     match self {
-      // The game drops a sneaking cape only 2.27
-      Pose::Sneak => part_pose([25.0, 0.0, 0.0], [0.0, SNEAK_DROP - 2.27, 0.28]),
+      Pose::Sneak => part_pose([25.0, 0.0, 0.0], [0.0, SNEAK_DROP - SNEAK_CAPE_DROP, 0.28]),
       Pose::Jump => part_pose([25.0, 0.0, 0.0], [0.0; 3]),
       _ => part_pose([0.0; 3], [0.0; 3]),
     }
