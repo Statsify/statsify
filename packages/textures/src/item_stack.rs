@@ -27,7 +27,6 @@ pub struct ItemStack {
   /// Hypixel's 1.8.9 items carry this as `ExtraAttributes`.
   #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "Record<string, unknown>"))]
   pub custom_data: Option<Map<String, Value>>,
-  pub count: Option<u32>,
   pub damage: Option<i32>,
   pub color: Option<u32>,
   pub effects: Option<Vec<PotionEffect>>,
