@@ -1,4 +1,4 @@
-use image::{ImageFormat, Rgba, RgbaImage};
+use image::{imageops, ImageFormat, Rgba, RgbaImage};
 
 /// Stores a channel value as a canvas' pixel array does: clamped, rounded half to even.
 pub(crate) fn channel(value: f64) -> u8 {
@@ -32,16 +32,11 @@ pub(crate) fn canvas_rounded(mut image: RgbaImage) -> RgbaImage {
   image
 }
 
+/// Copies part of an image, see-through where it reaches past the image's edges.
 pub(crate) fn crop(image: &RgbaImage, x: i64, y: i64, width: u32, height: u32) -> RgbaImage {
-  RgbaImage::from_fn(width, height, |column, row| {
-    let source = (x + i64::from(column), y + i64::from(row));
-
-    match (u32::try_from(source.0), u32::try_from(source.1)) {
-      (Ok(x), Ok(y)) => image.get_pixel_checked(x, y).copied(),
-      _ => None,
-    }
-    .unwrap_or(Rgba([0; 4]))
-  })
+  let mut part = RgbaImage::new(width, height);
+  imageops::replace(&mut part, image, -x, -y);
+  part
 }
 
 pub(crate) fn tinted(image: &RgbaImage, color: u32) -> RgbaImage {
