@@ -16,7 +16,9 @@ use winit::dpi::PhysicalSize;
 use winit::event::{ElementState, MouseScrollDelta};
 
 pub use self::backend::Backend;
-use crate::camera::{Camera, CameraUniform, OrbitalCamera};
+#[cfg(target_arch = "wasm32")]
+use crate::camera::OrbitalCamera;
+use crate::camera::{Camera, CameraUniform};
 use crate::error::Result;
 use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
@@ -69,7 +71,6 @@ impl Pipelines {
 
 pub struct Renderer<T: Backend> {
   backend: T,
-  config: wgpu::SurfaceConfiguration,
 
   texture_bind_group_layout: wgpu::BindGroupLayout,
   sampler: wgpu::Sampler,
@@ -83,14 +84,11 @@ pub struct Renderer<T: Backend> {
   #[cfg(not(target_arch = "wasm32"))]
   light_bind_group_layout: wgpu::BindGroupLayout,
   pipelines: Pipelines,
-
-  depth_texture: Texture,
 }
 
 impl<T: Backend> Renderer<T> {
-  async fn create(backend: T) -> Result<Self> {
+  fn create(backend: T) -> Self {
     let device = backend.device();
-    let config = backend.create_config();
 
     let texture_bind_group_layout =
       device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -139,7 +137,7 @@ impl<T: Backend> Renderer<T> {
     #[cfg(target_arch = "wasm32")]
     let viewer = Viewer::new(
       device,
-      &config,
+      backend.config(),
       &camera_bind_group_layout,
       &light_bind_group_layout,
     );
@@ -167,7 +165,7 @@ impl<T: Backend> Renderer<T> {
         device,
         &shader,
         layouts,
-        &config,
+        backend.format(),
         fragment_entry_point,
         cull_mode,
       )
@@ -185,11 +183,8 @@ impl<T: Backend> Renderer<T> {
       enchanted_blended: create(&enchanted_bind_group_layouts, "fs_enchanted_blended", None),
     };
 
-    let depth_texture = Texture::create_depth_texture(device, &config, "depth_texture");
-
-    Ok(Self {
+    Self {
       backend,
-      config,
 
       texture_bind_group_layout,
       sampler,
@@ -203,16 +198,14 @@ impl<T: Backend> Renderer<T> {
       #[cfg(not(target_arch = "wasm32"))]
       light_bind_group_layout,
       pipelines,
-
-      depth_texture,
-    })
+    }
   }
 
   fn create_render_pipeline(
     device: &wgpu::Device,
     shader: &wgpu::ShaderModule,
     bind_group_layouts: &[Option<&wgpu::BindGroupLayout>],
-    config: &wgpu::SurfaceConfiguration,
+    format: wgpu::TextureFormat,
     fragment_entry_point: &str,
     cull_mode: Option<wgpu::Face>,
   ) -> wgpu::RenderPipeline {
@@ -235,7 +228,7 @@ impl<T: Backend> Renderer<T> {
         module: shader,
         entry_point: Some(fragment_entry_point),
         targets: &[Some(wgpu::ColorTargetState {
-          format: config.format,
+          format,
           blend: Some(wgpu::BlendState::ALPHA_BLENDING),
           write_mask: wgpu::ColorWrites::ALL,
         })],
@@ -448,6 +441,8 @@ struct Viewer {
   light_uniform: LightUniform,
   light_buffer: wgpu::Buffer,
   light_bind_group: wgpu::BindGroup,
+
+  depth_texture: Texture,
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -507,6 +502,8 @@ impl Viewer {
       light_uniform,
       light_buffer,
       light_bind_group,
+
+      depth_texture: Texture::create_depth_texture(device, config.width, config.height),
     }
   }
 }
@@ -514,25 +511,24 @@ impl Viewer {
 #[cfg(target_arch = "wasm32")]
 impl Renderer<wasm::WasmBackend> {
   pub async fn new(window: Window) -> Result<Self> {
-    let backend = wasm::WasmBackend::new(window).await?;
-    Self::create(backend).await
+    Ok(Self::create(wasm::WasmBackend::new(window).await?))
   }
 
   pub fn render(&self, items: &[DrawItem<'_>]) {
-    let output_texture = self.backend.get_output_texture();
+    let output_texture = self.backend.output_texture();
 
     let encoder = self.render_sync(
       items,
       &self.viewer.camera,
       &self.viewer.camera_bind_group,
       &self.viewer.light_bind_group,
-      &wasm::WasmBackend::create_view(&output_texture),
-      &self.depth_texture.view,
+      &output_texture
+        .texture
+        .create_view(&wgpu::TextureViewDescriptor::default()),
+      &self.viewer.depth_texture.view,
     );
 
-    self
-      .backend
-      .handle_encoder_after_render(encoder, output_texture)
+    self.backend.present(encoder, output_texture)
   }
 
   pub fn window(&self) -> &Window {
@@ -583,72 +579,29 @@ impl Renderer<wasm::WasmBackend> {
 
   pub fn resize(&mut self, new_size: PhysicalSize<u32>) {
     if new_size.width > 0 && new_size.height > 0 {
-      self.backend.size = new_size;
-      self.config.width = new_size.width;
-      self.config.height = new_size.height;
-
-      let device = self.backend.device();
-      let surface = &self.backend.surface;
-
-      surface.configure(device, &self.config);
-      self.depth_texture = Texture::create_depth_texture(device, &self.config, "depth_texture");
+      self.backend.resize(new_size);
+      self.viewer.depth_texture =
+        Texture::create_depth_texture(self.backend.device(), new_size.width, new_size.height);
     }
   }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 impl Renderer<native::NativeBackend> {
-  pub async fn new(width: u32, height: u32) -> Result<Self> {
-    let backend = native::NativeBackend::new(width, height).await?;
-    Self::create(backend).await
+  pub async fn new() -> Result<Self> {
+    Ok(Self::create(native::NativeBackend::new().await?))
   }
 
-  pub fn camera(&self) -> OrbitalCamera {
-    OrbitalCamera::new(
-      (0.0, 0.0, 0.0).into(),
-      self.config.width as f32,
-      self.config.height as f32,
-    )
-  }
-
-  // This and render_sized block until the GPU finishes
-  pub fn render(&self, items: &[DrawItem<'_>], camera: &Camera) -> Result<Vec<u8>> {
-    self.render_into(
-      items,
-      camera,
-      self.backend.get_output_texture(),
-      &self.depth_texture,
-    )
-  }
-
-  pub fn render_sized(
+  pub fn render(
     &self,
     items: &[DrawItem<'_>],
     camera: &Camera,
     width: u32,
     height: u32,
   ) -> Result<Vec<u8>> {
-    let device = self.backend.device();
-    let output_texture = native::NativeBackend::create_texture(device, width, height);
+    let output_texture = self.backend.create_texture(width, height);
+    let depth_texture = Texture::create_depth_texture(self.backend.device(), width, height);
 
-    let config = wgpu::SurfaceConfiguration {
-      width,
-      height,
-      ..self.config.clone()
-    };
-
-    let depth_texture = Texture::create_depth_texture(device, &config, "depth_texture");
-
-    self.render_into(items, camera, &output_texture, &depth_texture)
-  }
-
-  fn render_into(
-    &self,
-    items: &[DrawItem<'_>],
-    camera: &Camera,
-    output_texture: &wgpu::Texture,
-    depth_texture: &Texture,
-  ) -> Result<Vec<u8>> {
     let camera_bind_group = self.uniform_bind_group(
       &self.camera_bind_group_layout,
       cast_slice(&[CameraUniform::new(camera)]),
@@ -663,13 +616,11 @@ impl Renderer<native::NativeBackend> {
       camera,
       &camera_bind_group,
       &light_bind_group,
-      &native::NativeBackend::create_view(&output_texture),
+      &output_texture.create_view(&wgpu::TextureViewDescriptor::default()),
       &depth_texture.view,
     );
 
-    self
-      .backend
-      .handle_encoder_after_render(encoder, output_texture)
+    self.backend.read_png(encoder, &output_texture)
   }
 
   fn uniform_bind_group(&self, layout: &wgpu::BindGroupLayout, contents: &[u8]) -> wgpu::BindGroup {

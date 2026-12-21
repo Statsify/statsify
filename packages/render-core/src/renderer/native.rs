@@ -4,34 +4,28 @@ use std::time::Duration;
 use image::codecs::png::PngEncoder;
 use image::{ExtendedColorType, ImageEncoder};
 
-use super::backend::{Backend, OutputTexture};
+use super::backend::Backend;
 use crate::buffer_dimensions::BufferDimensions;
 use crate::error::{Error, Result as RenderResult};
+
+const OUTPUT_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
 pub struct NativeBackend {
   device: wgpu::Device,
   queue: wgpu::Queue,
-
-  texture: wgpu::Texture,
 }
 
 impl NativeBackend {
-  pub async fn new(width: u32, height: u32) -> RenderResult<Self> {
+  pub async fn new() -> RenderResult<Self> {
     let instance = Self::create_instance();
     let adapter = Self::request_adapter(instance).await?;
     let (device, queue) = Self::request_device(&adapter).await?;
 
-    let texture = Self::create_texture(&device, width, height);
-
-    Ok(Self {
-      device,
-      queue,
-      texture,
-    })
+    Ok(Self { device, queue })
   }
 
-  pub(crate) fn create_texture(device: &wgpu::Device, width: u32, height: u32) -> wgpu::Texture {
-    device.create_texture(&wgpu::TextureDescriptor {
+  pub(crate) fn create_texture(&self, width: u32, height: u32) -> wgpu::Texture {
+    self.device.create_texture(&wgpu::TextureDescriptor {
       label: None,
       size: wgpu::Extent3d {
         width,
@@ -41,48 +35,17 @@ impl NativeBackend {
       mip_level_count: 1,
       sample_count: 1,
       dimension: wgpu::TextureDimension::D2,
-      format: wgpu::TextureFormat::Rgba8UnormSrgb,
+      format: OUTPUT_FORMAT,
       usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
       view_formats: &[],
     })
   }
-}
 
-impl Backend for NativeBackend {
-  fn device(&self) -> &wgpu::Device {
-    &self.device
-  }
-
-  fn queue(&self) -> &wgpu::Queue {
-    &self.queue
-  }
-
-  fn create_config(&self) -> wgpu::SurfaceConfiguration {
-    wgpu::SurfaceConfiguration {
-      usage: wgpu::TextureUsages::empty(),
-      format: self.texture.format(),
-      width: self.texture.width(),
-      height: self.texture.height(),
-      present_mode: wgpu::PresentMode::default(),
-      alpha_mode: wgpu::CompositeAlphaMode::default(),
-      color_space: wgpu::SurfaceColorSpace::Auto,
-      view_formats: vec![],
-      desired_maximum_frame_latency: 2,
-    }
-  }
-
-  fn get_output_texture(&self) -> OutputTexture<'_> {
-    &self.texture
-  }
-
-  fn create_view(output_texture: &OutputTexture) -> wgpu::TextureView {
-    output_texture.create_view(&wgpu::TextureViewDescriptor::default())
-  }
-
-  fn handle_encoder_after_render(
+  // Blocks until the GPU finishes
+  pub(crate) fn read_png(
     &self,
     mut encoder: wgpu::CommandEncoder,
-    output_texture: OutputTexture<'_>,
+    output_texture: &wgpu::Texture,
   ) -> RenderResult<Vec<u8>> {
     let dimensions = BufferDimensions::new(output_texture.width(), output_texture.height());
 
@@ -147,6 +110,20 @@ impl Backend for NativeBackend {
     )?;
 
     Ok(png)
+  }
+}
+
+impl Backend for NativeBackend {
+  fn device(&self) -> &wgpu::Device {
+    &self.device
+  }
+
+  fn queue(&self) -> &wgpu::Queue {
+    &self.queue
+  }
+
+  fn format(&self) -> wgpu::TextureFormat {
+    OUTPUT_FORMAT
   }
 }
 
