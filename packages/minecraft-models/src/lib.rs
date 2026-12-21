@@ -11,6 +11,8 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
+pub use statsify_render_core::ALPHA_CUTOFF;
+
 pub use animation::Animation;
 pub use bake::{bake_model, bake_quads, BakedModel, ModelQuads, Quad, Submesh};
 pub use display::{Display, GuiLight, Transform};
@@ -18,9 +20,6 @@ pub use error::Error;
 pub use model::Version;
 
 pub const UNITS_PER_BLOCK: f32 = 16.0;
-
-/// The highest alpha 1.8's item alpha test at 0.1 hides.
-pub const ALPHA_CUTOFF: u8 = 25;
 
 /// Model files by path under `assets/minecraft/models` without the extension (`block/furnace`).
 #[derive(Clone, Debug, Default)]
