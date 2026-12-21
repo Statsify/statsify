@@ -10,6 +10,7 @@ import { type APIData, formatTime } from "@statsify/util";
 import { BowSpleef, PVPRun, TNTRun, TNTTag, Wizards } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
+import { minutesToMilliseconds } from "date-fns";
 
 export const TNT_GAMES_MODES = new GameModes([
   { api: "overall" },
@@ -68,7 +69,7 @@ export class TNTGames {
   constructor(data: APIData, ap: APIData) {
     this.coins = data.coins;
     this.wins = data.wins;
-    this.playtime = (ap.tntgames_tnt_triathlon ?? 0) * 60_000;
+    this.playtime = minutesToMilliseconds(ap.tntgames_tnt_triathlon ?? 0);
 
     this.tntRun = new TNTRun(data, ap);
     this.pvpRun = new PVPRun(data);
