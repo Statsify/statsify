@@ -7,8 +7,15 @@ pub(crate) fn channel(value: f64) -> u8 {
 
 /// Decodes a PNG as a canvas holds it, premultiplied in 8 bits.
 pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
-  let mut image = image::load_from_memory_with_format(file, ImageFormat::Png)?.into_rgba8();
+  Ok(canvas_rounded(read_png(file)?))
+}
 
+pub(crate) fn read_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
+  Ok(image::load_from_memory_with_format(file, ImageFormat::Png)?.into_rgba8())
+}
+
+/// Rounds an image's colors through 8-bit premultiplied alpha, as a canvas stores them.
+pub(crate) fn canvas_rounded(mut image: RgbaImage) -> RgbaImage {
   for pixel in image.pixels_mut() {
     let alpha = u32::from(pixel[3]);
 
@@ -22,7 +29,7 @@ pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
     }
   }
 
-  Ok(image)
+  image
 }
 
 pub(crate) fn crop(image: &RgbaImage, x: i64, y: i64, width: u32, height: u32) -> RgbaImage {
