@@ -26,8 +26,11 @@ impl Task for LoadTask {
     let packs = self
       .packs
       .iter()
-      .map(|path| Pack::open(Path::new(path)))
-      .collect::<crate::Result<Vec<_>>>()?;
+      .map(|path| {
+        Pack::open(Path::new(path))
+          .map_err(|error| Error::from_reason(format!("TexturesError: {path}: {error}")))
+      })
+      .collect::<Result<_>>()?;
 
     Ok(ItemRenderer::new(PackStack::new(packs)?))
   }
