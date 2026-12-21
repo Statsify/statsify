@@ -21,7 +21,5 @@ pub use atlas::{Atlas, AtlasMap};
 pub use error::{Error, Result};
 pub use inventory::{InventoryRenderer, InventorySize};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};
-#[cfg(not(target_arch = "wasm32"))]
-pub use native::read_zip_file;
 pub use pack::{Pack, PackStack};
 pub use renderer::{ItemRenderer, Skins};

@@ -15,8 +15,10 @@
   },
   "dependencies": {
     "@statsify/schemas": "workspace:^",
-    "@statsify/textures": "workspace:^",
     "@statsify/util": "workspace:^",
     "skia-canvas": "catalog:"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3"
   }
 }
