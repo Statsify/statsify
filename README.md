@@ -9,10 +9,10 @@ A Hypixel and Minecraft focused Discord Bot
 
 ## 💻 Developing
 ### ⚒️ Requirements
--   [`Node.js`]: For running code (`26.14.0`, which pnpm downloads for you)
--   [`Rust`]: For skin rendering (`1.100`)
--   [`Wasm Pack`]: For skin rendering on the web (`0.15.1`)
--   [`pnpm`]: Installing packages and running scripts (`12.16.1`)
+-   [`Node.js`]: For running code (pnpm downloads the version in `package.json` for you)
+-   [`Rust`]: For skin rendering
+-   [`Wasm Pack`]: For skin rendering on the web
+-   [`pnpm`]: Installing packages and running scripts (it switches to the version in `package.json` by itself)
 -   [`MongoDB`]: For Persistent data (locally with `compose.dev.yml`)
 -   [`Redis`]: For Leaderboards and Autocomplete (locally with `compose.dev.yml`)
 -   [`Hypixel API Key`]: For requesting Hypixel data, create an API Key on [developer.hypixel.net](https://developer.hypixel.net/dashboard)
