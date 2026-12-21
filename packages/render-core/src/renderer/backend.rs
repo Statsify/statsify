@@ -6,8 +6,10 @@ pub type OutputTexture<'a> = wgpu::SurfaceTexture;
 #[cfg(not(target_arch = "wasm32"))]
 pub type OutputTexture<'a> = &'a wgpu::Texture;
 
-// The compiler checks Send on each concrete backend's futures where they're awaited
-#[allow(async_fn_in_trait)]
+#[expect(
+  async_fn_in_trait,
+  reason = "the compiler checks Send on each concrete backend's futures where they're awaited"
+)]
 pub trait Backend {
   fn device(&self) -> &wgpu::Device;
   fn queue(&self) -> &wgpu::Queue;
