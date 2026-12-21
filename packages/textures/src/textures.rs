@@ -66,14 +66,6 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
     end: tick - elapsed + time,
   };
 
-  let still = |index: f64| Frame {
-    index,
-    next: index,
-    blend: 0.0,
-    start: tick,
-    end: tick,
-  };
-
   let Some(frames) = &animation.frames else {
     let count = strip_frames(width, height, animation);
     if count == 0 {
@@ -84,13 +76,9 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
     let time = f64::from(animation.frametime);
     let remaining = tick % (count * time);
     let position = (remaining / time).floor();
+    let next = (position + 1.0) % count;
 
-    return Some(if time > 0.0 && position < count {
-      let next = (position + 1.0) % count;
-      shown(position, next, time, remaining - position * time)
-    } else {
-      still(0.0)
-    });
+    return Some(shown(position, next, time, remaining - position * time));
   };
 
   let length: f64 = frames.iter().map(|&(_, time)| f64::from(time)).sum();
@@ -107,7 +95,7 @@ fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option
     remaining -= time;
   }
 
-  frames.first().map(|&(index, _)| still(f64::from(index)))
+  None
 }
 
 pub(crate) struct Texture {
