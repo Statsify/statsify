@@ -7,6 +7,7 @@ use statsify_render_core::renderer::Renderer;
 use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
+use crate::error::Error;
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
 
@@ -16,8 +17,19 @@ const SKIN_HEIGHT: u32 = 800;
 
 static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
 
-pub(crate) async fn renderer() -> crate::error::Result<&'static Renderer<NativeBackend>> {
-  Ok(SKIN_RENDERER.get_or_try_init(Renderer::new).await?)
+pub(crate) async fn draw_blocking(
+  draw: impl FnOnce(&Renderer<NativeBackend>) -> crate::error::Result<Vec<u8>> + Send + 'static,
+) -> Result<Buffer> {
+  let renderer = SKIN_RENDERER
+    .get_or_try_init(Renderer::new)
+    .await
+    .map_err(Error::from)?;
+
+  let png = spawn_blocking(move || draw(renderer))
+    .await
+    .map_err(|error| Error::RenderPanicked(error.to_string()))??;
+
+  Ok(png.into())
 }
 
 #[napi(object)]
@@ -41,14 +53,8 @@ pub async fn render_skin(
   extruded: bool,
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
-  let renderer = renderer().await?;
   let options = options.unwrap_or_default();
-
-  let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
-    .await
-    .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
-
-  Ok(buffer.into())
+  draw_blocking(move |renderer| draw_skin(renderer, &skin, slim, extruded, options)).await
 }
 
 fn draw_skin(

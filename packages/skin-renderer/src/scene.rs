@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use cgmath::{EuclideanSpace, Matrix4, Point3, Transform as _, Vector3, Zero};
 use image::RgbaImage;
-use napi::bindgen_prelude::*;
+use napi::bindgen_prelude::{Buffer, Uint8Array};
 use napi_derive::napi;
 use statsify_minecraft_models::{bake_model, load_texture, Display, Pack, ALPHA_CUTOFF};
 use statsify_render_core::camera::{Camera, OrbitalCamera};
@@ -17,9 +17,9 @@ use crate::armor::Armor;
 use crate::attachment::{
   bone_transform, item_transform, root_transform, Bone, DisplayContext, Wearer,
 };
-use crate::error::Error;
+use crate::error::{Error, Result};
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
-use crate::native::renderer;
+use crate::native::draw_blocking;
 use crate::pose::{Held, Pose};
 
 // Of the output's shorter side, left clear on each side of the scene
@@ -162,11 +162,7 @@ impl ModelLibrary {
 }
 
 impl ModelLibrary {
-  fn model(
-    &self,
-    renderer: &Renderer<NativeBackend>,
-    name: &str,
-  ) -> crate::error::Result<Arc<LoadedModel>> {
+  fn model(&self, renderer: &Renderer<NativeBackend>, name: &str) -> Result<Arc<LoadedModel>> {
     // A load either finishes before it's cached or leaves the cache untouched
     let mut cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
 
@@ -232,7 +228,7 @@ impl ModelLibrary {
     &self,
     renderer: &Renderer<NativeBackend>,
     name: &str,
-  ) -> crate::error::Result<LoadedTexture> {
+  ) -> Result<LoadedTexture> {
     let image = load_texture(&self.pack, name)?;
 
     Ok(LoadedTexture {
@@ -247,15 +243,9 @@ pub async fn render_scene(
   library: &ModelLibrary,
   scene: Scene,
   output: SceneOutput,
-) -> Result<Buffer> {
-  let renderer = renderer().await?;
+) -> napi::Result<Buffer> {
   let library = library.clone();
-
-  let buffer = spawn_blocking(move || draw_scene(renderer, &library, scene, output))
-    .await
-    .map_err(|error| Error::RenderPanicked(error.to_string()))??;
-
-  Ok(buffer.into())
+  draw_blocking(move |renderer| draw_scene(renderer, &library, scene, output)).await
 }
 
 fn draw_scene(
@@ -304,7 +294,7 @@ fn draw_scene(
     let bone = match (instance.bone, &player) {
       (Bone::Root, _) => root_transform(instance.display),
       (bone, Some((_, wearer))) => bone_transform(bone, wearer),
-      (_, None) => return Err(Error::MissingPlayer.into()),
+      (_, None) => return Err(Error::MissingPlayer),
     };
 
     let translation = instance.translation.map_or(Vector3::zero(), |(x, y, z)| {
@@ -367,9 +357,5 @@ fn draw_scene(
     .with_phi(FRAC_PI_2 - pitch as f32)
     .framed(&points, &unframed, MARGIN * width.min(height) as f32);
 
-  let buffer = renderer
-    .render(&items,&Camera::Orbital(camera), width, height)
-    .map_err(Error::from)?;
-
-  Ok(buffer)
+  Ok(renderer.render(&items, &Camera::Orbital(camera), width, height)?)
 }
