@@ -2,7 +2,7 @@ use std::f64::consts::PI;
 
 use image::RgbaImage;
 
-use crate::canvas::decode_png;
+use crate::canvas::{canvas_rounded, read_png};
 use crate::items::Special;
 use crate::raster::{box_quads, transform_quads, Quad, Transformation, Vec3};
 use crate::renderer::Skins;
@@ -244,7 +244,7 @@ fn skin(skins: &Skins, url: &str) -> Result<RgbaImage> {
   let png = skins
     .get(url)
     .ok_or_else(|| Error::MissingSkin(url.to_string()))?;
-  let mut skin = decode_png(png)?;
+  let mut skin = read_png(png)?;
 
   // The game drops an old 64 × 32 skin's hat when none of it is see-through
   if skin.height() == 32 {
@@ -271,5 +271,5 @@ fn skin(skins: &Skins, url: &str) -> Result<RgbaImage> {
     }
   }
 
-  Ok(skin)
+  Ok(canvas_rounded(skin))
 }
