@@ -186,7 +186,7 @@ pub(crate) fn rasterize(
   let size = 16 * scale;
   let scale = f64::from(scale);
   let mut pixels = RgbaImage::new(size, size);
-  let mut depth = vec![f32::NEG_INFINITY; (size * size) as usize];
+  let mut depth = vec![f64::NEG_INFINITY; (size * size) as usize];
 
   let display = display.copied().unwrap_or_default();
   let matrix = Matrix3::from(display.rotation);
@@ -272,7 +272,7 @@ pub(crate) fn rasterize(
         let z = p0[2] + s * (screen[1][2] - p0[2]) + t * (screen[3][2] - p0[2]);
         let index = (y as u32 * size + x as u32) as usize;
 
-        if z < f64::from(depth[index]) {
+        if z < depth[index] {
           continue;
         }
 
@@ -302,7 +302,7 @@ pub(crate) fn rasterize(
         if alpha == u8::MAX {
           let [r, g, b] = color.map(channel);
           *out = Rgba([r, g, b, u8::MAX]);
-          depth[index] = z as f32;
+          depth[index] = z;
           continue;
         }
 
