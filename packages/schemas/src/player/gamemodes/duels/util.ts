@@ -93,11 +93,11 @@ export interface DuelsTitleScore {
   score: number;
 }
 
-const scaledTitleScore = ({ mode, score }: DuelsTitleScore) =>
+const getScaledTitleScore = ({ mode, score }: DuelsTitleScore) =>
   score / TITLE_REQUIREMENT_SCALES[DUELS_TITLES[mode].titleRequirement];
 
 export const compareTitleScores = (a: DuelsTitleScore, b: DuelsTitleScore) =>
-  scaledTitleScore(b) - scaledTitleScore(a);
+  getScaledTitleScore(b) - getScaledTitleScore(a);
 
 const titleRequirementScores: Record<TitleRequirement, Title[]> = {
   default: defaultTitleScores,
