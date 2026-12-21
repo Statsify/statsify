@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { APIAttachment } from "discord-api-types/v10";
+import { APIAttachment, FormattingPatterns } from "discord-api-types/v10";
 import {
   ApiService,
   Command,
@@ -35,7 +35,6 @@ import { getTheme } from "#themes";
 const BADGE_SIZE = 32;
 const PIXEL_EMOJI_BADGE_SIZE = 2 * PIXEL_EMOJI_SIZE;
 const BADGE_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
-const CUSTOM_EMOJI_REGEX = /^<a?:\w+:(\d+)>$/;
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
@@ -95,10 +94,10 @@ export class BadgeCommand {
 
     if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
 
-    const customEmoji = emoji.match(CUSTOM_EMOJI_REGEX);
+    const customEmojiId = FormattingPatterns.Emoji.exec(emoji)?.groups?.id;
 
-    if (customEmoji) {
-      const badge = await this.#getCustomEmojiBadge(customEmoji[1]);
+    if (customEmojiId) {
+      const badge = await this.#getCustomEmojiBadge(customEmojiId);
       return this.#setBadge(context, user, badge);
     }
 
