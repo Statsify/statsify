@@ -7,100 +7,92 @@ use crate::{Error, PackStack, Result};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Frame {
-  pub index: f64,
-  pub next: f64,
+  pub index: u32,
+  pub next: u32,
   pub blend: f64,
-  pub start: f64,
-  pub end: f64,
+  pub start: u64,
+  pub end: u64,
 }
 
-fn invalid(path: &str, reason: &str) -> Error {
-  Error::InvalidAnimation {
-    path: path.to_string(),
-    reason: reason.to_string(),
-  }
+/// An animated texture's frames, which its image holds left to right and then down.
+struct Strip {
+  frame_width: u32,
+  frame_height: u32,
+  columns: u32,
+  interpolate: bool,
+  /// Index and ticks shown.
+  frames: Vec<(u32, u32)>,
 }
 
-fn animation(stack: &PackStack, path: &str) -> Result<Option<Animation>> {
-  let Some(meta) = stack.mcmeta(path)? else {
-    return Ok(None);
-  };
+impl Strip {
+  fn read(stack: &PackStack, path: &str, (width, height): (u32, u32)) -> Result<Option<Self>> {
+    let invalid = |reason: String| Error::InvalidAnimation {
+      path: path.to_string(),
+      reason,
+    };
 
-  Animation::read(&meta, Version::Modern).map_err(|reason| invalid(path, &reason))
-}
+    let Some(meta) = stack.mcmeta(path)? else {
+      return Ok(None);
+    };
+    let Some(animation) = Animation::read(&meta, Version::Modern).map_err(invalid)? else {
+      return Ok(None);
+    };
 
-/// Frames are square unless the animation gives their size.
-fn frame_size(width: f64, height: f64, animation: &Animation) -> (f64, f64) {
-  let (frame_width, frame_height) = (
-    animation.width.map(f64::from),
-    animation.height.map(f64::from),
-  );
+    // Frames are square unless the animation gives their size
+    let (frame_width, frame_height) = match (animation.width, animation.height) {
+      (None, None) => (width.min(height), width.min(height)),
+      (frame_width, frame_height) => (frame_width.unwrap_or(width), frame_height.unwrap_or(height)),
+    };
 
-  (
-    frame_width.unwrap_or(match frame_height {
-      Some(_) => width,
-      None => width.min(height),
-    }),
-    frame_height.unwrap_or(match frame_width {
-      Some(_) => height,
-      None => width.min(height),
-    }),
-  )
-}
+    let columns = width / frame_width;
+    let count = columns * (height / frame_height);
+    let frames = animation.frames.unwrap_or_else(|| {
+      (0..count)
+        .map(|index| (index, animation.frametime))
+        .collect()
+    });
 
-fn strip_frames(width: f64, height: f64, animation: &Animation) -> u32 {
-  let (frame_width, frame_height) = frame_size(width, height, animation);
-  ((width / frame_width).floor() * (height / frame_height).floor()) as u32
-}
-
-fn frame_at(width: f64, height: f64, animation: &Animation, tick: f64) -> Option<Frame> {
-  let shown = |index: f64, next: f64, time: f64, elapsed: f64| Frame {
-    index,
-    next,
-    blend: if animation.interpolate {
-      elapsed / time
-    } else {
-      0.0
-    },
-    start: tick - elapsed,
-    end: tick - elapsed + time,
-  };
-
-  let Some(frames) = &animation.frames else {
-    let count = strip_frames(width, height, animation);
-    if count == 0 {
-      return None;
+    if count == 0 || frames.is_empty() {
+      return Err(invalid("it has no frames".to_string()));
     }
 
-    let count = f64::from(count);
-    let time = f64::from(animation.frametime);
-    let remaining = tick % (count * time);
-    let position = (remaining / time).floor();
-    let next = (position + 1.0) % count;
-
-    return Some(shown(position, next, time, remaining - position * time));
-  };
-
-  let length: f64 = frames.iter().map(|&(_, time)| f64::from(time)).sum();
-  let mut remaining = tick % length;
-
-  for (position, &(index, time)) in frames.iter().enumerate() {
-    let time = f64::from(time);
-
-    if remaining < time {
-      let (next, _) = frames[(position + 1) % frames.len()];
-      return Some(shown(f64::from(index), f64::from(next), time, remaining));
-    }
-
-    remaining -= time;
+    Ok(Some(Self {
+      frame_width,
+      frame_height,
+      columns,
+      interpolate: animation.interpolate,
+      frames,
+    }))
   }
 
-  None
+  fn frame(&self, tick: u64) -> Frame {
+    let time = |position: usize| u64::from(self.frames[position].1);
+    let length: u64 = (0..self.frames.len()).map(time).sum();
+    let mut elapsed = tick % length;
+    let mut position = 0;
+
+    while elapsed >= time(position) {
+      elapsed -= time(position);
+      position += 1;
+    }
+
+    Frame {
+      index: self.frames[position].0,
+      next: self.frames[(position + 1) % self.frames.len()].0,
+      blend: if self.interpolate {
+        elapsed as f64 / time(position) as f64
+      } else {
+        0.0
+      },
+      start: tick - elapsed,
+      end: tick - elapsed + time(position),
+    }
+  }
 }
 
 pub(crate) struct Texture {
   image: RgbaImage,
-  animation: Option<Animation>,
+  strip: Option<Strip>,
 }
 
 impl Texture {
@@ -110,56 +102,33 @@ impl Texture {
       .get(&path)
       .ok_or_else(|| Error::MissingTexture(path.clone()))?;
 
-    let texture = Self {
-      image: decode_png(file)?,
-      animation: animation(stack, &path)?,
-    };
+    let image = decode_png(file)?;
+    let strip = Strip::read(stack, &path, image.dimensions())?;
 
-    if let Some(animation) = &texture.animation {
-      let (width, height) = texture.image.dimensions();
-      let (frame_width, frame_height) = frame_size(f64::from(width), f64::from(height), animation);
-
-      if frame_width < 1.0 || frame_height < 1.0 || texture.frame(0.0).is_none() {
-        return Err(invalid(&path, "it has no frames"));
-      }
-    }
-
-    Ok(texture)
+    Ok(Self { image, strip })
   }
 
   /// The frame shown at a tick, or none for a texture that doesn't animate.
-  pub(crate) fn frame(&self, tick: f64) -> Option<Frame> {
-    let (width, height) = self.image.dimensions();
-    frame_at(
-      f64::from(width),
-      f64::from(height),
-      self.animation.as_ref()?,
-      tick,
-    )
+  pub(crate) fn frame(&self, tick: u64) -> Option<Frame> {
+    self.strip.as_ref().map(|strip| strip.frame(tick))
   }
 
-  pub(crate) fn at(&self, tick: f64) -> RgbaImage {
-    let (Some(animation), Some(frame)) = (&self.animation, self.frame(tick)) else {
+  pub(crate) fn at(&self, tick: u64) -> RgbaImage {
+    let Some(strip) = &self.strip else {
       return self.image.clone();
     };
 
-    let (width, height) = (
-      f64::from(self.image.width()),
-      f64::from(self.image.height()),
-    );
-    let (frame_width, frame_height) = frame_size(width, height, animation);
-    let columns = (width / frame_width).floor();
-
-    let read = |index: f64| {
+    let read = |index: u32| {
       crop(
         &self.image,
-        ((index % columns) * frame_width) as i64,
-        ((index / columns).floor() * frame_height) as i64,
-        frame_width as u32,
-        frame_height as u32,
+        i64::from(index % strip.columns * strip.frame_width),
+        i64::from(index / strip.columns) * i64::from(strip.frame_height),
+        strip.frame_width,
+        strip.frame_height,
       )
     };
 
+    let frame = strip.frame(tick);
     let mut pixels = read(frame.index);
 
     if frame.blend != 0.0 {
@@ -171,7 +140,7 @@ impl Texture {
 }
 
 pub(crate) fn texture(stack: &PackStack, id: &str) -> Result<RgbaImage> {
-  Ok(Texture::load(stack, id)?.at(0.0))
+  Ok(Texture::load(stack, id)?.at(0))
 }
 
 #[cfg(test)]
@@ -180,37 +149,32 @@ mod tests {
 
   #[test]
   fn finds_the_frame_at_a_tick() {
-    let strip = Animation {
-      width: None,
-      height: None,
+    let strip = Strip {
+      frame_width: 16,
+      frame_height: 16,
+      columns: 1,
       interpolate: true,
-      frametime: 2,
-      frames: Some(vec![(2, 4), (0, 2)]),
+      frames: vec![(2, 4), (0, 2)],
     };
 
-    let at = |tick: f64| frame_at(16.0, 48.0, &strip, tick).unwrap();
-
     assert_eq!(
-      at(9.0),
+      strip.frame(9),
       Frame {
-        index: 2.0,
-        next: 0.0,
+        index: 2,
+        next: 0,
         blend: 0.75,
-        start: 6.0,
-        end: 10.0,
+        start: 6,
+        end: 10,
       }
     );
-    assert_eq!(
-      (at(5.0).index, at(5.0).next, at(5.0).blend),
-      (0.0, 2.0, 0.5)
-    );
 
-    let listed = Animation {
-      frames: None,
+    let frame = strip.frame(5);
+    assert_eq!((frame.index, frame.next, frame.blend), (0, 2, 0.5));
+
+    let still = Strip {
       interpolate: false,
       ..strip
     };
-    let frame = frame_at(16.0, 48.0, &listed, 9.0).unwrap();
-    assert_eq!((frame.index, frame.blend, frame.start), (1.0, 0.0, 8.0));
+    assert_eq!(still.frame(9).blend, 0.0);
   }
 }

@@ -50,7 +50,6 @@ impl ItemRenderer {
     tick: u32,
     skins: &Skins,
   ) -> Result<RgbaImage> {
-    let tick = f64::from(tick);
     let layers = resolve(&self.stack, item)?;
     let mut icon = draw(&self.stack, &layers, item, scale, tick, skins)?;
 
@@ -80,9 +79,11 @@ pub(crate) fn draw(
   layers: &[Layer],
   item: &ItemStack,
   scale: u32,
-  tick: f64,
+  tick: u32,
   skins: &Skins,
 ) -> Result<RgbaImage> {
+  let tick = u64::from(tick);
+
   let textures = layers
     .iter()
     .map(|layer| {
@@ -97,7 +98,7 @@ pub(crate) fn draw(
     .then(|| texture(stack, "colormap/grass"))
     .transpose()?;
 
-  let paint = |tick: f64| -> Result<RgbaImage> {
+  let paint = |tick: u64| -> Result<RgbaImage> {
     let size = SIZE * scale;
     let mut canvas = RgbaImage::new(size, size);
 
