@@ -43,6 +43,7 @@ class HypixelRequestError extends Error {
 const isRequestFailure = (err: any) =>
   err.cause instanceof HypixelRequestError ||
   err.cause instanceof TypeError ||
+  err.cause instanceof SyntaxError ||
   err.cause?.name === "TimeoutError";
 
 export class HypixelService {

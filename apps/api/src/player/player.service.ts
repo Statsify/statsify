@@ -15,12 +15,14 @@ import {
   StatusNotFoundException,
 } from "@statsify/api-client";
 import { type HypixelService, keepAliveAgent } from "#hypixel";
-import { Logger } from "@statsify/logger";
 import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
 import { fetch } from "undici";
 import { getModelForClass } from "@typegoose/typegoose";
+import { rootLogger } from "../logger.ts";
+
+const logger = rootLogger.child({ context: "PlayerService" });
 
 export const MOJANG_REQUEST_TIMEOUT = 5_000;
 export const PLAYER_CACHE_DURATION = 120_000;
@@ -30,8 +32,12 @@ interface PlayerLookup {
   hypixelError?: HypixelUnavailableException;
 }
 
+const throwMojangUnavailable = (error: unknown): never => {
+  logger.error(error);
+  throw new MojangUnavailableException();
+};
+
 export class PlayerService {
-  readonly #logger = new Logger("PlayerService");
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
   readonly #playerSearchService: PlayerSearchService;
@@ -219,19 +225,16 @@ export class PlayerService {
     const response = await fetch(url, {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
-    }).catch((error) => {
-      this.#logger.error(error);
-      throw new MojangUnavailableException();
-    });
+    }).catch(throwMojangUnavailable);
 
     if (response.status === 400 || response.status === 404) throw new PlayerNotFoundException();
 
     if (!response.ok) {
-      this.#logger.error(`Fetching ${url} failed with status code ${response.status}`);
+      logger.error(`Fetching ${url} failed with status code ${response.status}`);
       throw new MojangUnavailableException();
     }
 
-    const data = (await response.json()) as AccountProfile;
+    const data = (await response.json().catch(throwMojangUnavailable)) as AccountProfile;
     return data.id;
   }
 
