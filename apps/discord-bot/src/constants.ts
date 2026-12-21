@@ -474,7 +474,7 @@ export const mapGame = (game: GameId, mode: string) => {
 };
 
 export const FUSE_OPTIONS = {
-  keys: ["name", "value"],
+  keys: [{ name: "name", weight: 5 }, "value"],
   threshold: 0.3,
   ignoreLocation: true,
 };
