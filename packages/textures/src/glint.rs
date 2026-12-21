@@ -41,8 +41,8 @@ impl Glint {
     Self { squared, legacy }
   }
 
-  fn passes(&self, tick: f64) -> Vec<Pass> {
-    let ms = tick * MS_PER_TICK;
+  fn passes(&self, tick: u32) -> Vec<Pass> {
+    let ms = f64::from(tick) * MS_PER_TICK;
 
     if self.legacy {
       return vec![
@@ -68,7 +68,7 @@ impl Glint {
     }]
   }
 
-  pub(crate) fn draw(&self, icon: &mut RgbaImage, tick: f64) {
+  pub(crate) fn draw(&self, icon: &mut RgbaImage, tick: u32) {
     let (width, height) = icon.dimensions();
     let (glint_width, glint_height) = self.squared.dimensions();
 
