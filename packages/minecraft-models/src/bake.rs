@@ -22,7 +22,8 @@ pub struct BakedModel {
 /// One face of an element. 1.8's rules place it in f32 as 1.8 does, the modern ones in f64.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Quad {
-  pub texture: String,
+  /// An index into the model's `textures`.
+  pub texture: usize,
   /// Corners in model units, 0 to 16 across the block, turned with their element.
   pub corners: [[f64; 3]; 4],
   pub uvs: [[f64; 2]; 4],
@@ -36,11 +37,12 @@ pub struct ModelQuads {
   pub quads: Vec<Quad>,
   pub display: Display,
   pub gui_light: GuiLight,
-  /// Whether the parents end at `builtin/generated`, which draws `layers` flat instead of
+  /// Whether the parents end at `builtin/generated`, which draws `textures` flat instead of
   /// elements. Modern rules only.
   pub generated: bool,
-  /// The textures of `layer0`, `layer1` and on, up to the first one missing, when generated.
-  pub layers: Vec<String>,
+  /// The quads' textures, or when generated those of `layer0`, `layer1` and on, up to the first
+  /// one missing.
+  pub textures: Vec<String>,
   /// The model and the parents it read, child first.
   pub chain: Vec<String>,
   /// The index in `chain` of the model whose `gui` display applies.
@@ -76,23 +78,17 @@ const NORMALS: [[f32; 3]; 6] = [
 
 pub fn bake_model(pack: &Pack, name: &str) -> Result<BakedModel, Error> {
   let model = bake_quads(pack, name, Version::Legacy)?;
-  let mut submeshes: Vec<Submesh> = Vec::new();
+  let mut submeshes: Vec<_> = model
+    .textures
+    .into_iter()
+    .map(|texture| Submesh {
+      texture,
+      geometry: Geometry::new(Vec::new(), Vec::new()),
+    })
+    .collect();
 
   for quad in model.quads {
-    let existing = submeshes
-      .iter()
-      .position(|submesh| submesh.texture == quad.texture);
-
-    let index = existing.unwrap_or_else(|| {
-      submeshes.push(Submesh {
-        texture: quad.texture,
-        geometry: Geometry::new(Vec::new(), Vec::new()),
-      });
-
-      submeshes.len() - 1
-    });
-
-    let geometry = &mut submeshes[index].geometry;
+    let geometry = &mut submeshes[quad.texture].geometry;
     let base = geometry.vertices.len() as u32;
 
     // 1.8's quads hold f32 values
@@ -127,6 +123,15 @@ pub fn bake_quads(
   let generated = model.generated();
   let elements = if generated { &[] } else { model.elements() };
   let mut quads = Vec::new();
+  let mut textures = Vec::new();
+
+  if generated {
+    textures.extend((0..).map_while(|layer| {
+      model
+        .resolve_texture(&format!("layer{layer}"))
+        .filter(|texture| !texture.is_empty())
+    }));
+  }
 
   for element in elements {
     let rotation = BakedRotation::new(element.rotation.as_ref(), version);
@@ -136,6 +141,14 @@ pub fn bake_quads(
       let Some(texture) = model.resolve_texture(&face.texture) else {
         continue;
       };
+
+      let texture = textures
+        .iter()
+        .position(|name| *name == texture)
+        .unwrap_or_else(|| {
+          textures.push(texture);
+          textures.len() - 1
+        });
 
       let uv = match face.uv {
         Some(uv) => uv.map(f64::from),
@@ -164,24 +177,12 @@ pub fn bake_quads(
     }
   }
 
-  let layers = if generated {
-    (0..)
-      .map_while(|layer| {
-        model
-          .resolve_texture(&format!("layer{layer}"))
-          .filter(|texture| !texture.is_empty())
-      })
-      .collect()
-  } else {
-    Vec::new()
-  };
-
   Ok(ModelQuads {
     quads,
     display: model.display(),
     gui_light: model.gui_light(),
     generated,
-    layers,
+    textures,
     chain: model.names().to_vec(),
     gui_from: model.gui_from(),
   })
@@ -642,7 +643,7 @@ mod tests {
     let dyed = modern(&models, "item/dyed").unwrap();
 
     assert!(dyed.generated);
-    assert_eq!(dyed.layers, ["item/leather_boots", "item/leather_boots"]);
+    assert_eq!(dyed.textures, ["item/leather_boots", "item/leather_boots"]);
     assert_eq!(dyed.gui_light, GuiLight::Front);
     assert_eq!((dyed.chain.len(), dyed.gui_from), (2, Some(1)));
     assert_eq!(dyed.display.gui.unwrap().scale, [2.0; 3]);

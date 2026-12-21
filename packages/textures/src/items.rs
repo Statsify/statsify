@@ -302,34 +302,20 @@ impl Resolver<'_> {
       gui = Some(compose(&LEGACY_TURN.into(), &gui.unwrap_or_default()));
     }
 
-    // A generated model has only layers and an element model only quads
-    let mut textures = baked.layers;
-    let mut quads = Vec::with_capacity(baked.quads.len());
-
-    for quad in baked.quads {
-      let texture = match textures.iter().position(|id| *id == quad.texture) {
-        Some(index) => index,
-        None => {
-          textures.push(quad.texture);
-          textures.len() - 1
-        }
-      };
-
-      quads.push(Quad {
-        corners: quad.corners,
-        uvs: quad.uvs,
-        texture,
-        tint: quad
-          .tint_index
-          .and_then(|index| usize::try_from(index).ok()),
-        shade: quad.shade,
-      });
-    }
+    let quads = baked.quads.into_iter().map(|quad| Quad {
+      corners: quad.corners,
+      uvs: quad.uvs,
+      texture: quad.texture,
+      tint: quad
+        .tint_index
+        .and_then(|index| usize::try_from(index).ok()),
+      shade: quad.shade,
+    });
 
     Ok(Model {
       generated: baked.generated,
-      textures,
-      quads,
+      textures: baked.textures,
+      quads: quads.collect(),
       gui,
       gui_light: baked.gui_light,
     })
