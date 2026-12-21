@@ -160,9 +160,9 @@ export class ThemeCommand {
       context.setUser(await this.#apiService.getUser(userId));
 
       const boxColor: number | null = interaction.getData().components[0].component.value;
+      const message = await this.#updateField(context, "theme", "boxColor", boxColor);
       colorPicker.default(boxColor ?? undefined);
 
-      const message = await this.#updateField(context, "theme", "boxColor", boxColor);
       await context.reply({ ...message, components: [row], attachments: [] });
     });
 
