@@ -113,7 +113,10 @@ export class AutocompleteService {
   }
 
   #getHistory(type: AutocompleteType, id: string) {
-    return this.#redis.zRange(historyKey(type, id), 0, -1, { REV: true });
+    return this.#redis.zRange(historyKey(type, id), "+inf", Date.now() - HISTORY_TTL, {
+      BY: "SCORE",
+      REV: true,
+    });
   }
 
   async #findStoredName(type: AutocompleteType, name: string) {
