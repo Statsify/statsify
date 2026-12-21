@@ -11,7 +11,7 @@ import { PINS_URL, type PinnedPack, downloadBytes, hash, readPins } from "./reso
 import { readZipFile } from "@statsify/textures";
 import { writeFile } from "node:fs/promises";
 
-const HYPIXEL_PACKS = "https://api.hypixel.net/v2/resources/packs";
+const HYPIXEL_PACKS_URL = "https://api.hypixel.net/v2/resources/packs";
 
 function licenseHash(zip: Uint8Array, source: string) {
   const license = readZipFile(zip, "LICENSE");
@@ -57,7 +57,7 @@ async function repin(listing: APIData, id: string, pinned: PinnedPack): Promise<
   };
 }
 
-const [pins, body] = await Promise.all([readPins(), downloadBytes(HYPIXEL_PACKS)]);
+const [pins, body] = await Promise.all([readPins(), downloadBytes(HYPIXEL_PACKS_URL)]);
 const listing: APIData = JSON.parse(new TextDecoder().decode(body));
 
 const repinned = await Promise.all(
