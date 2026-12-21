@@ -1,10 +1,13 @@
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
 use std::ops::RangeInclusive;
 
 use image::{ImageFormat, ImageReader};
 use indexmap::IndexMap;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
+use statsify_minecraft_font::Resources;
 use statsify_minecraft_models::ModelSource;
 
 use crate::{legacy, Error, Result};
@@ -313,7 +316,14 @@ impl ModelSource for PackStack {
   }
 }
 
-pub(crate) fn parse_json(file: &[u8], path: &str) -> Result<Value> {
+impl Resources for PackStack {
+  fn read_all(&self, path: &str) -> statsify_minecraft_font::Result<Vec<Cow<'_, [u8]>>> {
+    let files = self.packs.iter().rev().filter_map(|pack| pack.get(path));
+    Ok(files.map(Cow::Borrowed).collect())
+  }
+}
+
+pub(crate) fn parse_json<T: DeserializeOwned>(file: &[u8], path: &str) -> Result<T> {
   let file = file.strip_prefix(b"\xef\xbb\xbf").unwrap_or(file);
 
   // The game replaces bytes that aren't UTF-8, such as an old pack's Latin-1 ©
