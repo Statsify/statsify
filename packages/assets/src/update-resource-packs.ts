@@ -8,13 +8,13 @@
 
 import type { APIData } from "@statsify/util";
 import { PINS_URL, type PinnedPack, downloadBytes, hash, readPins } from "./resource-packs.ts";
-import { readZipFile } from "@statsify/textures";
+import { unzipSync } from "fflate";
 import { writeFile } from "node:fs/promises";
 
 const HYPIXEL_PACKS_URL = "https://api.hypixel.net/v2/resources/packs";
 
 function licenseHash(zip: Uint8Array, source: string) {
-  const license = readZipFile(zip, "LICENSE");
+  const license = unzipSync(zip, { filter: ({ name }) => name === "LICENSE" }).LICENSE;
   if (!license) throw new Error(`${source} has no LICENSE`);
   return hash("sha256", license);
 }
