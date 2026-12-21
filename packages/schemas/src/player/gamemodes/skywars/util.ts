@@ -354,7 +354,7 @@ function createMultiDigitColorScheme(
     const formattedEmblem = emblem ? `${formattedColors.at(-2)}${emblem}` : "";
     const formattedLevel = [...`${level}`]
       .toReversed()
-      .map((digit, index) => `${formattedColors[3 - index]}${digit}`)
+      .map((digit, index) => `${formattedColors[Math.max(3 - index, 0)]}${digit}`)
       .toReversed()
       .join("");
 
