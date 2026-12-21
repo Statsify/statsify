@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { McInventory } from "./mc-inventory.js";
+import type { McInventory } from "./mc-inventory.ts";
 import { tooltipPadding } from "../pkg/statsify_textures.js";
 
 // 1.8 draws tooltip text this many GUI pixels right of and above the cursor

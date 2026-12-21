@@ -15,7 +15,7 @@ import init, {
   titleOrigin,
 } from "../pkg/statsify_textures.js";
 import type { ItemStack, TextComponent } from "../index.js";
-import { tooltipOverlay } from "./tooltip-overlay.js";
+import { tooltipOverlay } from "./tooltip-overlay.ts";
 
 export interface TooltipChange {
   item: ItemStack;

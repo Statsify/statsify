@@ -11,13 +11,9 @@
       "types": "./pkg/statsify_textures.d.ts",
       "default": "./pkg/statsify_textures.js"
     },
-    "./mc-inventory": {
-      "types": "./ui/mc-inventory.ts",
-      "default": "./dist/mc-inventory.js"
-    }
+    "./mc-inventory": "./ui/mc-inventory.ts"
   },
   "scripts": {
-    "build": "swc ui --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
     "build:napi": "napi build --platform --release && mv index.js index.cjs",
     "build:napi:debug": "napi build --platform && mv index.js index.cjs",
     "build:wasm": "wasm-pack build --target web --release",
