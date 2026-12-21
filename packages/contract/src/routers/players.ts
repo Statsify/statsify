@@ -16,6 +16,8 @@ import { rankings } from "./leaderboards.ts";
 
 export const PlayerNotFoundError = error("PlayerNotFound");
 
+export type PlayerNotFoundError = typeof PlayerNotFoundError;
+
 const PlayerSlugParams = z.object({ slug: PlayerInputSchema });
 
 export const players = {

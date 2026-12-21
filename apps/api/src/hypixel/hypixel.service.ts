@@ -12,12 +12,49 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import { Logger } from "@statsify/logger";
 import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
+import { PlayerSearchBy, type PlayerInput } from "@statsify/contract";
+import { AsyncResult, Result } from "typescript-result";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
-const HYPIXEL_API_URL = "https://api.hypixel.net/";
+const HYPIXEL_API_URL = "https://api.hypixel.net";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
+
+export function fetchPlayer(input: PlayerInput) {
+  const params: Record<string, string> =
+    input.kind === PlayerSearchBy.Id ? { uuid: input.id } : { name: input.name };
+
+  return fetchHypixel("/player", params).map((data) => new Player(data as APIData));
+}
+
+function fetchHypixel(
+  path: `/${string}`,
+  params?: Record<string, string>
+): AsyncResult<unknown, Error> {
+  const url = new URL(path, HYPIXEL_API_URL);
+  if (params) {
+    url.search = new URLSearchParams(params).toString();
+  }
+
+  return Result.gen(async function* () {
+    const response = yield* Result.fromAsyncCatching(() =>
+      fetch(url, {
+        headers: { "API-Key": hypixelApiKey },
+        dispatcher: keepAliveAgent,
+        signal: AbortSignal.timeout(hypixelApiTimeout),
+      })
+    );
+
+    if (!response.ok) {
+      return Result.error(new Error(`Request failed with status code ${response.status}`));
+    }
+
+    const body = yield* Result.fromAsyncCatching(() => response.json());
+
+    return Result.ok(body);
+  });
+}
 
 export class HypixelService {
   readonly #logger = new Logger("HypixelService");

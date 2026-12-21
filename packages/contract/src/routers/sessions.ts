@@ -6,20 +6,34 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PlayerInputSchema } from "../inputs.ts";
+import { PlayerInputSchema, UuidSchema } from "../inputs.ts";
 import { UserIdInput } from "./user.ts";
 import { authed, AuthRole } from "../auth.ts";
-import { type } from "@orpc/contract";
+import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { Player } from "@statsify/schemas";
+import { PlayerNotFoundError } from "./players.ts";
+
+export const SessionNotFoundError = error("SesionNotFound", {
+  data: z.object({
+    uuid: UuidSchema,
+    displayName: z.string(),
+  }),
+});
+
+export type SessionNotFoundError = typeof SessionNotFoundError;
 
 export const sessions = {
   get: authed({ weight: 2, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/sessions/{slug}" }))
     // .input(z.object({ params: PlayerInputSchema.extend({ userUuid: z.string().optional() }) }))
     .input(z.object({ params: z.object({ slug: PlayerInputSchema }) }))
-    .output(type<Player>()),
+    .output(type<Player>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [SessionNotFoundError.code]: SessionNotFoundError,
+    }),
 
   reset: authed({ weight: 2, role: AuthRole.ADMIN })
     .meta(openapi({ method: "PATCH", path: "/sessions/{slug}" }))

@@ -6,22 +6,25 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  CacheLevel,
-  PlayerNotFoundException,
-  SessionNotFoundException,
-} from "@statsify/api-client";
+import { CacheLevel } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
 import { Player, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
-import { PlayerSearchBy, type PlayerInput } from "@statsify/contract";
+import {
+  PlayerSearchBy,
+  SessionNotFoundError,
+  PlayerNotFoundError,
+  type PlayerInput,
+} from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
 import { getPlayer } from "../players/service.ts";
+import { Result, AsyncResult } from "typescript-result";
 
-export async function getSessionAndReset(ctx: AppContext, input: PlayerInput) {
-  const player = await getPlayer(ctx, input, CacheLevel.LIVE);
-  if (!player) throw new PlayerNotFoundException();
-  return resetPlayer(ctx, player);
+export function getSessionAndReset(ctx: AppContext, input: PlayerInput) {
+  return Result.gen(async function* () {
+    const player = yield* await getPlayer(ctx, input, CacheLevel.LIVE);
+    return resetPlayer(ctx, player);
+  });
 }
 
 async function resetPlayer(ctx: AppContext, player: Player): Promise<Player> {
@@ -35,46 +38,53 @@ async function resetPlayer(ctx: AppContext, player: Player): Promise<Player> {
   return deserialize(Player, flatPlayer);
 }
 
-export async function getSession(
+export function getSession(
   ctx: AppContext,
   input: PlayerInput,
   userUuid?: string
-): Promise<Player | null> {
-  const player = await getPlayer(ctx, input, CacheLevel.CACHE_ONLY, {
-    uuid: true,
-    displayName: true,
+): AsyncResult<Player, PlayerNotFoundError | SessionNotFoundError> {
+  return Result.gen(async function* () {
+    const player = yield* await getPlayer(ctx, input, CacheLevel.CACHE_ONLY, {
+      uuid: true,
+      displayName: true,
+    });
+
+    let oldPlayer = (await ctx.sessions.findOne({ uuid: player.uuid }).lean().exec()) as
+      | Player
+      | undefined;
+
+    let isNew = false;
+
+    if (!oldPlayer && userUuid !== player.uuid)
+      return Result.error(
+        new SessionNotFoundError({
+          data: {
+            uuid: player.uuid,
+            displayName: player.displayName,
+          },
+        })
+      );
+
+    const newPlayer = yield* await getPlayer(
+      ctx,
+      { kind: PlayerSearchBy.Id, id: player.uuid },
+      CacheLevel.LIVE
+    );
+
+    if (oldPlayer) {
+      oldPlayer = deserialize(Player, flatten(oldPlayer));
+    } else {
+      oldPlayer = await resetPlayer(ctx, newPlayer);
+      isNew = true;
+    }
+
+    const merged = createHistoricalPlayer(oldPlayer, newPlayer);
+
+    merged.sessionReset = oldPlayer.sessionReset;
+    merged.isNew = isNew;
+
+    return merged;
   });
-
-  if (!player) throw new PlayerNotFoundException();
-
-  let oldPlayer = (await ctx.sessions.findOne({ uuid: player.uuid }).lean().exec()) as Player;
-
-  let isNew = false;
-
-  if (!oldPlayer && userUuid !== player.uuid)
-    throw new SessionNotFoundException(player.uuid, player.displayName);
-
-  const newPlayer = await getPlayer(
-    ctx,
-    { kind: PlayerSearchBy.Id, id: player.uuid },
-    CacheLevel.LIVE
-  );
-
-  if (!newPlayer) throw new PlayerNotFoundException();
-
-  if (oldPlayer) {
-    oldPlayer = deserialize(Player, flatten(oldPlayer));
-  } else {
-    oldPlayer = await resetPlayer(ctx, newPlayer);
-    isNew = true;
-  }
-
-  const merged = createHistoricalPlayer(oldPlayer, newPlayer);
-
-  merged.sessionReset = oldPlayer.sessionReset;
-  merged.isNew = isNew;
-
-  return merged;
 }
 
 export async function deleteSession(ctx: AppContext, discordId: string) {

@@ -362,6 +362,9 @@ importers:
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      typescript-result:
+        specifier: ^3.5.2
+        version: 3.5.2
       undici:
         specifier: 'catalog:'
         version: 8.14.1
@@ -6172,6 +6175,10 @@ packages:
   typedi@0.10.0:
     resolution: {integrity: sha512-v3UJF8xm68BBj6AF4oQML3ikrfK2c9EmZUyLOfShpJuItAqVBHWP/KtpGinkSsIiP6EZyyb6Z3NXyW9dgS9X1w==}
 
+  typescript-result@3.5.2:
+    resolution: {integrity: sha512-kYBOXx/WOdwnfRfkOgEy+Or0VKxR9No1znb+5jPBYplksjx/koluC/OwIgBgYCCPgukxMuwXqMcv1qSDlvrlFA==}
+    engines: {node: '>=18'}
+
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
@@ -11494,6 +11501,8 @@ snapshots:
       mime-types: 3.0.2
 
   typedi@0.10.0: {}
+
+  typescript-result@3.5.2: {}
 
   typescript@6.0.3: {}
 

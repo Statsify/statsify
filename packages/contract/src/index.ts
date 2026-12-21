@@ -43,3 +43,5 @@ export {
   type GuildInput,
   HypixelUsernameSchema,
 } from "./inputs.ts";
+export { SessionNotFoundError } from "./routers/sessions.ts";
+export { PlayerNotFoundError } from "./routers/players.ts";

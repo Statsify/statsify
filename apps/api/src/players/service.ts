@@ -7,15 +7,16 @@
  */
 
 import { type APIData, type Flatten, flatten } from "@statsify/util";
-import { CacheLevel, PlayerNotFoundException, StatusNotFoundException } from "@statsify/api-client";
+import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
 import type { HypixelService } from "#hypixel";
-import { Player, deserialize, serialize } from "@statsify/schemas";
+import { Player, Status, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
-import { PlayerSearchBy, type PlayerInput } from "@statsify/contract";
+import { PlayerNotFoundError, PlayerSearchBy, type PlayerInput } from "@statsify/contract";
 import { all } from "better-all";
 import { addPlayerSuggestion, deletePlayerSuggestion } from "../search/service.ts";
 import type { AppContext } from "../orpc.ts";
+import { Result } from "typescript-result";
 
 /**
  *
@@ -28,7 +29,7 @@ export async function getPlayer(
   input: PlayerInput,
   cacheLevel: CacheLevel,
   selector?: Record<string, boolean>
-): Promise<Player | null> {
+): Promise<Result<Player, PlayerNotFoundError>> {
   // ensure we have all the necessary data to replace the player document if we don't do a cache only request
   if (selector && Object.keys(selector).length > 0) {
     selector.uuid = true;
@@ -38,10 +39,10 @@ export async function getPlayer(
     selector.expiresAt = true;
   }
 
-  const mongoPlayer = await findMongoDocument(ctx, input, selector);
+  const mongoPlayer = await getCachedPlayer(ctx, input, selector);
 
   if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
-    return deserialize(Player, mongoPlayer);
+    return Result.ok(deserialize(Player, mongoPlayer));
   }
 
   const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
@@ -58,18 +59,18 @@ export async function getPlayer(
 
     flatPlayer.isNew = !mongoPlayer;
 
-    return deserialize(Player, flatPlayer);
+    return Result.ok(deserialize(Player, flatPlayer));
   } else if (mongoPlayer) {
-    return deserialize(Player, mongoPlayer);
+    return Result.ok(deserialize(Player, mongoPlayer));
   }
 
-  return null;
+  return Result.error(new PlayerNotFoundError());
 }
 
 export async function updatePlayer(ctx: AppContext, data: APIData) {
   const player = new Player(data);
 
-  const mongoPlayer = await findMongoDocument(
+  const mongoPlayer = await getCachedPlayer(
     ctx,
     { kind: PlayerSearchBy.Id, id: player.uuid },
     {
@@ -108,15 +109,15 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
     },
     async id() {
       if (input.kind === PlayerSearchBy.Id) {
-        return input.id;
+        return Result.ok(input.id);
       } else {
-        // TODO: fix this !
-        const player = (await this.$.player)!;
-        return player.uuid;
+        const playerResult = await this.$.player;
+        return playerResult.map((player) => player.uuid);
       }
     },
     async status() {
-      return this.#hypixelService.getStatus(await this.$.id);
+      const idResult = await this.$.id;
+      return idResult.map((id) => this.#hypixelService.getStatus(id) as Promise<Status>);
     },
     async recentGames() {
       return this.#hypixelService.getRecentGames(await this.$.id);
@@ -140,7 +141,7 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
  * @description Deletes a player from mongo and redis
  */
 export async function deletePlayer(ctx: AppContext, input: PlayerInput) {
-  const player = await findMongoDocument(ctx, input, {});
+  const player = await getCachedPlayer(ctx, input, {});
 
   if (!player) return false;
 
@@ -178,18 +179,18 @@ function playerFilters(input: PlayerInput) {
   }
 }
 
-async function findMongoDocument(
+async function getCachedPlayer(
   ctx: AppContext,
   input: PlayerInput,
   selector: Record<string, boolean> = {}
-): Promise<Flatten<Player> | null> {
+): Promise<Flatten<Player> | undefined> {
   const mongoPlayer: Player | null = await ctx.players
     .findOne(playerFilters(input))
     .select(selector)
     .lean()
     .exec();
 
-  if (!mongoPlayer) return null;
+  if (!mongoPlayer) return undefined;
 
   mongoPlayer.cached = true;
 
