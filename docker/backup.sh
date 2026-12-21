@@ -5,7 +5,7 @@ trap 'rm -rf partial' EXIT
 
 rm -rf partial
 mkdir partial
-mongodump --config=/run/secrets/mongo-backup --archive=partial/mongo.archive.gz --gzip --quiet
+mongodump --config=/run/secrets/mongo-backup --archive=partial/mongo.archive.gz --gzip
 gzip -c /redis/dump.rdb > partial/redis.rdb.gz
 
 rm -rf previous
