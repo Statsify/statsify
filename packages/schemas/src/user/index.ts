@@ -57,7 +57,7 @@ export class User {
   @Field({ store: { required: false } })
   extrudedSkins?: boolean;
 
-  @Field({ type: () => String, store: { required: false } })
+  @Field({ store: { required: false } })
   theme?: UserTheme;
 
   @Field({ store: { required: false } })
