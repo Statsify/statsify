@@ -11,24 +11,15 @@ import { readFile } from "node:fs/promises";
 
 export const IMAGE_DOWNLOAD_TIMEOUT = 5_000;
 
-const bufferToImage = (buffer: Buffer): Image => {
-  const image = new Image(buffer);
-  Object.defineProperty(image, "_data", { value: buffer });
-
-  return image;
-};
-
 export const loadImage = async (url: string | Buffer): Promise<Image> => {
-  if (Buffer.isBuffer(url)) return bufferToImage(url);
+  if (Buffer.isBuffer(url)) return new Image(url);
 
   if (url.startsWith("http")) {
     const response = await fetch(url, { signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT) });
     if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
 
-    const buffer = Buffer.from(await response.arrayBuffer());
-    return bufferToImage(buffer);
+    return new Image(Buffer.from(await response.arrayBuffer()));
   }
 
-  const buffer = await readFile(url);
-  return bufferToImage(buffer);
+  return new Image(await readFile(url));
 };

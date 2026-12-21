@@ -7,7 +7,6 @@
  */
 
 import type { APIData } from "@statsify/util";
-import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { RESP_TYPES } from "redis";
@@ -49,12 +48,6 @@ const MODERN_ARMOR: ArmorPieceInput["material"][] = ["copper", "netherite"];
 
 const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
 
-// This field is set by loadImage from `@statsify/rendering`
-const imageData = (image: Image) => {
-  const { _data: data } = image as unknown as { _data: Buffer };
-  return data;
-};
-
 const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
   readTexture("misc/enchanted_item_glint"),
   readTexture("entity/skeleton/skeleton"),
@@ -81,9 +74,10 @@ export class SkinService {
   }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
-    const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.#resolveSkin(undefined, false));
+    const skin = await this.getSkin(uuid)
+      .then(({ skinUrl }) => this.#getSkinTexture(skinUrl))
+      .then(loadImage)
+      .catch(async () => loadImage(await this.#getSkinTexture()));
 
     const canvas = createCanvas(size, size);
     const ctx = canvas.getContext("2d");
@@ -108,12 +102,12 @@ export class SkinService {
       this.#resolveArmor(armor),
     ]);
 
-    const [{ skin: image }, capeTexture] = await Promise.all([
-      this.#resolveSkin(skin.skinUrl, skin.slim),
+    const [skinTexture, capeTexture] = await Promise.all([
+      this.#getSkinTexture(skin.skinUrl),
       cape && skin.capeUrl ? this.#requestTexture(skin.capeUrl) : undefined,
     ]);
 
-    return renderSkin(imageData(image), skin.slim ?? false, extruded, {
+    return renderSkin(skinTexture, skin.slim ?? false, extruded, {
       yaw: yaw ?? (pose === "swim" || pose === "fly" ? PRONE_POSE_YAW : undefined),
       pose,
       armor: resolvedArmor,
@@ -130,10 +124,7 @@ export class SkinService {
     pants,
     shoes,
     extruded,
-    width,
-    height,
-    yaw,
-    pitch,
+    ...camera
   }: KartRenderInput): Promise<Buffer> {
     const models: ModelInstance[] = [
       { model: getKartModel(kart), bone: "root", display: "head", translation: [0, KART_MOUNT, 0] },
@@ -160,7 +151,7 @@ export class SkinService {
     return renderScene(
       library,
       { models, player: player && { ...player, armor, extruded, pose: "sit" } },
-      { width, height, yaw, pitch }
+      camera
     );
   }
 
@@ -194,31 +185,17 @@ export class SkinService {
     return skin;
   }
 
-  async #resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
-    if (!skinUrl) {
-      return {
-        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
-        slim: false,
-      };
-    }
-
-    const skin = await loadImage(await this.#requestTexture(skinUrl));
-
-    return {
-      skin,
-      slim: slim ?? false,
-    };
+  #getSkinTexture(skinUrl?: string): Promise<Buffer> {
+    return skinUrl ? this.#requestTexture(skinUrl) : readTexture("entity/steve");
   }
 
-  async #resolveArmor(armor: ArmorInput): Promise<Armor> {
-    const [helmet, chestplate, leggings, boots] = await Promise.all([
-      this.#resolveHelmet(armor.helmet),
-      armor.chestplate && resolveArmorPiece(armor.chestplate, 1),
-      armor.leggings && resolveArmorPiece(armor.leggings, 2),
-      armor.boots && resolveArmorPiece(armor.boots, 1),
+  async #resolveArmor({ helmet, ...suit }: ArmorInput): Promise<Armor> {
+    const [helmetPiece, armor] = await Promise.all([
+      this.#resolveHelmet(helmet),
+      resolveSuit(suit),
     ]);
 
-    return { helmet, chestplate, leggings, boots };
+    return { ...armor, helmet: helmetPiece };
   }
 
   async #resolveHelmet(helmet: ArmorInput["helmet"]): Promise<ArmorPiece | undefined> {
@@ -251,18 +228,17 @@ export class SkinService {
 
   async #getScenePlayer(uuid: string) {
     const { skinUrl, slim } = await this.getSkin(uuid);
-    const player = await this.#resolveSkin(skinUrl, slim);
-    return { skin: imageData(player.skin), slim: player.slim };
+    return { skin: await this.#getSkinTexture(skinUrl), slim: slim ?? false };
   }
 
-  async #loadKartPack(suit: Omit<ArmorInput, "helmet">) {
+  async #loadKartPack(suit: Suit) {
     this.#kartLibrary ??= loadKartLibrary().catch((error) => {
       this.#kartLibrary = undefined;
       throw error;
     });
 
     const library = await this.#kartLibrary;
-    return { library, armor: await resolvePackArmor(KART_PACK, suit) };
+    return { library, armor: await resolveSuit(suit, join(KART_PACK, "textures")) };
   }
 
   async #requestTexture(url: string) {
@@ -380,12 +356,13 @@ async function loadKartLibrary(): Promise<ModelLibrary> {
   return new ModelLibrary({ models, textures, mcmeta });
 }
 
-async function resolvePackArmor(pack: string, pieces: Omit<ArmorInput, "helmet">): Promise<Armor> {
-  const textures = join(pack, "textures");
+type Suit = Omit<ArmorInput, "helmet">;
+
+async function resolveSuit(suit: Suit, textures?: string): Promise<Armor> {
   const [chestplate, leggings, boots] = await Promise.all([
-    pieces.chestplate && resolveArmorPiece(pieces.chestplate, 1, textures),
-    pieces.leggings && resolveArmorPiece(pieces.leggings, 2, textures),
-    pieces.boots && resolveArmorPiece(pieces.boots, 1, textures),
+    suit.chestplate && resolveArmorPiece(suit.chestplate, 1, textures),
+    suit.leggings && resolveArmorPiece(suit.leggings, 2, textures),
+    suit.boots && resolveArmorPiece(suit.boots, 1, textures),
   ]);
 
   return { chestplate, leggings, boots };
