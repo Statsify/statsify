@@ -69,11 +69,6 @@ interface LegacyEntity {
   type: string;
 }
 
-interface ModernItem {
-  name: string;
-  maxDurability?: number;
-}
-
 const snakeCase = (name: string) =>
   name
     .replaceAll(/([a-z])([A-Z])/g, "$1_$2")
@@ -99,13 +94,12 @@ unzipSync(await readFile(path), {
 
 if (names.items.size === 0) throw new Error(`${path} has no assets/minecraft/items folder`);
 
-const [legacy, items, blocks, entities, effects, modernItems] = await Promise.all([
+const [legacy, items, blocks, entities, effects] = await Promise.all([
   fetchMinecraftData<{ items: Record<string, string | null> }>("common/legacy.json"),
   fetchMinecraftData<LegacyItem[]>("1.8/items.json"),
   fetchMinecraftData<LegacyItem[]>("1.8/blocks.json"),
   fetchMinecraftData<LegacyEntity[]>("1.8/entities.json"),
   fetchMinecraftData<{ id: number; name: string }[]>("1.8/effects.json"),
-  fetchMinecraftData<ModernItem[]>("26.1/items.json"),
 ]);
 
 const missing: string[] = [];
@@ -120,7 +114,6 @@ const modernName = (key: string, name: string) => {
 
 const output = {
   items: {} as Record<string, string>,
-  durability: {} as Record<string, number>,
   effects: {} as Record<string, string>,
   materials: {} as Record<string, number>,
 };
@@ -179,14 +172,6 @@ for (const { metadata } of eggs) {
   if (name) output.items[key] = name;
 }
 
-const mapped = new Set(Object.values(output.items));
-
-for (const item of modernItems) {
-  if (item.maxDurability !== undefined && item.maxDurability > 0 && mapped.has(item.name)) {
-    output.durability[item.name] = item.maxDurability;
-  }
-}
-
 for (const effect of effects) {
   const name = snakeCase(effect.name);
   if (names.effects.has(name)) output.effects[effect.id] = name;
@@ -223,5 +208,5 @@ await writeFile(
 );
 
 console.log(
-  `${Object.keys(output.items).length} items, ${Object.keys(output.durability).length} with durability, ${Object.keys(output.effects).length} effects, ${Object.keys(output.materials).length} Bukkit materials`
+  `${Object.keys(output.items).length} items, ${Object.keys(output.effects).length} effects, ${Object.keys(output.materials).length} Bukkit materials`
 );

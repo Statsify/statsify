@@ -10,7 +10,6 @@ import data from "../data/minecraft-data.json" with { type: "json" };
 import { DYE_COLORS, type ItemStack, withNamespace } from "./item-stack.ts";
 
 const items: Record<string, string | undefined> = data.items;
-const durability: Record<string, number | undefined> = data.durability;
 const effects: Record<string, string | undefined> = data.effects;
 const materials: Record<string, number | undefined> = data.materials;
 
@@ -88,12 +87,13 @@ export function getLegacyItem(id: number, damage = 0): ItemStack | undefined {
     };
   }
 
-  const name = items[`${id}:${damage}`] ?? items[id];
+  const variant = items[`${id}:${damage}`];
+  const name = variant ?? items[id];
   if (!name) return;
 
   return {
     id: withNamespace(name),
-    damage: durability[name] !== undefined && damage > 0 ? damage : undefined,
+    damage: variant === undefined && damage > 0 ? damage : undefined,
   };
 }
 
