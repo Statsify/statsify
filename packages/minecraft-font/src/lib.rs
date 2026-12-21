@@ -1,9 +1,9 @@
 mod glyph;
+#[cfg(feature = "cli")]
 pub mod legacy;
 pub mod modern;
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
 
 pub use crate::glyph::{
   Bitmap, CELL_TOP, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL,
@@ -11,11 +11,6 @@ pub use crate::glyph::{
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;
-
-pub struct SourceFont {
-  pub glyphs: BTreeMap<char, Glyph>,
-  pub strikeout_top: i32,
-}
 
 pub trait Resources {
   /// Every pack's copy of a path like `assets/minecraft/font/default.json`, highest priority first.
