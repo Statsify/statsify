@@ -11,6 +11,7 @@ import type { Constructor, Flatten } from "@statsify/util";
 import {
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
+  type LeaderboardSort,
   getLeaderboardField,
   getLeaderboardFields,
 } from "@statsify/schemas";
@@ -297,11 +298,11 @@ export abstract class LeaderboardService {
     return scores.map(({ value, score }, i) => ({ id: value, score, index: i + top }));
   }
 
-  async #searchLeaderboardValue<T>(
-    constructor: Constructor<T>,
+  async #searchLeaderboardValue(
+    constructor: Constructor,
     field: string,
     value: number,
-    sort = "DESC"
+    sort: LeaderboardSort
   ) {
     const key = `${constructor.name.toLowerCase()}.${field}`;
     const [min, max] = sort === "ASC" ? ["-inf", `(${value}`] : [`(${value}`, "+inf"];
