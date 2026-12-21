@@ -217,7 +217,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       .map(
         (m) =>
           ({
-            name: m.displayName,
+            name: m.displayName ?? "ERROR",
             value: typeof key === "string" ? m[key] : m.expHistory[key],
           }) as GuildTopMember
       )

@@ -266,13 +266,28 @@ export class GuildService {
       return;
     }
 
-    const player = await this.#playerService
-      .get(member.uuid, CacheLevel.CACHE_ONLY, {
+    const errorName = `ERROR ${member.uuid}`;
+    let player: Player | null;
+
+    try {
+      player = await this.#playerService.get(member.uuid, CacheLevel.CACHE_ONLY, {
         username: true,
         displayName: true,
         guildId: true,
-      })
-      .catch(() => null);
+      });
+    } catch (error) {
+      if (error instanceof HypixelUnavailableException) {
+        if (cachedMember && cachedMember.username !== errorName) {
+          member.username = cachedMember.username;
+          member.displayName = cachedMember.displayName;
+        }
+
+        member.expiresAt = Date.now();
+        return;
+      }
+
+      player = null;
+    }
 
     if (player) {
       member.username = player.username;
@@ -287,8 +302,8 @@ export class GuildService {
     if (!member.username) {
       logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
-      member.displayName = member.username;
+      member.username = errorName;
+      member.displayName = errorName;
 
       // Try again in 10 minutes
       member.expiresAt = Date.now() + 600_000;
