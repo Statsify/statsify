@@ -4,6 +4,7 @@ use image::RgbaImage;
 
 use crate::canvas::{canvas_rounded, read_png};
 use crate::items::Special;
+use crate::pack::split_id;
 use crate::raster::{box_quads, transform_quads, Quad, Transformation, Vec3};
 use crate::renderer::Skins;
 use crate::textures::texture;
@@ -59,7 +60,7 @@ fn flag_pose() -> Transformation {
 }
 
 fn entity_texture(folder: &str, id: &str) -> String {
-  let (namespace, name) = id.split_once(':').unwrap_or(("minecraft", id));
+  let (namespace, name) = split_id(id);
   format!("{namespace}:entity/{folder}/{name}")
 }
 

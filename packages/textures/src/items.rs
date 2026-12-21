@@ -3,7 +3,7 @@ use serde_json::Value;
 use statsify_minecraft_models::{bake_quads, GuiLight, Version};
 
 use crate::legacy::max_damage;
-use crate::pack::{asset_path, namespaced, without_namespace, Layout};
+use crate::pack::{asset_path, namespaced, split_id, without_namespace, Layout};
 use crate::raster::{compose, transform_quads, Quad, Transform, Transformation};
 use crate::snbt::{parse_compound, Snbt};
 use crate::tint::TintSource;
@@ -322,15 +322,12 @@ impl Resolver<'_> {
   /// 1.8.9 drew block items through their own item model and its gui transform.
   fn item_model(&self, selected: &str) -> String {
     let selected = namespaced(selected);
-    let block = selected
-      .split_once(':')
-      .is_some_and(|(_, path)| path.starts_with("block/"));
 
-    if !block {
+    if !split_id(&selected).1.starts_with("block/") {
       return selected;
     }
 
-    let (namespace, name) = self.id.split_once(':').unwrap_or(("minecraft", self.id));
+    let (namespace, name) = split_id(self.id);
     let legacy = format!("{namespace}:item/{name}");
     let legacy_path = asset_path(&legacy, "models", ".json");
     let selected_path = asset_path(&selected, "models", ".json");

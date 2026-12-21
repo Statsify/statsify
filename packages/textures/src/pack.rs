@@ -334,8 +334,12 @@ pub(crate) fn without_namespace(id: &str) -> &str {
   id.strip_prefix("minecraft:").unwrap_or(id)
 }
 
+pub(crate) fn split_id(id: &str) -> (&str, &str) {
+  id.split_once(':').unwrap_or(("minecraft", id))
+}
+
 pub(crate) fn asset_path(id: &str, folder: &str, extension: &str) -> String {
-  let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
+  let (namespace, path) = split_id(id);
   format!("assets/{namespace}/{folder}/{path}{extension}")
 }
 
