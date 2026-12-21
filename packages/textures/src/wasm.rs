@@ -249,6 +249,15 @@ impl Textures {
     Ok(serde_json::to_string(&lines)?)
   }
 
+  /// Whether it draws the item. An atlas leaves out the items its build skipped.
+  pub fn draws(&self, item: &str) -> Result<bool, JsError> {
+    let Renderer::Atlas(atlas) = &self.renderer else {
+      return Ok(true);
+    };
+
+    Ok(atlas.has(&serde_json::from_str(item)?))
+  }
+
   /// Whether the item looks different from tick to tick, from its glint or animated textures.
   pub fn animates(&self, item: &str) -> Result<bool, JsError> {
     let item: ItemStack = serde_json::from_str(item)?;

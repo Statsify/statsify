@@ -375,7 +375,9 @@ export class McInventory extends HTMLElement {
 
     const textures = this.#textures;
     const size = this.#size();
-    const shown = this.#items.slice(0, size.rows * size.cols);
+    const shown = this.#items
+      .slice(0, size.rows * size.cols)
+      .map((item) => (item && textures.draws(JSON.stringify(item)) ? item : undefined));
     const drawn = await withSkins(textures, shown);
 
     if (drawing !== this.#drawing) {

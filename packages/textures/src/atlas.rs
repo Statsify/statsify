@@ -94,7 +94,7 @@ impl AtlasRenderer {
     tick: u32,
     skins: &Skins,
   ) -> Result<RgbaImage> {
-    let id = namespaced(item.item_model.as_deref().unwrap_or(&item.id));
+    let id = model_id(item);
 
     let mut icon = match self.layers.get(&id) {
       Some(layers) => draw(self, layers.for_item(item), item, scale, tick, skins)?,
@@ -106,6 +106,12 @@ impl AtlasRenderer {
     }
 
     Ok(icon)
+  }
+
+  /// Whether the atlas has the item, which its build leaves out when it can't draw it.
+  pub fn has(&self, item: &ItemStack) -> bool {
+    let id = model_id(item);
+    self.layers.contains_key(&id) || self.icons.contains_key(&id)
   }
 
   /// Whether the item looks different from tick to tick, which only a glint does here.
@@ -180,6 +186,10 @@ fn sprite(image: &RgbaImage, textures: &BTreeMap<String, Rect>, id: &str) -> Res
   let id = namespaced(id);
   let &[x, y, width, height] = textures.get(&id).ok_or(Error::NotInAtlas(id))?;
   Ok(crop(image, i64::from(x), i64::from(y), width, height))
+}
+
+fn model_id(item: &ItemStack) -> String {
+  namespaced(item.item_model.as_deref().unwrap_or(&item.id))
 }
 
 fn pattern_folder(kind: &str) -> Option<&'static str> {
