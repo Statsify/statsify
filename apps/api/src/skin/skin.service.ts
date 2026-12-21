@@ -11,42 +11,36 @@ import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
-import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
+import { IMAGE_DOWNLOAD_TIMEOUT, loadImage, renderHead } from "@statsify/rendering";
 import { fetch } from "undici";
-import { getMinecraftTexturePath } from "@statsify/assets";
+import { getDefaultSkin } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
+import { rootLogger } from "../logger.ts";
+
+const logger = rootLogger.child({ context: "SkinService" });
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
+
+export interface SkinRender {
+  image: Buffer;
+  cacheable: boolean;
+}
 
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
 
-  async getHead(uuid: string, size: number): Promise<Buffer> {
-    const { skin } = await this.getSkin(uuid)
-      .then((skin) => this.#resolveSkin(skin?.skinUrl, skin?.slim ?? false))
-      .catch(() => this.#resolveSkin(undefined, false));
-
-    const canvas = createCanvas(size, size);
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.drawImage(skin, 8, 8, 8, 8, 0, 0, size, size);
-    ctx.drawImage(skin, 40, 8, 8, 8, 0, 0, size, size);
-
-    return canvas.toBuffer("png");
+  async getHead(uuid: string, size: number): Promise<SkinRender> {
+    const { skin, cacheable } = await this.#getSkinImage(uuid);
+    return { image: await renderHead(skin, size), cacheable };
   }
 
-  async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.#resolveSkin(skin.skinUrl, skin.slim);
+  async getRender(uuid: string, extruded: boolean): Promise<SkinRender> {
+    const { skin, slim, cacheable } = await this.#getSkinImage(uuid);
     // This field is set by loadImage from `@statsify/rendering`
-    const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, skin.slim ?? false, extruded);
+    const { _data: buffer } = skin as unknown as { _data: Buffer };
+    return { image: await renderSkin(buffer, slim, extruded), cacheable };
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -79,20 +73,17 @@ export class SkinService {
     return skin;
   }
 
-  async #resolveSkin(skinUrl?: string, slim?: boolean): Promise<{ skin: Image; slim: boolean }> {
-    if (!skinUrl) {
-      return {
-        skin: await loadImage(getMinecraftTexturePath("textures/entity/steve.png")),
-        slim: false,
-      };
+  async #getSkinImage(uuid: string): Promise<{ skin: Image; slim: boolean; cacheable: boolean }> {
+    try {
+      const { skinUrl, slim } = await this.getSkin(uuid);
+      const skin = await loadImage(await this.#requestTexture(skinUrl));
+      return { skin, slim: slim ?? false, cacheable: true };
+    } catch (error) {
+      const cacheable = error instanceof PlayerNotFoundException;
+      if (!cacheable) logger.error(error);
+      const { texture, slim } = getDefaultSkin(uuid);
+      return { skin: await loadImage(texture), slim, cacheable };
     }
-
-    const skin = await loadImage(await this.#requestTexture(skinUrl));
-
-    return {
-      skin,
-      slim: slim ?? false,
-    };
   }
 
   async #requestTexture(url: string) {

@@ -26,6 +26,13 @@ import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
+import { loadImage, renderHead } from "@statsify/rendering";
+import { getDefaultSkin } from "@statsify/assets";
+import { readFile } from "node:fs/promises";
+import { renderSkin } from "@statsify/skin-renderer";
+import { rootLogger } from "../logger.js";
+
+const logger = rootLogger.child({ context: "ApiService" });
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
 
@@ -189,6 +196,23 @@ export class ApiService extends StatsifyApiService {
     return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       if (err.response?.status === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
+    });
+  }
+
+  override getPlayerSkin(uuid: string, user: User | null) {
+    return super.getPlayerSkin(uuid, user).catch(async (err) => {
+      logger.error(err);
+      const { texture, slim } = getDefaultSkin(uuid);
+      const render = await renderSkin(await readFile(texture), slim, User.hasExtrudedSkins(user));
+      return loadImage(render);
+    });
+  }
+
+  override getPlayerHead(uuid: string, size = 160) {
+    return super.getPlayerHead(uuid, size).catch(async (err) => {
+      logger.error(err);
+      const skin = await loadImage(getDefaultSkin(uuid).texture);
+      return loadImage(await renderHead(skin, size));
     });
   }
 

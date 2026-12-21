@@ -19,7 +19,7 @@ export async function fetchSkin(request: Request, path: string) {
   if (cached) return cached;
 
   const skin = await fetch(`${env.API_URL}${path}`, { headers: { "X-API-KEY": env.API_KEY } });
-  if (!skin.ok) return skin;
+  if (!skin.ok || skin.headers.get("Cache-Control") === "no-store") return skin;
 
   const response = new Response(skin.body, skin);
   response.headers.set("Cache-Control", SKIN_CACHE_CONTROL);
