@@ -1,0 +1,14 @@
+{
+  "name": "@statsify/minecraft-models",
+  "version": "0.0.0",
+  "scripts": {
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test"
+  },
+  "devDependencies": {
+    "@statsify/render-core": "workspace:^"
+  }
+}
