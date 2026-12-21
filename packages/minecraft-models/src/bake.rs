@@ -1,6 +1,6 @@
 use std::f64::consts::PI;
 
-use cgmath::{BaseFloat, Deg, ElementWise, Matrix3, SquareMatrix, Vector3, Zero};
+use cgmath::{BaseFloat, Deg, ElementWise, Matrix3, Rad, SquareMatrix, Vector3, Zero};
 use statsify_render_core::geometry::vertex::Vertex;
 use statsify_render_core::geometry::{axis_angle, sin_cos, Geometry};
 
@@ -216,12 +216,12 @@ fn default_uv(direction: Direction, element: &Element, version: Version) -> [f64
 }
 
 fn turn(axis: Axis, degrees: f32) -> Matrix3<f64> {
-  let (s, c) = (f64::from(degrees) * PI / 180.0).sin_cos();
+  let angle = Rad(f64::from(degrees) * PI / 180.0);
 
   match axis {
-    Axis::X => Matrix3::new(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c),
-    Axis::Y => Matrix3::new(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c),
-    Axis::Z => Matrix3::new(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0),
+    Axis::X => Matrix3::from_angle_x(angle),
+    Axis::Y => Matrix3::from_angle_y(angle),
+    Axis::Z => Matrix3::from_angle_z(angle),
   }
 }
 
