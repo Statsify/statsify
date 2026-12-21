@@ -33,6 +33,7 @@ import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 
 const BADGE_SIZE = 32;
+const PIXEL_EMOJI_BADGE_SIZE = 2 * PIXEL_EMOJI_SIZE;
 const BADGE_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 const CUSTOM_EMOJI_REGEX = /^<a?:\w+:(\d+)>$/;
 
@@ -177,8 +178,7 @@ export class BadgeCommand {
 
     if (!emoji) throw new ErrorMessage("errors.invalidBadgeEmoji");
 
-    // An integer scale keeps the pixel art sharp
-    const canvas = createCanvas(PIXEL_EMOJI_SIZE * 2, PIXEL_EMOJI_SIZE * 2);
+    const canvas = createCanvas(PIXEL_EMOJI_BADGE_SIZE, PIXEL_EMOJI_BADGE_SIZE);
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
