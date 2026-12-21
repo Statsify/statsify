@@ -5,7 +5,6 @@ use statsify_minecraft_models::{bake_quads, GuiLight, Version};
 use crate::legacy::max_damage;
 use crate::pack::{asset_path, namespaced, split_id, without_namespace, Layout};
 use crate::raster::{compose, transform_quads, Quad, Transform, Transformation};
-use crate::snbt::{parse_compound, Snbt};
 use crate::tint::TintSource;
 use crate::{Error, ItemStack, PackStack, Result};
 
@@ -67,6 +66,26 @@ pub(crate) fn resolve(stack: &PackStack, item: &ItemStack) -> Result<Vec<Layer>>
 
 fn id_field(value: &Value, key: &str) -> Option<String> {
   value.get(key).and_then(Value::as_str).map(namespaced)
+}
+
+/// Reads SNBT such as `{mode:1,active:true}`, with booleans as its 1 and 0.
+fn parse_custom_data(snbt: &str) -> Option<Vec<(&str, i64)>> {
+  let entries = snbt.trim().strip_prefix('{')?.strip_suffix('}')?;
+
+  entries
+    .split(',')
+    .map(|entry| {
+      let (key, value) = entry.split_once(':')?;
+
+      let value = match value.trim() {
+        "true" => 1,
+        "false" => 0,
+        number => number.parse().ok()?,
+      };
+
+      Some((key.trim().trim_matches(['"', '\'']), value))
+    })
+    .collect()
 }
 
 struct Resolver<'a> {
@@ -244,17 +263,14 @@ impl Resolver<'_> {
           .and_then(Value::as_str)
           .ok_or_else(|| self.invalid("a custom_data condition isn't SNBT"))?;
 
-        let expected = parse_compound(snbt).map_err(|reason| self.invalid(reason))?;
+        let expected = parse_custom_data(snbt).ok_or_else(|| {
+          self.invalid(format!("{snbt} isn't a list of whole numbers and booleans"))
+        })?;
         let data = item.custom_data.as_ref();
 
-        Ok(expected.iter().all(|(key, expected)| {
-          match (expected, data.and_then(|data| data.get(key))) {
-            (Snbt::Number(expected), Some(Value::Number(actual))) => {
-              actual.as_f64() == Some(*expected)
-            }
-            (Snbt::String(expected), Some(Value::String(actual))) => actual == expected,
-            _ => false,
-          }
+        Ok(expected.iter().all(|&(key, expected)| {
+          let actual = data.and_then(|data| data.get(key)?.as_f64());
+          actual == Some(expected as f64)
         }))
       }
 
@@ -342,6 +358,23 @@ impl Resolver<'_> {
     match pack {
       Some(pack) if pack.layout() == Layout::Legacy && pack.has(&legacy_path) => legacy,
       _ => selected,
+    }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn reads_whole_numbers_and_booleans() {
+    assert_eq!(
+      parse_custom_data(r#"{ mode:3, "active":true, 'failed':false }"#),
+      Some(vec![("mode", 3), ("active", 1), ("failed", 0)])
+    );
+
+    for unsupported in ["{tier:3b}", "{id:DAGGER}", "{nested:{a:1}}", "mode:1"] {
+      assert_eq!(parse_custom_data(unsupported), None, "{unsupported}");
     }
   }
 }

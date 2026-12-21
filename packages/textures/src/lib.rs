@@ -9,7 +9,6 @@ mod native;
 mod pack;
 mod raster;
 mod renderer;
-mod snbt;
 mod special;
 mod textures;
 mod tint;
