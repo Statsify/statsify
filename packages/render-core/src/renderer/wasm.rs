@@ -48,21 +48,6 @@ impl Backend for WasmBackend {
     &self.queue
   }
 
-  async fn request_device(
-    adapter: &wgpu::Adapter,
-  ) -> Result<(wgpu::Device, wgpu::Queue), wgpu::RequestDeviceError> {
-    adapter
-      .request_device(&wgpu::DeviceDescriptor {
-        label: None,
-        required_features: wgpu::Features::empty(),
-        required_limits: wgpu::Limits::downlevel_defaults(),
-        experimental_features: wgpu::ExperimentalFeatures::disabled(),
-        memory_hints: Default::default(),
-        trace: wgpu::Trace::Off,
-      })
-      .await
-  }
-
   fn create_config(&self) -> wgpu::SurfaceConfiguration {
     let surface_caps = self.surface.get_capabilities(&self.adapter);
 
