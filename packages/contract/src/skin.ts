@@ -56,14 +56,16 @@ const MAX_SCENE_SIZE = 1024;
 
 const sceneSize = z.coerce.number().int().min(MIN_SCENE_SIZE).max(MAX_SCENE_SIZE);
 
+const sceneYaw = queryAngle(Math.PI * 2).describe(
+  "Camera angle around the scene in radians: 0 faces the front, π the back"
+);
+
+const scenePitch = queryAngle(Math.PI / 2).describe("Camera angle above the horizon in radians");
+
 const sceneCamera = (camera: { yaw: number; pitch: number; width: number; height: number }) =>
   z.object({
-    yaw: queryAngle(Math.PI * 2)
-      .default(camera.yaw)
-      .describe("Camera angle around the scene in radians: 0 faces the front, π the back"),
-    pitch: queryAngle(Math.PI / 2)
-      .default(camera.pitch)
-      .describe("Camera angle above the horizon in radians"),
+    yaw: sceneYaw.default(camera.yaw),
+    pitch: scenePitch.default(camera.pitch),
     width: sceneSize.default(camera.width),
     height: sceneSize.default(camera.height),
   });
@@ -104,9 +106,24 @@ const KartRenderInput = sceneCamera(KART_CAMERA).extend({
 const WARLORDS_CAMERA = {
   player: { width: 600, height: 800, yaw: Math.PI / 6, pitch: Math.PI / 18 },
   weapon: { width: 600, height: 600, yaw: -Math.PI / 6, pitch: Math.PI / 18 },
+  mount: {
+    width: 600,
+    height: 800,
+    yaw: (2 * Math.PI) / 9,
+    pitch: (5 * Math.PI) / 72,
+  },
 };
 
 const WARLORDS_TEAMS = ["blue", "red"] as const;
+const WARLORDS_MOUNT_IDS = [
+  "noble_steed",
+  "undying_mare",
+  "corpse_mare",
+  "war_horse",
+  "battle_beast",
+  "raging_stallion",
+  "molly_the_donkey",
+] as const;
 
 const MAX_WARLORDS_HELMET = 3;
 const MAX_WARLORDS_ARMOR = 2;
@@ -117,25 +134,41 @@ const warlordsWeapon = z
   .string()
   .describe("The weapon's stored weapon_inventory material, such as STONE_HOE");
 
-const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player).extend({
-  uuid: UuidInput.shape.uuid.describe("The player standing in their class's helmet and armor"),
-  class: z.enum(WARLORDS_CLASSES).describe("The player's stored chosen_class"),
-  helmet: warlordsSelection(MAX_WARLORDS_HELMET).describe(
-    "The class's stored <class>_helmet_selection"
-  ),
-  armor: warlordsSelection(MAX_WARLORDS_ARMOR).describe(
-    "The class's stored <class>_armor_selection"
-  ),
-  team: z
-    .enum(WARLORDS_TEAMS)
-    .default("blue")
-    .describe("The team colors the helmet and armor are drawn in"),
-  weapon: warlordsWeapon.optional(),
-  extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
-});
+const warlordsMount = z.enum(WARLORDS_MOUNT_IDS).describe("The player's stored selected_mount");
+
+const WarlordsRenderInput = sceneCamera(WARLORDS_CAMERA.player)
+  .extend({
+    yaw: sceneYaw.optional(),
+    pitch: scenePitch.optional(),
+    uuid: UuidInput.shape.uuid.describe("The player in their class's helmet and armor"),
+    class: z.enum(WARLORDS_CLASSES).describe("The player's stored chosen_class"),
+    helmet: warlordsSelection(MAX_WARLORDS_HELMET).describe(
+      "The class's stored <class>_helmet_selection"
+    ),
+    armor: warlordsSelection(MAX_WARLORDS_ARMOR).describe(
+      "The class's stored <class>_armor_selection"
+    ),
+    team: z
+      .enum(WARLORDS_TEAMS)
+      .default("blue")
+      .describe("The team colors the helmet and armor are drawn in"),
+    weapon: warlordsWeapon.optional(),
+    mount: warlordsMount
+      .optional()
+      .describe("The player's stored selected_mount, which the player rides"),
+    extruded: z.stringbool().prefault("false").describe("Draw the skin's outer layer in 3D"),
+  })
+  .transform(({ yaw, pitch, ...input }) => {
+    const camera = input.mount ? WARLORDS_CAMERA.mount : WARLORDS_CAMERA.player;
+    return { ...input, yaw: yaw ?? camera.yaw, pitch: pitch ?? camera.pitch };
+  });
 
 const WarlordsWeaponRenderInput = sceneCamera(WARLORDS_CAMERA.weapon).extend({
   weapon: warlordsWeapon,
+});
+
+const WarlordsMountRenderInput = sceneCamera(WARLORDS_CAMERA.mount).extend({
+  mount: warlordsMount,
 });
 
 const SMASH_CAMERA = { width: 600, height: 800, yaw: -Math.PI / 6, pitch: Math.PI / 18 };
@@ -179,12 +212,14 @@ const SkinRenderInput = UuidInput.extend({
 
 export type Skull = (typeof SKULLS)[number];
 export type WarlordsTeam = (typeof WARLORDS_TEAMS)[number];
+export type WarlordsMountId = (typeof WARLORDS_MOUNT_IDS)[number];
 export type ArmorPieceInput = z.infer<typeof armorPiece>;
 export type ArmorInput = z.infer<typeof armor>;
 export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
 export type KartRenderInput = z.output<typeof KartRenderInput>;
 export type WarlordsRenderInput = z.output<typeof WarlordsRenderInput>;
 export type WarlordsWeaponRenderInput = z.output<typeof WarlordsWeaponRenderInput>;
+export type WarlordsMountRenderInput = z.output<typeof WarlordsMountRenderInput>;
 export type SmashRenderInput = z.output<typeof SmashRenderInput>;
 
 export const skin = {
@@ -220,6 +255,11 @@ export const skin = {
   warlordsWeapon: oc
     .meta(openapi({ method: "GET", path: "/skin/warlords/weapon" }))
     .input(WarlordsWeaponRenderInput)
+    .output(type<Blob>()),
+
+  warlordsMount: oc
+    .meta(openapi({ method: "GET", path: "/skin/warlords/mount" }))
+    .input(WarlordsMountRenderInput)
     .output(type<Blob>()),
 
   smash: oc
