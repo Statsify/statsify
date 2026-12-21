@@ -36,7 +36,7 @@ export class MessageService {
 
     const response = await this.#rest.patch(
       `/channels/${channelId}/messages/${messageId}`,
-      data.toAPI(getLocalizeFunction("en-US"))
+      data.toAPI(getLocalizeFunction("en-US"), { edit: true })
     );
 
     return parseDiscordResponse(response);

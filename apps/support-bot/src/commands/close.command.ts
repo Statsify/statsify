@@ -9,9 +9,11 @@
 import { Command, CommandContext, ErrorMessage, TextArgument } from "@statsify/discord";
 import { TicketService } from "#services";
 
+const REASON_MAX_LENGTH = 1024;
+
 @Command({
   description: (t) => t("commands.close"),
-  args: [new TextArgument("reason", (t) => t("arguments.reason"), false)],
+  args: [new TextArgument("reason", (t) => t("arguments.reason"), false, REASON_MAX_LENGTH)],
   userCommand: false,
 })
 export class CloseCommand {

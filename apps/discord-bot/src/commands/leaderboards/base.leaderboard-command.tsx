@@ -13,8 +13,11 @@ import {
   ErrorMessage,
   IMessage,
   Interaction,
+  MediaGalleryBuilder,
   ModalBuilder,
   TextInputBuilder,
+  withControls,
+  withoutControls,
 } from "@statsify/discord";
 import { ButtonStyle, InteractionResponseType } from "discord-api-types/v10";
 import { CommandListener } from "#lib/command.listener";
@@ -91,6 +94,7 @@ export class BaseLeaderboardCommand {
       .style(ButtonStyle.Primary);
 
     let currentPage = 0;
+    let currentMessage: IMessage;
 
     const changePage = (fn: () => LeaderboardParams) => async (interaction: Interaction) => {
       if (user?.locale) interaction.setLocale(user.locale);
@@ -110,14 +114,11 @@ export class BaseLeaderboardCommand {
 
       if (interaction.getUserId() === userId && !message.ephemeral) {
         up.disable(page === 0);
-        currentPage = page || currentPage;
+        currentPage = page ?? currentPage;
+        currentMessage = message;
         const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
 
-        context.reply({
-          ...message,
-          components: [row],
-          attachments: [],
-        });
+        context.reply(withControls(message, [row]));
       } else {
         interaction.sendFollowup({ ...message, ephemeral: true });
       }
@@ -226,13 +227,14 @@ export class BaseLeaderboardCommand {
       listener.removeHook(documentModal.getCustomId());
       listener.removeHook(positionModal.getCustomId());
 
-      context.reply({ embeds: [], components: [] });
+      context.reply(withoutControls(currentMessage));
       cache.clear();
     }, 300_000);
 
     currentPage = page ?? currentPage;
+    currentMessage = message;
 
-    return { ...message, components: [row] };
+    return withControls(message, [row]);
   }
 
   async #getLeaderboardMessage(
@@ -316,8 +318,9 @@ export class BaseLeaderboardCommand {
     const buffer = await canvas.toBuffer("png");
 
     const message = {
+      components: [new MediaGalleryBuilder(["leaderboard.png"])],
       files: [{ name: "leaderboard.png", data: buffer, type: "image/png" }],
-      embeds: [],
+      attachments: [],
     };
 
     return [message, leaderboard.page];
