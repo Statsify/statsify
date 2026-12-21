@@ -50,6 +50,8 @@ type GetLeaderboard = (
 
 type GetLeaderboardDataIcon = (id: string) => Promise<Image>;
 
+type GetUser = (id: string) => Promise<User | null>;
+
 export interface CreateLeaderboardOptions {
   context: CommandContext;
   background: Image;
@@ -57,6 +59,7 @@ export interface CreateLeaderboardOptions {
   getLeaderboard: GetLeaderboard;
   field: string;
   getLeaderboardDataIcon?: GetLeaderboardDataIcon;
+  getUser?: GetUser;
 }
 
 export class BaseLeaderboardCommand {
@@ -67,6 +70,7 @@ export class BaseLeaderboardCommand {
     getLeaderboard,
     type,
     getLeaderboardDataIcon,
+    getUser,
   }: CreateLeaderboardOptions) {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
@@ -91,10 +95,9 @@ export class BaseLeaderboardCommand {
     const searchPosition = new MenuActionItemBuilder((t) => t("leaderboard.positionInput.label"));
 
     const jumpToUser = new MenuActionItemBuilder((t) => t("leaderboard.jumpToMe"));
-    const userUuid = type === "player" ? user?.uuid : undefined;
 
     const menu = new OverflowMenuBuilder(
-      userUuid ? [searchDocument, searchPosition, jumpToUser] : [searchDocument, searchPosition]
+      getUser ? [searchDocument, searchPosition, jumpToUser] : [searchDocument, searchPosition]
     );
 
     let currentPage = 0;
@@ -221,11 +224,18 @@ export class BaseLeaderboardCommand {
       changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
-    if (userUuid)
-      listener.addHook(
-        jumpToUser.getCustomId(),
-        changePage(() => ({ input: userUuid, type: LeaderboardQuery.INPUT }))
-      );
+    if (getUser)
+      listener.addHook(jumpToUser.getCustomId(), async (interaction) => {
+        const clickerId = interaction.getUserId();
+        const uuid = clickerId === userId ? user?.uuid : (await getUser(clickerId))?.uuid;
+
+        if (!uuid) {
+          const error = new ErrorMessage("errors.missingSelfVerification");
+          return interaction.sendFollowup({ ...error, ephemeral: true });
+        }
+
+        changePage(() => ({ input: uuid, type: LeaderboardQuery.INPUT }))(interaction);
+      });
 
     const row = new ActionRowBuilder([up, down, menu]);
 
