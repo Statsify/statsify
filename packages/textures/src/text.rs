@@ -208,21 +208,18 @@ pub(crate) struct Font {
 
 impl Font {
   pub fn load(stack: &PackStack) -> Result<Self> {
-    let font = modern::load(stack, "minecraft:default", &|_| true)?;
+    let glyphs = modern::load(stack, "minecraft:default", &|_| true)?;
 
     let mut same_width: HashMap<_, Vec<_>> = HashMap::new();
 
-    for (&char, glyph) in &font.glyphs {
+    for (&char, glyph) in &glyphs {
       if glyph.bitmap.width() > 0 {
         let key = (glyph.advance, glyph.units_per_texel);
         same_width.entry(key).or_default().push(char);
       }
     }
 
-    Ok(Self {
-      glyphs: font.glyphs,
-      same_width,
-    })
+    Ok(Self { glyphs, same_width })
   }
 
   /// The width in text pixels.

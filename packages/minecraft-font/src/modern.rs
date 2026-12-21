@@ -4,11 +4,10 @@ use std::io::{self, Cursor};
 use serde::Deserialize;
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
-use crate::{Resources, Result, SourceFont, require};
+use crate::{Resources, Result, require};
 
 const UNIHEX_ROWS: usize = 16;
 const UNIHEX_UNITS_PER_TEXEL: i32 = UNITS_PER_PIXEL / 2;
-const STRIKEOUT_TOP: i32 = 7 * UNITS_PER_PIXEL / 2;
 
 #[derive(Deserialize)]
 struct Definition {
@@ -65,13 +64,10 @@ pub fn load(
   resources: &dyn Resources,
   font: &str,
   include: &dyn Fn(char) -> bool,
-) -> Result<SourceFont> {
+) -> Result<BTreeMap<char, Glyph>> {
   let mut glyphs = BTreeMap::new();
   add_font(resources, font, include, &mut Vec::new(), &mut glyphs)?;
-  Ok(SourceFont {
-    glyphs,
-    strikeout_top: STRIKEOUT_TOP,
-  })
+  Ok(glyphs)
 }
 
 fn add_font(

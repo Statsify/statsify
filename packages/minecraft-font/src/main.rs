@@ -67,13 +67,13 @@ fn main() -> Result<()> {
   let selection = Selection::new(&options.subsets);
   let include = |character| selection.contains(character);
 
-  let source = legacy::load(&packs, &fs::read(positions)?, &include)?;
+  let glyphs = legacy::load(&packs, &fs::read(positions)?, &include)?;
 
-  let set = GlyphSet::new(&source.glyphs)?;
+  let set = GlyphSet::new(&glyphs)?;
   fs::create_dir_all(&options.out)?;
 
   Style::ALL.par_iter().try_for_each(|&style| -> Result<()> {
-    let font = font::build(&options.family, style, &set, source.strikeout_top)?;
+    let font = font::build(&options.family, style, &set)?;
 
     let file_name = match style {
       Style::Regular => format!("{}.woff2", options.family),
@@ -83,7 +83,7 @@ fn main() -> Result<()> {
     fs::write(options.out.join(&file_name), &font)?;
     println!(
       "{file_name}: {} characters, {} glyphs, {} bytes",
-      source.glyphs.len(),
+      glyphs.len(),
       set.len(),
       font.len()
     );

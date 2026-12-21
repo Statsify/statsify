@@ -32,6 +32,7 @@ const PIXEL: i16 = UNITS_PER_PIXEL as i16;
 const UNITS_PER_EM: u16 = 16 * PIXEL as u16;
 const ASCENDER: i16 = 7 * PIXEL;
 const DESCENDER: i16 = -2 * PIXEL;
+const STRIKEOUT_TOP: i16 = 4 * PIXEL;
 const LOWEST_READABLE_PPEM: u16 = 16;
 const VERSION: &str = "Version 1.000";
 const DESIGNER: &str = "Jacob Koshy";
@@ -139,7 +140,7 @@ impl<'a> GlyphSet<'a> {
   }
 }
 
-pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> Result<Vec<u8>> {
+pub fn build(family: &str, style: Style, set: &GlyphSet) -> Result<Vec<u8>> {
   let mut glyf_builder = GlyfLocaBuilder::new();
   glyf_builder.add_glyph(&glyf::Glyph::Empty)?;
 
@@ -297,7 +298,7 @@ pub fn build(family: &str, style: Style, set: &GlyphSet, strikeout_top: i32) -> 
     us_weight_class: if style.is_bold() { 700 } else { 400 },
     us_width_class: 5,
     y_strikeout_size: PIXEL,
-    y_strikeout_position: i16::try_from(strikeout_top)?,
+    y_strikeout_position: STRIKEOUT_TOP,
     ach_vend_id: Tag::new(b"NONE"),
     fs_selection: selection,
     us_first_char_index: bmp.clone().min().unwrap_or(0),

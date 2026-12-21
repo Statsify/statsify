@@ -6,7 +6,7 @@ use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
 use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
 use crate::modern::{self, BitmapProvider};
-use crate::{Resources, Result, SourceFont, require};
+use crate::{Resources, Result, require};
 
 const ASCII: &str = "font/ascii.png";
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
@@ -14,7 +14,6 @@ const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const TEXT_HEIGHT: u32 = 8;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
 const SPACE_WIDTH: f32 = 4.0;
-const STRIKEOUT_TOP: i32 = 4 * UNITS_PER_PIXEL;
 // 1.8.9 offsets bold unicode glyphs by a full pixel too, unless the player forces the unicode font.
 const BOLD: i32 = UNITS_PER_PIXEL;
 const RING_HEIGHT: usize = 5;
@@ -25,7 +24,7 @@ pub fn load(
   resources: &dyn Resources,
   positions: &[u8],
   include: &dyn Fn(char) -> bool,
-) -> Result<SourceFont> {
+) -> Result<BTreeMap<char, Glyph>> {
   let positions: Vec<Vec<String>> = serde_json::from_slice(positions)?;
   let glyph_sizes = require(resources, GLYPH_SIZES)?;
 
@@ -124,10 +123,7 @@ pub fn load(
     }
   }
 
-  Ok(SourceFont {
-    glyphs,
-    strikeout_top: STRIKEOUT_TOP,
-  })
+  Ok(glyphs)
 }
 
 /// The six dots 1.8.9's unicode pages draw where a mark's base letter goes, centered in the
