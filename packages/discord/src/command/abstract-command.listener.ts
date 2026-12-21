@@ -57,6 +57,7 @@ export abstract class AbstractCommandListener {
     max: 50,
     ttl: COMPONENT_LIFETIME,
   });
+  #pickEditors = new Map<string, ReturnType<typeof createPickEditor>>();
   protected readonly logger: Logger = rootLogger.child({ context: "CommandListener" });
   #client: WebsocketShard | InteractionServer;
   #rest: RestClient;
@@ -118,6 +119,7 @@ export abstract class AbstractCommandListener {
     options: Record<string, string>
   ) {
     const isOwner = interaction.getUserId() === ownerId;
+    const pick = isOwner ? this.#startPick(interaction.getMessageId()!) : undefined;
 
     const cacheKey = interaction.isMessageComponentInteraction()
       ? [
@@ -164,7 +166,7 @@ export abstract class AbstractCommandListener {
           this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
       }
 
-      if (isOwner && !message.ephemeral) return await interaction.editReply(message);
+      if (pick && !message.ephemeral) return await pick.show(() => interaction.editReply(message));
 
       return await interaction.sendFollowup({ ...message, components: [], ephemeral: true });
     } catch (err) {
@@ -176,6 +178,8 @@ export abstract class AbstractCommandListener {
       this.logger.error(err);
 
       return interaction.sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true });
+    } finally {
+      pick?.finish();
     }
   }
 
@@ -370,6 +374,15 @@ export abstract class AbstractCommandListener {
     };
   }
 
+  #startPick(messageId: string) {
+    const editor =
+      this.#pickEditors.get(messageId) ??
+      createPickEditor(() => this.#pickEditors.delete(messageId));
+
+    this.#pickEditors.set(messageId, editor);
+    return editor.startPick();
+  }
+
   // Subcommand names are unique across a command's groups
   #findCommand([name, ...subcommands]: string[]) {
     let command = this.commands.get(name);
@@ -449,4 +462,29 @@ export abstract class AbstractCommandListener {
   protected abstract onCommand(interaction: Interaction): Promise<void> | void;
 
   protected abstract getUser(id: string): Promise<User | null>;
+}
+
+function createPickEditor(onIdle: () => void) {
+  let latestPick = 0;
+  let pendingPicks = 0;
+  let lastEdit: Promise<unknown> = Promise.resolve();
+
+  return {
+    startPick() {
+      const pick = ++latestPick;
+      pendingPicks++;
+
+      return {
+        show(edit: () => Promise<void>) {
+          const sent = lastEdit.then(() => (pick === latestPick ? edit() : undefined));
+          lastEdit = sent.catch(() => null);
+          return sent;
+        },
+        finish() {
+          pendingPicks--;
+          if (pendingPicks === 0) onIdle();
+        },
+      };
+    },
+  };
 }
