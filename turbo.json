@@ -45,7 +45,7 @@
       "dependsOn": ["^build"]
     },
     "@statsify/textures#typecheck": {
-      "outputs": [],
+      "outputs": [".tsbuild/**"],
       "dependsOn": ["^typecheck", "@statsify/textures#build:wasm"]
     },
     "api#build": {
