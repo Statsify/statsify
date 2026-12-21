@@ -14,6 +14,11 @@ import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 
+interface SaveOneOptions {
+  registerAutocomplete: boolean;
+  previous?: Flatten<Player> | null;
+}
+
 export class PlayerService {
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
@@ -67,7 +72,10 @@ export class PlayerService {
         await this.#playerSearchService.delete(mongoPlayer.username);
 
       // A selector only loads part of the stored document
-      const flatPlayer = await this.saveOne(player, true, selector ? undefined : mongoPlayer);
+      const flatPlayer = await this.saveOne(player, {
+        registerAutocomplete: true,
+        previous: selector ? undefined : mongoPlayer,
+      });
 
       flatPlayer.isNew = !mongoPlayer;
 
@@ -93,7 +101,7 @@ export class PlayerService {
     player.guildId = mongoPlayer?.guildId;
     player.expiresAt = Date.now() + 120_000;
 
-    return this.saveOne(player, false);
+    return this.saveOne(player, { registerAutocomplete: false });
   }
 
   getPlayers(start: number, end: number) {
@@ -150,7 +158,7 @@ export class PlayerService {
     return true;
   }
 
-  async saveOne(player: Player, registerAutocomplete: boolean, previous?: Flatten<Player> | null) {
+  async saveOne(player: Player, { registerAutocomplete, previous }: SaveOneOptions) {
     // Serialize and flatten the player
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
