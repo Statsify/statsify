@@ -273,6 +273,10 @@
       "description": "**{{displayName}}**'s Hypixel status could not be found!",
       "title": "Status Not Found"
     },
+    "notOnLeaderboard": {
+      "description": "You aren't on this leaderboard yet!",
+      "title": "Not on This Leaderboard"
+    },
     "playerLeaderboardNotFound": {
       "description": "We couldn't find the `player` you were looking for!",
       "title": "Invalid Player"

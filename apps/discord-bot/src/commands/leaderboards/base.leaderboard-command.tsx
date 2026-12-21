@@ -40,6 +40,7 @@ type BaseLeaderboardProps = Omit<LeaderboardProfileProps, "fields" | "name" | "d
 interface LeaderboardParams {
   input: string | number;
   type: LeaderboardQuery;
+  notFoundError?: ErrorMessage;
 }
 
 type GetLeaderboard = (
@@ -234,7 +235,11 @@ export class BaseLeaderboardCommand {
           return interaction.sendFollowup({ ...error, ephemeral: true });
         }
 
-        changePage(() => ({ input: uuid, type: LeaderboardQuery.INPUT }))(interaction);
+        changePage(() => ({
+          input: uuid,
+          type: LeaderboardQuery.INPUT,
+          notFoundError: new ErrorMessage("errors.notOnLeaderboard"),
+        }))(interaction);
       });
 
     const row = new ActionRowBuilder([up, down, menu]);
@@ -301,7 +306,7 @@ export class BaseLeaderboardCommand {
 
     if (!leaderboard) {
       const message = {
-        ...new ErrorMessage(`errors.${type}LeaderboardNotFound`),
+        ...(params.notFoundError ?? new ErrorMessage(`errors.${type}LeaderboardNotFound`)),
         ephemeral: true,
       };
 
