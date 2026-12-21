@@ -16,7 +16,7 @@ import type { IMessage, LocalizeFunction, Message } from "#messages";
 import type { Interaction } from "#interaction";
 
 export class CommandContext {
-  #user: User | null = null;
+  #user?: User | null;
 
   readonly #listener: AbstractCommandListener;
   readonly #interaction: Interaction;
@@ -33,7 +33,11 @@ export class CommandContext {
   }
 
   getUser() {
-    return this.#user;
+    return this.#user ?? null;
+  }
+
+  hasLoadedUser() {
+    return this.#user !== undefined;
   }
 
   setUser(user: User | null) {

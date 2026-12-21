@@ -13,7 +13,7 @@ import {
   InteractionResponseType,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
-import { ErrorMessage } from "#util/error.message";
+import { ErrorMessage, UnverifiedError } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
 import { Logger } from "@statsify/logger";
@@ -152,6 +152,9 @@ export abstract class AbstractCommandListener {
         content: response?.content ?? tip?.content,
       });
     } catch (err) {
+      if (err instanceof UnverifiedError && !context.hasLoadedUser())
+        return context.reply(new ErrorMessage("errors.unknown"));
+
       if (err instanceof Message) return context.reply(err);
 
       this.logger.error(`An error occurred when running "${commandName}"`);

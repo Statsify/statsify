@@ -66,12 +66,11 @@ export class CommandListener extends AbstractCommandListener {
 
     try {
       user = await this.#apiService.getUser(id);
+      context.setUser(user);
     } catch (error) {
       this.logger.error(error);
       if (command.tier !== UserTier.NONE) return context.reply(new ErrorMessage("errors.unknown"));
     }
-
-    context.setUser(user);
 
     const preconditions = [this.tierPrecondition.bind(this, command, user)];
 

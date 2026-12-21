@@ -72,6 +72,7 @@ export class CommandListener extends AbstractCommandListener {
 
         try {
           user = await this.#apiService.getUser(id);
+          context.setUser(user);
         } catch (error) {
           Sentry.setUser(sentryUser);
           this.logger.error(error);
@@ -86,8 +87,6 @@ export class CommandListener extends AbstractCommandListener {
           serverMember: user?.serverMember ?? false,
           theme: user?.theme ?? null,
         });
-
-        context.setUser(user);
 
         const preconditions = [
           this.tierPrecondition.bind(this, command, user),
