@@ -28,6 +28,7 @@ struct MinecraftData {
   legacy_textures: HashMap<String, Option<LegacyTexture>>,
   legacy_models: HashMap<String, String>,
   durability: HashMap<String, u32>,
+  legacy_names: HashMap<String, String>,
 }
 
 static DATA: LazyLock<MinecraftData> = LazyLock::new(|| {
@@ -44,9 +45,18 @@ const DROPPED: [&str; 3] = [
 
 const MODELS: &str = "assets/minecraft/models/";
 const TEXTURES: &str = "assets/minecraft/textures/";
+const COLOR_CODE_LEN: usize = '§'.len_utf8() + 1;
 
 pub(crate) fn max_damage(id: &str) -> Option<u32> {
   DATA.durability.get(without_namespace(id)).copied()
+}
+
+/// An item's § color code and English name in 1.8.9, by its 26.3 id.
+pub(crate) fn legacy_name(id: &str) -> Option<(&'static str, &'static str)> {
+  DATA
+    .legacy_names
+    .get(without_namespace(id))
+    .map(|name| name.split_at(COLOR_CODE_LEN))
 }
 
 pub(crate) fn upgrade(files: Vec<File>) -> Result<Vec<File>> {
@@ -125,7 +135,7 @@ fn upgrade_model(file: &[u8], path: &str) -> Result<Option<Vec<u8>>> {
     reason: reason.to_string(),
   };
 
-  let mut model = parse_json(file, path)?;
+  let mut model: Value = parse_json(file, path)?;
   let object = model
     .as_object_mut()
     .ok_or_else(|| invalid("it isn't an object"))?;

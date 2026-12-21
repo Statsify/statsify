@@ -13,6 +13,7 @@ indexmap = "2.14.2"
 once_cell = "1.21.4"
 serde = { workspace = true }
 serde_json = { workspace = true }
+statsify-minecraft-font = { path = "../minecraft-font", default-features = false }
 statsify-minecraft-models = { path = "../minecraft-models" }
 thiserror = { workspace = true }
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }

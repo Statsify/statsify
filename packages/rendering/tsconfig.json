@@ -4,6 +4,6 @@
     "jsx": "preserve",
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests", "vitest.config.ts", "positions.json", "sizes.json"],
+  "include": ["src", "tests", "vitest.config.ts", "positions.json"],
   "references": [{ "path": "../.." }, { "path": "../util" }]
 }

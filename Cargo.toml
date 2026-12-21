@@ -1,5 +1,6 @@
 [workspace]
 members = ["packages/minecraft-models", "packages/render-core", "packages/skin-renderer", "packages/textures"]
+exclude = ["packages/minecraft-font"]
 resolver = "3"
 
 [workspace.dependencies]
