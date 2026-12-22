@@ -316,7 +316,10 @@ impl ModelSource for PackStack {
 pub(crate) fn parse_json(file: &[u8], path: &str) -> Result<Value> {
   let file = file.strip_prefix(b"\xef\xbb\xbf").unwrap_or(file);
 
-  serde_json::from_slice(file).map_err(|error| Error::InvalidJson {
+  // The game replaces bytes that aren't UTF-8, such as an old pack's Latin-1 ©
+  let text = String::from_utf8_lossy(file);
+
+  serde_json::from_str(&text).map_err(|error| Error::InvalidJson {
     path: path.to_string(),
     reason: error.to_string(),
   })
