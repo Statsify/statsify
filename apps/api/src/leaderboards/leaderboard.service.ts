@@ -18,7 +18,16 @@ import {
 import { LeaderboardQuery } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
-import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
+import {
+  addMonths,
+  addWeeks,
+  addYears,
+  getUnixTime,
+  parse,
+  startOfMonth,
+  startOfTomorrow,
+  startOfYear,
+} from "date-fns";
 import { rootLogger } from "../logger.ts";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
@@ -276,6 +285,13 @@ export abstract class LeaderboardService {
       return getUnixTime(startOfTomorrow({ in: HYPIXEL_TIME_ZONE }));
 
     const now = new Date();
+
+    if (leaderboard.resetEvery === "month")
+      return getUnixTime(addMonths(startOfMonth(now, { in: HYPIXEL_TIME_ZONE }), 1));
+
+    if (leaderboard.resetEvery === "year")
+      return getUnixTime(addYears(startOfYear(now, { in: HYPIXEL_TIME_ZONE }), 1));
+
     const reset = parse(leaderboard.resetEvery, "EEEE", now, { in: HYPIXEL_TIME_ZONE });
 
     return getUnixTime(reset > now ? reset : addWeeks(reset, 1));

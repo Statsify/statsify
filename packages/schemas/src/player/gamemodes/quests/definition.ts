@@ -9,7 +9,7 @@
 import { type APIData, removeFormatting } from "@statsify/util";
 import { type NumberSchema, type ObjectSchema, type Refs, s } from "#definition/s";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { addDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { addDays, startOfDay, startOfMonth, startOfWeek, startOfYear } from "date-fns";
 import { add } from "@statsify/math";
 import { tz } from "@date-fns/tz";
 
@@ -57,6 +57,7 @@ export const getWeeklyQuestReset = (now = Date.now()) =>
   startOfWeek(now, { weekStartsOn: 5, in: HYPIXEL_TIME_ZONE });
 
 type QuestResets = Record<Exclude<QuestTime, typeof QuestTime.Overall>, number> & {
+  yearly: number;
   expiresAt: number;
 };
 
@@ -72,20 +73,24 @@ const getQuestResets = (): QuestResets => {
     [QuestTime.Daily]: day.getTime(),
     [QuestTime.Weekly]: getWeeklyQuestReset(now).getTime(),
     [QuestTime.Monthly]: startOfMonth(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
+    yearly: startOfYear(now, { in: HYPIXEL_TIME_ZONE }).getTime(),
     expiresAt: addDays(day, 1).getTime(),
   };
 
   return questResets;
 };
 
-const getQuestCountDuring = (time: QuestTime, quest?: { completions?: { time: number }[] }) => {
-  if (!quest?.completions) return 0;
-  if (time === QuestTime.Overall) return quest.completions.length;
+interface QuestData {
+  completions?: { time: number }[];
+}
 
-  const millis = getQuestResets()[time];
+const getQuestCountSince = (millis: number, quest?: QuestData) =>
+  quest?.completions?.filter((ms) => ms.time >= millis).length ?? 0;
 
-  return quest.completions.filter((ms) => ms.time >= millis).length;
-};
+const getQuestCountDuring = (time: QuestTime, quest?: QuestData) =>
+  time === QuestTime.Overall
+    ? (quest?.completions?.length ?? 0)
+    : getQuestCountSince(getQuestResets()[time], quest);
 
 interface QuestNames {
   fieldName?: string;
@@ -516,6 +521,18 @@ export const QuestsSchema = s
       .number()
       .color("§b")
       .leaderboard({ name: "Total Quests", fieldName: "Quests", limit: 50_000 }),
+    yearlyTotal: s.number().leaderboard({
+      name: "Yearly Quests",
+      fieldName: "Quests",
+      resetEvery: "year",
+      limit: 50_000,
+    }),
+    monthlyTotal: s.number().leaderboard({
+      name: "Monthly Quests",
+      fieldName: "Quests",
+      resetEvery: "month",
+      limit: 50_000,
+    }),
     weeklyTotal: s.number().leaderboard({
       name: "Weekly Quests",
       fieldName: "Quests",
@@ -553,9 +570,16 @@ export function parseQuests(data: APIData = {}): s.input<typeof QuestsSchema> {
   const weekly = questCountsDuring(data, "weekly");
   const daily = questCountsDuring(data, "daily");
 
+  // Some quests like SkyClash and Crazy Walls aren't stored by us.
+  const quests = Object.values<QuestData>(data);
+  const resets = getQuestResets();
+
   return {
-    // Some quests like SkyClash and Crazy Walls aren't stored by us.
-    total: add(...Object.values<APIData>(data).map((quest) => quest?.completions?.length)),
+    total: add(...quests.map((quest) => quest?.completions?.length)),
+    yearlyTotal: add(...quests.map((quest) => getQuestCountSince(resets.yearly, quest))),
+    monthlyTotal: add(
+      ...quests.map((quest) => getQuestCountSince(resets[QuestTime.Monthly], quest))
+    ),
     weeklyTotal: sumTotals(weekly),
     dailyTotal: sumTotals(daily),
     overall: questCountsDuring(data, "overall"),
