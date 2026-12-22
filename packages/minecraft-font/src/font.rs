@@ -224,19 +224,18 @@ pub fn build(family: &str, style: Style, set: &GlyphSet) -> Result<Vec<u8>> {
   let outlines = Outlines::new(set, style)?;
   let mut font = FontBuilder::new();
 
-  font
-    .add_table(&head(&outlines, style))?
-    .add_table(&hhea(&outlines, style)?)?
-    .add_table(&maxp(&outlines, set)?)?
-    .add_table(&os2(&outlines, style, set)?)?
-    .add_table(&Hmtx::new(outlines.metrics, Vec::new()))?
-    .add_table(&Cmap::from_mappings(set.cmap.iter().copied())?)?
-    .add_table(&gdef(set))?
-    .add_table(&gsub(set)?)?
-    .add_table(&outlines.loca)?
-    .add_table(&outlines.glyf)?
-    .add_table(&name(family, style))?
-    .add_table(&post(style))?;
+  font.add_table(&head(&outlines, style))?;
+  font.add_table(&hhea(&outlines, style)?)?;
+  font.add_table(&maxp(&outlines, set)?)?;
+  font.add_table(&os2(&outlines, style, set)?)?;
+  font.add_table(&Hmtx::new(outlines.metrics, Vec::new()))?;
+  font.add_table(&Cmap::from_mappings(set.cmap.iter().copied())?)?;
+  font.add_table(&gdef(set))?;
+  font.add_table(&gsub(set)?)?;
+  font.add_table(&outlines.loca)?;
+  font.add_table(&outlines.glyf)?;
+  font.add_table(&name(family, style))?;
+  font.add_table(&post(style))?;
 
   woofwoof::compress(&font.build(), "", BROTLI_QUALITY, true)
     .ok_or_else(|| "WOFF2 compression failed".into())
@@ -274,15 +273,10 @@ fn head(outlines: &Outlines, style: Style) -> Head {
 fn hhea(outlines: &Outlines, style: Style) -> Result<Hhea> {
   let metrics = &outlines.metrics;
   let widest = metrics.iter().map(|metric| metric.advance).max();
-  let mut left_bearings = Vec::new();
-  let mut right_bearings = Vec::new();
 
-  for (metric, bounds) in metrics.iter().zip(&outlines.bounds) {
-    if let Some(bounds) = bounds {
-      left_bearings.push(bounds.x_min);
-      right_bearings.push(metric.advance as i16 - bounds.x_max);
-    }
-  }
+  let glyphs = metrics.iter().zip(&outlines.bounds);
+  let right_bearings =
+    glyphs.filter_map(|(metric, bounds)| Some(metric.advance as i16 - (*bounds)?.x_max));
 
   let (caret_rise, caret_run) = if style.is_italic() {
     (SHEAR_RUN_PER_RISE as i16, 1)
@@ -295,8 +289,8 @@ fn hhea(outlines: &Outlines, style: Style) -> Result<Hhea> {
     FWord::new(DESCENDER),
     FWord::new(0),
     UfWord::new(widest.unwrap_or(0)),
-    FWord::new(left_bearings.into_iter().min().unwrap_or(0)),
-    FWord::new(right_bearings.into_iter().min().unwrap_or(0)),
+    FWord::new(outlines.font_bounds.x_min),
+    FWord::new(right_bearings.min().unwrap_or(0)),
     FWord::new(outlines.font_bounds.x_max),
     caret_rise,
     caret_run,

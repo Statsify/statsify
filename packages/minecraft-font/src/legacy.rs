@@ -14,6 +14,7 @@ const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const PAGES: u32 = 256;
 const PAGE_LENGTH: u32 = 256;
+const CHARACTERS: usize = (PAGES * PAGE_LENGTH) as usize;
 const PAGE_COLUMNS: u32 = 16;
 const TEXT_HEIGHT: u32 = 8;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
@@ -32,14 +33,10 @@ pub fn load(
   let ascii = ascii_provider(positions)?;
   let glyph_sizes = require(resources, GLYPH_SIZES)?;
 
-  if glyph_sizes.len() != 0x10000 {
-    return Err(
-      format!(
-        "{GLYPH_SIZES} has {} bytes instead of 65536",
-        glyph_sizes.len()
-      )
-      .into(),
-    );
+  let size_count = glyph_sizes.len();
+
+  if size_count != CHARACTERS {
+    return Err(format!("{GLYPH_SIZES} has {size_count} bytes instead of {CHARACTERS}").into());
   }
 
   // 1.8.9's unicode pages draw most spaces as labeled boxes.
@@ -178,13 +175,19 @@ struct Ring {
 
 impl Ring {
   fn find(bitmap: &Bitmap) -> Option<Self> {
-    RING_WIDTHS
-      .flat_map(|width| {
-        (0..(bitmap.height() + 1).saturating_sub(RING_HEIGHT)).flat_map(move |y| {
-          (0..(bitmap.width() + 1).saturating_sub(width)).map(move |x| Ring { x, y, width })
-        })
-      })
-      .find(|ring| ring.is_drawn_in(bitmap))
+    for width in RING_WIDTHS {
+      for y in 0..(bitmap.height() + 1).saturating_sub(RING_HEIGHT) {
+        for x in 0..(bitmap.width() + 1).saturating_sub(width) {
+          let ring = Ring { x, y, width };
+
+          if ring.is_drawn_in(bitmap) {
+            return Some(ring);
+          }
+        }
+      }
+    }
+
+    None
   }
 
   fn dots(&self) -> [(usize, usize); 6] {

@@ -66,12 +66,14 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
     (left + x * texel + slant, y)
   };
 
-  let contours = trace(&styled).into_iter();
+  let mut contours = Vec::new();
+
+  for contour in trace(&styled) {
+    contours.push(contour.into_iter().map(to_font_units).collect());
+  }
 
   Outline {
-    contours: contours
-      .map(|contour| contour.into_iter().map(to_font_units).collect())
-      .collect(),
+    contours,
     advance: glyph.advance + if glyph.hang.is_some() { 0 } else { bold },
   }
 }
