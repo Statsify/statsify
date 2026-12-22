@@ -156,13 +156,12 @@ fn parse_component(component: &Value, inherited: Style, runs: &mut Vec<Run>) {
           .unwrap_or(inherited)
       };
 
+      let color = component.get("color").and_then(Value::as_str);
+
       let style = Style {
-        color: component
-          .get("color")
-          .and_then(Value::as_str)
-          .map_or(inherited.color, |color| {
-            component_color(color, inherited.color)
-          }),
+        color: color.map_or(inherited.color, |color| {
+          component_color(color, inherited.color)
+        }),
         bold: flag("bold", inherited.bold),
         italic: flag("italic", inherited.italic),
         underlined: flag("underlined", inherited.underlined),
@@ -187,6 +186,21 @@ pub(crate) struct DrawOptions {
   pub scale: u32,
   pub shadow: bool,
   pub tick: u32,
+}
+
+#[derive(Clone, Copy)]
+enum Layer {
+  Shadow,
+  Text,
+}
+
+impl Layer {
+  fn shift(self, shadow_offset: f64) -> f64 {
+    match self {
+      Layer::Shadow => shadow_offset,
+      Layer::Text => 0.0,
+    }
+  }
 }
 
 fn pixels(units: f64, scale: f64) -> f64 {
@@ -224,16 +238,13 @@ impl Font {
 
   /// The width in text pixels.
   pub fn width(&self, runs: &[Run]) -> f64 {
-    let units: i32 = runs
-      .iter()
-      .flat_map(|run| {
-        let bold = run.style.bold;
-        run
-          .text
-          .chars()
-          .map(move |char| advance(self.glyphs.get(&char), bold))
-      })
-      .sum();
+    let mut units = 0;
+
+    for Run { text, style } in runs {
+      for char in text.chars() {
+        units += advance(self.glyphs.get(&char), style.bold);
+      }
+    }
 
     f64::from(units) / f64::from(UNITS_PER_PIXEL)
   }
@@ -247,19 +258,19 @@ impl Font {
     options: &DrawOptions,
   ) {
     if options.shadow {
-      self.line(canvas, runs, (x, y), options, true);
+      self.draw_layer(canvas, runs, (x, y), options, Layer::Shadow);
     }
 
-    self.line(canvas, runs, (x, y), options, false);
+    self.draw_layer(canvas, runs, (x, y), options, Layer::Text);
   }
 
-  fn line(
+  fn draw_layer(
     &self,
     canvas: &mut RgbaImage,
     runs: &[Run],
     (x, y): (f64, f64),
     options: &DrawOptions,
-    shadow: bool,
+    layer: Layer,
   ) {
     let scale = f64::from(options.scale);
     let top = y * scale;
@@ -267,67 +278,72 @@ impl Font {
     let mut seed = u64::from(options.tick) * SEED_STEP + 1;
 
     for Run { text, style } in runs {
-      let color = rgb(if shadow {
-        shadow_color(style.color)
-      } else {
-        style.color
+      let color = rgb(match layer {
+        Layer::Shadow => shadow_color(style.color),
+        Layer::Text => style.color,
       });
 
       for mut char in text.chars() {
         if style.obfuscated && char != ' ' {
           seed = seed * MULTIPLIER % MODULUS;
-
-          let same = self
-            .glyphs
-            .get(&char)
-            .and_then(|glyph| self.same_width.get(&(glyph.advance, glyph.units_per_texel)));
-
-          if let Some(same) = same {
-            char = same[(seed % same.len() as u64) as usize];
-          }
+          char = self.same_width_char(char, seed);
         }
 
         let glyph = self.glyphs.get(&char);
+        let width = pixels(f64::from(advance(glyph, style.bold)), scale);
 
         if let Some(glyph) = glyph {
-          let offset = pixels(f64::from(glyph.bold_offset), scale);
-          let shift = if shadow { offset } else { 0.0 };
-          let at = (cursor + shift, top + shift);
-          draw_glyph(canvas, glyph, at, color, style.italic, scale);
+          let bold_offset = pixels(f64::from(glyph.bold_offset), scale);
+          let shift = layer.shift(bold_offset);
+          let (left, top) = (cursor + shift, top + shift);
+          draw_glyph(canvas, glyph, (left, top), color, style.italic, scale);
 
           if style.bold {
-            let at = (at.0 + offset, at.1);
-            draw_glyph(canvas, glyph, at, color, style.italic, scale);
+            let left = left + bold_offset;
+            draw_glyph(canvas, glyph, (left, top), color, style.italic, scale);
           }
         }
 
         // Lines move a whole pixel for the shadow, whatever the glyph
-        let width = pixels(f64::from(advance(glyph, style.bold)), scale);
-        let line = if shadow { scale } else { 0.0 };
-
-        if style.strikethrough {
-          let rect = Rect::new(
-            cursor + line,
-            top + STRIKETHROUGH_TOP * scale + line,
-            width,
-            scale,
-          );
-          fill_rect(canvas, rect, color);
-        }
-
-        if style.underlined {
-          let rect = Rect::new(
-            cursor - scale + line,
-            top + UNDERLINE_TOP * scale + line,
-            width + scale,
-            scale,
-          );
-          fill_rect(canvas, rect, color);
-        }
+        let shift = layer.shift(scale);
+        let line_start = (cursor + shift, top + shift);
+        draw_lines(canvas, style, line_start, width, color, scale);
 
         cursor += width;
       }
     }
+  }
+
+  fn same_width_char(&self, char: char, seed: u64) -> char {
+    let Some(glyph) = self.glyphs.get(&char) else {
+      return char;
+    };
+
+    let key = (glyph.advance, glyph.units_per_texel);
+
+    match self.same_width.get(&key) {
+      Some(same) => same[(seed % same.len() as u64) as usize],
+      None => char,
+    }
+  }
+}
+
+fn draw_lines(
+  canvas: &mut RgbaImage,
+  style: &Style,
+  (x, top): (f64, f64),
+  width: f64,
+  color: Rgba<u8>,
+  scale: f64,
+) {
+  if style.strikethrough {
+    let y = top + STRIKETHROUGH_TOP * scale;
+    fill_rect(canvas, Rect::new(x, y, width, scale), color);
+  }
+
+  if style.underlined {
+    let y = top + UNDERLINE_TOP * scale;
+    fill_rect(canvas, Rect::new(x - scale, y, width + scale, scale), color);
   }
 }
 
