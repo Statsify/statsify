@@ -174,13 +174,17 @@ impl ItemRenderer {
       }
     }
 
-    let textures = stack.paths();
-    let textures = textures.filter_map(|path| resource_id(path, "textures", ".png"));
+    for path in stack.paths() {
+      let Some(id) = resource_id(path, "textures", ".png") else {
+        continue;
+      };
 
-    ids.extend(textures.filter(|id| {
-      let path = without_namespace(id);
-      folders.iter().any(|folder| path.starts_with(folder))
-    }));
+      let name = without_namespace(&id);
+
+      if folders.iter().any(|folder| name.starts_with(folder)) {
+        ids.insert(id);
+      }
+    }
 
     ids
       .into_iter()
