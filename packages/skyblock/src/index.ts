@@ -27,6 +27,7 @@ export {
   type DungeonGrade,
 } from "./sections/dungeons.ts";
 export { TROPHY_TIERS, type FishingSection } from "./sections/fishing.ts";
+export type { GardenCrop } from "./sections/garden.ts";
 export type { GearSection } from "./sections/gear.ts";
 export { WHISPERS, type Whisper } from "./sections/hotf.ts";
 export { POWDERS, type Powder } from "./sections/hotm.ts";
