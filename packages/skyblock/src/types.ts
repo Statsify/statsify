@@ -7,6 +7,7 @@
  */
 
 import type { MemberView } from "./sections/index.ts";
+import type { SkyBlockStatsRow } from "@statsify/schemas";
 
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
@@ -32,7 +33,7 @@ export const RARITIES = [
 ] as const;
 
 export type Rarity = (typeof RARITIES)[number];
-export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
+export type GameMode = SkyBlockStatsRow["gameMode"];
 
 export interface PlayerRef {
   uuid: string;

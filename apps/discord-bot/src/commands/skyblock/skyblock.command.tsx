@@ -18,8 +18,8 @@ import {
   type SubPage,
   paginate,
 } from "@statsify/discord";
+import { Container } from "typedi";
 import {
-  GAME_MODES,
   SKYBLOCK_CARDS,
   type SkyBlockCard,
   type SkyBlockCardName,
@@ -30,13 +30,22 @@ import {
 import { ItemArgument } from "./item.argument.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
+import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
+import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
 import { getItemIcon } from "./icons.js";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
-import type { SkyBlockProfileView } from "@statsify/skyblock";
+import type { GameMode, SkyBlockProfileView } from "@statsify/skyblock";
 import type { User } from "@statsify/schemas";
+
+const GAME_MODE_EMOJI: Record<GameMode, string | false> = {
+  normal: false,
+  ironman: "♻️",
+  stranded: "🏝️",
+  bingo: "🎯",
+};
 
 export interface SkyBlockProfileProps extends Omit<BaseProfileProps, "player" | "time"> {
   profile: SkyBlockProfileView;
@@ -233,6 +242,14 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
+    description: (t) => t("commands.skyblock-leaderboard"),
+    args: [SkyBlockLeaderboardArgument],
+  })
+  leaderboard(context: CommandContext) {
+    return Container.get(SkyBlockLeaderboardSubCommand).leaderboard(context);
+  }
+
+  @SubCommand({
     description: (t) => t("commands.skyblock-price"),
     args: [new ItemArgument()],
   })
@@ -322,7 +339,7 @@ export class SkyBlockCommand {
     const otherProfiles = firstView.profiles.filter(({ id }) => id !== firstView.id);
 
     const pages = [firstView, ...otherProfiles].map(({ id, cuteName, gameMode }): Page => {
-      const pageInput = { label: cuteName, emoji: GAME_MODES[gameMode].emoji };
+      const pageInput = { label: cuteName, emoji: GAME_MODE_EMOJI[gameMode] };
 
       if (!Array.isArray(cardProfile))
         return { ...pageInput, generator: (t) => drawPage(t, id, cardProfile) };
