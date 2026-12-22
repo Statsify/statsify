@@ -20,6 +20,9 @@ export const PlayerInput = z.object({
 
 export const UuidInput = z.object({ uuid: z.string().min(32).max(36) });
 
+// Texture URLs drop a hash's leading zeros.
+export const TextureHash = z.string().regex(/^[\da-f]{1,64}$/);
+
 export const CacheInput = z.object({
   cache: z.enum(CacheLevel).meta({ id: "CacheLevel" }).default(CacheLevel.CACHE).meta({
     example: CacheLevel.CACHE,

@@ -7,6 +7,7 @@
  */
 
 export * from "./skyblock.router.ts";
+export * from "./skyblock-heads.service.ts";
 export * from "./skyblock.service.ts";
 export * from "./skyblock-prices.service.ts";
 export * from "./search/skyblock-search.service.ts";
