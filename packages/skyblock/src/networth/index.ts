@@ -47,7 +47,7 @@ export interface NetworthSection {
 
 export type NetworthTotals = Pick<
   NetworthSection,
-  "total" | "bank" | "nonCosmetic" | "noInventory"
+  "total" | "unsoulbound" | "bank" | "nonCosmetic" | "noInventory"
 >;
 
 export interface NetworthItem {
@@ -233,6 +233,7 @@ export async function getNetworthTotals(input: SectionInput): Promise<NetworthTo
 
   return {
     total: total.networth,
+    unsoulbound: total.unsoulboundNetworth,
     bank: total.bank,
     nonCosmetic: nonCosmetic.networth,
     noInventory: total.noInventory,
