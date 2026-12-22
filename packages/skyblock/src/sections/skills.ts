@@ -36,10 +36,10 @@ export interface SkillsSection {
 }
 
 const COSMETIC_SKILLS: Skill[] = ["runecrafting", "social"];
-const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
+export const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
 const FORAGING_COLLECTION_UNLOCKS = 3;
 
-const getSkillXp = (member: APIData, skill: Skill) =>
+export const getSkillXp = (member: APIData, skill: Skill): number =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
 function getXpTable(skill: Skill) {
