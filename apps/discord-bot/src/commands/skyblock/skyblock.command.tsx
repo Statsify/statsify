@@ -1,0 +1,233 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import {
+  ApiService,
+  Command,
+  CommandContext,
+  type IMessage,
+  type LocalizeFunction,
+  type Page,
+  PlayerArgument,
+  SubCommand,
+  type SubPage,
+  paginate,
+} from "@statsify/discord";
+import {
+  GAME_MODES,
+  SKYBLOCK_CARDS,
+  type SkyBlockCard,
+  type SkyBlockCardName,
+  type SkyBlockProfile,
+  getSkyBlockBackground,
+  getSkyBlockTitle,
+} from "./cards.js";
+import { ItemArgument } from "./item.argument.js";
+import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
+import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
+import { getItemIcon } from "./icons.js";
+import { getLogo } from "@statsify/assets";
+import { getTheme } from "#themes";
+import { render } from "@statsify/rendering";
+import type { BaseProfileProps } from "#commands/base.hypixel-command";
+import type { SkyBlockProfileView } from "@statsify/skyblock";
+import type { User } from "@statsify/schemas";
+
+export interface SkyBlockProfileProps extends Omit<BaseProfileProps, "player" | "time"> {
+  profile: SkyBlockProfileView;
+  title: string;
+  icons: ItemIcons;
+}
+
+async function toReply(card: JSX.Element, user: User | null, name = "skyblock.png") {
+  const canvas = render(card, getTheme(user));
+  return { files: [{ name, data: await canvas.toBuffer("png"), type: "image/png" }] };
+}
+
+@Command({ description: (t) => t("commands.skyblock"), cooldown: 10 })
+export class SkyBlockCommand {
+  readonly #apiService: ApiService;
+  readonly #loadHead = (hash: string) => this.#apiService.getSkyBlockHead(hash);
+
+  constructor(apiService: ApiService) {
+    this.#apiService = apiService;
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-profile"),
+    args: [PlayerArgument],
+  })
+  profile(context: CommandContext) {
+    return this.#run(context, "profile");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-networth"),
+    args: [PlayerArgument],
+  })
+  networth(context: CommandContext) {
+    return this.#run(context, "networth");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-skills"),
+    args: [PlayerArgument],
+  })
+  skills(context: CommandContext) {
+    return this.#run(context, "skills");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-pets"),
+    args: [PlayerArgument],
+  })
+  pets(context: CommandContext) {
+    return this.#run(context, "pets");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-hotm"),
+    args: [PlayerArgument],
+  })
+  hotm(context: CommandContext) {
+    return this.#run(context, "hotm");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-slayers"),
+    args: [PlayerArgument],
+  })
+  slayers(context: CommandContext) {
+    return this.#run(context, "slayers");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-dungeons"),
+    args: [PlayerArgument],
+  })
+  dungeons(context: CommandContext) {
+    return this.#run(context, "dungeons");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-accessories"),
+    args: [PlayerArgument],
+  })
+  accessories(context: CommandContext) {
+    return this.#run(context, "accessories");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-level"),
+    args: [PlayerArgument],
+  })
+  level(context: CommandContext) {
+    return this.#run(context, "level");
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-price"),
+    args: [new ItemArgument()],
+  })
+  async price(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const price = await this.#apiService.getSkyBlockPrice(context.option("item"));
+
+    const [icon, logo, background] = await Promise.all([
+      price.texture &&
+        getItemIcon(price.texture, { size: PRICE_ICON_SIZE, loadHead: this.#loadHead }),
+      getLogo(user),
+      getSkyBlockBackground(),
+    ]);
+
+    return toReply(
+      <SkyBlockPriceProfile
+        price={price}
+        icon={icon}
+        background={background}
+        logo={logo}
+        user={user}
+        t={context.t()}
+      />,
+      user,
+      "price.png"
+    );
+  }
+
+  async #run(context: CommandContext, name: SkyBlockCardName) {
+    const card: SkyBlockCard = SKYBLOCK_CARDS[name];
+    const { sections, profile: cardProfile } = card;
+    const user = context.getUser();
+    const firstView = await this.#apiService.getSkyBlockProfile(
+      context.option("player"),
+      sections,
+      user
+    );
+
+    const [logo, skin, badge, background] = await Promise.all([
+      getLogo(user),
+      this.#apiService.getPlayerSkin(firstView.uuid, user),
+      this.#apiService.getUserBadge(firstView.uuid),
+      getSkyBlockBackground(),
+    ]);
+
+    const views = new Map([[firstView.id, Promise.resolve(firstView)]]);
+
+    const getView = (id: string) => {
+      let view = views.get(id);
+
+      if (!view) {
+        view = this.#apiService.getSkyBlockProfile(firstView.uuid, sections, user, id);
+        view.catch(() => views.delete(id));
+        views.set(id, view);
+      }
+
+      return view;
+    };
+
+    const drawPage = async (t: LocalizeFunction, id: string, Profile: SkyBlockProfile) => {
+      const view = await getView(id);
+      const icons = await loadItemIcons(card.icons?.(view.member) ?? [], this.#loadHead);
+
+      const reply = await toReply(
+        <Profile
+          profile={view}
+          title={getSkyBlockTitle(t, view, card)}
+          skin={skin}
+          badge={badge}
+          background={background}
+          logo={logo}
+          user={user}
+          t={t}
+          icons={icons}
+        />,
+        user
+      );
+
+      return { ...reply, attachments: [] };
+    };
+
+    const otherProfiles = firstView.profiles.filter(({ id }) => id !== firstView.id);
+
+    const pages = [firstView, ...otherProfiles].map(({ id, cuteName, gameMode }): Page => {
+      const pageInput = { label: cuteName, emoji: GAME_MODES[gameMode].emoji };
+
+      if (!Array.isArray(cardProfile))
+        return { ...pageInput, generator: (t) => drawPage(t, id, cardProfile) };
+
+      const subPages: SubPage[] = cardProfile.map(({ label, profile }) => ({
+        label,
+        generator: (t) => drawPage(t, id, profile),
+      }));
+
+      return { ...pageInput, subPages };
+    });
+
+    return paginate(context, pages, { menu: true });
+  }
+}

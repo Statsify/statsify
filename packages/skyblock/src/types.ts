@@ -55,6 +55,7 @@ export interface ProfileSummary {
   purse: number;
   bank?: number;
   personalBank?: number;
+  fairySouls: number;
 }
 
 // The member holds only the sections the request asked for.

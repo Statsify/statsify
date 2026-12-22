@@ -19,3 +19,8 @@ export {
   type SectionNeed,
   type SkyBlockSection,
 } from "./sections/index.ts";
+export { DUNGEON_CLASSES } from "./sections/dungeons.ts";
+export { POWDERS, type Powder } from "./sections/hotm.ts";
+export { SKILLS, type Skill } from "./sections/skills.ts";
+export type { PetView } from "./sections/pets.ts";
+export type { MissingAccessory } from "./sections/accessories.ts";
