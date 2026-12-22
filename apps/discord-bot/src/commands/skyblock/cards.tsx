@@ -14,6 +14,7 @@ import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.prof
 import { SkyBlockExperimentsProfile } from "./experiments.profile.js";
 import { SkyBlockFishingProfile } from "./fishing.profile.js";
 import { SkyBlockGearProfile, getGearItems } from "./gear.profile.js";
+import { SkyBlockGardenProfile } from "./garden.profile.js";
 import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockJacobProfile } from "./jacob.profile.js";
@@ -178,6 +179,12 @@ export const SKYBLOCK_CARDS = {
     sections: ["jacob"],
     icons: ({ jacob }) => jacob?.crops,
     profile: SkyBlockJacobProfile,
+  },
+  garden: {
+    title: (t) => t("skyblock.titles.garden"),
+    sections: ["garden"],
+    icons: ({ garden }) => garden?.garden?.crops,
+    profile: SkyBlockGardenProfile,
   },
   chocolate: {
     title: (t) => t("skyblock.titles.chocolate"),
