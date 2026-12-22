@@ -7,7 +7,7 @@
  */
 
 import type { MemberView } from "./sections/index.ts";
-import type { SkyBlockStatsRow } from "@statsify/schemas";
+import type { PlayerSkyBlock, SkyBlockStatsRow } from "@statsify/schemas";
 
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
@@ -45,6 +45,7 @@ export interface ProfileSummary {
   cuteName: string;
   gameMode: GameMode;
   selected: boolean;
+  members: { current: number; left: number; invited: number };
   level: number;
   levelColor: string;
   xp: number;
@@ -52,12 +53,15 @@ export interface ProfileSummary {
   purse: number;
   bank?: number;
   personalBank?: number;
+  firstJoin?: number;
   fairySouls: number;
+  maxFairySouls?: number;
 }
 
 export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
   profiles: ProfileSummary[];
   member: MemberView;
+  player: PlayerSkyBlock;
 }
 
 export type Slots = (ItemView | null)[];

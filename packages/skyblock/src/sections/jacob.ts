@@ -14,6 +14,8 @@ const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as co
 
 export type JacobBracket = (typeof JACOB_BRACKETS)[number];
 
+const GOLD_OR_BETTER = JACOB_BRACKETS.slice(JACOB_BRACKETS.indexOf("gold"));
+
 // The wiki's Anita page gives 4 Farming Fortune per double_drops tier.
 const FARMING_FORTUNE_PER_DOUBLE_DROPS = 4;
 
@@ -21,6 +23,7 @@ export interface JacobSection {
   // Medals count only the unspent ones.
   medals: { gold: number; silver: number; bronze: number };
   contests: number;
+  uniqueGolds: number;
   crops: JacobCrop[];
   perks: { farmingFortune: number; farmingLevelCap: number };
 }
@@ -57,6 +60,7 @@ export function getJacob(member: APIData, items: ItemsResource): JacobSection | 
       bronze: jacob.medals_inv?.bronze ?? 0,
     },
     contests,
+    uniqueGolds: crops.filter(({ bracket }) => bracket && GOLD_OR_BETTER.includes(bracket)).length,
     crops: crops.toSorted((a, b) => a.name.localeCompare(b.name)),
     perks: {
       farmingFortune: FARMING_FORTUNE_PER_DOUBLE_DROPS * (jacob.perks?.double_drops ?? 0),

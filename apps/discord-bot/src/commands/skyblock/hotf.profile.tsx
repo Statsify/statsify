@@ -11,6 +11,7 @@ import { type SidebarItem, Table } from "#components";
 import { LevelBar } from "./components/LevelBar.js";
 import { PerkCurrency, PerkTree } from "./components/PerkTree.js";
 import { WHISPERS, type Whisper } from "@statsify/skyblock";
+import { formatFraction } from "./skyblock-format.js";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -29,7 +30,7 @@ export const SkyBlockHotfProfile = ({ profile, t, ...card }: SkyBlockProfileProp
   const { level, centerLevel, loadout, tokens, ability, whispers, nodes } = hotf;
 
   const sidebar: SidebarItem[] = [
-    [t("skyblock.tokensSpent"), t(tokens.spent), "§a"],
+    [t("skyblock.tokensSpent"), formatFraction(t, tokens.spent, tokens.total, "§a"), "§a"],
     [t("skyblock.centerOfTheForest"), t(centerLevel), "§6"],
     [t("skyblock.ability"), ability ? prettify(ability) : t("skyblock.none"), "§e"],
   ];

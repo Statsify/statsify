@@ -9,7 +9,7 @@
 import { Card } from "./components/Card.js";
 import { If, type SidebarItem, Table } from "#components";
 import { GridRows } from "./components/ItemGrid.js";
-import { prettify } from "@statsify/util";
+import { formatTime, prettify } from "@statsify/util";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -56,6 +56,15 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     [t("skyblock.auctionStats.fees"), misc.auctions.fees],
   ];
 
+  const { summoned, eyesPlaced, fastestKill = 0, mostDamage = 0 } = misc.dragons;
+
+  const dragonStats: [string, string][] = [
+    [t("skyblock.dragonsSummoned"), t(summoned)],
+    [t("skyblock.eyesPlaced"), t(eyesPlaced)],
+    [t("skyblock.fastestKill"), fastestKill > 0 ? formatTime(fastestKill) : none],
+    [t("skyblock.mostDamage"), mostDamage > 0 ? t(Math.floor(mostDamage)) : none],
+  ];
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
@@ -69,6 +78,13 @@ export const SkyBlockMiscProfile = ({ profile, t, ...card }: SkyBlockProfileProp
           <GridRows columns={4}>
             {auctionStats.map(([title, value]) => (
               <Table.td title={title} value={t(Math.floor(value))} color="§6" size="small" />
+            ))}
+          </GridRows>
+        </Table.ts>
+        <Table.ts title={`§5${t("skyblock.dragons")}`}>
+          <GridRows columns={4}>
+            {dragonStats.map(([title, value]) => (
+              <Table.td title={title} value={value} color="§5" size="small" />
             ))}
           </GridRows>
         </Table.ts>
