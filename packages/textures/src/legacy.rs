@@ -7,6 +7,9 @@ use serde_json::{json, Map, Value};
 use crate::pack::{asset_path, parse_json, png_size, without_namespace};
 use crate::{Error, Result};
 
+/// A pack's file, its path then its bytes.
+type File = (String, Vec<u8>);
+
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum LegacyTexture {
@@ -46,7 +49,7 @@ pub(crate) fn max_damage(id: &str) -> Option<u32> {
   DATA.durability.get(without_namespace(id)).copied()
 }
 
-pub(crate) fn upgrade(files: Vec<(String, Vec<u8>)>) -> Result<Vec<(String, Vec<u8>)>> {
+pub(crate) fn upgrade(files: Vec<File>) -> Result<Vec<File>> {
   let mut upgraded = Vec::new();
 
   for (path, file) in files {
@@ -54,34 +57,15 @@ pub(crate) fn upgrade(files: Vec<(String, Vec<u8>)>) -> Result<Vec<(String, Vec<
       continue;
     }
 
-    if let Some(name) = file_name(&path, MODELS, ".json") {
+    if let Some(name) = resource_name(&path, MODELS, ".json") {
       if let Some(model) = upgrade_model(&file, &path)? {
         let target = DATA.legacy_models.get(name).map_or(name, String::as_str);
         upgraded.push((asset_path(target, "models", ".json"), model));
       }
-    } else if let Some(name) = file_name(&path, TEXTURES, ".png") {
-      match DATA.legacy_textures.get(name) {
-        Some(Some(LegacyTexture::Renamed(target))) => {
-          upgraded.push((asset_path(target, "textures", ".png"), file));
-        }
-        Some(Some(LegacyTexture::Frame { texture, position })) => {
-          let animation = still_animation(png_size(&file, &path)?, *position);
-
-          upgraded.push((asset_path(texture, "textures", ".png"), file));
-          upgraded.push((asset_path(texture, "textures", ".png.mcmeta"), animation));
-        }
-        Some(None) => {}
-        None => upgraded.push((path, file)),
-      }
-    } else if let Some(name) = file_name(&path, TEXTURES, ".png.mcmeta") {
-      match DATA.legacy_textures.get(name) {
-        Some(Some(LegacyTexture::Renamed(target))) => {
-          upgraded.push((asset_path(target, "textures", ".png.mcmeta"), file));
-        }
-        // A strip gets the one still_animation makes
-        Some(Some(LegacyTexture::Frame { .. }) | None) => {}
-        None => upgraded.push((path, file)),
-      }
+    } else if let Some(name) = resource_name(&path, TEXTURES, ".png") {
+      upgraded.extend(upgrade_texture(name, &path, file)?);
+    } else if let Some(name) = resource_name(&path, TEXTURES, ".png.mcmeta") {
+      upgraded.extend(upgrade_mcmeta(name, &path, file));
     } else {
       upgraded.push((path, file));
     }
@@ -90,8 +74,39 @@ pub(crate) fn upgrade(files: Vec<(String, Vec<u8>)>) -> Result<Vec<(String, Vec<
   Ok(upgraded)
 }
 
-fn file_name<'a>(path: &'a str, folder: &str, extension: &str) -> Option<&'a str> {
+fn resource_name<'a>(path: &'a str, folder: &str, extension: &str) -> Option<&'a str> {
   path.strip_prefix(folder)?.strip_suffix(extension)
+}
+
+fn upgrade_texture(name: &str, path: &str, file: Vec<u8>) -> Result<Vec<File>> {
+  let files = match DATA.legacy_textures.get(name) {
+    None => vec![(path.to_string(), file)],
+    Some(None) => Vec::new(),
+    Some(Some(LegacyTexture::Renamed(target))) => {
+      vec![(asset_path(target, "textures", ".png"), file)]
+    }
+    Some(Some(LegacyTexture::Frame { texture, position })) => {
+      let animation = still_animation(png_size(&file, path)?, *position);
+
+      vec![
+        (asset_path(texture, "textures", ".png"), file),
+        (asset_path(texture, "textures", ".png.mcmeta"), animation),
+      ]
+    }
+  };
+
+  Ok(files)
+}
+
+fn upgrade_mcmeta(name: &str, path: &str, file: Vec<u8>) -> Option<File> {
+  match DATA.legacy_textures.get(name) {
+    None => Some((path.to_string(), file)),
+    Some(Some(LegacyTexture::Renamed(target))) => {
+      Some((asset_path(target, "textures", ".png.mcmeta"), file))
+    }
+    // A strip gets the one still_animation makes
+    Some(Some(LegacyTexture::Frame { .. }) | None) => None,
+  }
 }
 
 /// An `.mcmeta` that holds a strip on the frame this far through it.
