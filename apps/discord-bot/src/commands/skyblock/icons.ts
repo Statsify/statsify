@@ -12,7 +12,7 @@ import { createCanvas, loadImage } from "@statsify/rendering";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import type { Canvas, CanvasRenderingContext2D, Image } from "skia-canvas";
 
-type HeadLoader = (hash: string) => Promise<Image>;
+export type HeadLoader = (hash: string) => Promise<Image>;
 
 interface IconOptions {
   size?: number;

@@ -34,7 +34,7 @@ export interface AccessoriesSection {
   missingCount: number;
 }
 
-interface MissingAccessory {
+export interface MissingAccessory {
   id: string;
   name: string;
   rarity: Rarity;
