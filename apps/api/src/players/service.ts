@@ -7,23 +7,21 @@
  */
 
 import { type APIData, type Flatten, flatten } from "@statsify/util";
-import { CacheLevel, StatusNotFoundException } from "@statsify/api-client";
-import type { HypixelService } from "#hypixel";
 import { Player, Status, deserialize, serialize } from "@statsify/schemas";
-import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
-import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
-import { PlayerNotFoundError, PlayerSearchBy, type PlayerInput } from "@statsify/contract";
+import {
+  CacheLevel,
+  PlayerNotFoundError,
+  PlayerSearchBy,
+  PlayerStatusNotFoundError,
+  type PlayerInput,
+} from "@statsify/contract";
 import { all } from "better-all";
 import { addPlayerSuggestion, deletePlayerSuggestion } from "../search/service.ts";
 import type { AppContext } from "../orpc.ts";
 import { Result } from "typescript-result";
+import { fetchPlayer } from "../hypixel.ts";
+import { addLeaderboards } from "../leaderboards/leaderboard.service.ts";
 
-/**
- *
- * @param tag UUID or username
- * @param cacheLevel What type of data to return (cached/live)
- * @param selector (optional) A mongo selector to select specific fields
- */
 export async function getPlayer(
   ctx: AppContext,
   input: PlayerInput,
@@ -45,7 +43,8 @@ export async function getPlayer(
     return Result.ok(deserialize(Player, mongoPlayer));
   }
 
-  const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
+  const playerResult = await fetchPlayer(mongoPlayer?.uuid ?? tag);
+  playerResult.andThen;
 
   if (player) {
     player.expiresAt = Date.now() + 120_000;
@@ -55,7 +54,7 @@ export async function getPlayer(
     if (mongoPlayer && mongoPlayer.username !== player.username)
       await deletePlayerSuggestion(ctx, mongoPlayer.username);
 
-    const flatPlayer = await saveOne(ctx, player, true);
+    const flatPlayer = await savePlayer(ctx, player, true);
 
     flatPlayer.isNew = !mongoPlayer;
 
@@ -85,22 +84,13 @@ export async function updatePlayer(ctx: AppContext, data: APIData) {
   player.guildId = mongoPlayer?.guildId;
   player.expiresAt = Date.now() + 120_000;
 
-  return saveOne(ctx, player, false);
-}
-
-export async function getPlayerGroup(start: number, end: number) {
-  return this.#playerLeaderboardService["getLeaderboardFromRedis"](
-    Player,
-    "stats.general.networkExp",
-    start,
-    end
-  );
+  return savePlayer(ctx, player, false);
 }
 
 export async function getStatus(ctx: AppContext, input: PlayerInput) {
   const { player, recentGames, status } = await all({
     player() {
-      return getPlayer(ctx, input, CacheLevel.CACHE, {
+      return getPlayer(ctx, input, CacheLevel.Cache, {
         uuid: true,
         displayName: true,
         prefixName: true,
@@ -124,7 +114,17 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
     },
   });
 
-  if (!status) throw new StatusNotFoundException(player);
+  if (!status)
+    return Result.error(
+      new PlayerStatusNotFoundError({
+        data: {
+          player: {
+            uuid: player.uuid,
+            displayName: player.displayName,
+          },
+        },
+      })
+    );
 
   status.displayName = player.displayName;
   status.prefixName = player.prefixName;
@@ -132,7 +132,7 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
   status.actions = player.status;
   status.recentGames = recentGames;
 
-  return status;
+  return Result.ok(status);
 }
 
 /**
@@ -143,30 +143,27 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
 export async function deletePlayer(ctx: AppContext, input: PlayerInput) {
   const player = await getCachedPlayer(ctx, input, {});
 
-  if (!player) return false;
+  if (!player) return Result.error(new PlayerNotFoundError());
 
   await Promise.all([
     ctx.players.deleteOne({ uuid: player.uuid }).exec(),
     deletePlayerSuggestion(ctx, player.username),
-    this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+    addLeaderboards(ctx, Player, player, "uuid", true),
   ]);
 
-  return true;
+  return Result.ok();
 }
 
-async function saveOne(ctx: AppContext, player: Player, registerAutocomplete: boolean) {
-  // Serialize and flatten the player
+async function savePlayer(ctx: AppContext, player: Player, registerAutocomplete: boolean) {
   const flatPlayer = flatten(player);
   const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
-  const promises = [
+  await Promise.all([
     ctx.players.replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true }).exec(),
-    this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
-  ];
+    addLeaderboards(ctx, Player, flatPlayer, "uuid", false),
+    registerAutocomplete ? addPlayerSuggestion(ctx, player.username) : Promise.resolve(),
+  ]);
 
-  if (registerAutocomplete) promises.push(addPlayerSuggestion(ctx, flatPlayer.username));
-
-  await Promise.all(promises);
   return flatPlayer;
 }
 

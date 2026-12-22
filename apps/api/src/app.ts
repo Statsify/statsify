@@ -21,7 +21,6 @@ import { sessionsRouter } from "./sessions/router.ts";
 import { skinsRouter } from "./skins/router.ts";
 import { usersRouter } from "./users/router.ts";
 import { homeRouter } from "./home/home.router.ts";
-import type { ErrorResponse } from "@statsify/api-client";
 import type { AppContext } from "./orpc.ts";
 import { leaderboardsRouter } from "./leaderboards/router.ts";
 

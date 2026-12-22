@@ -6,8 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PlayerInputSchema, UuidSchema } from "../inputs.ts";
-import { UserIdInput } from "./user.ts";
+import { DiscordIdSchema, PlayerInputSchema, UuidSchema } from "../inputs.ts";
 import { authed, AuthRole } from "../auth.ts";
 import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
@@ -17,8 +16,10 @@ import { PlayerNotFoundError } from "./players.ts";
 
 export const SessionNotFoundError = error("SesionNotFound", {
   data: z.object({
-    uuid: UuidSchema,
-    displayName: z.string(),
+    player: z.object({
+      uuid: UuidSchema,
+      displayName: z.string(),
+    }),
   }),
 });
 
@@ -27,8 +28,12 @@ export type SessionNotFoundError = typeof SessionNotFoundError;
 export const sessions = {
   get: authed({ weight: 2, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/sessions/{slug}" }))
-    // .input(z.object({ params: PlayerInputSchema.extend({ userUuid: z.string().optional() }) }))
-    .input(z.object({ params: z.object({ slug: PlayerInputSchema }) }))
+    .input(
+      z.object({
+        params: z.object({ slug: PlayerInputSchema }),
+        query: z.object({ userUuid: UuidSchema.optional() }),
+      })
+    )
     .output(type<Player>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
@@ -42,5 +47,5 @@ export const sessions = {
 
   delete: authed({ weight: 1, role: AuthRole.ADMIN })
     .meta(openapi({ method: "DELETE", path: "/sessions/{id}", successStatus: 204 }))
-    .input(z.object({ query: UserIdInput })),
+    .input(z.object({ params: z.object({ id: DiscordIdSchema }) })),
 };

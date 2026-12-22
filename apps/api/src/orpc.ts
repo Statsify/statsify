@@ -14,6 +14,7 @@ import type { Connection as MongoConnection } from "mongoose";
 import { config } from "@statsify/config";
 import type { ReturnModelType } from "@typegoose/typegoose";
 import type { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
+import { limitKey } from "./auth/service.ts";
 
 export interface AppContext {
   redis: RedisClient;
@@ -34,13 +35,13 @@ export interface RequestContext extends AppContext {
 
 export const os = implement(contract).$context<RequestContext>();
 
-export const authMiddleware = os.middleware(async ({ context, procedure, next }) => {
+const authMiddleware = os.middleware(async ({ context, procedure, next }) => {
   if (await config("api.ignoreAuth", { required: false })) {
     return next();
   }
 
   const { weight = 1, role = AuthRole.MEMBER } = getAuthMeta(procedure) ?? {};
-  const { request, response, authService } = context;
+  const { request, response } = context;
 
   const apiKey =
     (request.headers["x-api-key"] as string | undefined) ??
@@ -48,7 +49,7 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
 
   if (!apiKey) throw new ORPCError("UNAUTHORIZED");
 
-  const keyInfo = await authService.limited(apiKey, weight, role);
+  const keyInfo = await limitKey(context, apiKey, weight, role);
 
   response.setHeader("x-ratelimit-used", keyInfo.used);
   response.setHeader("x-ratelimit-total", keyInfo.limit);

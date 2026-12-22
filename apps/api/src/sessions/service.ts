@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { CacheLevel } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
 import { Player, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
@@ -15,6 +14,7 @@ import {
   SessionNotFoundError,
   PlayerNotFoundError,
   type PlayerInput,
+  CacheLevel,
 } from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
 import { getPlayer } from "../players/service.ts";
@@ -22,7 +22,7 @@ import { Result, AsyncResult } from "typescript-result";
 
 export function getSessionAndReset(ctx: AppContext, input: PlayerInput) {
   return Result.gen(async function* () {
-    const player = yield* await getPlayer(ctx, input, CacheLevel.LIVE);
+    const player = yield* await getPlayer(ctx, input, CacheLevel.Live);
     return resetPlayer(ctx, player);
   });
 }
@@ -44,7 +44,7 @@ export function getSession(
   userUuid?: string
 ): AsyncResult<Player, PlayerNotFoundError | SessionNotFoundError> {
   return Result.gen(async function* () {
-    const player = yield* await getPlayer(ctx, input, CacheLevel.CACHE_ONLY, {
+    const player = yield* await getPlayer(ctx, input, CacheLevel.CacheOnly, {
       uuid: true,
       displayName: true,
     });
@@ -68,7 +68,7 @@ export function getSession(
     const newPlayer = yield* await getPlayer(
       ctx,
       { kind: PlayerSearchBy.Id, id: player.uuid },
-      CacheLevel.LIVE
+      CacheLevel.Live
     );
 
     if (oldPlayer) {

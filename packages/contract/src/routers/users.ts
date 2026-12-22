@@ -7,7 +7,7 @@
  */
 
 import { AuthRole, authed } from "../auth.ts";
-import { UserInputSchema } from "../inputs.ts";
+import { UserInputSchema, VerifyInputSchema } from "../inputs.ts";
 import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -16,9 +16,15 @@ import type { User } from "@statsify/schemas";
 const admin = authed({ role: AuthRole.ADMIN, weight: 1 });
 
 const UserParams = z.object({ slug: UserInputSchema });
-const userResponse = type<{ success: boolean; user: User | null }>();
 
 export const UserNotFoundError = error("UserNotFound");
+export type UserNotFoundError = InstanceType<typeof UserNotFoundError>;
+
+export const VerifyCodeNotFoundError = error("VerifyCodeNotFound");
+export type VerifyCodeNotFoundError = InstanceType<typeof VerifyCodeNotFoundError>;
+
+export const BadgeNotFoundError = error("BadgeNotFound");
+export type BadgeNotFoundError = InstanceType<typeof BadgeNotFoundError>;
 
 export const users = {
   get: admin
@@ -63,7 +69,11 @@ export const users = {
   badge: admin
     .meta(openapi({ method: "GET", path: "/users/{slug}/badge" }))
     .input(z.object({ params: UserParams }))
-    .output(type<Blob>()),
+    .output(type<Blob>())
+    .errors({
+      [UserNotFoundError.code]: UserNotFoundError,
+      [BadgeNotFoundError.code]: BadgeNotFoundError,
+    }),
 
   updateBadge: admin
     .meta(openapi({ method: "PUT", path: "/users/{slug}/badge", successStatus: 204 }))
@@ -75,19 +85,14 @@ export const users = {
 
   verify: admin
     .meta(openapi({ method: "PUT", path: "/users" }))
-    .input(
-      z.object({
-        query: z.object({
-          uuid: UuidInput.shape.uuid.optional(),
-          id: z.string().min(17).describe("Discord ID"),
-          code: z.string().length(4).optional().describe("Verification Code"),
-        }),
-      })
-    )
-    .output(userResponse),
+    .input(z.object({ body: VerifyInputSchema }))
+    .output(type<User>())
+    .errors({
+      [VerifyCodeNotFoundError.code]: VerifyCodeNotFoundError,
+    }),
 
   unverify: admin
     .meta(openapi({ method: "DELETE", path: "/users/{slug}", inputStructure: "detailed" }))
     .input(z.object({ params: UserParams }))
-    .output(userResponse),
+    .output(type<User>()),
 };

@@ -14,7 +14,6 @@ import {
   getLeaderboardField,
   getLeaderboardFields,
 } from "@statsify/schemas";
-import { LeaderboardQuery } from "@statsify/api-client";
 import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";

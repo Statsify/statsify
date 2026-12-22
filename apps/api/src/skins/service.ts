@@ -9,12 +9,11 @@
 import type { APIData } from "@statsify/util";
 import { Canvas, type Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
-import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
-import { keepAliveAgent } from "#hypixel";
+import { keepAliveAgent } from "../hypixel.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
 

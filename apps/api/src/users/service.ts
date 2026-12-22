@@ -6,14 +6,22 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ORPCError } from "@orpc/server";
 import { User } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { UserSearchBy, type UserInput } from "@statsify/contract";
+import {
+  UserSearchBy,
+  type UserInput,
+  VerifyBy,
+  type VerifyInput,
+  VerifyCodeNotFoundError,
+  UserNotFoundError,
+  BadgeNotFoundError,
+} from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
+import { Result } from "typescript-result";
 
 const mediaRoute = await config("api.mediaRoot");
 
@@ -26,100 +34,145 @@ function userFilter(input: UserInput) {
   }
 }
 
-export function getUser(ctx: AppContext, input: UserInput): Promise<User | null> {
-  return ctx.users.findOne(userFilter(input)).lean().exec();
+function nullableToResult<T, E>(value: T | null | undefined, onNull: () => E) {
+  if (value === null || value === undefined) {
+    return Result.error(onNull());
+  }
+
+  return Result.ok(value);
 }
 
-export function updateUser(
+export async function getUser(
+  ctx: AppContext,
+  input: UserInput
+): Promise<Result<User, UserNotFoundError>> {
+  const user = await ctx.users.findOne(userFilter(input)).lean().exec();
+  return nullableToResult(user, () => new UserNotFoundError());
+}
+
+export async function updateUser(
   ctx: AppContext,
   input: UserInput,
   update: Partial<User>
-): Promise<User | null> {
-  return ctx.users
+): Promise<Result<User, UserNotFoundError>> {
+  const user = await ctx.users
     .findOneAndUpdate(userFilter(input), { $set: flatten(update) })
     .lean()
     .exec();
+
+  return nullableToResult(user, () => new UserNotFoundError());
 }
 
-const badgePath = (id: string) => `${mediaRoute}/badges/${id}.png`;
+const badgePathForId = (id: string) => `${mediaRoute}/badges/${id}.png`;
 
-export async function getBadge(ctx: AppContext, input: UserInput): Promise<Buffer> {
-  const user = await getUser(ctx, input);
-
-  if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
-
-  let path: string | undefined = undefined;
-
+function badgePath(user: User): string | undefined {
   if (user.hasBadge && User.isGold(user)) {
-    path = badgePath(user.id);
+    return badgePathForId(user.id);
   } else if (user.tier) {
-    path = getLogoPath(user);
+    return getLogoPath(user);
   } else if (user.uuid) {
-    path = getLogoPath("verified", 28);
+    return getLogoPath("verified", 28);
   }
 
-  if (!path) throw new ORPCError("NOT_FOUND", { message: "badge" });
-
-  return readFile(path);
+  return undefined;
 }
 
-export async function updateBadge(ctx: AppContext, input: UserInput, badge: Buffer): Promise<void> {
+export async function getBadge(
+  ctx: AppContext,
+  input: UserInput
+): Promise<Result<Buffer, BadgeNotFoundError | UserNotFoundError>> {
+  return Result.gen(async function* () {
+    const user = yield* await getUser(ctx, input);
+    const path = badgePath(user);
+
+    if (!path) return Result.error(new BadgeNotFoundError());
+
+    return readFile(path);
+  });
+}
+
+export async function updateBadge(
+  ctx: AppContext,
+  input: UserInput,
+  badge: Buffer
+): Promise<Result<void, UserNotFoundError>> {
   // TODO: check permissions if user can set a badge
   const user = await ctx.users
     .findOneAndUpdate(userFilter(input), { hasBadge: true }, { projection: { id: true } })
     .lean()
     .exec();
 
-  if (!user) return null;
+  if (!user) return Result.error(new UserNotFoundError());
 
-  await writeFile(badgePath(user.id), badge);
+  await writeFile(badgePathForId(user.id), badge);
+
+  return Result.ok();
 }
 
-export async function deleteBadge(ctx: AppContext, input: UserInput): Promise<void> {
+export async function deleteBadge(
+  ctx: AppContext,
+  input: UserInput
+): Promise<Result<void, UserNotFoundError>> {
   const user = await ctx.users
     .findOneAndUpdate(userFilter(input), { hasBadge: false })
     .lean()
     .exec();
 
-  if (!user) throw new ORPCError("NOT_FOUND", { message: "user" });
+  if (!user) return Result.error(new UserNotFoundError());
 
-  await rm(badgePath(user.id), { force: true });
-}
+  await rm(badgePathForId(user.id), { force: true });
 
-async function getUuidFromCode(ctx: AppContext, code: string): Promise<string> {
-  const verifyCode = await ctx.verifyCodes.findOneAndDelete({ code }).lean().exec();
-
-  if (!verifyCode) throw new ORPCError("NOT_FOUND", { message: "verifyCode" });
-
-  return verifyCode.uuid;
+  return Result.ok();
 }
 
 export async function verifyUser(
   ctx: AppContext,
-  uuidOrCode: string,
-  id: string
-): Promise<User | null> {
-  const uuid =
-    uuidOrCode.length >= 32
-      ? uuidOrCode.replaceAll("-", "")
-      : await getUuidFromCode(ctx, uuidOrCode);
+  input: VerifyInput
+): Promise<Result<User, VerifyCodeNotFoundError>> {
+  return Result.gen(async function* () {
+    const uuid = yield* await getUuidFromVerifyInput(ctx, input);
 
-  // Unverify anyone previously linked to this UUID
-  await ctx.users
-    .updateMany({ uuid }, { $unset: { uuid: "" } })
-    .lean()
-    .exec();
+    // Unverify anyone previously linked to this uuid
+    await ctx.users
+      .updateMany({ uuid }, { $unset: { uuid: "" } })
+      .lean()
+      .exec();
 
-  // Link the discord id to the UUID
-  const user = await ctx.users
-    .findOneAndUpdate({ id }, { id, uuid, verifiedAt: Date.now() }, { upsert: true, new: true })
-    .lean()
-    .exec();
+    // Link the discord id to the uuid
+    const user = await ctx.users
+      .findOneAndUpdate(
+        { id: input.id },
+        { id: input.id, uuid, verifiedAt: Date.now() },
+        { upsert: true, new: true }
+      )
+      .lean()
+      .exec();
 
-  return user;
+    return Result.ok(user);
+  });
 }
 
-export async function unverifyUser(ctx: AppContext, input: UserInput): Promise<User | null> {
+async function getUuidFromVerifyInput(
+  ctx: AppContext,
+  input: VerifyInput
+): Promise<Result<string, VerifyCodeNotFoundError>> {
+  if (input.method === VerifyBy.Force) {
+    return Result.ok(input.uuid);
+  }
+
+  const verifyCode = await ctx.verifyCodes
+    .findOneAndDelete({ code: input.code })
+    .select({ uuid: true })
+    .lean()
+    .exec();
+
+  return nullableToResult(verifyCode?.uuid, () => new VerifyCodeNotFoundError());
+}
+
+export async function unverifyUser(
+  ctx: AppContext,
+  input: UserInput
+): Promise<Result<User, UserNotFoundError>> {
   const user = await ctx.users
     .findOneAndUpdate(
       userFilter(input),
@@ -129,5 +182,5 @@ export async function unverifyUser(ctx: AppContext, input: UserInput): Promise<U
     .lean()
     .exec();
 
-  return user;
+  return nullableToResult(user, () => new UserNotFoundError());
 }

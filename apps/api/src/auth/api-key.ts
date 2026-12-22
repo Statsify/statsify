@@ -9,9 +9,9 @@
 import chalk from "chalk";
 import inquirer from "inquirer";
 import { AuthRole } from "@statsify/contract";
-import { AuthService } from "./auth.service.ts";
+import { AuthService } from "./service.ts";
 import { config } from "@statsify/config";
-import { createRedisConnection } from "#redis";
+import { createRedisConnection } from "../redis.ts";
 import { randomUUID } from "node:crypto";
 
 const redis = await createRedisConnection(await config("database.redisUrl"));

@@ -19,7 +19,6 @@
     "@orpc/server": "catalog:",
     "@sentry/node": "catalog:",
     "@sentry/profiling-node": "catalog:",
-    "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
     "@statsify/contract": "workspace:^",

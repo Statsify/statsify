@@ -311,9 +311,6 @@ importers:
       '@sentry/profiling-node':
         specifier: 'catalog:'
         version: 11.23.0
-      '@statsify/api-client':
-        specifier: workspace:^
-        version: link:../../packages/api-client
       '@statsify/assets':
         specifier: workspace:^
         version: link:../../packages/assets
@@ -649,9 +646,6 @@ importers:
       '@orpc/openapi':
         specifier: 'catalog:'
         version: 2.0.0-beta.55
-      '@statsify/api-client':
-        specifier: workspace:^
-        version: link:../api-client
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas

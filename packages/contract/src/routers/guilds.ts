@@ -12,37 +12,24 @@ import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import { authed, AuthRole } from "../auth.ts";
-import { rankings } from "./leaderboards.ts";
 import { PlayerNotFoundError } from "./players.ts";
 
-export const GuildNotFoundError = error("GUILD_NOT_FOUND");
-export const PlayerNotInGuildError = error("PLAYER_NOT_IN_GUILD");
-
-const GetGuildInput = z.object({
-  params: GuildInputSchema,
-  query: z.object({ cache: CacheLevelSchema }),
-});
+export const GuildNotFoundError = error("GuildNotFound");
+export const PlayerNotInGuildError = error("PlayerNotInGuild");
 
 export const guilds = {
   get: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/guild/{by}/{slug}" }))
-    .input(GetGuildInput)
+    .input(
+      z.object({
+        params: GuildInputSchema,
+        query: z.object({ cache: CacheLevelSchema }),
+      })
+    )
     .output(type<Guild>())
     .errors({
       [GuildNotFoundError.code]: GuildNotFoundError,
       [PlayerNotInGuildError.code]: PlayerNotInGuildError,
       [PlayerNotFoundError.code]: PlayerNotFoundError,
     }),
-
-  getWithMaster: authed({ weight: 2, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/guild/{by}/{slug}/master" }))
-    .input(GetGuildInput)
-    .output(type<Guild>()),
-
-  getWithMembers: authed({ weight: 120, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/guild/{by}/{slug}/members" }))
-    .input(GetGuildInput)
-    .output(type<Guild>()),
-
-  rankings: rankings("/guilds/{by}/{slug}"),
 };

@@ -10,9 +10,9 @@ import { UuidSchema } from "../inputs.ts";
 import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { GetSkinTexturesResponse } from "@statsify/api-client";
 import { authed, AuthRole } from "../auth.ts";
 import { PlayerNotFoundError } from "./players.ts";
+import type { Skin } from "@statsify/schemas";
 
 const UuidParams = z.object({ id: UuidSchema });
 
@@ -26,25 +26,25 @@ export const skins = {
     }),
 
   render: authed({ weight: 1, role: AuthRole.MEMBER })
+    .meta(openapi({ method: "GET", path: "/skins/{id}/render" }))
+    .input(z.object({ params: UuidParams }))
+    .output(type<Blob>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+    }),
+
+  renderExtruded: authed({ weight: 1, role: AuthRole.MEMBER })
+    .meta(openapi({ method: "GET", path: "/skins/{id}/render/extruded" }))
+    .input(z.object({ params: UuidParams }))
+    .output(type<Blob>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+    }),
+
+  get: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/skins/{id}" }))
     .input(z.object({ params: UuidParams }))
-    .output(type<Blob>())
-    .errors({
-      [PlayerNotFoundError.code]: PlayerNotFoundError,
-    }),
-
-  extrudedRender: authed({ weight: 1, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/skins/{id}/extruded" }))
-    .input(z.object({ params: UuidParams }))
-    .output(type<Blob>())
-    .errors({
-      [PlayerNotFoundError.code]: PlayerNotFoundError,
-    }),
-
-  textures: authed({ weight: 1, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/skins/{id}/textures" }))
-    .input(z.object({ params: UuidParams }))
-    .output(type<GetSkinTexturesResponse>())
+    .output(type<Skin>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
     }),

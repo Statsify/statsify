@@ -10,7 +10,13 @@ import { getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
 import type { Constructor } from "@statsify/util";
 
-export const UuidSchema = z.string().min(32).max(36);
+export const UuidSchema = z
+  .string()
+  .min(32)
+  .max(36)
+  .regex(/^[0-9a-f]{8}-?[0-9a-f]{4}-?4[0-9a-f]{3}-?[89ab][0-9a-f]{3}-?[0-9a-f]{12}$/)
+  .transform((id) => id.replaceAll("-", ""));
+
 export const HypixelUsernameSchema = z.string().min(1).max(16);
 
 export const DiscordIdSchema = z
@@ -43,17 +49,23 @@ export const PlayerInputSchema = z.union([
 export type PlayerInput = z.infer<typeof PlayerInputSchema>;
 
 export const GuildSearchBy = {
-  ID: "ID",
-  NAME: "NAME",
-  PLAYER: "PLAYER",
+  Id: "ID",
+  Name: "NAME",
+  Player: "PLAYER",
 } as const;
 
 export type GuildSearchBy = (typeof GuildSearchBy)[keyof typeof GuildSearchBy];
 
 export const GuildInputSchema = z.discriminatedUnion("by", [
-  z.object({ by: z.literal(GuildSearchBy.ID), slug: GuildIdSchema }),
-  z.object({ by: z.literal(GuildSearchBy.NAME), slug: GuildNameSchema }),
-  z.object({ by: z.literal(GuildSearchBy.PLAYER), slug: PlayerInputSchema }),
+  z
+    .object({ by: z.literal(GuildSearchBy.Id), slug: GuildIdSchema })
+    .transform(({ slug }) => ({ kind: GuildSearchBy.Id, id: slug })),
+  z
+    .object({ by: z.literal(GuildSearchBy.Name), slug: GuildNameSchema })
+    .transform(({ slug }) => ({ kind: GuildSearchBy.Name, name: slug })),
+  z
+    .object({ by: z.literal(GuildSearchBy.Player), slug: PlayerInputSchema })
+    .transform(({ slug }) => ({ kind: GuildSearchBy.Player, slug })),
 ]);
 
 export type GuildInput = z.infer<typeof GuildInputSchema>;
@@ -70,17 +82,31 @@ export const UserInputSchema = z.union([
 
 export type UserInput = z.infer<typeof UserInputSchema>;
 
+export const VerifyCodeSchema = z.number().int().min(1000).max(9999);
+
+export const VerifyBy = {
+  Code: "CODE",
+  Force: "FORCE",
+} as const;
+
+export const VerifyInputSchema = z.discriminatedUnion("method", [
+  z.object({ method: z.literal(VerifyBy.Code), id: DiscordIdSchema, code: VerifyCodeSchema }),
+  z.object({ method: z.literal(VerifyBy.Force), id: DiscordIdSchema, uuid: UuidSchema }),
+]);
+
+export type VerifyInput = z.infer<typeof VerifyInputSchema>;
+
 export const CacheLevel = {
-  CACHE: "CACHE",
-  CACHE_ONLY: "CACHE_ONLY",
-  LIVE: "LIVE",
+  Cache: "CACHE",
+  CacheOnly: "CACHE_ONLY",
+  Live: "LIVE",
 } as const;
 
 export type CacheLevel = (typeof CacheLevel)[keyof typeof CacheLevel];
 
-export const CacheLevelSchema = z.enum(CacheLevel).default(CacheLevel.CACHE);
+export const CacheLevelSchema = z.enum(CacheLevel).default(CacheLevel.Cache);
 
-export const leaderboardField = (constructor: Constructor<unknown>) =>
+export const leaderboardField = <T>(constructor: Constructor<T>) =>
   z.enum(
     getLeaderboardFields(constructor).map(([key]) => key),
     {

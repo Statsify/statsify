@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { Guild, Player } from "@statsify/schemas";
 import { commands } from "./routers/commands.ts";
 import { guilds } from "./routers/guilds.ts";
 import { home } from "./routers/home.ts";
@@ -23,8 +24,8 @@ export const contract = {
   home,
   hypixelResources,
   leaderboards: {
-    players: leaderboards("/players"),
-    guilds: leaderboards("/guilds"),
+    players: leaderboards(Player, "/players"),
+    guilds: leaderboards(Guild, "/guilds"),
   },
   players,
   search,
@@ -38,10 +39,14 @@ export {
   UserSearchBy,
   GuildSearchBy,
   PlayerSearchBy,
+  VerifyBy,
+  HypixelUsernameSchema,
+  CacheLevel,
   type UserInput,
   type PlayerInput,
   type GuildInput,
-  HypixelUsernameSchema,
+  type VerifyInput,
 } from "./inputs.ts";
 export { SessionNotFoundError } from "./routers/sessions.ts";
-export { PlayerNotFoundError } from "./routers/players.ts";
+export { PlayerNotFoundError, PlayerStatusNotFoundError } from "./routers/players.ts";
+export { UserNotFoundError, VerifyCodeNotFoundError, BadgeNotFoundError } from "./routers/users.ts";

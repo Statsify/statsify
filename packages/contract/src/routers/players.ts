@@ -7,7 +7,7 @@
  */
 
 import { authed, AuthRole } from "../auth.ts";
-import { CacheLevelSchema, PlayerInputSchema } from "../inputs.ts";
+import { CacheLevelSchema, PlayerInputSchema, UuidSchema } from "../inputs.ts";
 import { error, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -15,6 +15,14 @@ import type { Player, Status } from "@statsify/schemas";
 import { rankings } from "./leaderboards.ts";
 
 export const PlayerNotFoundError = error("PlayerNotFound");
+export const PlayerStatusNotFoundError = error("PlayerStatusNotFound", {
+  data: z.object({
+    player: z.object({
+      uuid: UuidSchema,
+      displayName: z.string(),
+    }),
+  }),
+});
 
 export type PlayerNotFoundError = typeof PlayerNotFoundError;
 
@@ -50,6 +58,7 @@ export const players = {
     .output(type<Status>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [PlayerStatusNotFoundError.code]: PlayerStatusNotFoundError,
     }),
 
   rankings: rankings(`/players/{slug}/rankings`),
