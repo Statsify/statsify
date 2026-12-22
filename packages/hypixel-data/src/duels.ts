@@ -30,15 +30,17 @@ const MODES = dumped.modes as Record<string, Record<string, ItemStack>>;
 const DEFAULTS = dumped.defaults as Record<string, Record<string, string>>;
 const KITS = dumped.kits as Record<string, Record<string, Kit>>;
 
-const SHARED = Object.fromEntries(
-  Object.entries(KITS).map(([mode, kits]) => {
-    const byMaterial = new Map<string, ItemStack>();
-    for (const { material, shared, item } of Object.values(kits).flatMap((kit) => kit.items)) {
-      if (shared && !byMaterial.has(material)) byMaterial.set(material, item);
-    }
-    return [mode, byMaterial];
-  })
-);
+const SHARED: Record<string, Map<string, ItemStack> | undefined> = {};
+
+for (const [mode, kits] of Object.entries(KITS)) {
+  const byMaterial = new Map<string, ItemStack>();
+
+  for (const { material, shared, item } of Object.values(kits).flatMap((kit) => kit.items)) {
+    if (shared && !byMaterial.has(material)) byMaterial.set(material, item);
+  }
+
+  SHARED[mode] = byMaterial;
+}
 
 const KIT_MODES = ["mw_duel", "blitz_duel", "sw_duel"] as const;
 const KIT_MODE_KEY = new RegExp(`^(${KIT_MODES.join("|")})_(.+)$`);
@@ -116,14 +118,18 @@ function findKitItem(
   const material = tokenMaterial(name, token);
   const same = kit.items.filter((candidate) => candidate.material === material);
   const pool = same.filter((candidate) => Boolean(candidate.shared) !== isOwn);
-  const numbers = entries
-    .filter(
-      ([, other]) =>
-        (kitToken(name, other) !== undefined) === isOwn && tokenMaterial(name, other) === material
-    )
-    .map(([, other]) => copyNumber(other))
-    .toSorted((a, b) => a - b);
-  return (pool.length > 0 ? pool : same)[numbers.indexOf(copyNumber(token))]?.item;
+
+  const numbers: number[] = [];
+  for (const [, other] of entries) {
+    const isOtherOwn = kitToken(name, other) !== undefined;
+    if (isOtherOwn === isOwn && tokenMaterial(name, other) === material) {
+      numbers.push(copyNumber(other));
+    }
+  }
+  numbers.sort((a, b) => a - b);
+
+  const candidates = pool.length > 0 ? pool : same;
+  return candidates[numbers.indexOf(copyNumber(token))]?.item;
 }
 
 export function fromDuelsKit(

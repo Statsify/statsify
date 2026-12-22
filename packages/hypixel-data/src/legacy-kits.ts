@@ -51,6 +51,14 @@ export function fromLegacyKit(layout: APIData): (ItemStack | undefined)[] {
   return slots;
 }
 
+function getDefaultLayout(kit: LegacyKit | undefined) {
+  if (!kit || kit.saved) return;
+
+  const layout: APIData = {};
+  for (const { slot, token } of kit.items) layout[slot] = token;
+  return layout;
+}
+
 function fromDumpedKit(
   game: Game,
   stored: APIData | null | undefined,
@@ -61,19 +69,14 @@ function fromDumpedKit(
   const kit = KITS[game][kitKey(name)];
   const dumpedAtLevel = kit?.level === level ? kit : undefined;
 
-  const layout =
-    stored ??
-    (dumpedAtLevel && !dumpedAtLevel.saved
-      ? Object.fromEntries(dumpedAtLevel.items.map(({ slot, token }) => [slot, token]))
-      : undefined);
+  const layout = stored ?? getDefaultLayout(dumpedAtLevel);
   if (!layout) return;
 
-  const renamed = new Map(
-    Object.entries(renames).map(([material, rename]) => [
-      getLegacyMaterialId(material.toUpperCase()),
-      rename,
-    ])
-  );
+  const renamed = new Map<number | undefined, string>();
+  for (const [material, rename] of Object.entries(renames)) {
+    renamed.set(getLegacyMaterialId(material.toUpperCase()), rename);
+  }
+
   const slots = fromLegacyKit(layout);
 
   for (const [slot, token] of Object.entries(layout)) {
