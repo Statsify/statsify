@@ -12,7 +12,7 @@ use crate::special::DEFAULT_SKIN;
 use crate::textures::texture;
 use crate::tint::TintSource;
 use crate::tooltip::{load_names, name_keys};
-use crate::{Error, ItemRenderer, ItemStack, Pack, PackStack, Result, Skins};
+use crate::{Error, ItemRenderer, ItemStack, PackStack, Result, Skins};
 
 const ICON_SIZE: u32 = 16;
 
@@ -75,10 +75,8 @@ impl ItemRenderer {
     scales.dedup();
 
     let stack = self.stack();
-    let ids: BTreeSet<String> = stack
-      .packs()
-      .iter()
-      .flat_map(Pack::paths)
+    let paths = stack.paths();
+    let ids: BTreeSet<_> = paths
       .filter_map(|path| resource_id(path, "items", ".json"))
       .collect();
 
@@ -176,17 +174,13 @@ impl ItemRenderer {
       }
     }
 
-    let patterns = stack
-      .packs()
-      .iter()
-      .flat_map(Pack::paths)
-      .filter_map(|path| resource_id(path, "textures", ".png"))
-      .filter(|id| {
-        let path = without_namespace(id);
-        folders.iter().any(|folder| path.starts_with(folder))
-      });
+    let textures = stack.paths();
+    let textures = textures.filter_map(|path| resource_id(path, "textures", ".png"));
 
-    ids.extend(patterns);
+    ids.extend(textures.filter(|id| {
+      let path = without_namespace(id);
+      folders.iter().any(|folder| path.starts_with(folder))
+    }));
 
     ids
       .into_iter()
