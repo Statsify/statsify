@@ -7,7 +7,7 @@ use crate::legacy::max_damage;
 use crate::pack::asset_path;
 use crate::text::{runs, DrawOptions, Font, WHITE};
 use crate::tooltip::{draw_tooltip, load_names, tooltip_lines, Names};
-use crate::{ItemRenderer, ItemStack, PackStack, Result, Skins};
+use crate::{Error, ItemRenderer, ItemStack, PackStack, Result, Skins};
 
 const SLOT: u32 = 18;
 const EDGE: u32 = 7;
@@ -76,10 +76,12 @@ struct Gui {
 
 impl Gui {
   fn load(stack: &PackStack) -> Result<Self> {
-    let chest_screen = stack
-      .get(&asset_path(CHEST_SCREEN, "textures", ".png"))
-      .map(decode_png)
-      .transpose()?;
+    let path = asset_path(CHEST_SCREEN, "textures", ".png");
+
+    let chest_screen = match stack.get(&path) {
+      Some(file) => Some(decode_png(file).map_err(|_| Error::InvalidPng(path))?),
+      None => None,
+    };
 
     Ok(Self {
       font: Font::load(stack)?,
