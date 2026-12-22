@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 
+use image::RgbaImage;
 use rayon::prelude::*;
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
@@ -11,6 +12,10 @@ use crate::{Resources, Result, require};
 const ASCII: &str = "font/ascii.png";
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
+const PAGES: u32 = 256;
+const PAGE_LENGTH: u32 = 256;
+const CHARACTERS: usize = (PAGES * PAGE_LENGTH) as usize;
+const PAGE_COLUMNS: u32 = 16;
 const TEXT_HEIGHT: u32 = 8;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
 const SPACE_WIDTH: f32 = 4.0;
@@ -25,34 +30,14 @@ pub fn load(
   positions: &[u8],
   include: &dyn Fn(char) -> bool,
 ) -> Result<BTreeMap<char, Glyph>> {
-  let positions: Vec<Vec<String>> = serde_json::from_slice(positions)?;
+  let ascii = ascii_provider(positions)?;
   let glyph_sizes = require(resources, GLYPH_SIZES)?;
 
-  if glyph_sizes.len() != 0x10000 {
-    return Err(
-      format!(
-        "{GLYPH_SIZES} has {} bytes instead of 65536",
-        glyph_sizes.len()
-      )
-      .into(),
-    );
-  }
+  let size_count = glyph_sizes.len();
 
-  let chars = positions
-    .iter()
-    .map(|row| {
-      row
-        .iter()
-        .map(|hex| Ok(char::try_from(u32::from_str_radix(hex, 16)?)?))
-        .collect::<Result<String>>()
-    })
-    .collect::<Result<Vec<_>>>()?;
-  let ascii = BitmapProvider {
-    file: ASCII.to_string(),
-    height: TEXT_HEIGHT,
-    ascent: CELL_TOP / UNITS_PER_PIXEL,
-    chars,
-  };
+  if size_count != CHARACTERS {
+    return Err(format!("{GLYPH_SIZES} has {size_count} bytes instead of {CHARACTERS}").into());
+  }
 
   // 1.8.9's unicode pages draw most spaces as labeled boxes.
   let spaces = ('\0'..=char::MAX)
@@ -63,67 +48,120 @@ pub fn load(
   modern::add_spaces(spaces, include, &mut glyphs);
   modern::add_bitmap(resources, &ascii, include, &mut glyphs)?;
 
-  let pages = (0..=0xFFu32)
-    .filter(|page| {
-      (page * 256..(page + 1) * 256)
-        .filter_map(char::from_u32)
-        .any(include)
-    })
-    .filter_map(|page| {
-      let png = resources.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"));
-      png.transpose().map(|png| Ok((page, png?)))
-    })
-    .collect::<Result<Vec<_>>>()?
-    .into_par_iter()
-    .map(|(page, png)| Ok((page, image::load_from_memory(&png)?.into_rgba8())))
-    .collect::<Result<Vec<_>>>()?;
+  for page in load_pages(resources, include)? {
+    for character in page_characters(page.number) {
+      let size = glyph_sizes[character as usize];
 
-  for (page, image) in &pages {
-    let cell = image.width() / 16;
-    let texel = units_per_texel(cell, TEXT_HEIGHT)?;
-    let texels_per_column = cell / GLYPH_SIZE_COLUMNS;
-
-    for index in 0..256 {
-      let codepoint = page * 256 + index;
-      let size = glyph_sizes[codepoint as usize];
-
-      let Some(character) = char::from_u32(codepoint) else {
-        continue;
-      };
-
-      if size == 0 || !modern::is_wanted(character, include, &glyphs) {
-        continue;
+      if size != 0 && modern::is_wanted(character, include, &glyphs) {
+        glyphs.insert(character, page.glyph(character, size));
       }
-
-      let (start, end) = (u32::from(size >> 4), u32::from(size & 0xF) + 1);
-      let x = (index % 16) * cell + start * texels_per_column;
-      let y = (index / 16) * cell;
-      let width = (end - start) * texels_per_column;
-
-      let glyph = Glyph {
-        bitmap: Bitmap::from_fn(width as usize, cell as usize, |dx, dy| {
-          image.get_pixel(x + dx as u32, y + dy as u32)[3] != 0
-        }),
-        units_per_texel: texel,
-        top: CELL_TOP,
-        advance: (end - start) as i32 * UNITS_PER_PIXEL / 2 + UNITS_PER_PIXEL,
-        bold_offset: BOLD,
-        hang: None,
-      };
-
-      let ring = (character.general_category() == GeneralCategory::NonspacingMark)
-        .then(|| Ring::find(&glyph.bitmap))
-        .flatten();
-      let glyph = match ring {
-        Some(ring) => ring.into_mark(glyph, start),
-        None => glyph,
-      };
-
-      glyphs.insert(character, glyph);
     }
   }
 
   Ok(glyphs)
+}
+
+fn ascii_provider(positions: &[u8]) -> Result<BitmapProvider> {
+  let rows: Vec<Vec<String>> = serde_json::from_slice(positions)?;
+  let mut chars = Vec::with_capacity(rows.len());
+
+  for row in rows {
+    let mut characters = String::new();
+
+    for hex in row {
+      characters.push(char::try_from(u32::from_str_radix(&hex, 16)?)?);
+    }
+
+    chars.push(characters);
+  }
+
+  Ok(BitmapProvider {
+    file: ASCII.to_string(),
+    height: TEXT_HEIGHT,
+    ascent: CELL_TOP / UNITS_PER_PIXEL,
+    chars,
+  })
+}
+
+fn page_characters(page: u32) -> impl Iterator<Item = char> {
+  let first = page * PAGE_LENGTH;
+  (first..first + PAGE_LENGTH).filter_map(char::from_u32)
+}
+
+fn load_pages(resources: &dyn Resources, include: &dyn Fn(char) -> bool) -> Result<Vec<Page>> {
+  let mut pngs = Vec::new();
+
+  for number in 0..PAGES {
+    if !page_characters(number).any(include) {
+      continue;
+    }
+
+    let path = format!("{FONT_FOLDER}/unicode_page_{number:02x}.png");
+
+    if let Some(png) = resources.read(&path)? {
+      pngs.push((number, png));
+    }
+  }
+
+  let pages = pngs.into_par_iter();
+  pages.map(|(number, png)| Page::new(number, &png)).collect()
+}
+
+/// One image of 1.8.9's unicode font, a 16 by 16 grid of square cells.
+struct Page {
+  number: u32,
+  image: RgbaImage,
+  cell: u32,
+  units_per_texel: i32,
+}
+
+impl Page {
+  fn new(number: u32, png: &[u8]) -> Result<Self> {
+    let image = image::load_from_memory(png)?.into_rgba8();
+    let cell = image.width() / PAGE_COLUMNS;
+
+    Ok(Self {
+      number,
+      image,
+      cell,
+      units_per_texel: units_per_texel(cell, TEXT_HEIGHT)?,
+    })
+  }
+
+  /// `size` packs the cell's first and last inked columns, out of 16, into four bits each.
+  fn glyph(&self, character: char, size: u8) -> Glyph {
+    let index = character as u32 % PAGE_LENGTH;
+    let (start, end) = (u32::from(size >> 4), u32::from(size & 0xF) + 1);
+    let columns = end - start;
+
+    let texels_per_column = self.cell / GLYPH_SIZE_COLUMNS;
+    let left = (index % PAGE_COLUMNS) * self.cell + start * texels_per_column;
+    let top = (index / PAGE_COLUMNS) * self.cell;
+    let width = columns * texels_per_column;
+
+    let bitmap = Bitmap::from_fn(width as usize, self.cell as usize, |x, y| {
+      let pixel = self.image.get_pixel(left + x as u32, top + y as u32);
+      pixel[3] != 0
+    });
+
+    let glyph = Glyph {
+      bitmap,
+      units_per_texel: self.units_per_texel,
+      top: CELL_TOP,
+      advance: columns as i32 * UNITS_PER_PIXEL / 2 + UNITS_PER_PIXEL,
+      bold_offset: BOLD,
+      hang: None,
+    };
+
+    if character.general_category() != GeneralCategory::NonspacingMark {
+      return glyph;
+    }
+
+    match Ring::find(&glyph.bitmap) {
+      Some(ring) => ring.into_mark(glyph, start),
+      None => glyph,
+    }
+  }
 }
 
 /// The six dots 1.8.9's unicode pages draw where a mark's base letter goes, centered in the
@@ -137,13 +175,19 @@ struct Ring {
 
 impl Ring {
   fn find(bitmap: &Bitmap) -> Option<Self> {
-    RING_WIDTHS
-      .flat_map(|width| {
-        (0..(bitmap.height() + 1).saturating_sub(RING_HEIGHT)).flat_map(move |y| {
-          (0..(bitmap.width() + 1).saturating_sub(width)).map(move |x| Ring { x, y, width })
-        })
-      })
-      .find(|ring| ring.is_drawn_in(bitmap))
+    for width in RING_WIDTHS {
+      for y in 0..(bitmap.height() + 1).saturating_sub(RING_HEIGHT) {
+        for x in 0..(bitmap.width() + 1).saturating_sub(width) {
+          let ring = Ring { x, y, width };
+
+          if ring.is_drawn_in(bitmap) {
+            return Some(ring);
+          }
+        }
+      }
+    }
+
+    None
   }
 
   fn dots(&self) -> [(usize, usize); 6] {

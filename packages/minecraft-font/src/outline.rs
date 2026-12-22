@@ -60,21 +60,17 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
   let shear = i32::from(style.is_italic());
   let left = -glyph.hang.unwrap_or(0);
 
-  let contours = trace(&styled)
-    .into_iter()
-    .map(|contour| {
-      contour
-        .into_iter()
-        .map(|(x, y)| {
-          let y = glyph.top - y * texel;
-          (
-            left + x * texel + shear * (y - SHEAR_ORIGIN) / SHEAR_RUN_PER_RISE,
-            y,
-          )
-        })
-        .collect()
-    })
-    .collect();
+  let to_font_units = |(x, y)| {
+    let y = glyph.top - y * texel;
+    let slant = shear * (y - SHEAR_ORIGIN) / SHEAR_RUN_PER_RISE;
+    (left + x * texel + slant, y)
+  };
+
+  let mut contours = Vec::new();
+
+  for contour in trace(&styled) {
+    contours.push(contour.into_iter().map(to_font_units).collect());
+  }
 
   Outline {
     contours,
