@@ -1,9 +1,10 @@
-use image::RgbaImage;
+use image::{Rgba, RgbaImage};
 use serde::Serialize;
 use serde_json::Value;
 
 use crate::pack::namespaced;
-use crate::{Error, ItemStack, PotionEffect, Result};
+use crate::textures::texture;
+use crate::{Error, ItemStack, PackStack, PotionEffect, Result};
 
 /// 26.3's colors for the effects 1.8 items can carry.
 const EFFECT_COLORS: [(&str, u32); 23] = [
@@ -52,11 +53,10 @@ const DYES: [(&str, u32); 16] = [
 ];
 
 pub(crate) fn dye_color(dye: &str) -> Result<u32> {
-  DYES
-    .iter()
-    .find(|(name, _)| *name == dye)
-    .map(|(_, color)| *color)
-    .ok_or_else(|| Error::UnknownColor(format!("the dye {dye}")))
+  match DYES.iter().find(|(name, _)| *name == dye) {
+    Some(&(_, color)) => Ok(color),
+    None => Err(Error::UnknownColor(format!("the dye {dye}"))),
+  }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -110,11 +110,7 @@ impl TintSource {
     })
   }
 
-  pub(crate) fn is_grass(&self) -> bool {
-    matches!(self, Self::Grass { .. })
-  }
-
-  pub(crate) fn color(&self, item: &ItemStack, grass: Option<&RgbaImage>) -> Result<u32> {
+  pub(crate) fn color(&self, stack: &PackStack, item: &ItemStack) -> Result<u32> {
     Ok(match *self {
       Self::Constant(color) | Self::Default(color) => color,
       Self::Dye(default) => item.color.unwrap_or(default),
@@ -125,10 +121,7 @@ impl TintSource {
       Self::Grass {
         temperature,
         downfall,
-      } => {
-        let grass = grass.ok_or_else(|| Error::MissingTexture("colormap/grass".to_string()))?;
-        grass_color(grass, temperature, downfall)?
-      }
+      } => grass_color(&texture(stack, "colormap/grass")?, temperature, downfall)?,
     })
   }
 }
@@ -176,13 +169,12 @@ pub(crate) fn grass_color(colormap: &RgbaImage, temperature: f64, downfall: f64)
   let x = ((1.0 - temperature) * 255.0).floor();
   let y = ((1.0 - downfall * temperature) * 255.0).floor();
 
-  colormap
-    .get_pixel_checked(x as u32, y as u32)
-    .filter(|_| x >= 0.0 && y >= 0.0)
-    .map(|pixel| u32::from_be_bytes([0, pixel[0], pixel[1], pixel[2]]))
-    .ok_or_else(|| {
-      Error::UnknownColor(format!(
-        "grass at temperature {temperature} and downfall {downfall}"
-      ))
-    })
+  match colormap.get_pixel_checked(x as u32, y as u32) {
+    Some(&Rgba([red, green, blue, _])) if x >= 0.0 && y >= 0.0 => {
+      Ok(u32::from_be_bytes([0, red, green, blue]))
+    }
+    _ => Err(Error::UnknownColor(format!(
+      "grass at temperature {temperature} and downfall {downfall}"
+    ))),
+  }
 }

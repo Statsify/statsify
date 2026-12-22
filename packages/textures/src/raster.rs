@@ -1,3 +1,5 @@
+use std::ops::RangeInclusive;
+
 use cgmath::{Deg, ElementWise, Euler, InnerSpace, Matrix3, Quaternion, SquareMatrix, Vector3};
 use image::{Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
@@ -68,6 +70,20 @@ pub(crate) struct Quad {
   pub shade: bool,
 }
 
+impl From<statsify_minecraft_models::Quad> for Quad {
+  fn from(quad: statsify_minecraft_models::Quad) -> Self {
+    Self {
+      corners: quad.corners,
+      uvs: quad.uvs,
+      texture: quad.texture,
+      tint: quad
+        .tint_index
+        .and_then(|index| usize::try_from(index).ok()),
+      shade: quad.shade,
+    }
+  }
+}
+
 fn quaternion([x, y, z, w]: [f64; 4]) -> Matrix3<f64> {
   Matrix3::from(Quaternion::new(w, x, y, z))
 }
@@ -95,50 +111,65 @@ pub(crate) fn box_quads(
   texture: &RgbaImage,
   inflate: f64,
 ) -> Vec<Quad> {
-  let [w, h, d] = size;
+  let [width, height, depth] = size;
   let [x1, y1, z1] = origin.map(|value| value - inflate);
   let [x2, y2, z2] = std::array::from_fn(|i| origin[i] + size[i] + inflate);
 
-  let a = [x1, y1, z1];
-  let b = [x2, y1, z1];
-  let c = [x2, y2, z1];
-  let dd = [x1, y2, z1];
-  let e = [x1, y1, z2];
-  let f = [x2, y1, z2];
-  let g = [x2, y2, z2];
-  let hh = [x1, y2, z2];
-
   // Every entity model lays its boxes out on a sheet 64 texels wide, which a pack may draw larger
-  let (width, height) = (
-    SHEET_WIDTH,
-    f64::from(texture.height()) * SHEET_WIDTH / f64::from(texture.width()),
-  );
+  let sheet_height = f64::from(texture.height()) * SHEET_WIDTH / f64::from(texture.width());
 
-  let polygon = |corners: [Vec3; 4], u1: f64, v1: f64, u2: f64, v2: f64| Quad {
-    corners,
-    uvs: [
-      [u2 / width, v1 / height],
-      [u1 / width, v1 / height],
-      [u1 / width, v2 / height],
-      [u2 / width, v2 / height],
-    ],
-    texture: 0,
-    tint: None,
-    shade: true,
+  let face = |corners: [Vec3; 4], [left, top]: [f64; 2], [right, bottom]: [f64; 2]| {
+    let [left, right] = [left, right].map(|u| u / SHEET_WIDTH);
+    let [top, bottom] = [top, bottom].map(|v| v / sheet_height);
+
+    Quad {
+      corners,
+      uvs: [[right, top], [left, top], [left, bottom], [right, bottom]],
+      texture: 0,
+      tint: None,
+      shade: true,
+    }
   };
 
+  // Where each side starts across the sheet, and where the row of sides starts and ends
+  let west = u;
+  let north = west + depth;
+  let east = north + width;
+  let south = east + depth;
+  let end = south + width;
+  let sides = v + depth;
+  let bottom = sides + height;
+
   vec![
-    polygon([f, b, c, g], u + d + w, v + d, u + d + w + d, v + d + h),
-    polygon([a, e, hh, dd], u, v + d, u + d, v + d + h),
-    polygon([f, e, a, b], u + d, v, u + d + w, v + d),
-    polygon([c, dd, hh, g], u + d + w, v + d, u + d + w + w, v),
-    polygon([b, a, dd, c], u + d, v + d, u + d + w, v + d + h),
-    polygon(
-      [e, f, g, hh],
-      u + d + w + d,
-      v + d,
-      u + d + w + d + w,
-      v + d + h,
+    face(
+      [[x2, y1, z2], [x2, y1, z1], [x2, y2, z1], [x2, y2, z2]],
+      [east, sides],
+      [south, bottom],
+    ),
+    face(
+      [[x1, y1, z1], [x1, y1, z2], [x1, y2, z2], [x1, y2, z1]],
+      [west, sides],
+      [north, bottom],
+    ),
+    face(
+      [[x2, y1, z2], [x1, y1, z2], [x1, y1, z1], [x2, y1, z1]],
+      [north, v],
+      [east, sides],
+    ),
+    face(
+      [[x2, y2, z1], [x1, y2, z1], [x1, y2, z2], [x2, y2, z2]],
+      [east, sides],
+      [east + width, v],
+    ),
+    face(
+      [[x2, y1, z1], [x1, y1, z1], [x1, y2, z1], [x2, y2, z1]],
+      [north, sides],
+      [east, bottom],
+    ),
+    face(
+      [[x1, y1, z2], [x2, y1, z2], [x2, y2, z2], [x1, y2, z2]],
+      [south, sides],
+      [end, bottom],
     ),
   ]
 }
@@ -168,11 +199,79 @@ pub(crate) fn compose(outer: &Transform, inner: &Transform) -> Transform {
   }
 }
 
+/// A quad placed on the icon, its corners in pixels and their depth in model units.
 struct Face<'a> {
   quad: &'a Quad,
   normal: Vector3<f64>,
   screen: [Vec3; 4],
   depth: f64,
+}
+
+impl<'a> Face<'a> {
+  fn new(quad: &'a Quad, display: &Transform, scale: f64) -> Self {
+    let rotation = Matrix3::from(display.rotation);
+    let center = Vector3::new(8.0, 8.0, 8.0);
+    let stretch = Vector3::from(display.scale);
+    let translation = Vector3::from(display.translation);
+
+    let points = quad.corners.map(|corner| {
+      rotation * (Vector3::from(corner) - center).mul_element_wise(stretch) + translation
+    });
+
+    let normal = (points[1] - points[0]).cross(points[3] - points[0]);
+
+    Self {
+      quad,
+      normal: normal / normal.magnitude(),
+      screen: points.map(|point| [(8.0 + point.x) * scale, (8.0 - point.y) * scale, point.z]),
+      depth: points.iter().fold(0.0, |total, point| total + point.z) / 4.0,
+    }
+  }
+
+  /// The pixels its corners span along an axis, within the icon.
+  fn span(&self, axis: usize, size: u32) -> RangeInclusive<i64> {
+    let values = self.screen.map(|point| point[axis]);
+    let low = values.into_iter().fold(f64::INFINITY, f64::min);
+    let high = values.into_iter().fold(f64::NEG_INFINITY, f64::max);
+
+    low.floor().max(0.0) as i64..=high.ceil().min(f64::from(size - 1)) as i64
+  }
+
+  /// How much of each color channel its light and tint keep.
+  fn color(&self, light: GuiLight, tints: &[u32]) -> [f64; 3] {
+    let shade = match light {
+      GuiLight::Side if self.quad.shade => brightness(self.normal),
+      _ => 1.0,
+    };
+
+    let tint = self.quad.tint.and_then(|index| tints.get(index));
+    let tint = tint.copied().unwrap_or(0xffffff);
+
+    [16, 8, 0].map(|shift| f64::from(tint >> shift & 0xff) / 255.0 * shade)
+  }
+}
+
+/// The texture's pixel at a place from 0 to 1 across and down it.
+fn sample(texture: &RgbaImage, [u, v]: [f64; 2]) -> Rgba<u8> {
+  let texel = |place: f64, size: u32| {
+    let texel = (place * f64::from(size)).floor();
+    texel.clamp(0.0, f64::from(size - 1)) as u32
+  };
+
+  *texture.get_pixel(texel(u, texture.width()), texel(v, texture.height()))
+}
+
+fn blend(pixel: &mut Rgba<u8>, color: [f64; 3], alpha: u8) {
+  let above = f64::from(alpha) / 255.0;
+  let below = f64::from(pixel[3]) / 255.0;
+  let total = above + below * (1.0 - above);
+
+  for (channel_index, value) in color.into_iter().enumerate() {
+    let under = f64::from(pixel[channel_index]) * below * (1.0 - above);
+    pixel[channel_index] = channel((value * above + under) / total);
+  }
+
+  pixel[3] = channel(total * 255.0);
 }
 
 pub(crate) fn rasterize(
@@ -184,60 +283,24 @@ pub(crate) fn rasterize(
   scale: u32,
 ) -> RgbaImage {
   let size = 16 * scale;
-  let scale = f64::from(scale);
   let mut pixels = RgbaImage::new(size, size);
   let mut depth = vec![f64::NEG_INFINITY; (size * size) as usize];
 
   let display = display.copied().unwrap_or_default();
-  let matrix = Matrix3::from(display.rotation);
-  let center = Vector3::new(8.0, 8.0, 8.0);
-  let stretch = Vector3::from(display.scale);
-  let translation = Vector3::from(display.translation);
-
-  let mut faces: Vec<Face> = quads
+  let mut faces: Vec<_> = quads
     .iter()
-    .map(|quad| {
-      let points = quad.corners.map(|corner| {
-        matrix * (Vector3::from(corner) - center).mul_element_wise(stretch) + translation
-      });
-
-      let normal = (points[1] - points[0]).cross(points[3] - points[0]);
-
-      Face {
-        quad,
-        normal: normal / normal.magnitude(),
-        screen: points.map(|point| [(8.0 + point.x) * scale, (8.0 - point.y) * scale, point.z]),
-        depth: points.iter().fold(0.0, |total, point| total + point.z) / 4.0,
-      }
-    })
+    .map(|quad| Face::new(quad, &display, f64::from(scale)))
     .filter(|face| face.normal.z > 1e-6)
     .collect();
 
   faces.sort_by(|a, b| a.depth.total_cmp(&b.depth));
 
-  for Face {
-    quad,
-    normal,
-    screen,
-    ..
-  } in faces
-  {
-    let texture = &textures[quad.texture];
-
-    let shade = match light {
-      GuiLight::Side if quad.shade => brightness(normal),
-      _ => 1.0,
-    };
-
-    let tint = quad
-      .tint
-      .and_then(|index| tints.get(index).copied())
-      .unwrap_or(0xffffff);
-    let [red, green, blue] =
-      [16, 8, 0].map(|shift| f64::from(tint >> shift & 0xff) / 255.0 * shade);
+  for face in faces {
+    let texture = &textures[face.quad.texture];
+    let [red, green, blue] = face.color(light, tints);
 
     // A pixel's place on the face is p0 + s (p1 - p0) + t (p3 - p0)
-    let [p0, p1, _, p3] = screen;
+    let [p0, p1, _, p3] = face.screen;
     let (ax, ay) = (p1[0] - p0[0], p1[1] - p0[1]);
     let (bx, by) = (p3[0] - p0[0], p3[1] - p0[1]);
     let determinant = ax * by - ay * bx;
@@ -246,20 +309,10 @@ pub(crate) fn rasterize(
       continue;
     }
 
-    let bound = |axis: usize| {
-      let values = screen.map(|point| point[axis]);
-      let low = values.into_iter().fold(f64::INFINITY, f64::min);
-      let high = values.into_iter().fold(f64::NEG_INFINITY, f64::max);
-      let last = f64::from(size - 1);
-      (low.floor().max(0.0), high.ceil().min(last))
-    };
+    let [uv0, uv1, _, uv3] = face.quad.uvs;
 
-    let (left, right) = bound(0);
-    let (top, bottom) = bound(1);
-    let (texture_width, texture_height) = (texture.width(), texture.height());
-
-    for y in top as i64..=bottom as i64 {
-      for x in left as i64..=right as i64 {
+    for y in face.span(1, size) {
+      for x in face.span(0, size) {
         let dx = x as f64 + 0.5 - p0[0];
         let dy = y as f64 + 0.5 - p0[1];
         let s = (dx * by - dy * bx) / determinant;
@@ -269,24 +322,15 @@ pub(crate) fn rasterize(
           continue;
         }
 
-        let z = p0[2] + s * (screen[1][2] - p0[2]) + t * (screen[3][2] - p0[2]);
+        let z = p0[2] + s * (p1[2] - p0[2]) + t * (p3[2] - p0[2]);
         let index = (y as u32 * size + x as u32) as usize;
 
         if z < depth[index] {
           continue;
         }
 
-        let uvs = &quad.uvs;
-        let u = uvs[0][0] + s * (uvs[1][0] - uvs[0][0]) + t * (uvs[3][0] - uvs[0][0]);
-        let v = uvs[0][1] + s * (uvs[1][1] - uvs[0][1]) + t * (uvs[3][1] - uvs[0][1]);
-        let texel = |coordinate: f64, size: u32| {
-          (coordinate * f64::from(size))
-            .floor()
-            .clamp(0.0, f64::from(size - 1)) as u32
-        };
-
-        let Rgba([r, g, b, alpha]) =
-          *texture.get_pixel(texel(u, texture_width), texel(v, texture_height));
+        let uv = [0, 1].map(|i| uv0[i] + s * (uv1[i] - uv0[i]) + t * (uv3[i] - uv0[i]));
+        let Rgba([r, g, b, alpha]) = sample(texture, uv);
 
         if alpha <= ALPHA_CUTOFF {
           continue;
@@ -297,25 +341,14 @@ pub(crate) fn rasterize(
           f64::from(g) * green,
           f64::from(b) * blue,
         ];
-        let out = pixels.get_pixel_mut(x as u32, y as u32);
 
+        let pixel = pixels.get_pixel_mut(x as u32, y as u32);
+        blend(pixel, color, alpha);
+
+        // A see-through pixel leaves what's behind it to draw
         if alpha == u8::MAX {
-          let [r, g, b] = color.map(channel);
-          *out = Rgba([r, g, b, u8::MAX]);
           depth[index] = z;
-          continue;
         }
-
-        let a = f64::from(alpha) / 255.0;
-        let below = f64::from(out[3]) / 255.0;
-        let total = a + below * (1.0 - a);
-
-        for (channel_index, value) in color.into_iter().enumerate() {
-          let mixed = (value * a + f64::from(out[channel_index]) * below * (1.0 - a)) / total;
-          out[channel_index] = channel(mixed);
-        }
-
-        out[3] = channel(total * 255.0);
       }
     }
   }

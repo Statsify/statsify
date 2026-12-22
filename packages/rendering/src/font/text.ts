@@ -82,7 +82,15 @@ export function fillText(
     const left = Math.round(cursor);
     const top = Math.round(y + size + (largestSize - size) * 5);
 
-    for (const shadow of [true, false]) fillRun(ctx, run, left, top, shadow, gradient);
+    const glyphShadow = run.ascii ? size : size / 2;
+
+    ctx.filter = gradient ? "brightness(15%)" : "brightness(25%)";
+    fillGlyphs(ctx, run, left + glyphShadow, top + glyphShadow, gradient);
+    fillLines(ctx, run, left + size, top + size, gradient);
+
+    ctx.filter = "none";
+    fillGlyphs(ctx, run, left, top, gradient);
+    fillLines(ctx, run, left, top, gradient);
 
     cursor += run.width;
   }
@@ -130,57 +138,54 @@ function splitByAscii(text: string) {
   );
 }
 
-function fillRun(
+function fillGlyphs(
   ctx: CanvasRenderingContext2D,
-  { node, text, ascii, width }: Run,
+  { node: { color, size }, text }: Run,
   x: number,
   top: number,
-  shadow: boolean,
   gradient: boolean
 ) {
-  const { color, size, underline, strikethrough } = node;
-  const lineOffset = shadow ? size : 0;
-  const glyphOffset = shadow && !ascii ? size / 2 : lineOffset;
-  const glyphX = x + glyphOffset;
-  const glyphTop = top + glyphOffset;
-  const baseline = glyphTop + 7 * size;
+  const baseline = top + 7 * size;
 
-  const shadowFilter = gradient ? "brightness(15%)" : "brightness(25%)";
-  ctx.filter = shadow ? shadowFilter : "none";
   ctx.fillStyle = color;
-  ctx.fillText(text, glyphX, baseline);
+  ctx.fillText(text, x, baseline);
 
-  if (gradient) {
-    for (const band of GRADIENT_BANDS) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, glyphTop + band.top * size, ctx.canvas.width, (band.bottom - band.top) * size);
-      ctx.clip();
-      ctx.globalCompositeOperation = "soft-light";
-      ctx.fillStyle = band.overlay;
-      ctx.fillText(text, glyphX, baseline);
-      ctx.restore();
-    }
+  if (!gradient) return;
+
+  for (const band of GRADIENT_BANDS) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, top + band.top * size, ctx.canvas.width, (band.bottom - band.top) * size);
+    ctx.clip();
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = band.overlay;
+    ctx.fillText(text, x, baseline);
+    ctx.restore();
   }
+}
 
-  const lineX = x + lineOffset;
-  const lineTop = top + lineOffset;
-
+function fillLines(
+  ctx: CanvasRenderingContext2D,
+  { node: { color, size, underline, strikethrough }, width }: Run,
+  x: number,
+  top: number,
+  gradient: boolean
+) {
   if (underline) {
     ctx.fillStyle = color;
-    ctx.fillRect(lineX - size, lineTop + 8 * size, width + size, size);
+    ctx.fillRect(x - size, top + 8 * size, width + size, size);
 
     if (gradient) {
       ctx.globalCompositeOperation = "soft-light";
       ctx.fillStyle = GRADIENT_BOTTOM;
-      ctx.fillRect(lineX - size, lineTop + 8 * size, width + size, size);
+      ctx.fillRect(x - size, top + 8 * size, width + size, size);
       ctx.globalCompositeOperation = "source-over";
     }
   }
 
   if (strikethrough) {
     ctx.fillStyle = color;
-    ctx.fillRect(lineX, lineTop + 3 * size, width, size);
+    ctx.fillRect(x, top + 3 * size, width, size);
   }
 }
 

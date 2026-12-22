@@ -1,4 +1,5 @@
 use std::f64::consts::PI;
+use std::ops::Range;
 
 use image::RgbaImage;
 
@@ -70,115 +71,14 @@ pub(crate) fn passes(
   item: &ItemStack,
   skins: &Skins,
 ) -> Result<Vec<Pass>> {
-  let entity = |folder: &str, id: &str| texture(stack, &entity_texture(folder, id));
-
   let mut passes = match (special.kind.as_str(), &special.texture, &special.color) {
-    ("minecraft:chest", Some(texture), _) => vec![Pass::from_boxes(
-      entity("chest", texture)?,
-      &[
-        ([1.0, 0.0, 1.0], [14.0, 10.0, 14.0], [0.0, 19.0]),
-        ([1.0, 9.0, 1.0], [14.0, 5.0, 14.0], [0.0, 0.0]),
-        ([7.0, 7.0, 15.0], [2.0, 4.0, 1.0], [0.0, 0.0]),
-      ],
-    )],
-
-    ("minecraft:shulker_box", Some(texture), _) => vec![Pass::from_boxes(
-      entity("shulker", texture)?,
-      &[
-        ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
-        ([-8.0, 8.0, -8.0], [16.0, 12.0, 16.0], [0.0, 0.0]),
-      ],
-    )],
-
-    ("minecraft:banner", _, Some(color)) => {
-      let flag = |texture: &RgbaImage| {
-        let mut quads = box_quads(BANNER_FLAG.0, BANNER_FLAG.1, [0.0; 2], texture, 0.0);
-        transform_quads(&mut quads, &flag_pose());
-        quads
-      };
-
-      let mut pole = Pass::from_boxes(
-        texture(stack, "entity/banner/banner_base")?,
-        &[
-          ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
-          ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
-        ],
-      );
-
-      pole.quads.extend(flag(&pole.textures[0]));
-      let mut passes = vec![pole];
-      passes.extend(patterns(stack, "banner", color, item, flag)?);
-      passes
-    }
-
-    // A shield with only patterns has a white base under them
-    ("minecraft:shield", ..) => {
-      let patterned =
-        item.base_color.is_some() || item.patterns.as_ref().is_some_and(|p| !p.is_empty());
-      let plate =
-        |texture: &RgbaImage| box_quads(SHIELD_PLATE.0, SHIELD_PLATE.1, [0.0; 2], texture, 0.0);
-
-      let base = if patterned {
-        "entity/shield/shield_base"
-      } else {
-        "entity/shield/shield_base_nopattern"
-      };
-
-      let mut handle = Pass::from_boxes(
-        texture(stack, base)?,
-        &[([-1.0, -3.0, -1.0], [2.0, 6.0, 6.0], [26.0, 0.0])],
-      );
-
-      handle.quads.extend(plate(&handle.textures[0]));
-      let mut passes = vec![handle];
-
-      if patterned {
-        let color = item.base_color.as_deref().unwrap_or("white");
-        passes.extend(patterns(stack, "shield", color, item, plate)?);
-      }
-
-      passes
-    }
-
-    (kind, ..) => {
-      let head = match kind {
-        "minecraft:player_head" => Some((None, true)),
-        "minecraft:head" => HEADS
-          .iter()
-          .find(|(mob, ..)| Some(*mob) == special.variant.as_deref())
-          .map(|&(_, texture, hat)| (Some(texture), hat)),
-        _ => None,
-      };
-
-      let Some((mob, hat)) = head else {
-        let model = match &special.variant {
-          Some(variant) => format!("{variant} {kind}"),
-          None => kind.to_string(),
-        };
-
-        return Err(Error::UnsupportedModel {
-          item: item.id.clone(),
-          model,
-        });
-      };
-
-      let skin = match (mob, &item.skin) {
-        (None, Some(url)) => skin(skins, url)?,
-        (mob, _) => texture(stack, mob.unwrap_or(DEFAULT_SKIN))?,
-      };
-
-      let mut quads = box_quads(HEAD.0, HEAD.1, [0.0, 0.0], &skin, 0.0);
-
-      if hat {
-        quads.extend(box_quads(HEAD.0, HEAD.1, [32.0, 0.0], &skin, 0.25));
-      }
-
-      vec![Pass {
-        textures: vec![skin],
-        tints: Vec::new(),
-        quads,
-      }]
-    }
+    ("minecraft:chest", Some(texture), _) => vec![chest(stack, texture)?],
+    ("minecraft:shulker_box", Some(texture), _) => vec![shulker_box(stack, texture)?],
+    ("minecraft:banner", _, Some(color)) => banner(stack, color, item)?,
+    ("minecraft:shield", ..) => shield(stack, item)?,
+    ("minecraft:player_head", ..) => vec![player_head(stack, item, skins)?],
+    ("minecraft:head", ..) => vec![mob_head(stack, special, item)?],
+    _ => return Err(unsupported(special, item)),
   };
 
   for pass in &mut passes {
@@ -186,6 +86,128 @@ pub(crate) fn passes(
   }
 
   Ok(passes)
+}
+
+fn unsupported(special: &Special, item: &ItemStack) -> Error {
+  let kind = &special.kind;
+
+  Error::UnsupportedModel {
+    item: item.id.clone(),
+    model: match &special.variant {
+      Some(variant) => format!("{variant} {kind}"),
+      None => kind.clone(),
+    },
+  }
+}
+
+fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
+  Ok(Pass::from_boxes(
+    texture(stack, &entity_texture("chest", id))?,
+    &[
+      ([1.0, 0.0, 1.0], [14.0, 10.0, 14.0], [0.0, 19.0]),
+      ([1.0, 9.0, 1.0], [14.0, 5.0, 14.0], [0.0, 0.0]),
+      ([7.0, 7.0, 15.0], [2.0, 4.0, 1.0], [0.0, 0.0]),
+    ],
+  ))
+}
+
+fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
+  Ok(Pass::from_boxes(
+    texture(stack, &entity_texture("shulker", id))?,
+    &[
+      ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
+      ([-8.0, 8.0, -8.0], [16.0, 12.0, 16.0], [0.0, 0.0]),
+    ],
+  ))
+}
+
+fn banner(stack: &PackStack, color: &str, item: &ItemStack) -> Result<Vec<Pass>> {
+  let mut pole = Pass::from_boxes(
+    texture(stack, "entity/banner/banner_base")?,
+    &[
+      ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
+      ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
+    ],
+  );
+
+  pole.quads.extend(banner_flag(&pole.textures[0]));
+
+  let mut passes = vec![pole];
+  passes.extend(patterns(stack, "banner", color, item, banner_flag)?);
+
+  Ok(passes)
+}
+
+fn banner_flag(texture: &RgbaImage) -> Vec<Quad> {
+  let mut quads = box_quads(BANNER_FLAG.0, BANNER_FLAG.1, [0.0; 2], texture, 0.0);
+  transform_quads(&mut quads, &flag_pose());
+  quads
+}
+
+fn shield(stack: &PackStack, item: &ItemStack) -> Result<Vec<Pass>> {
+  let has_patterns = item.patterns.as_ref().is_some_and(|p| !p.is_empty());
+
+  // A shield with only patterns has a white base under them
+  let color = match item.base_color.as_deref() {
+    None if has_patterns => Some("white"),
+    color => color,
+  };
+
+  let base = match color {
+    Some(_) => "entity/shield/shield_base",
+    None => "entity/shield/shield_base_nopattern",
+  };
+
+  let mut handle = Pass::from_boxes(
+    texture(stack, base)?,
+    &[([-1.0, -3.0, -1.0], [2.0, 6.0, 6.0], [26.0, 0.0])],
+  );
+
+  handle.quads.extend(shield_plate(&handle.textures[0]));
+
+  let mut passes = vec![handle];
+
+  if let Some(color) = color {
+    passes.extend(patterns(stack, "shield", color, item, shield_plate)?);
+  }
+
+  Ok(passes)
+}
+
+fn shield_plate(texture: &RgbaImage) -> Vec<Quad> {
+  box_quads(SHIELD_PLATE.0, SHIELD_PLATE.1, [0.0; 2], texture, 0.0)
+}
+
+fn player_head(stack: &PackStack, item: &ItemStack, skins: &Skins) -> Result<Pass> {
+  let skin = match &item.skin {
+    Some(url) => skin(skins, url)?,
+    None => texture(stack, DEFAULT_SKIN)?,
+  };
+
+  Ok(head(skin, true))
+}
+
+fn mob_head(stack: &PackStack, special: &Special, item: &ItemStack) -> Result<Pass> {
+  let mob = special.variant.as_deref();
+
+  match HEADS.iter().find(|(name, ..)| Some(*name) == mob) {
+    Some(&(_, id, hat)) => Ok(head(texture(stack, id)?, hat)),
+    None => Err(unsupported(special, item)),
+  }
+}
+
+fn head(texture: RgbaImage, hat: bool) -> Pass {
+  let mut quads = box_quads(HEAD.0, HEAD.1, [0.0, 0.0], &texture, 0.0);
+
+  if hat {
+    quads.extend(box_quads(HEAD.0, HEAD.1, [32.0, 0.0], &texture, 0.25));
+  }
+
+  Pass {
+    textures: vec![texture],
+    tints: Vec::new(),
+    quads,
+  }
 }
 
 /// The base color and each pattern as passes of their own, or they'd lose depth ties and stripe.
@@ -196,29 +218,29 @@ fn patterns(
   item: &ItemStack,
   part: impl Fn(&RgbaImage) -> Vec<Quad>,
 ) -> Result<Vec<Pass>> {
-  let layers = item
-    .patterns
-    .iter()
-    .flatten()
-    .map(|layer| (layer.pattern.as_str(), layer.color.as_str()));
+  let mut layers = vec![("minecraft:base", base)];
+  let mut passes = Vec::new();
 
-  std::iter::once(("minecraft:base", base))
-    .chain(layers)
-    .map(|(pattern, color)| {
-      let texture = texture(stack, &entity_texture(folder, pattern))?;
-      let mut quads = part(&texture);
+  for layer in item.patterns.iter().flatten() {
+    layers.push((&layer.pattern, &layer.color));
+  }
 
-      for quad in &mut quads {
-        quad.tint = Some(0);
-      }
+  for (pattern, color) in layers {
+    let texture = texture(stack, &entity_texture(folder, pattern))?;
+    let mut quads = part(&texture);
 
-      Ok(Pass {
-        textures: vec![texture],
-        tints: vec![dye_color(color)?],
-        quads,
-      })
-    })
-    .collect()
+    for quad in &mut quads {
+      quad.tint = Some(0);
+    }
+
+    passes.push(Pass {
+      textures: vec![texture],
+      tints: vec![dye_color(color)?],
+      quads,
+    });
+  }
+
+  Ok(passes)
 }
 
 fn skin(skins: &Skins, url: &str) -> Result<RgbaImage> {
@@ -229,28 +251,24 @@ fn skin(skins: &Skins, url: &str) -> Result<RgbaImage> {
 
   // The game drops an old 64 × 32 skin's hat when none of it is see-through
   if skin.height() == 32 {
-    let hat = || (0..32).flat_map(|y| (32..64).map(move |x| (x, y)));
-    let opaque = hat().all(|(x, y)| {
-      skin
-        .get_pixel_checked(x, y)
-        .is_none_or(|pixel| pixel[3] >= 128)
-    });
+    let is_hat = |x: u32| (32..64).contains(&x);
+    let mut hat = skin.enumerate_pixels().filter(|(x, ..)| is_hat(*x));
 
-    if opaque {
-      for (x, y) in hat() {
-        if let Some(pixel) = skin.get_pixel_mut_checked(x, y) {
-          pixel[3] = 0;
-        }
-      }
+    if hat.all(|(.., pixel)| pixel[3] >= 128) {
+      set_alpha(&mut skin, 32..64, 0..32, 0);
     }
   }
 
   // The game draws the head's base layer opaque
-  for (x, y) in (0..16).flat_map(|y| (0..32).map(move |x| (x, y))) {
-    if let Some(pixel) = skin.get_pixel_mut_checked(x, y) {
-      pixel[3] = u8::MAX;
-    }
-  }
+  set_alpha(&mut skin, 0..32, 0..16, u8::MAX);
 
   Ok(canvas_rounded(skin))
+}
+
+fn set_alpha(image: &mut RgbaImage, columns: Range<u32>, rows: Range<u32>, alpha: u8) {
+  for (x, y, pixel) in image.enumerate_pixels_mut() {
+    if columns.contains(&x) && rows.contains(&y) {
+      pixel[3] = alpha;
+    }
+  }
 }

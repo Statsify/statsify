@@ -18,6 +18,8 @@ const TITLE_ORIGIN: (u32, u32) = (8, 6);
 pub(crate) const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
 const CHEST_SCREEN_SIZE: f64 = 256.0;
 const CHEST_SCREEN_BOTTOM: u32 = 215;
+const CHEST_ROWS: u32 = 6;
+const CHEST_COLS: u32 = 9;
 
 const TITLE_COLOR: u32 = 0x40_40_40;
 
@@ -163,121 +165,143 @@ fn draw_slot(
   item: &ItemStack,
   icon: &RgbaImage,
 ) {
-  let scale = size.scale;
   let (x, y) = size.slot_origin(slot);
+  let left = f64::from((x + 1) * size.scale);
+  let top = f64::from((y + 1) * size.scale);
+
   let source = Rect::new(0.0, 0.0, icon.width(), icon.height());
-  let target = Rect::new(
-    f64::from((x + 1) * scale),
-    f64::from((y + 1) * scale),
-    icon.width(),
-    icon.height(),
-  );
+  let target = Rect::new(left, top, icon.width(), icon.height());
   draw_image(canvas, source, target, |x, y| *icon.get_pixel(x, y));
 
   if let Some(count) = item.count.filter(|&count| count > 1) {
-    let count = runs(&Value::from(count.to_string()), WHITE);
-    let (right, top) = size.count_origin(slot);
-    let options = DrawOptions {
-      scale,
-      shadow: true,
-      tick: 0,
-    };
-    font.draw(
-      canvas,
-      &count,
-      (f64::from(right) - font.width(&count), f64::from(top)),
-      &options,
-    );
+    draw_count(canvas, font, size, slot, count);
   }
 
-  let damage = item
-    .damage
-    .filter(|&damage| damage > 0 && item.unbreakable != Some(true));
-  let max = max_damage(&item.id);
+  if item.unbreakable != Some(true) {
+    draw_durability(canvas, size, slot, item);
+  }
+}
 
-  if let (Some(damage), Some(max)) = (damage, max) {
-    let (left, top) = (f64::from(x) + BAR_ORIGIN.0, f64::from(y) + BAR_ORIGIN.1);
-    let bar =
-      |width: f64, height: f64| Rect::new(left, top, width, height).scaled(f64::from(scale));
-    let worn = |range: f64| f64::from(damage) * range / f64::from(max);
-    let width = (BAR_WIDTH - worn(BAR_WIDTH)).round();
-    let green = (255.0 - worn(255.0)).round();
-    let red = 255.0 - green;
+fn draw_count(canvas: &mut RgbaImage, font: &Font, size: &InventorySize, slot: u32, count: u32) {
+  let count = runs(&Value::from(count.to_string()), WHITE);
+  let (right, top) = size.count_origin(slot);
+  let left = f64::from(right) - font.width(&count);
 
-    fill_rect(canvas, bar(BAR_WIDTH, 2.0), rgb(0));
-    let worn_color = Rgba([channel((red / 4.0).floor()), 64, 0, u8::MAX]);
-    fill_rect(canvas, bar(BAR_WIDTH - 1.0, 1.0), worn_color);
-    let left_color = Rgba([channel(red), channel(green), 0, u8::MAX]);
-    fill_rect(canvas, bar(width, 1.0), left_color);
+  let options = DrawOptions {
+    scale: size.scale,
+    shadow: true,
+    tick: 0,
+  };
+
+  font.draw(canvas, &count, (left, f64::from(top)), &options);
+}
+
+/// The bar under a damaged item, which shortens and turns from green to red as it wears.
+fn draw_durability(canvas: &mut RgbaImage, size: &InventorySize, slot: u32, item: &ItemStack) {
+  let damage = item.damage.filter(|&damage| damage > 0);
+
+  let (Some(damage), Some(max)) = (damage, max_damage(&item.id)) else {
+    return;
+  };
+
+  let left_of = |full: f64| (full - f64::from(damage) * full / f64::from(max)).round();
+  let green = left_of(255.0);
+  let red = 255.0 - green;
+
+  let shadow = rgb(0x00_00_00);
+  let worn = Rgba([channel((red / 4.0).floor()), 64, 0, u8::MAX]);
+  let left = Rgba([channel(red), channel(green), 0, u8::MAX]);
+
+  let (slot_x, slot_y) = size.slot_origin(slot);
+  let x = f64::from(slot_x) + BAR_ORIGIN.0;
+  let y = f64::from(slot_y) + BAR_ORIGIN.1;
+
+  for (width, height, color) in [
+    (BAR_WIDTH, 2.0, shadow),
+    (BAR_WIDTH - 1.0, 1.0, worn),
+    (left_of(BAR_WIDTH), 1.0, left),
+  ] {
+    let bar = Rect::new(x, y, width, height);
+    fill_rect(canvas, bar.scaled(f64::from(size.scale)), color);
   }
 }
 
 fn background(gui: &Gui, size: &InventorySize) -> RgbaImage {
-  let InventorySize {
-    rows, cols, scale, ..
-  } = *size;
-  let top = size.slots_top();
+  let scale = size.scale;
   let (width, height) = size.dimensions();
   let mut canvas = RgbaImage::new(width * scale, height * scale);
 
   match &gui.chest_screen {
-    Some(panel) if cols == 9 && rows <= 6 => {
-      let texel = f64::from(panel.width()) / CHEST_SCREEN_SIZE;
-      let mut strip = |from: u32, high: u32, to: u32| {
-        let source = Rect::new(0.0, f64::from(from), width, high).scaled(texel);
-        let target = Rect::new(0.0, f64::from(to), width, high).scaled(f64::from(scale));
-
-        draw_image(&mut canvas, source, target, |x, y| {
-          panel
-            .get_pixel_checked(x, y)
-            .copied()
-            .unwrap_or(Rgba([0; 4]))
-        });
-      };
-
-      strip(0, top, 0);
-      strip(TITLE_HEIGHT, SLOT * rows, top);
-      strip(CHEST_SCREEN_BOTTOM, EDGE, top + SLOT * rows);
+    Some(screen) if size.cols == CHEST_COLS && size.rows <= CHEST_ROWS => {
+      draw_chest_screen(&mut canvas, screen, size);
     }
-    _ => {
-      for (rect, color) in [
-        ((1, 0, width - 2, height), 0x00_00_00),
-        ((0, 1, width, height - 2), 0x00_00_00),
-        ((1, 1, width - 2, height - 2), 0x55_55_55),
-        ((1, 1, width - 3, height - 3), 0xff_ff_ff),
-        ((3, 3, width - 6, height - 6), 0xc6_c6_c6),
-      ] {
-        fill(&mut canvas, scale, rect, rgb(color));
-      }
-
-      for slot in 0..rows * cols {
-        let (x, y) = size.slot_origin(slot);
-
-        for (rect, color) in [
-          ((x, y, SLOT, SLOT), 0x37_37_37),
-          ((x + 1, y + 1, SLOT - 1, SLOT - 1), 0xff_ff_ff),
-          ((x + 1, y + 1, SLOT - 2, SLOT - 2), 0x8b_8b_8b),
-        ] {
-          fill(&mut canvas, scale, rect, rgb(color));
-        }
-      }
-    }
+    _ => draw_plain_screen(&mut canvas, size),
   }
 
   if let Some(title) = size.title() {
     let (x, y) = TITLE_ORIGIN;
+    let title = runs(&Value::from(title), TITLE_COLOR);
     let options = DrawOptions {
       scale,
       shadow: false,
       tick: 0,
     };
-    let title = runs(&Value::from(title), TITLE_COLOR);
-    gui
-      .font
-      .draw(&mut canvas, &title, (f64::from(x), f64::from(y)), &options);
+
+    let origin = (f64::from(x), f64::from(y));
+    gui.font.draw(&mut canvas, &title, origin, &options);
   }
 
   canvas
+}
+
+/// Draws a pack's chest screen in three strips: its top edge, as many rows as the inventory has
+/// and its bottom edge.
+fn draw_chest_screen(canvas: &mut RgbaImage, screen: &RgbaImage, size: &InventorySize) {
+  let (width, _) = size.dimensions();
+  let texel = f64::from(screen.width()) / CHEST_SCREEN_SIZE;
+  let slots_top = size.slots_top();
+  let slots_height = SLOT * size.rows;
+
+  for (from, to, height) in [
+    (0, 0, slots_top),
+    (TITLE_HEIGHT, slots_top, slots_height),
+    (CHEST_SCREEN_BOTTOM, slots_top + slots_height, EDGE),
+  ] {
+    let source = Rect::new(0.0, f64::from(from), width, height).scaled(texel);
+    let target = Rect::new(0.0, f64::from(to), width, height).scaled(f64::from(size.scale));
+
+    draw_image(canvas, source, target, |x, y| {
+      let pixel = screen.get_pixel_checked(x, y);
+      pixel.copied().unwrap_or(Rgba([0; 4]))
+    });
+  }
+}
+
+/// Draws a chest screen's colors at a size the pack's image can't fill.
+fn draw_plain_screen(canvas: &mut RgbaImage, size: &InventorySize) {
+  let (width, height) = size.dimensions();
+
+  for (rect, color) in [
+    ((1, 0, width - 2, height), 0x00_00_00),
+    ((0, 1, width, height - 2), 0x00_00_00),
+    ((1, 1, width - 2, height - 2), 0x55_55_55),
+    ((1, 1, width - 3, height - 3), 0xff_ff_ff),
+    ((3, 3, width - 6, height - 6), 0xc6_c6_c6),
+  ] {
+    fill(canvas, size.scale, rect, rgb(color));
+  }
+
+  for slot in 0..size.rows * size.cols {
+    let (x, y) = size.slot_origin(slot);
+
+    for (rect, color) in [
+      ((x, y, SLOT, SLOT), 0x37_37_37),
+      ((x + 1, y + 1, SLOT - 1, SLOT - 1), 0xff_ff_ff),
+      ((x + 1, y + 1, SLOT - 2, SLOT - 2), 0x8b_8b_8b),
+    ] {
+      fill(canvas, size.scale, rect, rgb(color));
+    }
+  }
 }
 
 #[cfg(test)]
