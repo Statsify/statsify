@@ -24,14 +24,18 @@ export const LIST_LAYOUT: LayoutShape<string> = {
 export const SLOT_LAYOUT: LayoutShape<APIData> = {
   toSlots(layout) {
     const slots: Slots = [];
+
     for (const [slot, token] of Object.entries(layout)) slots[Number(slot)] = String(token);
+
     return slots;
   },
   fromSlots(slots) {
     const layout: Record<string, string> = {};
+
     for (const [slot, token] of slots.entries()) {
       if (token) layout[slot] = token;
     }
+
     return layout;
   },
 };
@@ -140,6 +144,7 @@ function collectLayouts<T>(data: APIData, pattern: RegExp, shape: LayoutShape<T>
 
 export function decodeLayouts<T>(layouts: string, shape: LayoutShape<T>) {
   const decoded = new Map<string, T>();
+
   if (!layouts) return decoded;
 
   for (const layout of layouts.split(";")) {
@@ -178,6 +183,7 @@ export class PlayerLayouts {
   constructor(stats: APIData) {
     const { favourites_2: quickBuy, favorite_slots: hotbar } = stats.Bedwars ?? {};
     const lists: [string, Slots][] = [];
+
     if (typeof quickBuy === "string") lists.push(["quickBuy", LIST_LAYOUT.toSlots(quickBuy)]);
     if (typeof hotbar === "string") lists.push(["hotbar", LIST_LAYOUT.toSlots(hotbar)]);
     this.bedwars = encodeLayouts(lists);
