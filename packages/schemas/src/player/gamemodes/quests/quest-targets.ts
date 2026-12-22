@@ -18,10 +18,12 @@ export function parseQuestTargets(resource?: APIData): Record<string, QuestTarge
   quests.sort((a, b) => a.id.localeCompare(b.id));
 
   const targets: Record<string, QuestTarget> = {};
+
   for (const { id, objectives } of quests) {
     if (objectives?.length !== 1) continue;
 
     const [objective] = objectives;
+
     if (objective.type !== "IntegerObjective") continue;
 
     targets[id] = { objective: objective.id, target: objective.integer };
