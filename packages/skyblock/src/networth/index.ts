@@ -19,6 +19,7 @@ import { add } from "@statsify/math";
 import { getBoostedRarity } from "#leveling";
 import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
 import { MIDAS_WEAPONS } from "#price-keys";
+import { normalizeItemText } from "#lore";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
 import {
@@ -40,7 +41,7 @@ export interface NetworthSection {
   unpricedCount: number;
 }
 
-interface NetworthItem {
+export interface NetworthItem {
   id: string;
   name: string;
   count: number;
@@ -128,7 +129,7 @@ const getPricedItems = ({ types }: NetworthResult) =>
 
 const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => ({
   id: priced.id,
-  name: priced.name,
+  name: normalizeItemText(priced.name),
   count: priced.count ?? 1,
   price: priced.price,
   texture: getPricedTexture(priced, items),

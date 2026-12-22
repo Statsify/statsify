@@ -57,6 +57,7 @@
     "@statsify/config": "workspace:^",
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
+    "@statsify/skyblock": "workspace:^",
     "@statsify/util": "workspace:^",
     "@swc/helpers": "catalog:",
     "discord-api-types": "catalog:",

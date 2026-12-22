@@ -51,6 +51,7 @@ export interface ProfileSummary {
   purse: number;
   bank?: number;
   personalBank?: number;
+  fairySouls: number;
 }
 
 export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
