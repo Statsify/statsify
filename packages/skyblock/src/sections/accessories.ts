@@ -14,34 +14,39 @@ import { getHotmLevel } from "./hotm.ts";
 import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
 import { getResourceTexture } from "#textures";
-import { decodeContainers, toItemView } from "#items";
+import { countPerfectGems, decodeContainers, toItemView } from "#items";
+import { toSkyBlockLevel } from "#leveling";
+import { scaleStats, sumStats } from "#lore";
 import {
+  RARITIES,
   type ItemRequirement,
   type ItemTexture,
   type ItemView,
   type ItemsResource,
-  PLAYER_STATS,
-  type PlayerStat,
-  type PowerStat,
   type PriceMap,
   type Rarity,
   type Stats,
+  type TierUnit,
 } from "#types";
-import { type APIData, prettify } from "@statsify/util";
+import type { APIData } from "@statsify/util";
 
 export interface AccessoriesSection {
   accessoryPower: number;
   selectedPower?: string;
-  powerStats?: PowerStat[];
+  powerStats?: Stats;
   tuningPoints: number;
   tuningTotal?: number;
   enrichments: number;
+  unenriched: number;
+  recombobulated: number;
+  unique: number;
+  chains: number;
   pricesAsOf: number;
   market: boolean;
-  activeCount: number;
   inactive: InactiveAccessory[];
   missing: MissingAccessory[];
   missingCount: number;
+  nextTiers: NextTier[];
 }
 
 type InactiveReason =
@@ -65,6 +70,17 @@ export interface MissingAccessory {
   texture: ItemTexture;
 }
 
+export interface NextTier {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  accessoryPower: number;
+  texture: ItemTexture;
+  unit: TierUnit;
+  has: number;
+  at: number;
+}
+
 const MISSING_LIMIT = 12;
 
 const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
@@ -76,14 +92,19 @@ const ACCESSORY_POWER: Partial<Record<Rarity, number>> = {
   MYTHIC: 22,
 };
 
+const ENRICHABLE_RARITIES = RARITIES.slice(RARITIES.indexOf("LEGENDARY"));
+
 type BagItem = ItemView & { nbt: APIData };
+
+const getExtraAttributes = ({ nbt }: BagItem): APIData => nbt.tag?.ExtraAttributes ?? {};
+const isRecombobulated = (item: BagItem) => getExtraAttributes(item).rarity_upgrades > 0;
 
 interface Bag {
   accessoryPower: number;
-  activeCount: number;
   active: (BagItem & { power: number })[];
   inactive: InactiveAccessory[];
   owned: Set<string>;
+  counted: Set<string>;
   contacts: number;
 }
 
@@ -126,29 +147,11 @@ function meetsRequirements(member: APIData, id: string, items: ItemsResource) {
 const getPowerScale = (accessoryPower: number) =>
   29.97 * Math.log(0.0019 * accessoryPower + 1) ** 1.2;
 
-function getPowerStats(
+const getPowerStats = (
   { accessoryPower: listedAt, stats, bonus }: (typeof POWERS)[string],
   accessoryPower: number
-) {
-  const scale = getPowerScale(accessoryPower);
-  const listedScale = getPowerScale(listedAt);
-  const scaled = stats.map((stat) => ({
-    ...stat,
-    value: (stat.value * scale) / listedScale,
-  }));
+) => sumStats([scaleStats(stats, getPowerScale(accessoryPower) / getPowerScale(listedAt)), bonus]);
 
-  for (const extra of bonus) {
-    const stat = scaled.find(({ name }) => name === extra.name);
-    if (stat) stat.value = add(stat.value, extra.value);
-    else scaled.push({ ...extra });
-  }
-
-  return scaled;
-}
-
-const STAT_COLORS = new Map<PlayerStat, string>(PLAYER_STATS.map(({ id, color }) => [id, color]));
-
-// The wiki's stats for the Powers that need no Power Stone, at a scale of 1.
 const LEARNED_POWERS: Record<string, Stats> = {
   fortuitous: {
     health: 3.35,
@@ -232,7 +235,7 @@ const LEARNED_POWERS: Record<string, Stats> = {
 export function getSelectedPowerStats(
   power: string | undefined,
   accessoryPower: number
-): PowerStat[] | undefined {
+): Stats | undefined {
   if (!power) return undefined;
 
   const stone = POWERS[power];
@@ -240,17 +243,8 @@ export function getSelectedPowerStats(
   if (stone) return getPowerStats(stone, accessoryPower);
 
   const learned = LEARNED_POWERS[power];
-  const scale = getPowerScale(accessoryPower);
 
-  return (
-    learned &&
-    (Object.entries(learned) as [PlayerStat, number][]).map(([id, value]) => ({
-      id,
-      name: prettify(id),
-      color: STAT_COLORS.get(id)!,
-      value: value * scale,
-    }))
-  );
+  return learned && scaleStats(learned, getPowerScale(accessoryPower));
 }
 
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
@@ -335,12 +329,10 @@ export function readBag(member: APIData, items: ItemsResource): Bag | null {
     }
   }
 
-  let activeCount = Number(hasPrism);
   let accessoryPower = hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0;
 
   for (const item of active) {
     if (meetsRequirements(member, item.id, items)) {
-      activeCount++;
       accessoryPower += item.power;
     } else {
       inactive.push({ item, reason: { reason: "requirement" } });
@@ -349,10 +341,10 @@ export function readBag(member: APIData, items: ItemsResource): Bag | null {
 
   return {
     accessoryPower,
-    activeCount,
     active,
     inactive: groupCopies(inactive, items),
     owned,
+    counted,
     contacts,
   };
 }
@@ -481,6 +473,79 @@ async function getMissingAccessories(
   return missing;
 }
 
+interface InPlaceUpgrade {
+  unit: TierUnit;
+  tiers: Partial<Record<Rarity, number>>;
+  getProgress: (attributes: APIData, member: APIData) => number;
+  keepsRecombobulator?: boolean;
+}
+
+const IN_PLACE_UPGRADES: Record<string, InPlaceUpgrade> = {
+  BOOK_OF_PROGRESSION: {
+    unit: "level",
+    tiers: { UNCOMMON: 100, RARE: 200, EPIC: 300, LEGENDARY: 400, MYTHIC: 500 },
+    getProgress: (_, member) => toSkyBlockLevel(member.leveling?.experience ?? 0).level,
+  },
+  // The Codex follows the milestone claimed, which can lag the bestiary.
+  BEASTSLAYERS_CODEX: {
+    unit: "milestone",
+    tiers: { UNCOMMON: 100, RARE: 150, EPIC: 200, LEGENDARY: 250, MYTHIC: 300 },
+    getProgress: (_, member) => member.bestiary?.milestone?.last_claimed_milestone ?? 0,
+  },
+  PULSE_RING: {
+    unit: "charges",
+    tiers: { RARE: 150_000, EPIC: 1_000_000, LEGENDARY: 5_000_000 },
+    getProgress: ({ thunder_charge = 0 }) => Math.floor(Number(thunder_charge)),
+    keepsRecombobulator: true,
+  },
+  POWER_RELIC: {
+    unit: "perfectGems",
+    tiers: { LEGENDARY: 12 },
+    getProgress: ({ gems }) => countPerfectGems(gems),
+    keepsRecombobulator: true,
+  },
+  RUNEBOOK: {
+    unit: "runicKills",
+    tiers: { UNCOMMON: 1, RARE: 10, EPIC: 100, LEGENDARY: 1000 },
+    getProgress: ({ runic_kills = 0 }) => Math.floor(Number(runic_kills)),
+  },
+};
+
+function getInPlaceTiers({ active, contacts }: Bag, member: APIData, items: ItemsResource) {
+  const nextTiers: NextTier[] = [];
+
+  for (const view of active) {
+    const upgrade = IN_PLACE_UPGRADES[view.id];
+    const item = items.items[view.id];
+    const texture = item && getResourceTexture(item);
+
+    if (!upgrade || !view.rarity || !texture) continue;
+
+    const recombobulatedTiers = upgrade.keepsRecombobulator && isRecombobulated(view) ? 1 : 0;
+    const ownTier = RARITIES.indexOf(view.rarity) - recombobulatedTiers;
+    const next = RARITIES.find((rarity, tier) => tier > ownTier && upgrade.tiers[rarity]);
+
+    if (!next) continue;
+
+    const rarity = RARITIES[RARITIES.indexOf(next) + recombobulatedTiers];
+
+    nextTiers.push({
+      id: view.id,
+      name: item.name,
+      rarity,
+      accessoryPower: getAccessoryPower(view.id, rarity, contacts) - view.power,
+      texture,
+      unit: upgrade.unit,
+      has: upgrade.getProgress(getExtraAttributes(view), member),
+      at: upgrade.tiers[next]!,
+    });
+  }
+
+  return nextTiers.toSorted(
+    (a, b) => b.accessoryPower - a.accessoryPower || a.name.localeCompare(b.name)
+  );
+}
+
 // The steps come sorted best first, and a tier lists every tier above it.
 export function keepBestPerChain<T extends { id: string }>(sorted: T[]) {
   const best: T[] = [];
@@ -499,6 +564,20 @@ const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute ===
 const MAX_TUNING_BOX = ATTRIBUTE_SHARDS.levels[TUNING_BOX.rarity].length;
 const MAX_TUNING_BOX_POINTS = 13;
 const ACCESSORY_POWER_PER_TUNING_POINT = 10;
+
+// Upgrades can link a chain's tiers and variants in any order.
+function countChains(ids: string[]) {
+  const roots = new Map(ids.map((id) => [id, id]));
+  const getRoot = (id: string): string => (roots.get(id) === id ? id : getRoot(roots.get(id)!));
+
+  for (const id of ids) {
+    for (const upgrade of getUpgrades(id)) {
+      if (roots.has(upgrade)) roots.set(getRoot(id), getRoot(upgrade));
+    }
+  }
+
+  return new Set(ids.map(getRoot)).size;
+}
 
 function getTuningTotal(
   member: APIData,
@@ -558,6 +637,7 @@ export async function getAccessories(
   const storage = member.accessory_bag_storage;
   const tuningPoints = add(...Object.values<number>(storage?.tuning?.slot_0 ?? {}));
   const enrichments = bag.active.filter((view) => view.enrichment).length;
+  const listed = Object.keys(items.items).filter((id) => isBagAccessory(id, items.items[id]));
 
   return {
     accessoryPower: bag.accessoryPower,
@@ -566,12 +646,18 @@ export async function getAccessories(
     tuningPoints,
     tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
     enrichments,
+    unenriched: bag.active.filter(
+      ({ rarity, enrichment }) => rarity && !enrichment && ENRICHABLE_RARITIES.includes(rarity)
+    ).length,
+    recombobulated: bag.active.filter(isRecombobulated).length,
+    unique: bag.counted.size,
+    chains: countChains(listed),
     pricesAsOf: prices.asOf,
     market,
-    activeCount: bag.activeCount,
     inactive: bag.inactive,
     missing: missing.slice(0, MISSING_LIMIT),
     missingCount: missing.length,
+    nextTiers: getInPlaceTiers(bag, member, items),
   };
 }
 
@@ -586,6 +672,18 @@ if (import.meta.vitest) {
     it("should add one power to the Abicase for every two contacts", () => {
       expect(getAccessoryPower("ABICASE", "RARE", 3)).toBe(9);
       expect(getAccessoryPower("ABICASE", "RARE", 4)).toBe(10);
+    });
+  });
+
+  suite("countChains", () => {
+    it("should join an accessory's tiers and variants however their upgrades link them", () => {
+      const power = ["POWER_TALISMAN", "POWER_RING", "POWER_ARTIFACT", "POWER_RELIC"];
+      const dante = ["DANTE_TALISMAN", "DANTE_RING"];
+
+      expect(countChains([])).toBe(0);
+      expect(countChains(power)).toBe(1);
+      expect(countChains(["POWER_TALISMAN", "POWER_RELIC"])).toBe(1);
+      expect(countChains([...power, ...dante, "RUNEBOOK"])).toBe(3);
     });
   });
 }

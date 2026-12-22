@@ -52,11 +52,14 @@ export const SkyBlockCollectionsProfile = ({
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <ItemGrid
-        items={items.map(({ texture, name, amount, tier, maxTier }) => ({
-          texture,
-          name: `§f${name}`,
-          value: `§b${t(amount)} ${formatProgress(t, tier, maxTier)}`,
-        }))}
+        items={items.map(({ texture, name, amount, tier, maxTier }) => {
+          const progress = formatProgress(t, tier, maxTier);
+          return {
+            texture,
+            name: `§f${name}`,
+            value: amount === undefined ? progress : `§b${t(amount)} ${progress}`,
+          };
+        })}
         icons={icons}
         columns={3}
         stacked

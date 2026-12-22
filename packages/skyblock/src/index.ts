@@ -16,6 +16,7 @@ export { describeKey, labelVariants } from "./price-keys.ts";
 export {
   formatProfileName,
   getGameMode,
+  getProfileDetails,
   getProfileSummaries,
   hasMuseum,
   isMember,
@@ -53,4 +54,4 @@ export { RIFT_TOTALS } from "./sections/rift.ts";
 export type { TreeNode } from "./skill-tree.ts";
 export { SKILLS, type Skill } from "./sections/skills.ts";
 export type { PetView } from "./sections/pets.ts";
-export type { MissingAccessory } from "./sections/accessories.ts";
+export type { MissingAccessory, NextTier } from "./sections/accessories.ts";

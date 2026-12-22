@@ -8,8 +8,24 @@
 
 import { BESTIARY, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import { prettify, type APIData } from "@statsify/util";
 import { toRecord } from "#types";
+
+// Hypixel keeps only each tier's first catch, as a TROPHY_<FROG>_<TIER> task.
+const TROPHY_FROGS = [
+  "COMMON_FROG",
+  "WETLANDS_FROG",
+  "BULLFROG",
+  "REALITY_HOPPER",
+  "BLESSED_FROG",
+  "CAVE_FROG",
+  "HIGHLANDS_FROG",
+  "SEA_FROG",
+  "TREE_FROG",
+  "LEAP_FROG",
+  "EXPLODING_FROG",
+  "PUDDLE_JUMPER",
+] as const;
 
 export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
@@ -50,6 +66,9 @@ const SEA_CREATURES = BESTIARY.pages.flatMap(({ category, name, families }) =>
 export interface FishingSection {
   trophyFish: TrophyFish[];
   trophyFishCaught: number;
+  trophyFrogs: TrophyFrog[];
+  // Some saves with frogs caught don't have this count.
+  trophyFrogsCaught?: number;
   itemsFished: Record<"total" | "normal" | "treasure" | "largeTreasure" | "outstanding", number>;
   seaCreatureKills: number;
   seaCreatures: { name: string; kills: number }[];
@@ -60,6 +79,12 @@ export interface TrophyFish {
   id: string;
   name: string;
   tiers: Record<TrophyTier, number>;
+}
+
+interface TrophyFrog {
+  id: string;
+  name: string;
+  tiers: Record<TrophyTier, boolean>;
 }
 
 // Odger's rewards list the ranks claimed from 1, and a stray 99 isn't one.
@@ -86,6 +111,7 @@ export function getFishing(member: APIData): FishingSection | null {
   const fished = member.player_stats?.items_fished ?? {};
   const totalFished = fished.total ?? 0;
 
+  const tasks = new Set(member.leveling?.completed_tasks);
   const seaCreatures = getSeaCreatures(member);
 
   // Hypixel can send both with every count at 0.
@@ -98,6 +124,12 @@ export function getFishing(member: APIData): FishingSection | null {
       tiers: toRecord(TROPHY_TIERS, (tier) => caught(`${id.toLowerCase()}_${tier}`)),
     })),
     trophyFishCaught: caught("total_caught"),
+    trophyFrogs: TROPHY_FROGS.map((id) => ({
+      id,
+      name: prettify(id),
+      tiers: toRecord(TROPHY_TIERS, (tier) => tasks.has(`TROPHY_${id}_${tier.toUpperCase()}`)),
+    })),
+    trophyFrogsCaught: fished.trophy_frog,
     itemsFished: {
       total: totalFished,
       normal: fished.normal ?? 0,
