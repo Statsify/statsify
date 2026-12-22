@@ -32,6 +32,9 @@ export interface GearSection {
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
+export const isWeapon = (item: APIData) =>
+  WEAPON_LINE.test(getRarityLine(item.tag?.display?.Lore ?? []));
+
 function getSavedSets(loadout: APIData, pieces: typeof ARMOR_PIECES | typeof EQUIPMENT_PIECES) {
   const saved = new Set<number>();
 
@@ -109,10 +112,7 @@ export function getGear(member: APIData): GearSection | null {
     wardrobeSets: countWardrobeSets(member, armor),
     equipmentSets: countEquipmentSets(member, equipment),
     weapons: decodeInventory(inventory.inv_contents)
-      .filter(
-        (item): item is APIData =>
-          item !== null && WEAPON_LINE.test(getRarityLine(item.tag?.display?.Lore ?? []))
-      )
+      .filter((item): item is APIData => item !== null && isWeapon(item))
       .map(toItemView),
   };
 }

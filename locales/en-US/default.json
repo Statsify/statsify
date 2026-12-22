@@ -72,6 +72,7 @@
     "skyblock-rift": "View your Rift progress",
     "skyblock-skills": "View your SkyBlock skill levels",
     "skyblock-slayers": "View your slayer levels and boss kills",
+    "skyblock-stats": "View your total stats",
     "socials": "View someone's Hypixel linked socials",
     "status": "View someone's Hypixel status",
     "tags": "Manage support tags",
@@ -591,6 +592,20 @@
     "slayerXp": "Slayer XP",
     "specialItems": "Special Items",
     "spent": "Spent",
+    "statGroups": {
+      "combat": "Combat",
+      "farming": "Farming",
+      "fishing": "Fishing",
+      "foraging": "Foraging",
+      "mining": "Mining",
+      "misc": "Misc",
+      "wisdoms": "Wisdom"
+    },
+    "statPages": {
+      "combat": "Combat",
+      "gathering": "Gathering",
+      "misc": "Misc"
+    },
     "timeTower": "Time Tower",
     "timecharms": "Timecharms",
     "titles": {
@@ -613,7 +628,8 @@
       "profile": "Profile",
       "rift": "Rift",
       "skills": "Skills",
-      "slayers": "Slayers"
+      "slayers": "Slayers",
+      "stats": "Stats"
     },
     "tokensSpent": "Tokens Spent",
     "topDeaths": "Most Deaths",
@@ -629,6 +645,7 @@
     "visits": "Visits",
     "wardrobeSets": "Wardrobe Sets",
     "watcherKills": "Watcher Kills",
+    "weapon": "Weapon",
     "weapons": "Weapons",
     "weeklyBuys": "Bought This Week",
     "weeklySells": "Sold This Week",
