@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LEVELING } from "#data";
+import { ESSENCE_SHOPS, LEVELING } from "#data";
 import { add } from "@statsify/math";
 import { getFractionalLevel, getLevel } from "#leveling";
 import { toRecord, type Level } from "#types";
@@ -14,13 +14,13 @@ import type { APIData } from "@statsify/util";
 
 export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
 
-type DungeonClass = (typeof DUNGEON_CLASSES)[number];
+export type DungeonClass = (typeof DUNGEON_CLASSES)[number];
 
-interface DungeonFloor {
+export interface DungeonFloor {
   floor: number;
   played: number;
   completions: number;
-  bestScore?: number;
+  best?: { score: number; grade: DungeonGrade };
   fastest?: number;
   fastestS?: number;
   fastestSPlus?: number;
@@ -34,6 +34,16 @@ export interface DungeonsSection {
   secrets: number;
   floors: Record<"normal" | "master", DungeonFloor[]>;
   highestFloor: Partial<Record<"normal" | "master", number>>;
+  mostDamage: Record<"normal" | "master", Record<DungeonClass, number>>;
+  watcherKills: number;
+  essence: Essence[];
+}
+
+interface Essence {
+  type: string;
+  amount: number;
+  perks: number;
+  maxPerks: number;
 }
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
@@ -41,22 +51,74 @@ const FLOOR_COUNT = 8;
 
 const getDungeonLevel = (xp = 0) => getLevel(xp, LEVELING.catacombs, MAX_LEVEL, { overflow: true });
 
+const GRADES = [
+  ["S+", 300],
+  ["S", 269.5],
+  ["A", 230],
+  ["B", 160],
+  ["C", 100],
+  ["D", 0],
+] as const;
+
+export type DungeonGrade = (typeof GRADES)[number][0];
+
+function getGrade(score: number) {
+  return GRADES.find(([, lowest]) => score >= lowest)![0];
+}
+
 function getFloors(type: APIData | undefined, first: number): DungeonFloor[] {
   return Array.from({ length: FLOOR_COUNT - first }, (_, i) => {
     const key = String(first + i);
     const completions = type?.tier_completions?.[key] ?? 0;
+    const score = type?.best_score?.[key];
 
     return {
       floor: first + i,
       // Master Mode often has no times_played, though each clear was a run.
       played: Math.max(type?.times_played?.[key] ?? 0, completions),
       completions,
-      bestScore: type?.best_score?.[key],
+      best: score === undefined ? undefined : { score, grade: getGrade(score) },
       fastest: type?.fastest_time?.[key],
       fastestS: type?.fastest_time_s?.[key],
       fastestSPlus: type?.fastest_time_s_plus?.[key],
     };
   });
+}
+
+const getMostDamage = (type: APIData | undefined) =>
+  toRecord(DUNGEON_CLASSES, (name) =>
+    Math.max(0, ...Object.values<number>(type?.[`most_damage_${name}`] ?? {}))
+  );
+
+function getWatcherKills(type: APIData | undefined) {
+  let total = 0;
+
+  for (const [floor, kills] of Object.entries<number>(type?.watcher_kills ?? {})) {
+    // Hypixel's "total" often falls short of the floors' sum.
+    if (floor !== "total") total += kills;
+  }
+
+  return total;
+}
+
+function getEssenceAmount(member: APIData, type: string) {
+  // Hypixel still sends Fossil Essence as the old, unrounded Fossil Dust.
+  if (type === "FOSSIL") {
+    return Math.floor(member.glacite_player_data?.fossil_dust ?? 0);
+  }
+
+  return member.currencies?.essence?.[type]?.current ?? 0;
+}
+
+function getEssence(member: APIData): Essence[] {
+  const perks = member.player_data?.perks;
+
+  return Object.entries(ESSENCE_SHOPS).map(([type, shop]) => ({
+    type,
+    amount: getEssenceAmount(member, type),
+    perks: add(...Object.keys(shop).map((perk) => perks?.[perk])),
+    maxPerks: add(...Object.values(shop)),
+  }));
 }
 
 export function getDungeons(member: APIData): DungeonsSection {
@@ -81,5 +143,30 @@ export function getDungeons(member: APIData): DungeonsSection {
       normal: types?.catacombs?.highest_tier_completed,
       master: types?.master_catacombs?.highest_tier_completed,
     },
+    mostDamage: {
+      normal: getMostDamage(types?.catacombs),
+      master: getMostDamage(types?.master_catacombs),
+    },
+    // Catacombs counts Master Mode's kills too.
+    watcherKills: getWatcherKills(types?.catacombs),
+    essence: getEssence(member),
   };
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getGrade", () => {
+    it("should start each grade at its lowest score", () => {
+      expect(getGrade(300)).toBe("S+");
+      expect(getGrade(299)).toBe("S");
+      expect(getGrade(269.5)).toBe("S");
+      expect(getGrade(269)).toBe("A");
+      expect(getGrade(230)).toBe("A");
+      expect(getGrade(160)).toBe("B");
+      expect(getGrade(159)).toBe("C");
+      expect(getGrade(100)).toBe("C");
+      expect(getGrade(99)).toBe("D");
+    });
+  });
 }

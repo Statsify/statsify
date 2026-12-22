@@ -142,6 +142,9 @@ function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
   const highest = member.leveling?.highest_pet_score;
 
   const owned = new Set(pets.map(({ type }) => type));
+  const montezuma = member.rift?.dead_cats?.montezuma;
+
+  if (montezuma) owned.add(montezuma.type);
 
   const options = market ? getMarketPets(prices) : getHighestRarityPets();
   const bestByType = new Map<string, Source>();
