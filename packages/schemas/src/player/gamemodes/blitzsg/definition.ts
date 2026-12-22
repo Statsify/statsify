@@ -155,6 +155,7 @@ export const BlitzSGSchema = s
     coins: CoinsSchema.color("§6"),
     kit: s.string().default("none"),
     overall: BlitzSGOverallSchema,
+    prestigeTwoKits: s.number().leaderboard({ fieldName: "Prestige 2 Kits" }),
     solo: BlitzSGModeSchema,
     ...prefixStats(
       prefix,
@@ -209,6 +210,7 @@ function blitzSGMode(data: APIData, mode: string): s.input<typeof BlitzSGModeSch
 export function parseBlitzSG(data: APIData = {}): s.input<typeof BlitzSGSchema> {
   const solo = blitzSGMode(data, "");
   const doubles = blitzSGMode(data, "teams_normal");
+  const kits = s.keyed(KITS, (kit) => blitzSGKit(data, KIT_KEYS[kit] ?? kit));
 
   return {
     coins: data.coins,
@@ -218,8 +220,9 @@ export function parseBlitzSG(data: APIData = {}): s.input<typeof BlitzSGSchema> 
       kills: data.kills,
       deaths: data.deaths,
     },
+    prestigeTwoKits: Object.values(kits).filter(({ prestige }) => (prestige ?? 0) >= 2).length,
     solo: { ...solo, kills: sub(solo.kills, doubles.kills) },
     doubles,
-    ...s.keyed(KITS, (kit) => blitzSGKit(data, KIT_KEYS[kit] ?? kit)),
+    ...kits,
   };
 }
