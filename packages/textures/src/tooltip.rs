@@ -101,19 +101,20 @@ pub(crate) fn tooltip_lines(item: &ItemStack, names: &Names) -> Result<Vec<Value
     None => Value::String(format!("{rarity}{}", plain_name(item, names)?)),
   };
 
+  let mut lines = vec![name];
+
   // 1.8 draws every line under the name gray unless it sets its own color
   if let Some(tooltip) = &item.tooltip {
     let gray = [("color", "gray".into())];
-    let lines = tooltip.iter().map(|line| prefixed(line, "§7", &gray));
-    return Ok(std::iter::once(name).chain(lines).collect());
+    lines.extend(tooltip.iter().map(|line| prefixed(line, "§7", &gray)));
+    return Ok(lines);
   }
 
   let lore_style = [("color", "dark_purple".into()), ("italic", true.into())];
-  let lore = item.lore.iter().flatten();
 
-  let mut lines: Vec<_> = std::iter::once(name)
-    .chain(lore.map(|line| prefixed(line, "§5§o", &lore_style)))
-    .collect();
+  for line in item.lore.iter().flatten() {
+    lines.push(prefixed(line, "§5§o", &lore_style));
+  }
 
   let hidden = item.hide_flags.unwrap_or(0) & HIDE_UNBREAKABLE != 0;
 
@@ -134,14 +135,16 @@ fn blend(top: Rgba<u8>, bottom: Rgba<u8>, amount: f64) -> Rgba<u8> {
 
 pub(crate) fn draw_tooltip(font: &Font, lines: &[Value], scale: u32, tick: u32) -> RgbaImage {
   let lines: Vec<_> = lines.iter().map(|line| runs(line, WHITE)).collect();
-  let width = lines
-    .iter()
-    .map(|line| font.width(line))
-    .fold(0.0, f64::max);
+  let widths = lines.iter().map(|line| font.width(line));
+  let width = widths.fold(0.0, f64::max);
   let height = match lines.len() {
     0 | 1 => TEXT_HEIGHT,
     count => TEXT_HEIGHT + TITLE_GAP + (count - 1) as f64 * LINE_HEIGHT,
   };
+
+  let pixels = |size: f64| ((size + 2.0 * PADDING) * f64::from(scale)) as u32;
+  let mut canvas = RgbaImage::new(pixels(width), pixels(height));
+  draw_frame(&mut canvas, width, height, f64::from(scale));
 
   let options = DrawOptions {
     scale,
@@ -149,14 +152,19 @@ pub(crate) fn draw_tooltip(font: &Font, lines: &[Value], scale: u32, tick: u32) 
     tick,
   };
 
-  let scale = f64::from(scale);
-  let mut canvas = RgbaImage::new(
-    ((width + 2.0 * PADDING) * scale) as u32,
-    ((height + 2.0 * PADDING) * scale) as u32,
-  );
+  for (index, line) in lines.iter().enumerate() {
+    let gap = if index > 0 { TITLE_GAP } else { 0.0 };
+    let top = PADDING + index as f64 * LINE_HEIGHT + gap;
+    font.draw(&mut canvas, line, (PADDING, top), &options);
+  }
 
+  canvas
+}
+
+/// Draws a tooltip's background and border around text of a size.
+fn draw_frame(canvas: &mut RgbaImage, text_width: f64, text_height: f64, scale: f64) {
   let (x, y) = (PADDING, PADDING);
-  let (right, bottom) = (x + width, y + height);
+  let (right, bottom) = (x + text_width, y + text_height);
 
   #[rustfmt::skip]
   let frame = [
@@ -174,16 +182,8 @@ pub(crate) fn draw_tooltip(font: &Font, lines: &[Value], scale: u32, tick: u32) 
   for ([left, top, right, bottom], from, to) in frame {
     let rect = Rect::new(left, top, right - left, bottom - top).scaled(scale);
 
-    paint(&mut canvas, rect, |_, row| {
+    paint(canvas, rect, |_, row| {
       blend(from, to, (f64::from(row) + 0.5 - rect.y) / rect.height)
     });
   }
-
-  for (index, line) in lines.iter().enumerate() {
-    let gap = if index > 0 { TITLE_GAP } else { 0.0 };
-    let top = y + index as f64 * LINE_HEIGHT + gap;
-    font.draw(&mut canvas, line, (x, top), &options);
-  }
-
-  canvas
 }
