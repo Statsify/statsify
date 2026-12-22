@@ -215,13 +215,15 @@ impl Resolver<'_> {
   fn range_model<'v>(&self, model: &'v Value) -> Result<&'v Value> {
     let entries = model.get("entries").and_then(Value::as_array);
 
-    let entry = entries.into_iter().flatten().rev().find(|entry| {
-      let threshold = entry.get("threshold").and_then(Value::as_f64);
-      threshold.is_some_and(|threshold| threshold <= 0.0)
+    let reached = entries.into_iter().flatten().filter_map(|entry| {
+      let threshold = entry.get("threshold")?.as_f64()?;
+      (threshold <= 0.0).then_some((threshold, entry))
     });
 
-    entry
-      .and_then(|entry| entry.get("model"))
+    let highest = reached.max_by(|(a, _), (b, _)| a.total_cmp(b));
+
+    highest
+      .and_then(|(_, entry)| entry.get("model"))
       .or_else(|| model.get("fallback"))
       .ok_or_else(|| self.invalid("it has no model for 0"))
   }
