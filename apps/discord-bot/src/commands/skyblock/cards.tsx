@@ -7,12 +7,12 @@
  */
 
 import { FormattedGame } from "@statsify/schemas";
-import { SkyBlockAccessoriesProfile } from "./accessories.profile.js";
-import { SkyBlockDungeonsProfile } from "./dungeons.profile.js";
+import { SkyBlockAccessoriesProfile, getTopInactive } from "./accessories.profile.js";
+import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockLevelProfile } from "./level.profile.js";
 import { SkyBlockNetworthProfile } from "./networth.profile.js";
-import { SkyBlockPetsProfile, getTopPets } from "./pets.profile.js";
+import { SkyBlockPetsProfile, getPetItems } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
@@ -64,7 +64,13 @@ export interface SkyBlockCard {
   title: (t: LocalizeFunction) => string;
   sections: SkyBlockSection[];
   icons?: (member: MemberView) => TexturedItem[] | undefined;
-  profile: SkyBlockProfile | { label: LocalizationString; profile: SkyBlockProfile }[];
+  profile: SkyBlockProfile | SkyBlockSubPage[];
+}
+
+interface SkyBlockSubPage {
+  label: LocalizationString;
+  profile: SkyBlockProfile;
+  icons?: SkyBlockCard["icons"];
 }
 
 export const SKYBLOCK_CARDS = {
@@ -87,7 +93,7 @@ export const SKYBLOCK_CARDS = {
   pets: {
     title: (t) => t("skyblock.titles.pets"),
     sections: ["pets"],
-    icons: getTopPets,
+    icons: getPetItems,
     profile: SkyBlockPetsProfile,
   },
   hotm: {
@@ -112,13 +118,24 @@ export const SKYBLOCK_CARDS = {
         label: (t) => t("skyblock.masterMode"),
         profile: (props) => <SkyBlockDungeonsProfile {...props} mode="master" />,
       },
+      { label: (t) => t("skyblock.essence"), profile: SkyBlockEssenceProfile },
     ],
   },
   accessories: {
     title: (t) => t("skyblock.titles.accessories"),
     sections: ["accessories"],
-    icons: ({ accessories }) => accessories?.missing,
-    profile: SkyBlockAccessoriesProfile,
+    profile: [
+      {
+        label: (t) => t("skyblock.accessories"),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
+        icons: ({ accessories }) => accessories?.missing,
+      },
+      {
+        label: (t) => t("skyblock.inactive"),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="inactive" />,
+        icons: getTopInactive,
+      },
+    ],
   },
   level: {
     title: (t) => t("skyblock.titles.level"),
