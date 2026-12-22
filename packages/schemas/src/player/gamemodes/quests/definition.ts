@@ -80,17 +80,17 @@ const getQuestResets = (): QuestResets => {
   return questResets;
 };
 
-interface QuestData {
-  completions?: { time: number }[];
-}
+const getQuestCountDuring = (
+  time: QuestTime | "yearly",
+  quest?: { completions?: { time: number }[] }
+) => {
+  if (!quest?.completions) return 0;
+  if (time === QuestTime.Overall) return quest.completions.length;
 
-const getQuestCountSince = (millis: number, quest?: QuestData) =>
-  quest?.completions?.filter((ms) => ms.time >= millis).length ?? 0;
+  const millis = getQuestResets()[time];
 
-const getQuestCountDuring = (time: QuestTime, quest?: QuestData) =>
-  time === QuestTime.Overall
-    ? (quest?.completions?.length ?? 0)
-    : getQuestCountSince(getQuestResets()[time], quest);
+  return quest.completions.filter((ms) => ms.time >= millis).length;
+};
 
 interface QuestNames {
   fieldName?: string;
@@ -571,15 +571,12 @@ export function parseQuests(data: APIData = {}): s.input<typeof QuestsSchema> {
   const daily = questCountsDuring(data, "daily");
 
   // Some quests like SkyClash and Crazy Walls aren't stored by us.
-  const quests = Object.values<QuestData>(data);
-  const resets = getQuestResets();
+  const quests = Object.values<APIData>(data);
 
   return {
     total: add(...quests.map((quest) => quest?.completions?.length)),
-    yearlyTotal: add(...quests.map((quest) => getQuestCountSince(resets.yearly, quest))),
-    monthlyTotal: add(
-      ...quests.map((quest) => getQuestCountSince(resets[QuestTime.Monthly], quest))
-    ),
+    yearlyTotal: add(...quests.map((quest) => getQuestCountDuring("yearly", quest))),
+    monthlyTotal: add(...quests.map((quest) => getQuestCountDuring(QuestTime.Monthly, quest))),
     weeklyTotal: sumTotals(weekly),
     dailyTotal: sumTotals(daily),
     overall: questCountsDuring(data, "overall"),
