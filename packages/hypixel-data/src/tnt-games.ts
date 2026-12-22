@@ -26,6 +26,7 @@ export function fromTntGamesLayout(
   key: string
 ): (ItemStack | undefined)[] {
   const mode = MODES[key];
+
   if (!mode) throw new Error(`No TNT Games layout ${key}`);
 
   const slots: (ItemStack | undefined)[] = Array.from({ length: SIZE_WITHOUT_ARMOR });
@@ -34,6 +35,7 @@ export function fromTntGamesLayout(
     if (!inRange(Number(slot), slots.length)) continue;
 
     const item = mode.tokens[token];
+
     if (!item) throw new Error(`No TNT Games ${key} item ${token}`);
     slots[Number(slot)] = item;
   }

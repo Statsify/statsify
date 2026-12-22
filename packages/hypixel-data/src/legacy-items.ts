@@ -89,6 +89,7 @@ export function getLegacyItem(id: number, damage = 0): ItemStack | undefined {
 
   const variant = items[`${id}:${damage}`];
   const name = variant ?? items[id];
+
   if (!name) return;
 
   return {

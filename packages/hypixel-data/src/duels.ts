@@ -80,16 +80,19 @@ export const DUELS_KITS = Object.entries(KITS).flatMap(([mode, kits]) =>
 
 function findDuelsKit(mode: string, kit: string): Kit | undefined {
   const kits = KITS[mode];
+
   if (!kits) return undefined;
   if (kits[kit]) return kits[kit];
   if (mode !== "sw_duel") return kits[kitKey(kit)];
 
   // Mini's and Ranked's SkyWars Duel keys name the Mini picker's kits
   const id = SKYWARS_KIT_ID.exec(kit);
+
   if (!id) return kits[`mini_${kitKey(kit)}`] ?? kits[`insane_${kitKey(kit)}`];
 
   const [, type, menuMode, name] = id;
   const menu = type === "mini" || menuMode === "ranked" ? "mini" : "insane";
+
   return kits[`${menu}_${kitKey(name)}`];
 }
 
@@ -150,6 +153,7 @@ function findKitItem(kit: Kit, { material, copy, isKitItem }: StoredItem, layout
   const earlier = layout.filter(
     (other) => other.isKitItem === isKitItem && other.material === material && other.copy < copy
   );
+
   return candidates[earlier.length]?.item;
 }
 
@@ -165,13 +169,16 @@ export function fromDuelsKit(
 
   if (!stored && kit) {
     for (const { slot, item } of kit.items) slots[slot] = item;
+
     return slots;
   }
 
   const layout = stored ?? DEFAULTS[mode];
+
   if (!layout) return;
 
   const items: StoredItem[] = [];
+
   for (const [slot, token] of Object.entries<string>(layout)) {
     if (token && inRange(Number(slot), SIZE_WITHOUT_ARMOR)) {
       items.push({ slot: Number(slot), token, ...parseToken(token, kitName) });

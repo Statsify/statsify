@@ -87,6 +87,7 @@ export function fromBedwarsQuickBuy(
     }
 
     const item = SHOP_ITEMS[RENAMED[token] ?? token];
+
     if (!item) throw new Error(`No BedWars shop item ${token}`);
 
     slots[slot] = {
@@ -112,9 +113,11 @@ export function fromBedwarsHotbar(
 
   return Array.from({ length: HOTBAR_SIZE }, (_, slot) => {
     const category = categories[slot];
+
     if (category === undefined || category === "null") return;
 
     const id = HOTBAR_CATEGORIES[category];
+
     if (!id) throw new Error(`No BedWars hotbar category ${category}`);
 
     return {

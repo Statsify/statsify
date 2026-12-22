@@ -44,6 +44,7 @@ export function fromLegacyKit(layout: APIData): (ItemStack | undefined)[] {
     const [id, damage, ...rest] = value.split(",");
     const item = getHypixelItem(Number(id), Number(damage));
     const name = rest.join(",");
+
     if (inRange(Number(slot), INVENTORY_SIZE))
       slots[Number(slot)] = item && name && name !== "NONAME" ? { ...item, name } : item;
   }
@@ -55,7 +56,9 @@ function getDefaultLayout(kit: LegacyKit | undefined) {
   if (!kit || kit.saved) return;
 
   const layout: APIData = {};
+
   for (const { slot, token } of kit.items) layout[slot] = token;
+
   return layout;
 }
 
@@ -70,9 +73,11 @@ function fromDumpedKit(
   const dumpedAtLevel = kit?.level === level ? kit : undefined;
 
   const layout = stored ?? getDefaultLayout(dumpedAtLevel);
+
   if (!layout) return;
 
   const renamed = new Map<number | undefined, string>();
+
   for (const [material, rename] of Object.entries(renames)) {
     renamed.set(getLegacyMaterialId(material.toUpperCase()), rename);
   }
@@ -81,9 +86,11 @@ function fromDumpedKit(
 
   for (const [slot, token] of Object.entries(layout)) {
     const index = Number(slot);
+
     if (!inRange(index, INVENTORY_SIZE)) continue;
     const item =
       dumpedAtLevel?.items.find((candidate) => candidate.token === token)?.item ?? slots[index];
+
     if (!item) continue;
 
     const rename = renamed.get(Number(token.split(",")[0]));

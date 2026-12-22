@@ -54,12 +54,14 @@ export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
     }
 
     const skull = SKULLS[item.id];
+
     if (skull) {
       armor.helmet ??= { skull };
       continue;
     }
 
     const piece = PIECE.exec(item.id);
+
     if (piece) {
       armor[piece[2] as keyof typeof ARMOR] ??= {
         material: MATERIALS[piece[1] as keyof typeof MATERIALS],

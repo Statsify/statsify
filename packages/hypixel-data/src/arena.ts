@@ -31,10 +31,13 @@ const RENAMED: Record<string, string | undefined> = {
 export function fromArenaLoadout(arena: APIData): (ItemStack | undefined)[] {
   return LOADOUT.map((slot) => {
     const id = arena?.[slot];
+
     if (!id) return undefined;
 
     const item = MENUS[slot][kitKey(RENAMED[id] ?? id)];
+
     if (!item) throw new Error(`No Arena ${slot} ${id}`);
+
     return item;
   });
 }

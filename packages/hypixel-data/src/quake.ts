@@ -46,10 +46,13 @@ const getPartKey = (part: QuakePart, id: string) => {
 export function fromQuakeLoadout(quake: APIData): (ItemStack | undefined)[] {
   return LOADOUT.map((part) => {
     const id = quake?.[part];
+
     if (!id) return undefined;
 
     const item = PARTS[part][getPartKey(part, id)];
+
     if (!item) throw new Error(`No Quake ${part} ${id}`);
+
     return item;
   });
 }

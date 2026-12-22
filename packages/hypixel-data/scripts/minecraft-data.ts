@@ -15,6 +15,7 @@ export async function fetchMinecraftData<T>(path: string): Promise<T> {
   const response = await fetch(`${MINECRAFT_DATA}/${path}`, {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT),
   });
+
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json() as Promise<T>;
 }

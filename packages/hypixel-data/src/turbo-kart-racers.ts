@@ -24,10 +24,12 @@ const KART = ["engine_active", "booster_active", "frame_active"] as const;
 function findKartPart(stored: string) {
   const type = /PartType:(\w+)/.exec(stored)?.[1];
   const rarity = /PartRarity:(\w+)/.exec(stored)?.[1];
+
   if (type === undefined || rarity === undefined)
     throw new Error(`No PartType or PartRarity in ${stored}`);
 
   const parts = PARTS[type];
+
   if (!parts) throw new Error(`No Kart Customizer parts for ${type}`);
 
   const attributes = Object.fromEntries(

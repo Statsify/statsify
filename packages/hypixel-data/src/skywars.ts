@@ -50,45 +50,55 @@ function findSkyWarsKit(kit: string, mythicalMenu?: MythicalMenu) {
   if (KITS[kit]) return KITS[kit];
 
   const mythical = /^kit_mythical_(.+)$/.exec(kit);
+
   if (mythical) return mythicalMenu && KITS[`${mythicalMenu}_${kitKey(mythical[1])}`];
 
   const id = SKYWARS_KIT_ID.exec(kit);
+
   if (!id) return;
 
   const [, type, mode, storedName] = id;
   const menu = type === "mini" ? "mini" : MENUS[mode];
+
   if (!menu) return;
 
   const name = kitKey(storedName);
   const key = `${menu}_${name}`;
   const otherMenu = OTHER_MENU[menu];
+
   return KITS[RENAMED[key] ?? key] ?? (otherMenu && KITS[`${otherMenu}_${name}`]);
 }
 
 export function skyWarsKitArmor(kit: string, mythicalMenu?: MythicalMenu) {
   const dumpedKit = findSkyWarsKit(kit, mythicalMenu);
+
   if (!dumpedKit) return;
 
   // A listed head, like Frog's Hat, starts in the hotbar, not on the head
   const worn = dumpedKit.items.filter(({ item }) => item.id !== "minecraft:player_head");
+
   return findArmor(worn.map(({ item }) => item));
 }
 
 function withSortedEnchantments(key: string) {
   const [material, damage, enchantments] = key.split(":");
+
   if (!enchantments) return key;
 
   const ids = enchantments.split(",").map(Number);
+
   return `${material}:${damage}:${ids.toSorted((a, b) => a - b).join(",")}`;
 }
 
 function findListedItem({ items }: SkyWarsKit, key: string) {
   const sortedKey = withSortedEnchantments(key);
   const listed = items.find(({ token }) => token === sortedKey);
+
   if (listed) return listed.item;
 
   // Many layouts store a listed item without its enchantment ids
   const sameMaterial = items.filter(({ token }) => token.split(":", 2).join(":") === key);
+
   return sameMaterial.length === 1 ? sameMaterial[0].item : undefined;
 }
 
@@ -107,6 +117,7 @@ export function fromSkyWarsKit(
 
   if (!stored) {
     if (!dumpedKit || !hasDefault(dumpedKit)) return;
+
     for (const { slot, item } of dumpedKit.items) {
       if (slot !== undefined) slots[slot] = item;
     }

@@ -19,12 +19,15 @@ export function parseSkinUrl(value: string) {
   const profile = JSON.parse(Buffer.from(value, "base64").toString());
 
   const url = profile.textures?.SKIN?.url;
+
   if (url === undefined) return undefined;
 
   const skin = new URL(url);
+
   if (skin.hostname !== SKIN_HOST) throw new Error(`${url} isn't on ${SKIN_HOST}`);
 
   skin.protocol = "https:";
+
   return skin.href;
 }
 
@@ -32,6 +35,7 @@ function toItemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined
   if (id === undefined) return;
 
   const item = getHypixelItem(id, Damage);
+
   if (!item) return;
 
   const texture = tag?.SkullOwner?.Properties?.textures?.[0]?.Value;
@@ -69,6 +73,7 @@ export function fromHypixelNBT(inventory: APIData): (ItemStack | undefined)[] {
   const { i: items } = nbt.simplify(
     nbt.parseUncompressed(gunzipSync(Buffer.from(inventory.data)), "big")
   );
+
   if (!Array.isArray(items)) throw new TypeError("Hypixel's inventory NBT should have an i list");
 
   return items.map(toItemStack);

@@ -83,9 +83,11 @@ const names = { items: new Set<string>(), effects: new Set<string>() };
 unzipSync(await readFile(path), {
   filter: ({ name }) => {
     const item = /^assets\/minecraft\/items\/(.+)\.json$/.exec(name);
+
     if (item) names.items.add(item[1]);
 
     const effect = /^assets\/minecraft\/textures\/mob_effect\/(.+)\.png$/.exec(name);
+
     if (effect) names.effects.add(effect[1]);
 
     return false;
@@ -106,9 +108,11 @@ const missing: string[] = [];
 
 const getModernName = (key: string, name: string) => {
   const renamed = name in RENAMES ? RENAMES[name] : name;
+
   if (renamed === null) return;
   if (names.items.has(renamed)) return renamed;
   missing.push(`${key} ${name}`);
+
   return undefined;
 };
 
@@ -150,6 +154,7 @@ for (const [id, entries] of variants) {
     // getLegacyItem finds a worn tool by its bare id
     const key = entries.length === 1 ? `${id}` : `${id}:${damage}`;
     const modern = getModernName(key, withoutNamespace(name));
+
     if (modern) output.items[key] = modern;
   }
 }
@@ -158,10 +163,12 @@ const eggs = items.find(({ id }) => id === SPAWN_EGG)?.variations ?? [];
 
 for (const { metadata } of eggs) {
   const mob = mobs.get(metadata);
+
   if (!mob) continue;
 
   const key = `${SPAWN_EGG}:${metadata}`;
   const name = getModernName(key, `${toSnakeCase(mob.displayName)}_spawn_egg`);
+
   if (name) output.items[key] = name;
 }
 
