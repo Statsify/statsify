@@ -35,7 +35,7 @@ import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
-import type { SkyBlockProfileView } from "@statsify/skyblock";
+import type { SkyBlockProfileView, SkyBlockSection } from "@statsify/skyblock";
 import type { User } from "@statsify/schemas";
 
 export interface SkyBlockProfileProps extends Omit<BaseProfileProps, "player" | "time"> {
@@ -246,7 +246,8 @@ export class SkyBlockCommand {
 
   async #run(context: CommandContext, name: SkyBlockCardName) {
     const card: SkyBlockCard = SKYBLOCK_CARDS[name];
-    const { sections, profile: cardProfile } = card;
+    const { profile: cardProfile } = card;
+    const sections: SkyBlockSection[] = [...card.sections, "armor"];
     const user = context.getUser();
     const firstView = await this.#apiService.getSkyBlockProfile(
       context.option("player"),
@@ -254,20 +255,21 @@ export class SkyBlockCommand {
       user
     );
 
-    const [logo, skin, badge, background] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(firstView.uuid, user),
-      this.#apiService.getUserBadge(firstView.uuid),
-      getSkyBlockBackground(),
-    ]);
+    const addSkin = async (view: SkyBlockProfileView) => ({
+      view,
+      skin: await this.#apiService.getPlayerSkin(view.uuid, user, view.member.armor ?? undefined),
+    });
 
-    const views = new Map([[firstView.id, Promise.resolve(firstView)]]);
+    const views = new Map([[firstView.id, addSkin(firstView)]]);
 
     const getView = (id: string) => {
       let view = views.get(id);
 
       if (!view) {
-        view = this.#apiService.getSkyBlockProfile(firstView.uuid, sections, user, id);
+        view = this.#apiService
+          .getSkyBlockProfile(firstView.uuid, sections, user, id)
+          .then(addSkin);
+
         view.catch(() => views.delete(id));
         views.set(id, view);
       }
@@ -275,13 +277,20 @@ export class SkyBlockCommand {
       return view;
     };
 
+    const [logo, badge, background] = await Promise.all([
+      getLogo(user),
+      this.#apiService.getUserBadge(firstView.uuid),
+      getSkyBlockBackground(),
+      getView(firstView.id),
+    ]);
+
     const drawPage = async (
       t: LocalizeFunction,
       id: string,
       Profile: SkyBlockProfile,
       getIcons = card.icons
     ) => {
-      const view = await getView(id);
+      const { view, skin } = await getView(id);
       const icons = await loadItemIcons(getIcons?.(view.member) ?? [], this.#loadHead);
 
       const reply = await toReply(
