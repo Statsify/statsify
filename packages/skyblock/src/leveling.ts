@@ -11,7 +11,7 @@ import { type Level, RARITIES, type Rarity } from "#types";
 import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
-export const SKYBLOCK_XP_PER_LEVEL = 100;
+const SKYBLOCK_XP_PER_LEVEL = 100;
 
 export const PET_RARITIES = RARITIES.slice(0, 6);
 
@@ -60,6 +60,21 @@ export const getFractionalLevel = ({ level, progress, xpForNext }: Level) =>
 export const toLevelCosts = (thresholds: number[]) =>
   thresholds.map((threshold, i) => threshold - (thresholds[i - 1] ?? 0));
 
+// SkyBlock levels have no cap, and maxLevel is the next one.
+export function toSkyBlockLevel(xp: number): Level {
+  const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
+  const xpCurrent = xp % SKYBLOCK_XP_PER_LEVEL;
+
+  return {
+    level,
+    maxLevel: level + 1,
+    xp,
+    xpCurrent,
+    xpForNext: SKYBLOCK_XP_PER_LEVEL,
+    progress: xpCurrent / SKYBLOCK_XP_PER_LEVEL,
+  };
+}
+
 export function getBoostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
 
@@ -70,6 +85,8 @@ export function getBoostedRarity(pet: APIData): Rarity {
 
   return index < RARITIES.indexOf(highest) ? RARITIES[index + 1] : rarity;
 }
+
+export const getPetMaxLevel = (type: string) => PETS.custom_pet_leveling[type]?.max_level ?? 100;
 
 // A boosted Bingo pet is Mythic, which has no offset of its own.
 function getPetOffset(type: string, rarity: Rarity) {
@@ -87,9 +104,9 @@ export function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level
 
   if (offset === undefined) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
 
-  const { pet_levels: costsPast100 = [], max_level: maxLevel = 100 } =
-    PETS.custom_pet_leveling[pet.type] ?? {};
+  const costsPast100 = PETS.custom_pet_leveling[pet.type]?.pet_levels ?? [];
   const costs = [...PETS.pet_levels.slice(offset, offset + COSTS_TO_LEVEL_100), ...costsPast100];
+  const maxLevel = getPetMaxLevel(pet.type);
   const zeroBased = getLevel(pet.exp, costs, maxLevel - 1);
 
   return { ...zeroBased, level: zeroBased.level + 1, maxLevel };

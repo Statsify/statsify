@@ -1,0 +1,161 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import {
+  type Item,
+  type Items,
+  type NetworthResult,
+  ProfileNetworthCalculator,
+  parseItems,
+  setItems,
+} from "skyhelper-networth";
+import { ESSENCE_TEXTURES } from "#data";
+import { add } from "@statsify/math";
+import { getBoostedRarity } from "#leveling";
+import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
+import type { APIData } from "@statsify/util";
+import type { ItemTexture, ItemsResource, PriceMap } from "#types";
+import type { Section } from "../sections/index.ts";
+
+export interface NetworthSection {
+  total: number;
+  unsoulbound: number;
+  coins: number;
+  nonCosmetic: number;
+  pricesAsOf: number;
+  categories: Record<string, number>;
+  topItems: NetworthItem[];
+  unpricedCount: number;
+}
+
+interface NetworthItem {
+  id: string;
+  name: string;
+  count: number;
+  price: number;
+  texture?: ItemTexture;
+}
+
+const TOP_ITEMS = 10;
+
+// Sacks and essence come back with neither item nor petData.
+type Priced = Omit<Item, "item"> & { item?: APIData; petData?: APIData };
+
+let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
+
+function toNetworthPrices(map: PriceMap): Record<string, number> {
+  if (networthPrices?.asOf !== map.asOf) {
+    const prices = Object.fromEntries(
+      Object.entries(map.entries).map(([key, { coins }]) => [key, coins])
+    );
+    networthPrices = { asOf: map.asOf, prices };
+  }
+
+  return networthPrices.prices;
+}
+
+function getPricedTexture(
+  { id, item, petData }: Priced,
+  items: ItemsResource
+): ItemTexture | undefined {
+  // A toolkit's items are bare ExtraAttributes, with no id to draw.
+  if (item?.id !== undefined) return getItemTexture(item);
+
+  if (petData) {
+    const rarity = getBoostedRarity(petData);
+    return getPetTexture(petData.type, rarity, { skin: petData.skin, items });
+  }
+
+  const essence = ESSENCE_TEXTURES[id];
+
+  if (essence) return { kind: "head", skin: essence };
+
+  // Runes of one tier, like RUNE_LIGHTNING_1, have no items resource id.
+  const rune = id.startsWith("RUNE_") ? items.items.RUNE : undefined;
+  const resource = items.items[id] ?? rune;
+
+  return resource && getResourceTexture(resource);
+}
+
+const getPricedItems = ({ types }: NetworthResult) =>
+  Object.values(types).flatMap((category) => (category.items ?? []) as Priced[]);
+
+const toNetworthItem = (priced: Priced, items: ItemsResource): NetworthItem => ({
+  id: priced.id,
+  name: priced.name,
+  count: priced.count ?? 1,
+  price: priced.price,
+  texture: getPricedTexture(priced, items),
+});
+
+function getTopItems(networth: NetworthResult, items: ItemsResource) {
+  const mostValuable = getPricedItems(networth)
+    .toSorted((a, b) => b.price - a.price)
+    .slice(0, TOP_ITEMS);
+
+  return mostValuable.map((priced) => toNetworthItem(priced, items));
+}
+
+// The library skips sacks and essence with an amount of 0 instead of pricing them.
+function countUnpricedItems(parsed: Items, unstacked: NetworthResult) {
+  const priceable = Object.values(parsed)
+    .flat()
+    .filter((item: APIData) => !("amount" in item) || item.amount > 0);
+
+  return priceable.length - getPricedItems(unstacked).length;
+}
+
+function getCategoryTotals({ types }: NetworthResult) {
+  const totals: Record<string, number> = {};
+
+  for (const [name, { total }] of Object.entries(types)) {
+    totals[name] = total;
+  }
+
+  return totals;
+}
+
+let networthItemsUpdated: number | undefined;
+
+// Our patch stops the library fetching the items resource itself.
+function setNetworthItems(resource: APIData) {
+  if (networthItemsUpdated === resource.lastUpdated) return;
+  setItems(resource.items);
+  networthItemsUpdated = resource.lastUpdated;
+}
+
+export const NETWORTH: Section<"networth"> = {
+  needs: ["museum", "prices", "items"],
+  async compute({ profile, member, museum, prices, items, rawItems }) {
+    setNetworthItems(rawItems!);
+
+    const parsed = (await parseItems(member, museum ?? {})) as Items;
+    const calculator = ProfileNetworthCalculator.fromPreParsed(
+      member,
+      parsed,
+      profile.banking?.balance ?? 0
+    );
+    const options = { prices: toNetworthPrices(prices!) };
+    const [total, unstacked, nonCosmetic] = await Promise.all([
+      calculator.getNetworth({ ...options, includeItemData: true }),
+      calculator.getNetworth({ ...options, stackItems: false }),
+      calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true }),
+    ]);
+
+    return {
+      total: total.networth,
+      unsoulbound: total.unsoulboundNetworth,
+      coins: add(total.purse, total.bank, total.personalBank),
+      nonCosmetic: nonCosmetic.networth,
+      pricesAsOf: prices!.asOf,
+      categories: getCategoryTotals(total),
+      topItems: getTopItems(total, items!),
+      unpricedCount: countUnpricedItems(parsed, unstacked),
+    };
+  },
+};

@@ -134,6 +134,13 @@ export async function buildPriceMap(
   return { asOf, entries: getPriceEntries(bins, bazaar, items) };
 }
 
+export function getItemCost(entry?: PriceEntry): number | undefined {
+  if (entry?.source === "bin") return entry.coins;
+  if (entry?.source === "bazaar" && entry.buy > 0) return entry.buy;
+
+  return undefined;
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
