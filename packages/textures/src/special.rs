@@ -44,6 +44,28 @@ const HEADS: [(&str, &str, bool); 4] = [
 
 const DEFAULT_SKIN: &str = "entity/player/wide/steve";
 
+/// Part of a skin's image.
+struct Region {
+  columns: Range<u32>,
+  rows: Range<u32>,
+}
+
+impl Region {
+  fn contains(&self, x: u32, y: u32) -> bool {
+    self.columns.contains(&x) && self.rows.contains(&y)
+  }
+}
+
+const HEAD_BASE: Region = Region {
+  columns: 0..32,
+  rows: 0..16,
+};
+
+const OLD_HAT: Region = Region {
+  columns: 32..64,
+  rows: 0..32,
+};
+
 const HEAD: (Vec3, Vec3) = ([-4.0, -8.0, -4.0], [8.0, 8.0, 8.0]);
 
 const BANNER_FLAG: (Vec3, Vec3) = ([-10.0, 0.0, -2.0], [20.0, 40.0, 1.0]);
@@ -251,23 +273,22 @@ fn skin(skins: &Skins, url: &str) -> Result<RgbaImage> {
 
   // The game drops an old 64 × 32 skin's hat when none of it is see-through
   if skin.height() == 32 {
-    let is_hat = |x: u32| (32..64).contains(&x);
-    let mut hat = skin.enumerate_pixels().filter(|(x, ..)| is_hat(*x));
+    let mut pixels = skin.enumerate_pixels();
 
-    if hat.all(|(.., pixel)| pixel[3] >= 128) {
-      set_alpha(&mut skin, 32..64, 0..32, 0);
+    if pixels.all(|(x, y, pixel)| pixel[3] >= 128 || !OLD_HAT.contains(x, y)) {
+      set_alpha(&mut skin, OLD_HAT, 0);
     }
   }
 
   // The game draws the head's base layer opaque
-  set_alpha(&mut skin, 0..32, 0..16, u8::MAX);
+  set_alpha(&mut skin, HEAD_BASE, u8::MAX);
 
   Ok(canvas_rounded(skin))
 }
 
-fn set_alpha(image: &mut RgbaImage, columns: Range<u32>, rows: Range<u32>, alpha: u8) {
+fn set_alpha(image: &mut RgbaImage, region: Region, alpha: u8) {
   for (x, y, pixel) in image.enumerate_pixels_mut() {
-    if columns.contains(&x) && rows.contains(&y) {
+    if region.contains(x, y) {
       pixel[3] = alpha;
     }
   }
