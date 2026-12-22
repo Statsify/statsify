@@ -12,7 +12,7 @@ import { getFractionalLevel, getLevel } from "#leveling";
 import { toRecord, type Level } from "#types";
 import type { APIData } from "@statsify/util";
 
-const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
+export const DUNGEON_CLASSES = ["healer", "mage", "berserk", "archer", "tank"] as const;
 
 type DungeonClass = (typeof DUNGEON_CLASSES)[number];
 
