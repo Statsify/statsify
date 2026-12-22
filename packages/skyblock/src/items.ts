@@ -61,6 +61,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
       color: item.color,
       skin: item.skin && getSkinHash(item.skin.value),
       riftOnly: item.origin === "RIFT" && !item.rift_transferrable ? true : undefined,
+      npcPrice: item.npc_sell_price,
     };
   }
 
