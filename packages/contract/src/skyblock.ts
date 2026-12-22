@@ -14,9 +14,12 @@ import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type {
+  GetSkyBlockBingoResponse,
   GetSkyBlockItemsResponse,
+  GetSkyBlockMayorResponse,
   GetSkyBlockPriceResponse,
   GetSkyBlockProfileResponse,
+  PostSkyBlockRankingsResponse,
 } from "@statsify/api-client";
 import type { LeaderboardResponse } from "./responses.ts";
 
@@ -55,6 +58,17 @@ export const skyblock = {
     )
     .output(type<GetSkyBlockPriceResponse>()),
 
+  mayor: oc
+    .meta(openapi({ method: "GET", path: "/skyblock/mayor" }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 1 }))
+    .output(type<GetSkyBlockMayorResponse>()),
+
+  bingo: oc
+    .meta(openapi({ method: "GET", path: "/skyblock/bingo" }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 2 }))
+    .input(PlayerInput)
+    .output(type<GetSkyBlockBingoResponse>()),
+
   head: oc
     .meta(openapi({ method: "GET", path: "/skyblock/head" }))
     .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
@@ -79,4 +93,10 @@ export const skyblock = {
       })
     )
     .output(type<LeaderboardResponse>()),
+
+  rankings: oc
+    .meta(openapi({ method: "POST", path: "/skyblock/leaderboards/rankings", successStatus: 201 }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 5 }))
+    .input(PlayerInput)
+    .output(type<PostSkyBlockRankingsResponse>()),
 };

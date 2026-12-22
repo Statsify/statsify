@@ -6,7 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LeaderboardQuery, SkyBlockNotFoundException } from "@statsify/api-client";
+import {
+  LeaderboardQuery,
+  SkyBlockNotFoundException,
+  SkyBlockUnavailableException,
+} from "@statsify/api-client";
 import { SkyBlockStats } from "@statsify/schemas";
 import { authed, png } from "../orpc.ts";
 
@@ -21,6 +25,21 @@ export const skyblockRouter = authed.skyblock.router({
   price: authed.skyblock.price.handler(async ({ input: { item }, context }) => ({
     success: true,
     price: await context.skyblockPricesService.getPrice(item),
+  })),
+
+  mayor: authed.skyblock.mayor.handler(async ({ context }) => {
+    const mayor = await context.skyblockResourcesService.getMayor();
+    if (!mayor) throw new SkyBlockUnavailableException("hypixel");
+
+    return {
+      success: true,
+      mayor,
+    };
+  }),
+
+  bingo: authed.skyblock.bingo.handler(async ({ input: { player }, context }) => ({
+    success: true,
+    bingo: await context.skyblockService.getBingo(player),
   })),
 
   head: authed.skyblock.head.handler(async ({ input: { hash }, context }) => {
@@ -52,5 +71,9 @@ export const skyblockRouter = authed.skyblock.router({
 
       return context.skyblockLeaderboardService.getLeaderboard(SkyBlockStats, field, input, type);
     }
+  ),
+
+  rankings: authed.skyblock.rankings.handler(({ input: { player }, context }) =>
+    context.skyblockLeaderboardService.getPlayerRankings(player)
   ),
 });

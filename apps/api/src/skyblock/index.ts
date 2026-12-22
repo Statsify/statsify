@@ -8,7 +8,9 @@
 
 export * from "./skyblock.router.ts";
 export * from "./leaderboards/skyblock-leaderboard.service.ts";
+export * from "./skyblock-copies.service.ts";
 export * from "./skyblock-heads.service.ts";
 export * from "./skyblock.service.ts";
 export * from "./skyblock-prices.service.ts";
+export * from "./skyblock-resources.service.ts";
 export * from "./search/skyblock-search.service.ts";
