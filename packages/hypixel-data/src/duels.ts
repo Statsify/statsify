@@ -7,23 +7,39 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ARMOR, INVENTORY_SIZE, getHypixelMaterial, inRange, kitKey } from "./kits.ts";
+import {
+  ARMOR,
+  INVENTORY_SIZE,
+  SIZE_WITHOUT_ARMOR,
+  getHypixelMaterial,
+  inRange,
+  kitKey,
+} from "./kits.ts";
 import type { ItemStack } from "./item-stack.ts";
+import { SKYWARS_KIT_ID } from "./skywars.ts";
 import { getLegacyMaterialId } from "./legacy-items.ts";
 import { findArmor } from "./armor.ts";
 import dumped from "../data/duels-modes.json" with { type: "json" };
 
-export interface KitItem {
+interface KitItem {
   slot: number;
   material: string;
   shared?: boolean;
   item: ItemStack;
 }
 
-export interface Kit {
+interface Kit {
   name: string;
   items: KitItem[];
   armor?: Record<string, ItemStack>;
+}
+
+interface StoredItem {
+  slot: number;
+  token: string;
+  material: string;
+  copy: number;
+  isKitItem: boolean;
 }
 
 const MODES = dumped.modes as Record<string, Record<string, ItemStack>>;
@@ -47,7 +63,7 @@ const KIT_MODE_KEY = new RegExp(`^(${KIT_MODES.join("|")})_(.+)$`);
 
 const DAMAGE_DEPENDENT = ["potion", "monster_egg"];
 
-function duelsMode(key: string) {
+function parseLayoutKey(key: string) {
   const name = key.replace(/^layout_/, "");
   const kit = KIT_MODE_KEY.exec(name);
   return kit ? { mode: kit[1], kit: kit[2] } : { mode: name.replace(/_layout$/, "") };
@@ -62,74 +78,79 @@ export const DUELS_KITS = Object.entries(KITS).flatMap(([mode, kits]) =>
   }))
 );
 
-function duelsKit(mode: string, kit: string): Kit | undefined {
+function findDuelsKit(mode: string, kit: string): Kit | undefined {
   const kits = KITS[mode];
   if (!kits) return undefined;
   if (kits[kit]) return kits[kit];
   if (mode !== "sw_duel") return kits[kitKey(kit)];
 
   // Mini's and Ranked's SkyWars Duel keys name the Mini picker's kits
-  const id = /^kit_([a-z]+)_([a-z]+)_(.+)$/.exec(kit);
-  const name = kitKey(id?.[3] ?? kit);
-  if (!id) return kits[`mini_${name}`] ?? kits[`insane_${name}`];
-  return kits[`${id[1] === "mini" || id[2] === "ranked" ? "mini" : "insane"}_${name}`];
+  const id = SKYWARS_KIT_ID.exec(kit);
+  if (!id) return kits[`mini_${kitKey(kit)}`] ?? kits[`insane_${kitKey(kit)}`];
+
+  const [, type, menuMode, name] = id;
+  const menu = type === "mini" || menuMode === "ranked" ? "mini" : "insane";
+  return kits[`${menu}_${kitKey(name)}`];
 }
 
 export function duelsKitArmor(mode: (typeof KIT_MODES)[number], kit: string) {
-  const armor = duelsKit(mode, kit)?.armor;
+  const armor = findDuelsKit(mode, kit)?.armor;
   return armor && findArmor(Object.values(armor));
 }
 
-const withoutCopy = (token: string) => token.replace(/_?\d+$/, "");
-const copyNumber = (token: string) => Number(/(\d+)$/.exec(token)?.[1] ?? 0);
-// Blitz's Shadow Knight and Shark wear a skull their editors leave out
-const armorSlot = (material: string) =>
-  material === "skull_item"
-    ? ARMOR.helmet
-    : Object.entries(ARMOR).find(([piece]) => material.endsWith(`_${piece}`))?.[1];
+const COPY_NUMBER = /_?(\d+)$/;
 
-function endingMaterial(token: string) {
-  const words = withoutCopy(token).split("_");
-  return words
-    .map((_, start) => words.slice(start).join("_"))
-    .find(
-      (material) =>
-        DAMAGE_DEPENDENT.includes(material) ||
-        getLegacyMaterialId(material.toUpperCase()) !== undefined
-    );
+// A kit's own items are stored as <kit>_<material>_<number>
+function parseToken(token: string, kitName: string | undefined) {
+  const isKitItem = kitName !== undefined && token.startsWith(`${kitName}_`);
+  const name = isKitItem ? token.slice(kitName.length + 1) : token;
+
+  return {
+    isKitItem,
+    material: name.replace(COPY_NUMBER, ""),
+    copy: Number(COPY_NUMBER.exec(token)?.[1] ?? 0),
+  };
 }
 
-const bukkitItem = (material: string) =>
+function findArmorSlot(material: string) {
+  // Blitz's Shadow Knight and Shark wear a skull their editors leave out
+  if (material === "skull_item") return ARMOR.helmet;
+
+  const piece = Object.entries(ARMOR).find(([name]) => material.endsWith(`_${name}`));
+  return piece?.[1];
+}
+
+function findBukkitMaterial(token: string) {
+  const words = token.replace(COPY_NUMBER, "").split("_");
+
+  for (let start = 0; start < words.length; start++) {
+    const material = words.slice(start).join("_");
+    if (DAMAGE_DEPENDENT.includes(material)) return material;
+    if (getLegacyMaterialId(material.toUpperCase()) !== undefined) return material;
+  }
+
+  return undefined;
+}
+
+const getBukkitItem = (material: string) =>
   DAMAGE_DEPENDENT.includes(material) ? undefined : getHypixelMaterial(material.toUpperCase());
 
-const kitToken = (name: string | undefined, token: string) =>
-  name && token.startsWith(`${name}_`) ? token.slice(name.length + 1) : undefined;
-const tokenMaterial = (name: string | undefined, token: string) =>
-  withoutCopy(kitToken(name, token) ?? token);
+function getPlainItem(token: string) {
+  const material = findBukkitMaterial(token);
+  if (material === undefined) throw new Error(`No Duels item or Bukkit material for ${token}`);
+  return getBukkitItem(material);
+}
 
-// A kit token's number follows its item's place in the picker's list
-function findKitItem(
-  kit: Kit,
-  name: string | undefined,
-  entries: [number, string][],
-  token: string
-) {
-  const isOwn = kitToken(name, token) !== undefined;
-  const material = tokenMaterial(name, token);
-  const same = kit.items.filter((candidate) => candidate.material === material);
-  const pool = same.filter((candidate) => Boolean(candidate.shared) !== isOwn);
+function findKitItem(kit: Kit, { material, copy, isKitItem }: StoredItem, layout: StoredItem[]) {
+  const listed = kit.items.filter((item) => item.material === material);
+  const sameKind = listed.filter(({ shared = false }) => shared !== isKitItem);
+  const candidates = sameKind.length > 0 ? sameKind : listed;
 
-  const numbers: number[] = [];
-  for (const [, other] of entries) {
-    const isOtherOwn = kitToken(name, other) !== undefined;
-    if (isOtherOwn === isOwn && tokenMaterial(name, other) === material) {
-      numbers.push(copyNumber(other));
-    }
-  }
-  numbers.sort((a, b) => a - b);
-
-  const candidates = pool.length > 0 ? pool : same;
-  return candidates[numbers.indexOf(copyNumber(token))]?.item;
+  // A kit token's number follows its item's place in the picker's list
+  const earlier = layout.filter(
+    (other) => other.isKitItem === isKitItem && other.material === material && other.copy < copy
+  );
+  return candidates[earlier.length]?.item;
 }
 
 export function fromDuelsKit(
@@ -137,8 +158,8 @@ export function fromDuelsKit(
   key: string
 ): (ItemStack | undefined)[] | undefined {
   const slots: (ItemStack | undefined)[] = Array.from({ length: INVENTORY_SIZE });
-  const { mode, kit: name } = duelsMode(key);
-  const kit = name ? duelsKit(mode, name) : undefined;
+  const { mode, kit: kitName } = parseLayoutKey(key);
+  const kit = kitName ? findDuelsKit(mode, kitName) : undefined;
 
   for (const [slot, item] of Object.entries(kit?.armor ?? {})) slots[Number(slot)] = item;
 
@@ -150,32 +171,30 @@ export function fromDuelsKit(
   const layout = stored ?? DEFAULTS[mode];
   if (!layout) return;
 
-  const entries: [number, string][] = [];
-  for (const [slot, token] of Object.entries(layout))
-    if (token && inRange(Number(slot), ARMOR.boots)) entries.push([Number(slot), token]);
+  const items: StoredItem[] = [];
+  for (const [slot, token] of Object.entries<string>(layout)) {
+    if (token && inRange(Number(slot), SIZE_WITHOUT_ARMOR)) {
+      items.push({ slot: Number(slot), token, ...parseToken(token, kitName) });
+    }
+  }
 
-  for (const [slot, token] of entries) {
-    const material = tokenMaterial(name, token);
+  for (const item of items) {
+    const { slot, token, material } = item;
+    const armorSlot = findArmorSlot(material);
+    const isListed = kit?.items.some((listed) => listed.material === material);
 
     // Layouts saved before the editor hid armor still hold it
-    const worn = armorSlot(material);
-    if (worn !== undefined && !kit?.items.some((candidate) => candidate.material === material)) {
-      const ending = endingMaterial(token);
-      if (ending && kit?.armor === undefined) slots[worn] ??= bukkitItem(ending);
+    if (armorSlot !== undefined && !isListed) {
+      const bukkitMaterial = findBukkitMaterial(token);
+      if (bukkitMaterial && !kit?.armor) slots[armorSlot] ??= getBukkitItem(bukkitMaterial);
       continue;
     }
 
-    let item: ItemStack | undefined = MODES[mode]?.[withoutCopy(token)];
-    if (!item && kit) item = findKitItem(kit, name, entries, token);
-    item ??= SHARED[mode]?.get(material);
-
-    if (!item) {
-      const ending = endingMaterial(token);
-      if (ending === undefined) throw new Error(`No Duels item or Bukkit material for ${token}`);
-      item = bukkitItem(ending);
-    }
-
-    if (item) slots[slot] = item;
+    slots[slot] =
+      MODES[mode]?.[material] ??
+      (kit && findKitItem(kit, item, items)) ??
+      SHARED[mode]?.get(material) ??
+      getPlainItem(token);
   }
 
   return slots;

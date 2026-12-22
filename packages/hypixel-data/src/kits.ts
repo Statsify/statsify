@@ -15,20 +15,17 @@ export const ARMOR = {
   chestplate: 38,
   helmet: 39,
 } as const;
+export const SIZE_WITHOUT_ARMOR = 36;
 export const INVENTORY_SIZE = 40;
-
-export const ARMOR_SLOTS = [ARMOR.helmet, ARMOR.chestplate, ARMOR.leggings, ARMOR.boots] as const;
 
 export const inRange = (slot: number, length: number) => slot >= 0 && slot < length;
 
 export const kitKey = (name: string) => name.toLowerCase().replaceAll(/[^a-z]/g, "");
 
-export const isUntypedEgg = (id: number, damage: number) =>
-  id === SPAWN_EGG && !getLegacyItem(id, damage);
-
 export function getHypixelItem(id: number, damage = 0) {
   const item = getLegacyItem(id, damage);
-  if (!item && !isUntypedEgg(id, damage)) throw new Error(`No 26.3 item for 1.8's ${id}:${damage}`);
+  // 26.3 has no item for a spawn egg without a mob
+  if (!item && id !== SPAWN_EGG) throw new Error(`No 26.3 item for 1.8's ${id}:${damage}`);
   return item;
 }
 

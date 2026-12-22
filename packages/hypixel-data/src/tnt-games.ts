@@ -7,11 +7,11 @@
  */
 
 import type { APIData } from "@statsify/util";
-import { ARMOR, inRange } from "./kits.ts";
+import { SIZE_WITHOUT_ARMOR, inRange } from "./kits.ts";
 import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/tnt-games.json" with { type: "json" };
 
-export interface TntGamesMode {
+interface TntGamesMode {
   name: string;
   tokens: Record<string, ItemStack>;
   default: Record<string, string>;
@@ -28,8 +28,7 @@ export function fromTntGamesLayout(
   const mode = MODES[key];
   if (!mode) throw new Error(`No TNT Games layout ${key}`);
 
-  // TNT Games kits have no armor slots
-  const slots: (ItemStack | undefined)[] = Array.from({ length: ARMOR.boots });
+  const slots: (ItemStack | undefined)[] = Array.from({ length: SIZE_WITHOUT_ARMOR });
 
   for (const [slot, token] of Object.entries(stored ?? mode.default)) {
     if (!inRange(Number(slot), slots.length)) continue;

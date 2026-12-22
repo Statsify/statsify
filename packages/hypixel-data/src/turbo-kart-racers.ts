@@ -9,8 +9,9 @@
 import type { APIData } from "@statsify/util";
 import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/turbo-kart-racers.json" with { type: "json" };
+import { isDeepStrictEqual } from "node:util";
 
-export interface KartPart {
+interface KartPart {
   rarity: string;
   attributes: Record<string, number>;
   item: ItemStack;
@@ -18,14 +19,9 @@ export interface KartPart {
 
 const PARTS = dumped as Record<string, KartPart[]>;
 
-// In the Kart Customizer's order: engine, turbocharger, frame
 const KART = ["engine_active", "booster_active", "frame_active"] as const;
 
-const sameAttributes = (a: Record<string, number>, b: Record<string, number>) =>
-  Object.keys(a).length === Object.keys(b).length &&
-  Object.entries(a).every(([type, level]) => b[type] === level);
-
-function kartPart(stored: string) {
+function findKartPart(stored: string) {
   const type = /PartType:(\w+)/.exec(stored)?.[1];
   const rarity = /PartRarity:(\w+)/.exec(stored)?.[1];
   if (type === undefined || rarity === undefined)
@@ -43,7 +39,7 @@ function kartPart(stored: string) {
   // Starter (Basic) parts are stored without their attributes
   const matches = (part: KartPart) =>
     part.rarity === rarity &&
-    (Object.keys(attributes).length === 0 || sameAttributes(part.attributes, attributes));
+    (Object.keys(attributes).length === 0 || isDeepStrictEqual(part.attributes, attributes));
 
   return parts.find(matches)?.item;
 }
@@ -51,6 +47,6 @@ function kartPart(stored: string) {
 export function fromTurboKartRacersKart(stats: APIData): (ItemStack | undefined)[] {
   return KART.map((key) => {
     const stored = stats?.[key];
-    return stored ? kartPart(stored) : undefined;
+    return stored ? findKartPart(stored) : undefined;
   });
 }

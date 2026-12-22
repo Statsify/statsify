@@ -13,7 +13,7 @@ import { INVENTORY_SIZE, getHypixelItem, inRange, kitKey } from "./kits.ts";
 import { findArmor } from "./armor.ts";
 import dumped from "../data/legacy-kits.json" with { type: "json" };
 
-export interface LegacyKit {
+interface LegacyKit {
   name: string;
   level: number;
   items: { slot: number; token: string; item: ItemStack }[];

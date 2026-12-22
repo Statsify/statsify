@@ -11,7 +11,6 @@ import type { ItemStack } from "./item-stack.ts";
 import dumped from "../data/quake.json" with { type: "json" };
 import { kitKey } from "./kits.ts";
 
-// The Quake stats keys call the gun's laser its sight
 const LOADOUT = [
   "case",
   "barrel",
@@ -31,7 +30,6 @@ const PARTS = dumped as Record<QuakePart, Record<string, ItemStack>>;
 // Hypixel stores the Quakezodia set as exodia
 const QUAKEZODIA = { exodia: "quakezodia" };
 
-// The laser keeps GOLD, where the muzzle's GOLD is the Golden Muzzle
 const RENAMED: Partial<Record<QuakePart, Record<string, string | undefined>>> = {
   muzzle: { gold: "golden", none: "no", wood: "wooden" },
   hat: QUAKEZODIA,
@@ -40,7 +38,7 @@ const RENAMED: Partial<Record<QuakePart, Record<string, string | undefined>>> = 
   boots: QUAKEZODIA,
 };
 
-const partKey = (part: QuakePart, id: string) => {
+const getPartKey = (part: QuakePart, id: string) => {
   const key = kitKey(id).replace(/(ball|hat|kit|leggings|boots)+$/, "");
   return RENAMED[part]?.[key] ?? key;
 };
@@ -48,6 +46,6 @@ const partKey = (part: QuakePart, id: string) => {
 export function fromQuakeLoadout(quake: APIData): (ItemStack | undefined)[] {
   return LOADOUT.map((part) => {
     const id = quake?.[part];
-    return id ? PARTS[part][partKey(part, id)] : undefined;
+    return id ? PARTS[part][getPartKey(part, id)] : undefined;
   });
 }

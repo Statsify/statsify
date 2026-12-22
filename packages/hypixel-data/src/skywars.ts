@@ -12,7 +12,7 @@ import type { ItemStack } from "./item-stack.ts";
 import { findArmor } from "./armor.ts";
 import dumped from "../data/skywars-kits.json" with { type: "json" };
 
-export interface SkyWarsKit {
+interface SkyWarsKit {
   name: string;
   items: { slot?: number; token: string; item: ItemStack }[];
 }
@@ -44,38 +44,58 @@ const RENAMED: Record<string, string | undefined> = {
 
 type MythicalMenu = "normal" | "insane";
 
+export const SKYWARS_KIT_ID = /^kit_([a-z]+)_([a-z]+)_(.+)$/;
+
 function findSkyWarsKit(kit: string, mythicalMenu?: MythicalMenu) {
   if (KITS[kit]) return KITS[kit];
 
   const mythical = /^kit_mythical_(.+)$/.exec(kit);
   if (mythical) return mythicalMenu && KITS[`${mythicalMenu}_${kitKey(mythical[1])}`];
 
-  const id = /^kit_([a-z]+)_([a-z]+)_(.+)$/.exec(kit);
-  const menu = id && (id[1] === "mini" ? "mini" : MENUS[id[2]]);
-  if (!id || !menu) return undefined;
+  const id = SKYWARS_KIT_ID.exec(kit);
+  if (!id) return;
 
-  const name = kitKey(id[3]);
+  const [, type, mode, storedName] = id;
+  const menu = type === "mini" ? "mini" : MENUS[mode];
+  if (!menu) return;
+
+  const name = kitKey(storedName);
   const key = `${menu}_${name}`;
   const otherMenu = OTHER_MENU[menu];
   return KITS[RENAMED[key] ?? key] ?? (otherMenu && KITS[`${otherMenu}_${name}`]);
 }
 
 export function skyWarsKitArmor(kit: string, mythicalMenu?: MythicalMenu) {
-  const items = findSkyWarsKit(kit, mythicalMenu)?.items;
+  const dumpedKit = findSkyWarsKit(kit, mythicalMenu);
+  if (!dumpedKit) return;
+
   // A listed head, like Frog's Hat, starts in the hotbar, not on the head
-  return (
-    items &&
-    findArmor(items.map(({ item }) => item).filter(({ id }) => id !== "minecraft:player_head"))
-  );
+  const worn = dumpedKit.items.filter(({ item }) => item.id !== "minecraft:player_head");
+  return findArmor(worn.map(({ item }) => item));
 }
 
 function withSortedEnchantments(key: string) {
   const [material, damage, enchantments] = key.split(":");
-  const ids = enchantments
-    ?.split(",")
-    .map(Number)
-    .toSorted((a, b) => a - b);
-  return [material, damage, ...(ids ? [ids.join(",")] : [])].join(":");
+  if (!enchantments) return key;
+
+  const ids = enchantments.split(",").map(Number);
+  return `${material}:${damage}:${ids.toSorted((a, b) => a - b).join(",")}`;
+}
+
+function findListedItem({ items }: SkyWarsKit, key: string) {
+  const sortedKey = withSortedEnchantments(key);
+  const listed = items.find(({ token }) => token === sortedKey);
+  if (listed) return listed.item;
+
+  // Many layouts store a listed item without its enchantment ids
+  const sameMaterial = items.filter(({ token }) => token.split(":", 2).join(":") === key);
+  return sameMaterial.length === 1 ? sameMaterial[0].item : undefined;
+}
+
+function getUnlistedItem(key: string): ItemStack | undefined {
+  const [material, damage, enchantments] = key.split(":");
+  const item = getHypixelMaterial(material, Number(damage));
+  return item && { ...item, enchanted: enchantments ? true : undefined };
 }
 
 export function fromSkyWarsKit(
@@ -94,33 +114,21 @@ export function fromSkyWarsKit(
     return slots;
   }
 
-  const listed = new Map(dumpedKit?.items.map(({ token, item }) => [token, item]));
-  const byMaterial = Map.groupBy(dumpedKit?.items ?? [], ({ token }) =>
-    token.split(":").slice(0, 2).join(":")
-  );
-
-  // Many layouts store a listed item without its enchantment ids
-  const findListed = (key: string) => {
-    const sameMaterial = byMaterial.get(key);
-    return (
-      listed.get(withSortedEnchantments(key)) ??
-      (sameMaterial?.length === 1 ? sameMaterial[0].item : undefined)
-    );
-  };
+  const entries = Object.entries(stored).map(([key, value]) => ({
+    key,
+    value,
+    listedItem: dumpedKit && findListedItem(dumpedKit, key),
+  }));
 
   // Old kit versions can leave two items in a slot, and the current one wins
-  const entries = Object.entries(stored)
-    .map(([key, value]) => ({ key, value, listedItem: findListed(key) }))
-    .toSorted((a, b) => Number(b.listedItem !== undefined) - Number(a.listedItem !== undefined));
+  entries.sort((a, b) => Number(Boolean(b.listedItem)) - Number(Boolean(a.listedItem)));
 
   for (const { key, value, listedItem } of entries) {
-    const [material, damage, enchantments] = key.split(":");
-    const plain = getHypixelMaterial(material, Number(damage));
-    const item = listedItem ?? (plain && { ...plain, enchanted: enchantments ? true : undefined });
+    const item = listedItem ?? getUnlistedItem(key);
     if (!item) continue;
 
     for (const slot of [value].flat().map(Number)) {
-      if (inRange(slot, INVENTORY_SIZE) && !slots[slot]) slots[slot] = item;
+      if (inRange(slot, INVENTORY_SIZE)) slots[slot] ??= item;
     }
   }
 

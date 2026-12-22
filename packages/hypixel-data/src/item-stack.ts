@@ -65,8 +65,6 @@ export interface ItemStack {
   skin?: string;
   // Bottom layer first
   patterns?: BannerLayer[];
-  // Banners take their base color from their id
-  baseColor?: DyeColor;
   name?: TextComponent;
   lore?: TextComponent[];
   tooltip?: TextComponent[];

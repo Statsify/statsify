@@ -12,7 +12,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import { withoutNamespace } from "../src/item-stack.ts";
 import { strFromU8, unzipSync } from "fflate";
 
-// Hypixel's kit layouts name items by Bukkit's 1.8 Material enum
 const BUKKIT_SOURCES =
   "https://hub.spigotmc.org/nexus/content/repositories/snapshots/org/bukkit/bukkit/1.8.8-R0.1-SNAPSHOT/bukkit-1.8.8-R0.1-20160221.082532-43-sources.jar";
 const BUKKIT_MATERIALS = "org/bukkit/Material.java";
@@ -32,8 +31,7 @@ const RENAMES: Record<string, string | null> = {
   giant_spawn_egg: null,
 };
 
-// Ids the legacy table skips or names by a later version
-const LEGACY_ITEMS: Record<string, string> = {
+const LEGACY_OVERRIDES: Record<string, string> = {
   "31:0": "minecraft:dead_bush",
   "355:0": "minecraft:red_bed",
   // Hypixel numbers the items 1.8 never had from 501, since SkyBlock 0.27.4
@@ -69,7 +67,9 @@ interface LegacyEntity {
   type: string;
 }
 
-const snakeCase = (name: string) =>
+const AIR = 0;
+
+const toSnakeCase = (name: string) =>
   name
     .replaceAll(/([a-z])([A-Z])/g, "$1_$2")
     .replaceAll(" ", "_")
@@ -104,7 +104,7 @@ const [legacy, items, blocks, entities, effects] = await Promise.all([
 
 const missing: string[] = [];
 
-const modernName = (key: string, name: string) => {
+const getModernName = (key: string, name: string) => {
   const renamed = name in RENAMES ? RENAMES[name] : name;
   if (renamed === null) return;
   if (names.items.has(renamed)) return renamed;
@@ -112,11 +112,11 @@ const modernName = (key: string, name: string) => {
   return undefined;
 };
 
-const output = {
-  items: {} as Record<string, string>,
-  effects: {} as Record<string, string>,
-  materials: {} as Record<string, number>,
-};
+const output: {
+  items: Record<string, string>;
+  effects: Record<string, string>;
+  materials: Record<string, number>;
+} = { items: {}, effects: {}, materials: {} };
 
 const mobs = new Map(
   entities.filter((entity) => entity.type === "mob").map((entity) => [entity.id, entity])
@@ -131,9 +131,8 @@ for (const { id, variations = [] } of [...items, ...blocks]) {
   );
 }
 
-// getLegacyItem finds a worn tool by its bare id
 const variants = Map.groupBy(
-  Object.entries({ ...legacy.items, ...LEGACY_ITEMS })
+  Object.entries({ ...legacy.items, ...LEGACY_OVERRIDES })
     .map(([key, name]) => {
       const [id, damage] = key.split(":").map(Number);
       return { id, damage, name };
@@ -143,24 +142,18 @@ const variants = Map.groupBy(
 );
 
 for (const [id, entries] of variants) {
-  if (id === 0) continue;
-
-  // getLegacyItem reads a potion's effects from its Damage
-  if (id === POTION) continue;
-
-  // The table's only egg, 383:0, is an untyped egg 26.3 has no item for
-  if (id === SPAWN_EGG) continue;
+  if (id === AIR || id === POTION || id === SPAWN_EGG) continue;
 
   for (const { damage, name } of entries) {
     if (!name) continue;
 
+    // getLegacyItem finds a worn tool by its bare id
     const key = entries.length === 1 ? `${id}` : `${id}:${damage}`;
-    const modern = modernName(key, withoutNamespace(name));
+    const modern = getModernName(key, withoutNamespace(name));
     if (modern) output.items[key] = modern;
   }
 }
 
-// A spawn egg's Damage is its mob's entity id
 const eggs = items.find(({ id }) => id === SPAWN_EGG)?.variations ?? [];
 
 for (const { metadata } of eggs) {
@@ -168,12 +161,12 @@ for (const { metadata } of eggs) {
   if (!mob) continue;
 
   const key = `${SPAWN_EGG}:${metadata}`;
-  const name = modernName(key, `${snakeCase(mob.displayName)}_spawn_egg`);
+  const name = getModernName(key, `${toSnakeCase(mob.displayName)}_spawn_egg`);
   if (name) output.items[key] = name;
 }
 
 for (const effect of effects) {
-  const name = snakeCase(effect.name);
+  const name = toSnakeCase(effect.name);
   if (names.effects.has(name)) output.effects[effect.id] = name;
   else missing.push(`effect ${effect.id} ${name}`);
 }
@@ -188,12 +181,12 @@ const { [BUKKIT_MATERIALS]: materials } = unzipSync(new Uint8Array(await sources
 });
 if (!materials) throw new Error(`Bukkit's sources have no ${BUKKIT_MATERIALS}`);
 
-// Entries look like GOLD_CHESTPLATE(315, 1, 112)
 const drawn = new Set([
   POTION,
   ...Object.keys(output.items).map((key) => Number(key.split(":")[0])),
 ]);
 
+// Entries look like GOLD_CHESTPLATE(315, 1, 112)
 for (const [, name, id] of strFromU8(materials).matchAll(/^\s+([A-Z0-9_]+)\((\d+)/gm)) {
   if (drawn.has(Number(id))) output.materials[name] = Number(id);
 }

@@ -60,12 +60,13 @@ export function findArmor(items: Iterable<ItemStack | undefined>): Armor {
     }
 
     const piece = PIECE.exec(item.id);
-    if (piece)
+    if (piece) {
       armor[piece[2] as keyof typeof ARMOR] ??= {
         material: MATERIALS[piece[1] as keyof typeof MATERIALS],
         color: item.color,
         enchanted: item.enchanted,
       };
+    }
   }
 
   return armor;

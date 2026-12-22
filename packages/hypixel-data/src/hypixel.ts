@@ -7,7 +7,7 @@
  */
 
 import nbt from "prismarine-nbt";
-import { ARMOR, HOTBAR_SIZE, getHypixelItem } from "./kits.ts";
+import { HOTBAR_SIZE, SIZE_WITHOUT_ARMOR, getHypixelItem } from "./kits.ts";
 import { getLegacyBannerPattern, getLegacyDye, getLegacyEffect } from "./legacy-items.ts";
 import { type ItemStack, withNamespace } from "./item-stack.ts";
 import type { APIData } from "@statsify/util";
@@ -28,7 +28,7 @@ export function parseSkinUrl(value: string) {
   return skin.href;
 }
 
-function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
+function toItemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
   if (id === undefined) return;
 
   const item = getHypixelItem(id, Damage);
@@ -51,14 +51,14 @@ function itemStack({ id, Count, Damage, tag }: APIData): ItemStack | undefined {
     ...item,
     // 1.8 colors a banner by its Base before its Damage
     id: banner?.Base === undefined ? item.id : withNamespace(`${getLegacyDye(banner.Base)}_banner`),
-    patterns: patterns !== undefined && patterns.length > 0 ? patterns : undefined,
+    patterns: patterns?.length > 0 ? patterns : undefined,
     count: Count,
     name: tag?.display?.Name,
     lore: tag?.display?.Lore,
     color: tag?.display?.color,
     // Hypixel adds an empty ench list for the glint
     enchanted: tag?.ench !== undefined || undefined,
-    effects: effects !== undefined && effects.length > 0 ? effects : item.effects,
+    effects: effects?.length > 0 ? effects : item.effects,
     unbreakable: tag?.Unbreakable === 1 || undefined,
     hideFlags: tag?.HideFlags,
     skin: texture === undefined ? undefined : parseSkinUrl(texture),
@@ -71,10 +71,10 @@ export function fromHypixelNBT(inventory: APIData): (ItemStack | undefined)[] {
   );
   if (!Array.isArray(items)) throw new TypeError("Hypixel's inventory NBT should have an i list");
 
-  return items.map(itemStack);
+  return items.map(toItemStack);
 }
 
 export const playerInventoryOrder = <T>(slots: T[]) => [
-  ...slots.slice(HOTBAR_SIZE, ARMOR.boots),
+  ...slots.slice(HOTBAR_SIZE, SIZE_WITHOUT_ARMOR),
   ...slots.slice(0, HOTBAR_SIZE),
 ];
