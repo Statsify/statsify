@@ -68,6 +68,13 @@ fn id_field(value: &Value, key: &str) -> Option<String> {
   value.get(key).and_then(Value::as_str).map(namespaced)
 }
 
+fn includes_gui(when: &Value) -> bool {
+  match when {
+    Value::Array(contexts) => contexts.iter().any(|context| context == "gui"),
+    context => context == "gui",
+  }
+}
+
 /// Reads SNBT such as `{mode:1,active:true}`, with booleans as its 1 and 0.
 fn parse_custom_data(snbt: &str) -> Option<Vec<(&str, i64)>> {
   let entries = snbt.trim().strip_prefix('{')?.strip_suffix('}')?;
@@ -120,120 +127,113 @@ impl Resolver<'_> {
     let transformation = model.get("transformation").or(transformation);
 
     match kind.as_deref() {
-      Some("minecraft:model") => {
-        let tints = model
-          .get("tints")
-          .and_then(Value::as_array)
-          .into_iter()
-          .flatten()
-          .map(|tint| TintSource::parse(tint).map_err(|reason| self.invalid(reason)))
-          .collect::<Result<_>>()?;
-
-        let id = self.item_model(self.string(model, "model")?);
-        let mut layer = self.model(&id)?;
-
-        if let Some(transformation) = self.transformation(transformation)? {
-          transform_quads(&mut layer.quads, &transformation);
-        }
-
-        Ok(vec![Layer {
-          model: layer,
-          tints,
-          special: None,
-        }])
-      }
-
-      Some("minecraft:composite") => {
-        let mut layers = Vec::new();
-
-        for child in self.children(model, "models")? {
-          layers.extend(self.layers(child, transformation)?);
-        }
-
-        Ok(layers)
-      }
-
-      Some("minecraft:condition") => {
-        let branch = if self.condition(model)? {
-          "on_true"
-        } else {
-          "on_false"
-        };
-
-        self.layers(self.field(model, branch)?, transformation)
-      }
-
-      // Hypixel's items set no select property but the display context
-      Some("minecraft:select") => {
-        let property = id_field(model, "property");
-        let value = (property.as_deref() == Some("minecraft:display_context")).then_some("gui");
-
-        let matches = |case: &&Value| match (value, case.get("when")) {
-          (Some(value), Some(Value::Array(values))) => {
-            values.iter().any(|when| when.as_str() == Some(value))
-          }
-          (Some(value), Some(when)) => when.as_str() == Some(value),
-          _ => false,
-        };
-
-        let cases = model.get("cases").and_then(Value::as_array);
-        let case = cases.into_iter().flatten().find(matches);
-        let next = case
-          .and_then(|case| case.get("model"))
-          .or_else(|| model.get("fallback"))
-          .ok_or_else(|| self.invalid(format!("it has no model for {property:?} {value:?}")))?;
-
-        self.layers(next, transformation)
-      }
-
-      // Compasses, clocks and bows sit at their first frame
-      Some("minecraft:range_dispatch") => {
-        let entries = model.get("entries").and_then(Value::as_array);
-        let entry = entries.into_iter().flatten().rev().find(|entry| {
-          entry
-            .get("threshold")
-            .and_then(Value::as_f64)
-            .is_some_and(|threshold| threshold <= 0.0)
-        });
-
-        let next = entry
-          .and_then(|entry| entry.get("model"))
-          .or_else(|| model.get("fallback"))
-          .ok_or_else(|| self.invalid("it has no model for 0"))?;
-
-        self.layers(next, transformation)
-      }
-
-      Some("minecraft:special") => {
-        let special = self.field(model, "model")?;
-        let text = |key: &str| special.get(key).and_then(Value::as_str).map(str::to_string);
-
-        Ok(vec![Layer {
-          model: self.model(self.string(model, "base")?)?,
-          tints: Vec::new(),
-          special: Some(Special {
-            kind: id_field(special, "type").unwrap_or_default(),
-            variant: text("kind"),
-            texture: text("texture"),
-            color: text("color"),
-            transformation: self.transformation(transformation)?.unwrap_or_default(),
-          }),
-        }])
-      }
-
+      Some("minecraft:model") => Ok(vec![self.model_layer(model, transformation)?]),
+      Some("minecraft:special") => Ok(vec![self.special_layer(model, transformation)?]),
+      Some("minecraft:composite") => self.composite_layers(model, transformation),
+      Some("minecraft:condition") => self.layers(self.branch(model)?, transformation),
+      Some("minecraft:select") => self.layers(self.selected(model)?, transformation),
+      Some("minecraft:range_dispatch") => self.layers(self.first_frame(model)?, transformation),
       Some("minecraft:empty" | "minecraft:bundle/selected_item") => Ok(Vec::new()),
-
       _ => Err(self.invalid(format!("unknown item model type {kind:?}"))),
     }
   }
 
+  fn model_layer(&self, model: &Value, transformation: Option<&Value>) -> Result<Layer> {
+    let mut tints = Vec::new();
+    let sources = model.get("tints").and_then(Value::as_array);
+
+    for tint in sources.into_iter().flatten() {
+      tints.push(TintSource::parse(tint).map_err(|reason| self.invalid(reason))?);
+    }
+
+    let id = self.item_model(self.string(model, "model")?);
+    let mut model = self.model(&id)?;
+
+    if let Some(transformation) = self.transformation(transformation)? {
+      transform_quads(&mut model.quads, &transformation);
+    }
+
+    Ok(Layer {
+      model,
+      tints,
+      special: None,
+    })
+  }
+
+  fn special_layer(&self, model: &Value, transformation: Option<&Value>) -> Result<Layer> {
+    let special = self.field(model, "model")?;
+    let text = |key: &str| special.get(key).and_then(Value::as_str).map(str::to_string);
+
+    Ok(Layer {
+      model: self.model(self.string(model, "base")?)?,
+      tints: Vec::new(),
+      special: Some(Special {
+        kind: id_field(special, "type").unwrap_or_default(),
+        variant: text("kind"),
+        texture: text("texture"),
+        color: text("color"),
+        transformation: self.transformation(transformation)?.unwrap_or_default(),
+      }),
+    })
+  }
+
+  fn composite_layers(&self, model: &Value, transformation: Option<&Value>) -> Result<Vec<Layer>> {
+    let mut layers = Vec::new();
+
+    for child in self.children(model, "models")? {
+      layers.extend(self.layers(child, transformation)?);
+    }
+
+    Ok(layers)
+  }
+
+  fn branch<'v>(&self, model: &'v Value) -> Result<&'v Value> {
+    if self.condition(model)? {
+      self.field(model, "on_true")
+    } else {
+      self.field(model, "on_false")
+    }
+  }
+
+  // Hypixel's items set no select property but the display context
+  fn selected<'v>(&self, model: &'v Value) -> Result<&'v Value> {
+    let property = id_field(model, "property");
+    let mut selected = model.get("fallback");
+
+    if property.as_deref() == Some("minecraft:display_context") {
+      let cases = model.get("cases").and_then(Value::as_array);
+      let is_gui = |case: &&Value| case.get("when").is_some_and(includes_gui);
+      let case = cases.into_iter().flatten().find(is_gui);
+
+      selected = case.and_then(|case| case.get("model")).or(selected);
+    }
+
+    selected.ok_or_else(|| self.invalid(format!("it has no model for {property:?}")))
+  }
+
+  /// The model a compass, clock or bow has at 0.
+  fn first_frame<'v>(&self, model: &'v Value) -> Result<&'v Value> {
+    let entries = model.get("entries").and_then(Value::as_array);
+
+    let entry = entries.into_iter().flatten().rev().find(|entry| {
+      let threshold = entry.get("threshold").and_then(Value::as_f64);
+      threshold.is_some_and(|threshold| threshold <= 0.0)
+    });
+
+    entry
+      .and_then(|entry| entry.get("model"))
+      .or_else(|| model.get("fallback"))
+      .ok_or_else(|| self.invalid("it has no model for 0"))
+  }
+
   // 26.3 also takes a list of 16 matrix numbers here, which draws untransformed
   fn transformation(&self, value: Option<&Value>) -> Result<Option<Transformation>> {
-    value
-      .filter(|value| value.is_object())
-      .map(Transformation::deserialize)
-      .transpose()
-      .map_err(|error| self.invalid(format!("transformation: {error}")))
+    match value {
+      Some(value @ Value::Object(_)) => Transformation::deserialize(value)
+        .map(Some)
+        .map_err(|error| self.invalid(format!("transformation: {error}"))),
+      _ => Ok(None),
+    }
   }
 
   fn children<'v>(&self, value: &'v Value, key: &str) -> Result<&'v Vec<Value>> {
@@ -254,24 +254,8 @@ impl Resolver<'_> {
       }
 
       Some("minecraft:component") => {
-        if id_field(model, "predicate").as_deref() != Some("minecraft:custom_data") {
-          return Ok(false);
-        }
-
-        let snbt = model
-          .get("value")
-          .and_then(Value::as_str)
-          .ok_or_else(|| self.invalid("a custom_data condition isn't SNBT"))?;
-
-        let expected = parse_custom_data(snbt).ok_or_else(|| {
-          self.invalid(format!("{snbt} isn't a list of whole numbers and booleans"))
-        })?;
-        let data = item.custom_data.as_ref();
-
-        Ok(expected.iter().all(|&(key, expected)| {
-          let actual = data.and_then(|data| data.get(key)?.as_f64());
-          actual == Some(expected as f64)
-        }))
+        let predicate = id_field(model, "predicate");
+        Ok(predicate.as_deref() == Some("minecraft:custom_data") && self.has_custom_data(model)?)
       }
 
       Some("minecraft:broken") => Ok(max_damage(&item.id).is_some_and(|durability| {
@@ -283,17 +267,39 @@ impl Resolver<'_> {
     }
   }
 
+  fn has_custom_data(&self, model: &Value) -> Result<bool> {
+    let snbt = model
+      .get("value")
+      .and_then(Value::as_str)
+      .ok_or_else(|| self.invalid("a custom_data condition isn't SNBT"))?;
+
+    let expected = parse_custom_data(snbt)
+      .ok_or_else(|| self.invalid(format!("{snbt} isn't a list of whole numbers and booleans")))?;
+
+    let data = self.item.custom_data.as_ref();
+    let number = |key: &str| data?.get(key)?.as_f64();
+
+    for (key, value) in expected {
+      if number(key) != Some(value as f64) {
+        return Ok(false);
+      }
+    }
+
+    Ok(true)
+  }
+
   fn model(&self, id: &str) -> Result<Model> {
     let baked = bake_quads(self.stack, without_namespace(id), Version::Modern)?;
 
-    let legacy = |name: &String| {
-      let pack = self.stack.find_pack(&asset_path(name, "models", ".json"));
+    let is_legacy = |name: &String| {
+      let path = asset_path(name, "models", ".json");
+      let pack = self.stack.find_pack(&[&path]);
       pack.is_some_and(|pack| pack.layout() == Layout::Legacy)
     };
 
     let turned = match baked.gui_from {
-      Some(index) => legacy(&baked.chain[index]),
-      None => baked.chain.iter().any(legacy),
+      Some(index) => is_legacy(&baked.chain[index]),
+      None => baked.chain.iter().any(is_legacy),
     };
 
     let mut gui = baked.display.gui.map(Transform::from);
@@ -302,20 +308,10 @@ impl Resolver<'_> {
       gui = Some(compose(&LEGACY_TURN.into(), &gui.unwrap_or_default()));
     }
 
-    let quads = baked.quads.into_iter().map(|quad| Quad {
-      corners: quad.corners,
-      uvs: quad.uvs,
-      texture: quad.texture,
-      tint: quad
-        .tint_index
-        .and_then(|index| usize::try_from(index).ok()),
-      shade: quad.shade,
-    });
-
     Ok(Model {
       generated: baked.generated,
       textures: baked.textures,
-      quads: quads.collect(),
+      quads: baked.quads.into_iter().map(Quad::from).collect(),
       gui,
       gui_light: baked.gui_light,
     })
@@ -334,14 +330,7 @@ impl Resolver<'_> {
     let legacy_path = asset_path(&legacy, "models", ".json");
     let selected_path = asset_path(&selected, "models", ".json");
 
-    let pack = self
-      .stack
-      .packs()
-      .iter()
-      .rev()
-      .find(|pack| pack.has(&legacy_path) || pack.has(&selected_path));
-
-    match pack {
+    match self.stack.find_pack(&[&legacy_path, &selected_path]) {
       Some(pack) if pack.layout() == Layout::Legacy && pack.has(&legacy_path) => legacy,
       _ => selected,
     }
