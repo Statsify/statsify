@@ -45,6 +45,7 @@ export interface SectionInput {
   prices?: PriceMap;
   items?: ItemsResource;
   rawItems?: APIData;
+  ranked?: boolean;
 }
 
 // A null section is one the player's API settings hide or that they haven't started.
@@ -139,7 +140,7 @@ export const SECTIONS: {
   rift: { needs: [], compute: async ({ member }) => getRift(member) },
   skills: {
     needs: [],
-    compute: async ({ profile, member }) => getSkills(profile, member),
+    compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
   stats: {

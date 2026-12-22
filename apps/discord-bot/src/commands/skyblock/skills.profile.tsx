@@ -7,7 +7,8 @@
  */
 
 import { Card, HiddenCard } from "./components/Card.js";
-import { type SidebarItem, Table } from "#components";
+import { Table } from "#components";
+import { GridRows } from "./components/ItemGrid.js";
 import { type LevelBarProps, LevelBarRows, getPastMaxNotes } from "./components/LevelBar.js";
 import { SKILLS, type Skill } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
@@ -31,7 +32,37 @@ const SKILL_COLORS: Record<Skill, string> = {
 export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { skills } = profile.member;
 
-  if (!skills) {
+  if (skills) {
+    const bars = SKILLS.map((name): LevelBarProps => {
+      const level = skills.skills[name];
+      return {
+        title: prettify(name),
+        level,
+        color: SKILL_COLORS[name],
+        t,
+        notes: getPastMaxNotes(level, t),
+      };
+    });
+
+    return (
+      <Card
+        {...card}
+        name={profile.displayName}
+        sidebar={[[t("skyblock.skillAverage"), t(skills.average), "§a"]]}
+      >
+        <Table.table>
+          <LevelBarRows bars={bars} columns={3} />
+        </Table.table>
+      </Card>
+    );
+  }
+
+  const highestSkills: Partial<Record<Skill, number>> = profile.newProfile ? {} : profile.player;
+  const highest = SKILLS.map((name) => ({ name, level: highestSkills[name] ?? 0 })).filter(
+    ({ level }) => level > 0
+  );
+
+  if (highest.length === 0) {
     return (
       <HiddenCard
         {...card}
@@ -43,24 +74,21 @@ export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfilePr
     );
   }
 
-  const sidebar: SidebarItem[] = [[t("skyblock.skillAverage"), t(skills.average), "§a"]];
-
-  const bars = SKILLS.map((name): LevelBarProps => {
-    const level = skills.skills[name];
-
-    return {
-      title: prettify(name),
-      level,
-      color: SKILL_COLORS[name],
-      t,
-      notes: getPastMaxNotes(level, t),
-    };
-  });
-
   return (
-    <Card {...card} name={profile.displayName} sidebar={sidebar}>
+    <Card {...card} name={profile.displayName}>
       <Table.table>
-        <LevelBarRows bars={bars} columns={3} />
+        <Table.ts title={`§7${t("skyblock.highestOnAnyProfile")}`}>
+          <GridRows columns={3}>
+            {highest.map(({ name, level }) => (
+              <Table.td
+                title={prettify(name)}
+                value={t(level)}
+                color={SKILL_COLORS[name]}
+                size="small"
+              />
+            ))}
+          </GridRows>
+        </Table.ts>
       </Table.table>
     </Card>
   );

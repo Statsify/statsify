@@ -50,6 +50,7 @@ const GAME_MODE_EMOJI: Record<GameMode, string | false> = {
 export interface SkyBlockProfileProps extends Omit<BaseProfileProps, "player" | "time"> {
   profile: SkyBlockProfileView;
   title: string;
+  subtitle: string;
   icons: ItemIcons;
 }
 
@@ -357,7 +358,7 @@ export class SkyBlockCommand {
       const reply = await toReply(
         <Profile
           profile={view}
-          title={getSkyBlockTitle(t, view, card)}
+          {...getSkyBlockTitle(t, view, card)}
           skin={skin}
           badge={badge}
           background={background}

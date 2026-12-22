@@ -9,7 +9,7 @@
 import { Card, HiddenCard } from "./components/Card.js";
 import { If, type SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
-import { RARITY_COLORS, formatMarketNote } from "./skyblock-format.js";
+import { RARITY_COLORS, formatFraction, formatMarketNote } from "./skyblock-format.js";
 import { ItemGrid } from "./components/ItemGrid.js";
 import { arrayGroup, prettify } from "@statsify/util";
 import type { MemberView, MissingAccessory, PowerStat } from "@statsify/skyblock";
@@ -80,7 +80,13 @@ export const SkyBlockAccessoriesProfile = ({
     [t("skyblock.accessories"), t(accessories.activeCount), "§a"],
     [t("skyblock.missing"), t(accessories.missingCount), "§c"],
     [t("skyblock.enrichments"), t(accessories.enrichments), "§b"],
-    [t("skyblock.tuningPoints"), t(accessories.tuningPoints), "§6"],
+    [
+      t("skyblock.tuningPoints"),
+      accessories.tuningTotal === undefined
+        ? t(accessories.tuningPoints)
+        : formatFraction(t, accessories.tuningPoints, accessories.tuningTotal, "§6"),
+      "§6",
+    ],
   ];
 
   const PageTable = TABLES[page];

@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { decodeSlots, getRarityLine, toItemView } from "#items";
+import { decodeContainers, decodeSlots, getRarityLine, toItemView } from "#items";
 import { decodeInventory } from "#nbt";
 import type { APIData } from "@statsify/util";
 import type { ItemView, Slots } from "#types";
@@ -27,13 +27,26 @@ export interface GearSection {
   wardrobeSets: number;
   equipmentSets: number;
   weapons: ItemView[];
+  weaponCount: number;
 }
+
+const WEAPON_LIMIT = 4;
 
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
 export const isWeapon = (item: APIData) =>
   WEAPON_LINE.test(getRarityLine(item.tag?.display?.Lore ?? []));
+
+async function getWeapons(member: APIData) {
+  const weapons: ItemView[] = [];
+
+  for await (const item of decodeContainers(member)) {
+    if (isWeapon(item)) weapons.push(toItemView(item));
+  }
+
+  return weapons;
+}
 
 function getSavedSets(loadout: APIData, pieces: typeof ARMOR_PIECES | typeof EQUIPMENT_PIECES) {
   const saved = new Set<number>();
@@ -92,7 +105,7 @@ function countEquipmentSets(member: APIData, worn: Slots) {
   return countSets(getSavedSets(loadout, EQUIPMENT_PIECES), worn, loadout.equipped_set);
 }
 
-export function getGear(member: APIData): GearSection | null {
+export async function getGear(member: APIData): Promise<GearSection | null> {
   const inventory = member.inventory;
 
   if (!inventory?.inv_contents) return null;
@@ -106,13 +119,14 @@ export function getGear(member: APIData): GearSection | null {
     ? decodeSlots(inventory.equipment_contents)
     : [null, null, null, null];
 
+  const weapons = await getWeapons(member);
+
   return {
     armor,
     equipment,
     wardrobeSets: countWardrobeSets(member, armor),
     equipmentSets: countEquipmentSets(member, equipment),
-    weapons: decodeInventory(inventory.inv_contents)
-      .filter((item): item is APIData => item !== null && isWeapon(item))
-      .map(toItemView),
+    weapons: weapons.slice(0, WEAPON_LIMIT),
+    weaponCount: weapons.length,
   };
 }

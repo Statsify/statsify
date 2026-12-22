@@ -39,6 +39,8 @@ const COSMETIC_SKILLS: Skill[] = ["runecrafting", "social"];
 export const AVERAGED = SKILLS.filter((skill) => !COSMETIC_SKILLS.includes(skill));
 const FORAGING_COLLECTION_UNLOCKS = 3;
 
+const UNRANKED_RUNECRAFTING_CAP = 3;
+
 export const getSkillXp = (member: APIData, skill: Skill): number =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
@@ -63,7 +65,9 @@ function getForagingUnlocks(member: APIData) {
   return unlocks;
 }
 
-function getLevelCap(skill: Skill, member: APIData) {
+function getLevelCap(skill: Skill, member: APIData, ranked: boolean) {
+  if (skill === "runecrafting" && !ranked) return UNRANKED_RUNECRAFTING_CAP;
+
   const cap = LEVELING.leveling_caps[skill];
   const max = LEVELING.max_levels[skill];
 
@@ -82,7 +86,7 @@ function getLevelCap(skill: Skill, member: APIData) {
   return cap;
 }
 
-export function getSkills(profile: APIData, member: APIData): SkillsSection | null {
+export function getSkills(profile: APIData, member: APIData, ranked = true): SkillsSection | null {
   if (!member.player_data?.experience) return null;
 
   // Hypixel stores Social XP per member, and the skill is their sum.
@@ -93,7 +97,7 @@ export function getSkills(profile: APIData, member: APIData): SkillsSection | nu
       skill === "social"
         ? add(...accepted.map((other) => getSkillXp(other, skill)))
         : getSkillXp(member, skill);
-    return getLevel(xp, getXpTable(skill), getLevelCap(skill, member));
+    return getLevel(xp, getXpTable(skill), getLevelCap(skill, member, ranked));
   });
 
   const average =
