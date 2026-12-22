@@ -69,6 +69,11 @@ export interface Level {
   progress: number;
 }
 
+// The API calls the basic tier "none".
+export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
+
+export type KuudraTier = (typeof KUUDRA_TIERS)[number];
+
 // Prices are per unit.
 export type PriceEntry =
   | { coins: number; source: "bin"; lowest: number; listings: number }

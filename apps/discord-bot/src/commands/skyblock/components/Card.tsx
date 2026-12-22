@@ -39,6 +39,16 @@ export const Card = ({
   </Container>
 );
 
+interface EmptyCardProps extends Omit<CardProps, "children"> {
+  text: string;
+}
+
+export const EmptyCard = ({ text, ...card }: EmptyCardProps) => (
+  <Card {...card}>
+    <Empty text={text} />
+  </Card>
+);
+
 interface HiddenCardProps extends Omit<CardProps, "name" | "children"> {
   profile: SkyBlockProfileView;
   setting: "inventory" | "skills";

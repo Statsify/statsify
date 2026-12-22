@@ -8,8 +8,13 @@
 
 import { FormattedGame } from "@statsify/schemas";
 import { SkyBlockAccessoriesProfile, getTopInactive } from "./accessories.profile.js";
+import { SkyBlockChocolateProfile } from "./chocolate.profile.js";
+import { SkyBlockCrimsonProfile } from "./crimson.profile.js";
 import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
+import { SkyBlockFishingProfile } from "./fishing.profile.js";
+import { SkyBlockHotfProfile } from "./hotf.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
+import { SkyBlockJacobProfile } from "./jacob.profile.js";
 import { SkyBlockLevelProfile } from "./level.profile.js";
 import { SkyBlockNetworthProfile } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getPetItems } from "./pets.profile.js";
@@ -142,6 +147,42 @@ export const SKYBLOCK_CARDS = {
     sections: ["level"],
     icons: ({ level }) => level!.sources,
     profile: SkyBlockLevelProfile,
+  },
+  crimson: {
+    title: (t) => t("skyblock.titles.crimson"),
+    sections: ["crimson"],
+    icons: ({ crimson }) => crimson?.kuudra,
+    profile: SkyBlockCrimsonProfile,
+  },
+  fishing: {
+    title: (t) => t("skyblock.titles.fishing"),
+    sections: ["fishing"],
+    profile: [
+      {
+        label: (t) => t("skyblock.trophyFish"),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
+      },
+      {
+        label: (t) => t("skyblock.seaCreatures"),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="seaCreatures" />,
+      },
+    ],
+  },
+  jacob: {
+    title: (t) => t("skyblock.titles.jacob"),
+    sections: ["jacob"],
+    icons: ({ jacob }) => jacob?.crops,
+    profile: SkyBlockJacobProfile,
+  },
+  chocolate: {
+    title: (t) => t("skyblock.titles.chocolate"),
+    sections: ["chocolate"],
+    profile: SkyBlockChocolateProfile,
+  },
+  hotf: {
+    title: (t) => t("skyblock.titles.hotf"),
+    sections: ["hotf"],
+    profile: SkyBlockHotfProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 
