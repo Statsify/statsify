@@ -4,11 +4,13 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 100
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 50
       }
@@ -16,16 +18,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 161.99
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 92.56
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 34.71
       }
@@ -36,6 +41,7 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "ability_damage",
         "name": "Ability Damage",
         "value": 5
       }
@@ -43,16 +49,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": -23.14
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": -23.14
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 416.54
       }
@@ -63,6 +72,7 @@
     "bonus": [
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 10
       }
@@ -70,16 +80,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 104.13
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 104.13
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 34.71
       }
@@ -90,6 +103,7 @@
     "bonus": [
       {
         "color": "§3",
+        "id": "combat_wisdom",
         "name": "Combat Wisdom",
         "value": 2
       }
@@ -97,36 +111,43 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 48.6
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": -92.56
       },
       {
         "color": "§f",
+        "id": "true_defense",
         "name": "True Defense",
         "value": 7.87
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 57.85
       },
       {
         "color": "§9",
+        "id": "crit_chance",
         "name": "Crit Chance",
         "value": 9.26
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 104.13
       },
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 17.36
       }
@@ -137,6 +158,7 @@
     "bonus": [
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 5
       }
@@ -144,11 +166,13 @@
     "stats": [
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 20.83
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 23.14
       }
@@ -159,6 +183,7 @@
     "bonus": [
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 25
       }
@@ -166,26 +191,31 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 97.19
       },
       {
         "color": "§f",
+        "id": "true_defense",
         "name": "True Defense",
         "value": 15.74
       },
       {
         "color": "§9",
+        "id": "crit_chance",
         "name": "Crit Chance",
         "value": 4.63
       },
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 6.94
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 52.07
       }
@@ -196,6 +226,7 @@
     "bonus": [
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 50
       }
@@ -203,11 +234,13 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 53.22
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 267.28
       }
@@ -218,6 +251,7 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "ferocity",
         "name": "Ferocity",
         "value": 4
       }
@@ -225,16 +259,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 16.2
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 173.56
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 46.28
       }
@@ -245,16 +282,19 @@
     "bonus": [
       {
         "color": "§f",
+        "id": "true_defense",
         "name": "True Defense",
         "value": 10
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 25
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 25
       }
@@ -262,11 +302,13 @@
     "stats": [
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 127.27
       },
       {
         "color": "§f",
+        "id": "true_defense",
         "name": "True Defense",
         "value": 17.7
       }
@@ -277,6 +319,7 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 200
       }
@@ -284,6 +327,7 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 323.97
       }
@@ -294,6 +338,7 @@
     "bonus": [
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 15
       }
@@ -301,11 +346,13 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 46.28
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 185.13
       }
@@ -316,11 +363,13 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 15
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 15
       }
@@ -328,21 +377,25 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 69.42
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 80.99
       },
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 20.83
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 5.79
       }
@@ -353,11 +406,13 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 150
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 40
       }
@@ -365,36 +420,43 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 55.08
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 39.34
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 39.34
       },
       {
         "color": "§9",
+        "id": "crit_chance",
         "name": "Crit Chance",
         "value": 15.74
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 39.34
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 59.01
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 9.26
       }
@@ -406,11 +468,13 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 129.59
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 138.85
       }
@@ -421,6 +485,7 @@
     "bonus": [
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 100
       }
@@ -428,21 +493,25 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 32.4
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 138.85
       },
       {
         "color": "§9",
+        "id": "crit_chance",
         "name": "Crit Chance",
         "value": 9.26
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 46.28
       }
@@ -453,6 +522,7 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "ferocity",
         "name": "Ferocity",
         "value": 7
       }
@@ -460,16 +530,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 80.99
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 92.56
       },
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 17.36
       }
@@ -480,11 +553,13 @@
     "bonus": [
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 3
       },
       {
         "color": "§c",
+        "id": "ferocity",
         "name": "Ferocity",
         "value": 3
       }
@@ -492,16 +567,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 46.28
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 173.56
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 5.79
       }
@@ -512,6 +590,7 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "ability_damage",
         "name": "Ability Damage",
         "value": 3
       }
@@ -519,6 +598,7 @@
     "stats": [
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 347.11
       }
@@ -529,6 +609,7 @@
     "bonus": [
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 5
       }
@@ -536,11 +617,13 @@
     "stats": [
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 219.84
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 5.79
       }
@@ -551,11 +634,13 @@
     "bonus": [
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 100
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 50
       }
@@ -563,36 +648,43 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 80.99
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 57.85
       },
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 57.85
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 57.85
       },
       {
         "color": "§e",
+        "id": "attack_speed",
         "name": "Attack Speed",
         "value": 10.41
       },
       {
         "color": "§b",
+        "id": "intelligence",
         "name": "Intelligence",
         "value": 86.78
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 5.79
       }
@@ -603,11 +695,13 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 25
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 25
       }
@@ -615,11 +709,13 @@
     "stats": [
       {
         "color": "§c",
+        "id": "strength",
         "name": "Strength",
         "value": 115.7
       },
       {
         "color": "§9",
+        "id": "crit_damage",
         "name": "Crit Damage",
         "value": 115.7
       }
@@ -630,6 +726,7 @@
     "bonus": [
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 5
       }
@@ -637,16 +734,19 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": 145.79
       },
       {
         "color": "§a",
+        "id": "defense",
         "name": "Defense",
         "value": 104.13
       },
       {
         "color": "§f",
+        "id": "speed",
         "name": "Speed",
         "value": 11.57
       }
@@ -657,6 +757,7 @@
     "bonus": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": -200
       }
@@ -664,6 +765,7 @@
     "stats": [
       {
         "color": "§c",
+        "id": "health",
         "name": "Health",
         "value": -324
       }

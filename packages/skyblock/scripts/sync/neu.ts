@@ -6,8 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { KUUDRA_TIERS, type PowerStat } from "#types";
+import { KUUDRA_TIERS, type PowerStat, type StatValue } from "#types";
+import { normalizeItemText, parseStatName, parseStatRewards } from "#lore";
+import { readNeuStats, sumStatValues } from "./stats.ts";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { roundTo } from "@statsify/math";
 import { getSkinHash } from "#textures";
 
 // player_data.perks spells NEU's eagle_advantage as eagles_advantage.
@@ -74,13 +77,179 @@ export const skullHash = (nbt: string) => {
   return value && getSkinHash(value);
 };
 
+// NEU writes a perk's stat as an expression like (+ 5 (* level 0.1)).
+function evaluatePerkExpression(expression: string, level: number): number {
+  const tokens = expression.replaceAll("(", " ( ").replaceAll(")", " ) ").trim().split(/\s+/);
+
+  const read = (): unknown => {
+    const token = tokens.shift()!;
+
+    if (token !== "(") return token;
+
+    const list: unknown[] = [];
+
+    while (tokens[0] !== ")") list.push(read());
+
+    tokens.shift();
+
+    return list;
+  };
+
+  const run = (node: unknown): number => {
+    if (!Array.isArray(node)) return node === "level" ? level : Number(node);
+
+    const [op, ...args] = node;
+    const [a, b] = args.map(run);
+
+    if (op === "+") return a + b;
+    if (op === "*") return a * b;
+    if (op === "id") return a;
+    if (op === "round-decimals") return roundTo(a, b);
+    throw new Error(`unknown perk expression ${op}`);
+  };
+
+  return run(read());
+}
+
+function getPerkScaling(expression: string, maxLevel: number) {
+  const at = (level: number) => evaluatePerkExpression(expression, level);
+  const perLevel = roundTo(at(2) - at(1), 6);
+  const base = roundTo(at(1) - perLevel, 6);
+
+  if (Math.abs(base + perLevel * maxLevel - at(maxLevel)) > 1e-6) {
+    throw new Error(`${expression} isn't linear in level`);
+  }
+
+  return { base, perLevel };
+}
+
+function getPerkText(lore: unknown[]) {
+  const lines = lore.filter((line) => typeof line === "string");
+
+  return removeFormatting(normalizeItemText(lines.join(" ")))
+    .replaceAll(/[^\w{}+.' ]/g, "")
+    .replaceAll(/\s+/g, " ")
+    .trim();
+}
+
+// The patterns are anchored to skip a perk that grants a stat "when mining".
+const FIXED_PERK = /^Increase (.+) by ([\d.]+) and (.+) by ([\d.]+)\.$/;
+const SCALING_PERKS = [
+  /^Grants \+?\{stats?\} (.+)\.$/,
+  /^Increase (.+) by \{stat\}\.$/,
+  /^You gain \{stat\} (.+)\.$/,
+];
+
+function readPerkStats({ lore = [], stat: expression, maxLevel }: APIData) {
+  const text = getPerkText(lore);
+  const fixed = FIXED_PERK.exec(text);
+
+  if (fixed) {
+    const [, firstName, firstValue, secondName, secondValue] = fixed;
+    const stats = [
+      { id: parseStatName(firstName), base: Number(firstValue), perLevel: 0 },
+      { id: parseStatName(secondName), base: Number(secondValue), perLevel: 0 },
+    ].filter(({ id }) => id !== undefined);
+
+    return stats.length > 0 ? stats : undefined;
+  }
+
+  const pattern = SCALING_PERKS.find((perk) => perk.test(text));
+  const id = pattern && parseStatName(pattern.exec(text)![1]);
+
+  if (!id || !expression) return undefined;
+
+  return [{ id, ...getPerkScaling(expression, maxLevel) }];
+}
+
+function readNamedStats(text: string, pattern: RegExp, sign: 1 | -1) {
+  const values: StatValue[] = [];
+
+  for (const [, name, value] of text.matchAll(pattern)) {
+    const stat = parseStatName(name);
+    if (stat) values.push({ stat, value: sign * Number(value) });
+  }
+
+  return values;
+}
+
+function readPetItem(lore: string[]) {
+  const text = removeFormatting(lore.map(normalizeItemText).join(" ")).replaceAll(/\s+/g, " ");
+  const sentences = text.split(/(?<=[.!]) /);
+
+  const flat: StatValue[] = [];
+
+  for (const sentence of sentences) {
+    if (!sentence.startsWith("Grants ")) continue;
+    if (/\b(?:when|while|for each|for every|per)\b/.test(sentence)) continue;
+
+    flat.push(
+      ...parseStatRewards(sentence),
+      ...readNamedStats(sentence, /reduces your \W*([A-Z][\w ]+?) by ([\d.]+)/g, -1)
+    );
+  }
+
+  const raised = sentences.flatMap((sentence) => {
+    const list = /^Increases (?:the|this) pet's (.+)\.$/.exec(sentence)?.[1];
+    return readNamedStats(list ?? "", /\W*([A-Z][\w ]+?) by ([\d.]+)%/g, 1);
+  });
+
+  const everyStat = /Increases all pet stats by ([\d.]+)%/.exec(text)?.[1];
+
+  const effect = {
+    stats: flat.length > 0 ? sumStatValues(flat) : undefined,
+    petStats: raised.length > 0 ? sumStatValues(raised) : undefined,
+    allPetStats: everyStat ? Number(everyStat) : undefined,
+  };
+
+  const empty = !effect.stats && !effect.petStats && !effect.allPetStats;
+
+  return empty ? undefined : effect;
+}
+
 export function readTreeLayout(layout: APIData, tree: "hotm" | "hotf") {
   return Object.fromEntries(
-    Object.entries<APIData>(layout[tree].perks).map(([id, { x, y, maxLevel }]) => [
+    Object.entries<APIData>(layout[tree].perks).map(([id, perk]) => [
       id,
-      { x, y, maxLevel },
+      {
+        x: perk.x,
+        y: perk.y,
+        maxLevel: perk.maxLevel,
+        stats: readPerkStats(perk),
+      },
     ])
   );
+}
+
+export function readPetItems(items: APIData[]) {
+  const effects: Record<string, NonNullable<ReturnType<typeof readPetItem>>> = {};
+
+  for (const { internalname, lore } of items) {
+    const rarityLine = removeFormatting(lore?.at(-1) ?? "");
+    const effect = rarityLine.endsWith("PET ITEM") && readPetItem(lore ?? []);
+    if (effect) effects[internalname] = effect;
+  }
+
+  return effects;
+}
+
+// The 200-level dragons' stats run from level 101 to 200.
+export function readPetnums(petnums: APIData) {
+  const pets: APIData = {};
+
+  for (const [type, rarities] of Object.entries<APIData>(petnums)) {
+    pets[type] = {};
+
+    for (const [rarity, stats] of Object.entries<APIData>(rarities)) {
+      pets[type][rarity] = {
+        first: readNeuStats(stats[1].statNums),
+        last: readNeuStats(stats[100].statNums),
+        levels: stats.stats_levelling_curve?.split(":").slice(0, 2).map(Number),
+      };
+    }
+  }
+
+  return pets;
 }
 
 export function readHoppity({ hoppity }: APIData) {
@@ -200,8 +369,11 @@ export function readGarden(garden: APIData) {
 function readPowerStats(lore: string[], headingAt: number): PowerStat[] {
   return lore.slice(headingAt + 1, lore.indexOf("", headingAt)).map((line) => {
     const [, color, value, name] = /^(§.)([+-][\d.]+)\S* (.+)$/.exec(line)!;
+    const id = parseStatName(name);
 
-    return { name, color, value: Number(value) };
+    if (!id) throw new Error(`unknown power stone stat ${name}`);
+
+    return { id, name, color, value: Number(value) };
   });
 }
 
