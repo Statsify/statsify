@@ -54,53 +54,54 @@ pub(crate) fn upgrade(files: Vec<(String, Vec<u8>)>) -> Result<Vec<(String, Vec<
       continue;
     }
 
-    if let Some(name) = path
-      .strip_prefix(MODELS)
-      .and_then(|name| name.strip_suffix(".json"))
-    {
+    if let Some(name) = file_name(&path, MODELS, ".json") {
       if let Some(model) = upgrade_model(&file, &path)? {
         let target = DATA.legacy_models.get(name).map_or(name, String::as_str);
         upgraded.push((asset_path(target, "models", ".json"), model));
       }
+    } else if let Some(name) = file_name(&path, TEXTURES, ".png") {
+      match DATA.legacy_textures.get(name) {
+        Some(Some(LegacyTexture::Renamed(target))) => {
+          upgraded.push((asset_path(target, "textures", ".png"), file));
+        }
+        Some(Some(LegacyTexture::Frame { texture, position })) => {
+          let animation = still_animation(png_size(&file, &path)?, *position);
 
-      continue;
-    }
-
-    let texture = path.strip_prefix(TEXTURES).and_then(|name| {
-      let png = name.strip_suffix(".png").map(|name| (name, false));
-      png.or_else(|| name.strip_suffix(".png.mcmeta").map(|name| (name, true)))
-    });
-
-    let Some((name, mcmeta)) = texture else {
+          upgraded.push((asset_path(texture, "textures", ".png"), file));
+          upgraded.push((asset_path(texture, "textures", ".png.mcmeta"), animation));
+        }
+        Some(None) => {}
+        None => upgraded.push((path, file)),
+      }
+    } else if let Some(name) = file_name(&path, TEXTURES, ".png.mcmeta") {
+      match DATA.legacy_textures.get(name) {
+        Some(Some(LegacyTexture::Renamed(target))) => {
+          upgraded.push((asset_path(target, "textures", ".png.mcmeta"), file));
+        }
+        // A strip gets the one still_animation makes
+        Some(Some(LegacyTexture::Frame { .. }) | None) => {}
+        None => upgraded.push((path, file)),
+      }
+    } else {
       upgraded.push((path, file));
-      continue;
-    };
-
-    let extension = if mcmeta { ".png.mcmeta" } else { ".png" };
-
-    match DATA.legacy_textures.get(name) {
-      None => upgraded.push((path, file)),
-      Some(Some(LegacyTexture::Renamed(target))) => {
-        upgraded.push((asset_path(target, "textures", extension), file));
-      }
-      // The strip's own mcmeta goes, since this one holds the frame a slot shows
-      Some(Some(LegacyTexture::Frame { texture, position })) if !mcmeta => {
-        let (width, height) = png_size(&file, &path)?;
-        let frames = height.checked_div(width).unwrap_or(0).max(1);
-        let frame = (position * f64::from(frames)).floor();
-        let animation = json!({ "animation": { "frames": [frame] } }).to_string();
-
-        upgraded.push((asset_path(texture, "textures", ".png"), file));
-        upgraded.push((
-          asset_path(texture, "textures", ".png.mcmeta"),
-          animation.into_bytes(),
-        ));
-      }
-      Some(_) => {}
     }
   }
 
   Ok(upgraded)
+}
+
+fn file_name<'a>(path: &'a str, folder: &str, extension: &str) -> Option<&'a str> {
+  path.strip_prefix(folder)?.strip_suffix(extension)
+}
+
+/// An `.mcmeta` that holds a strip on the frame this far through it.
+fn still_animation((width, height): (u32, u32), position: f64) -> Vec<u8> {
+  let frames = height.checked_div(width).unwrap_or(0).max(1);
+  let frame = (position * f64::from(frames)).floor();
+
+  json!({ "animation": { "frames": [frame] } })
+    .to_string()
+    .into_bytes()
 }
 
 fn upgrade_model(file: &[u8], path: &str) -> Result<Option<Vec<u8>>> {
@@ -124,14 +125,10 @@ fn upgrade_model(file: &[u8], path: &str) -> Result<Option<Vec<u8>>> {
     return Ok(None);
   }
 
+  let textures = object.get("textures").and_then(Value::as_object);
   let mut renamed = Map::new();
 
-  for (key, value) in object
-    .get("textures")
-    .and_then(Value::as_object)
-    .into_iter()
-    .flatten()
-  {
+  for (key, value) in textures.into_iter().flatten() {
     let value = value
       .as_str()
       .ok_or_else(|| invalid(&format!("texture {key} isn't a string")))?;

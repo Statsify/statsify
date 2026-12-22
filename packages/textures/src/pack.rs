@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::io::{Cursor, Read};
+use std::ops::RangeInclusive;
 
 use image::{ImageFormat, ImageReader};
 use indexmap::IndexMap;
@@ -66,29 +67,24 @@ impl Pack {
       return Self::from_zip(name, &std::fs::read(path)?);
     }
 
-    let mut paths = Vec::new();
+    let mut entries = Vec::new();
     let mut folders = vec![path.to_path_buf()];
 
     while let Some(folder) = folders.pop() {
       for entry in std::fs::read_dir(folder)? {
         let entry = entry?;
+        let file = entry.path();
 
         if entry.file_type()?.is_dir() {
-          folders.push(entry.path());
-        } else {
-          paths.push(entry.path());
+          folders.push(file);
+          continue;
         }
-      }
-    }
 
-    let mut entries = paths
-      .into_iter()
-      .map(|file| {
         let relative = file.strip_prefix(path).unwrap_or(&file);
         let parts: Vec<_> = relative.iter().map(|part| part.to_string_lossy()).collect();
-        Ok((parts.join("/"), std::fs::read(&file)?))
-      })
-      .collect::<Result<Vec<_>>>()?;
+        entries.push((parts.join("/"), std::fs::read(&file)?));
+      }
+    }
 
     entries.sort_by(|(a, _), (b, _)| a.cmp(b));
     Self::from_files(name, entries)
@@ -97,42 +93,17 @@ impl Pack {
   pub fn from_files(name: impl Into<String>, entries: Vec<(String, Vec<u8>)>) -> Result<Self> {
     let name = name.into();
 
-    // pack.mcmeta can sit a folder down, and client jars only have their data packs'
-    let meta = entries
-      .iter()
-      .filter_map(|(path, file)| Some((path.strip_suffix(META)?, file)))
-      .filter(|(root, _)| root.is_empty() || root.ends_with('/'))
-      // A pack can keep all its assets in overlays, a folder down
-      .filter(|(root, _)| {
-        entries
-          .iter()
-          .any(|(path, _)| path.strip_prefix(root).is_some_and(holds_assets))
-      })
-      .min_by_key(|(root, _)| root.len());
-
-    let root = meta.map_or_else(String::new, |(root, _)| root.to_string());
-    let meta = meta.map(|(_, file)| parse_json(file, META)).transpose()?;
-
-    let overlays = meta
-      .as_ref()
-      .and_then(|meta| meta.get("overlays")?.get("entries")?.as_array())
-      .into_iter()
-      .flatten()
-      .filter(|entry| overlay_applies(entry))
-      .filter_map(|entry| entry.get("directory")?.as_str());
-
-    let directories: Vec<String> = std::iter::once(String::new())
-      .chain(overlays.map(|directory| format!("{directory}/")))
-      .collect();
+    let (root, meta) = match find_meta(&entries) {
+      Some((root, file)) => (root, Some(parse_json(file, META)?)),
+      None => ("", None),
+    };
 
     // Later overlays replace files from earlier ones but keep their place in the order
     let mut sources = IndexMap::new();
 
-    for directory in &directories {
-      let prefix = format!("{root}{directory}assets/");
-
+    for folder in asset_folders(root, meta.as_ref()) {
       for (index, (path, _)) in entries.iter().enumerate() {
-        if let Some(rest) = path.strip_prefix(&prefix) {
+        if let Some(rest) = path.strip_prefix(&folder) {
           sources.insert(format!("assets/{rest}"), index);
         }
       }
@@ -178,13 +149,56 @@ impl Pack {
   }
 }
 
-fn holds_assets(path: &str) -> bool {
-  let below = path
-    .split_once('/')
-    .filter(|(folder, _)| !folder.is_empty())
-    .is_some_and(|(_, rest)| rest.starts_with("assets/"));
+/// The pack's `pack.mcmeta` and the folder it's in, which can be a level down.
+fn find_meta(entries: &[(String, Vec<u8>)]) -> Option<(&str, &[u8])> {
+  let mut found: Option<(&str, &[u8])> = None;
 
-  below || path.starts_with("assets/")
+  for (path, file) in entries {
+    let Some(root) = path.strip_suffix(META) else {
+      continue;
+    };
+
+    let is_folder = root.is_empty() || root.ends_with('/');
+    let is_nearest = found.is_none_or(|(nearest, _)| root.len() < nearest.len());
+
+    // A client jar has only its data packs' pack.mcmeta files, which have no assets beside them
+    if is_folder && is_nearest && has_assets(entries, root) {
+      found = Some((root, file));
+    }
+  }
+
+  found
+}
+
+/// Whether a folder has assets of its own or in an overlay, a folder down.
+fn has_assets(entries: &[(String, Vec<u8>)], root: &str) -> bool {
+  entries.iter().any(|(path, _)| {
+    let Some(path) = path.strip_prefix(root) else {
+      return false;
+    };
+
+    match path.split_once('/') {
+      Some(("assets", _)) => true,
+      Some((folder, rest)) => !folder.is_empty() && rest.starts_with("assets/"),
+      None => false,
+    }
+  })
+}
+
+/// The pack's own assets folder, then those of the overlays that apply.
+fn asset_folders(root: &str, meta: Option<&Value>) -> Vec<String> {
+  let mut folders = vec![format!("{root}assets/")];
+  let overlays = meta.and_then(|meta| meta.pointer("/overlays/entries")?.as_array());
+
+  for overlay in overlays.into_iter().flatten() {
+    let directory = overlay.get("directory").and_then(Value::as_str);
+
+    if let Some(directory) = directory.filter(|_| overlay_applies(overlay)) {
+      folders.push(format!("{root}{directory}/assets/"));
+    }
+  }
+
+  folders
 }
 
 /// A format value: a major alone takes `minor` as its minor.
@@ -198,34 +212,28 @@ fn parse_format(value: &Value, minor: f64) -> Option<Format> {
   }
 }
 
-fn compare(a: Format, b: Format) -> std::cmp::Ordering {
-  a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1))
+// A format without a minor is minor 0 as a lower bound and any minor as an upper one
+fn format_range(min: &Value, max: &Value) -> Option<RangeInclusive<Format>> {
+  Some(parse_format(min, 0.0)?..=parse_format(max, f64::INFINITY)?)
 }
 
-// A format without a minor is minor 0 as a lower bound and any minor as an upper one
-fn overlay_applies(entry: &Value) -> bool {
-  let bounds = match (entry.get("min_format"), entry.get("max_format")) {
-    (Some(min), Some(max)) => parse_format(min, 0.0).zip(parse_format(max, f64::INFINITY)),
-    _ => match entry.get("formats") {
-      Some(Value::Array(range)) => range.first().and_then(Value::as_f64).map(|min| {
-        let max = range.get(1).and_then(Value::as_f64).unwrap_or(min);
-        ((min, 0.0), (max, f64::INFINITY))
-      }),
-      Some(Value::Object(range)) => range
-        .get("min_inclusive")
-        .and_then(Value::as_f64)
-        .zip(range.get("max_inclusive").and_then(Value::as_f64))
-        .map(|(min, max)| ((min, 0.0), (max, f64::INFINITY))),
-      Some(format) => format
-        .as_f64()
-        .map(|format| ((format, 0.0), (format, f64::INFINITY))),
-      None => None,
-    },
-  };
+/// The formats an overlay is for, which older packs write as one number, a list or an object.
+fn overlay_formats(overlay: &Value) -> Option<RangeInclusive<Format>> {
+  if let (Some(min), Some(max)) = (overlay.get("min_format"), overlay.get("max_format")) {
+    return format_range(min, max);
+  }
 
-  bounds.is_some_and(|(min, max)| {
-    compare(min, TARGET_FORMAT).is_le() && compare(TARGET_FORMAT, max).is_le()
-  })
+  match overlay.get("formats")? {
+    Value::Array(bounds) => format_range(bounds.first()?, bounds.last()?),
+    Value::Object(bounds) => {
+      format_range(bounds.get("min_inclusive")?, bounds.get("max_inclusive")?)
+    }
+    format => format_range(format, format),
+  }
+}
+
+fn overlay_applies(overlay: &Value) -> bool {
+  overlay_formats(overlay).is_some_and(|formats| formats.contains(&TARGET_FORMAT))
 }
 
 fn detect_layout(meta: Option<&Value>, files: &[(String, Vec<u8>)]) -> Layout {
@@ -266,12 +274,10 @@ impl PackStack {
     Ok(Self { packs })
   }
 
-  pub fn packs(&self) -> &[Pack] {
-    &self.packs
-  }
-
-  pub fn find_pack(&self, path: &str) -> Option<&Pack> {
-    self.packs.iter().rev().find(|pack| pack.has(path))
+  /// The highest pack with any of these files.
+  pub fn find_pack(&self, paths: &[&str]) -> Option<&Pack> {
+    let has_any = |pack: &&Pack| paths.iter().any(|path| pack.has(path));
+    self.packs.iter().rev().find(has_any)
   }
 
   pub fn get(&self, path: &str) -> Option<&[u8]> {

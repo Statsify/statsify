@@ -23,14 +23,14 @@ impl Task for LoadTask {
   type JsValue = Textures;
 
   fn compute(&mut self) -> Result<Self::Output> {
-    let packs = self
-      .packs
-      .iter()
-      .map(|path| {
-        Pack::open(Path::new(path))
-          .map_err(|error| Error::from_reason(format!("TexturesError: {path}: {error}")))
-      })
-      .collect::<Result<_>>()?;
+    let mut packs = Vec::new();
+
+    for path in &self.packs {
+      let pack = Pack::open(Path::new(path))
+        .map_err(|error| Error::from_reason(format!("TexturesError: {path}: {error}")))?;
+
+      packs.push(pack);
+    }
 
     Ok(ItemRenderer::new(PackStack::new(packs)?))
   }
