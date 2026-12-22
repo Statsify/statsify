@@ -8,10 +8,10 @@
 
 import { Card } from "./components/Card.js";
 import { Empty } from "./components/Empty.js";
+import { PerkCurrency, PerkTree } from "./components/PerkTree.js";
 import { type SidebarItem, Table } from "#components";
 import { LevelBar } from "./components/LevelBar.js";
 import { POWDERS, type Powder } from "@statsify/skyblock";
-import { PerkTree } from "./components/PerkTree.js";
 import { formatFraction } from "./skyblock-format.js";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -54,22 +54,15 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     glacite: t("skyblock.powders.glacite"),
   };
 
-  const powders = POWDERS.map((type) => {
-    const color = POWDER_COLORS[type];
-    const { total, spent } = powder[type];
-
-    return (
-      <box direction="column" location="center" width="100%">
-        <text
-          margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
-        >{`${color}${powderNames[type]}`}</text>
-        <text margin={{ top: 0, bottom: 4, left: 10, right: 10 }}>{`§^3^${color}${t(total)}`}</text>
-        <text
-          margin={{ top: 0, bottom: 8, left: 10, right: 10 }}
-        >{`§7${t("skyblock.spent")}: ${color}${t(spent)}`}</text>
-      </box>
-    );
-  });
+  const powders = POWDERS.map((type) => (
+    <PerkCurrency
+      name={powderNames[type]}
+      color={POWDER_COLORS[type]}
+      earned={powder[type].total}
+      spent={powder[type].spent}
+      t={t}
+    />
+  ));
 
   const stats: [string, number, string][] = [
     [t("skyblock.crystalsPlaced"), crystals.placed, "§d"],
@@ -90,18 +83,21 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
           )}
         </Table.tr>
         <Table.tr>{powders}</Table.tr>
-        <Table.tr>
-          <box width="100%" location="center">
+        <div width="100%">
+          <box direction="column" width="1/2" location="center">
+            <text
+              margin={{ top: 8, bottom: 4, left: 6, right: 6 }}
+            >{`§5${t("skyblock.perkTree")}`}</text>
             <PerkTree nodes={nodes} />
           </box>
-          <box direction="column" location="center" width="100%">
+          <box direction="column" width="1/2" height="remaining" location="center">
             {stats.map(([name, value, color]) => (
               <text
                 margin={{ top: 2, bottom: 2, left: 10, right: 10 }}
               >{`§7${name}: ${color}${t(value)}`}</text>
             ))}
           </box>
-        </Table.tr>
+        </div>
       </Table.table>
     </Card>
   );
