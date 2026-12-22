@@ -6,7 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { HOTF_LAYOUT, HOTM_LAYOUT, PET_ITEMS, PET_STATS, STAT_TABLES } from "#data";
+import {
+  ATTRIBUTE_SHARDS,
+  HOTF_LAYOUT,
+  HOTM_LAYOUT,
+  PET_ITEMS,
+  PET_STATS,
+  STAT_TABLES,
+} from "#data";
 import {
   type ItemsResource,
   PLAYER_STATS,
@@ -29,6 +36,7 @@ import {
 import { hasDungeonStats, normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
 import { decodeInventory } from "#nbt";
 import { toItemView } from "#items";
+import { getAttributeLevel } from "./attributes.ts";
 import { getCatacombsLevel } from "./dungeons.ts";
 import { getHotf } from "./hotf.ts";
 import { getHotm } from "./hotm.ts";
@@ -414,6 +422,25 @@ function getPetScoreMagicFind(score: number) {
   return highest;
 }
 
+// The wiki scales level I's stats by the level.
+function getAttributeStats(member: APIData): Stats[] {
+  const stats: Stats[] = [];
+
+  for (const shard of ATTRIBUTE_SHARDS.shards) {
+    if (!shard.grants) continue;
+
+    const level = getAttributeLevel(shard, member);
+
+    if (level === 0) continue;
+
+    for (const { stat, value } of shard.grants) {
+      stats.push({ [stat]: value * level });
+    }
+  }
+
+  return stats;
+}
+
 // Each value rounds to two places, as lore shows stats.
 function toTotals(sources: Stats[]): StatTotal[] {
   const totals: StatTotal[] = [];
@@ -463,6 +490,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     ...getCropExportStats(member),
     getPersonalBestStats(member.jacobs_contest),
     getAnalyzerStats(member),
+    ...getAttributeStats(member),
   ]);
 
   return {

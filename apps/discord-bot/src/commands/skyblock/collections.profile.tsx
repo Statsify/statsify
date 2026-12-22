@@ -1,0 +1,64 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { Card, HiddenCard } from "./components/Card.js";
+import { ItemGrid } from "./components/ItemGrid.js";
+import { formatFraction, formatProgress } from "./skyblock-format.js";
+import type { MemberView } from "@statsify/skyblock";
+import type { SidebarItem } from "#components";
+import type { SkyBlockProfileProps } from "./skyblock.command.js";
+
+export const getCategoryItems = (collections: MemberView["collections"], category: string) =>
+  collections?.categories.find(({ id }) => id === category)?.items ?? [];
+
+interface SkyBlockCollectionsProfileProps extends SkyBlockProfileProps {
+  category: string;
+}
+
+export const SkyBlockCollectionsProfile = ({
+  profile,
+  t,
+  icons,
+  category,
+  ...card
+}: SkyBlockCollectionsProfileProps) => {
+  const { collections } = profile.member;
+
+  if (!collections) {
+    return (
+      <HiddenCard
+        {...card}
+        profile={profile}
+        setting="collections"
+        empty={t("skyblock.noCollections")}
+        t={t}
+      />
+    );
+  }
+
+  const items = getCategoryItems(collections, category);
+
+  const sidebar: SidebarItem[] = [
+    [t("skyblock.maxed"), formatFraction(t, collections.maxed, collections.total), "§6"],
+  ];
+
+  return (
+    <Card {...card} name={profile.displayName} sidebar={sidebar}>
+      <ItemGrid
+        items={items.map(({ texture, name, amount, tier, maxTier }) => ({
+          texture,
+          name: `§f${name}`,
+          value: `§b${t(amount)} ${formatProgress(t, tier, maxTier)}`,
+        }))}
+        icons={icons}
+        columns={3}
+        stacked
+      />
+    </Card>
+  );
+};

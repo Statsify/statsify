@@ -9,11 +9,8 @@
 import { Card, EmptyCard } from "./components/Card.js";
 import { RIFT_TOTALS } from "@statsify/skyblock";
 import { Table } from "#components";
-import type { LocalizeFunction } from "@statsify/discord";
+import { formatProgress } from "./skyblock-format.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
-
-const formatProgress = (t: LocalizeFunction, value: number, max: number) =>
-  `${value >= max ? "§6" : "§e"}${t(value)}§7/${t(max)}`;
 
 export const SkyBlockRiftProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const rift = profile.member.rift;
