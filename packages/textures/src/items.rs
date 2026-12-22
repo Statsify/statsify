@@ -225,9 +225,9 @@ impl Resolver<'_> {
       Some("minecraft:model") => Ok(vec![self.model_layer(model, transformation)?]),
       Some("minecraft:special") => Ok(vec![self.special_layer(model, transformation)?]),
       Some("minecraft:composite") => self.composite_layers(model, transformation),
-      Some("minecraft:condition") => self.layers(self.branch(model)?, transformation),
-      Some("minecraft:select") => self.layers(self.selected(model)?, transformation),
-      Some("minecraft:range_dispatch") => self.layers(self.first_frame(model)?, transformation),
+      Some("minecraft:condition") => self.layers(self.condition_model(model)?, transformation),
+      Some("minecraft:select") => self.layers(self.select_model(model)?, transformation),
+      Some("minecraft:range_dispatch") => self.layers(self.range_model(model)?, transformation),
       Some("minecraft:empty" | "minecraft:bundle/selected_item") => Ok(Vec::new()),
       _ => Err(self.invalid(format!("unknown item model type {kind:?}"))),
     }
@@ -241,15 +241,15 @@ impl Resolver<'_> {
       tints.push(TintSource::parse(tint).map_err(|reason| self.invalid(reason))?);
     }
 
-    let id = self.item_model(self.string(model, "model")?);
-    let mut model = self.model(&id)?;
+    let id = self.item_model_id(self.string(model, "model")?);
+    let mut baked = self.model(&id)?;
 
     if let Some(transformation) = self.transformation(transformation)? {
-      transform_quads(&mut model.quads, &transformation);
+      transform_quads(&mut baked.quads, &transformation);
     }
 
     Ok(Layer {
-      model,
+      model: baked,
       tints,
       special: None,
     })
@@ -282,7 +282,7 @@ impl Resolver<'_> {
     Ok(layers)
   }
 
-  fn branch<'v>(&self, model: &'v Value) -> Result<&'v Value> {
+  fn condition_model<'v>(&self, model: &'v Value) -> Result<&'v Value> {
     if self.condition(model)? {
       self.field(model, "on_true")
     } else {
@@ -291,7 +291,7 @@ impl Resolver<'_> {
   }
 
   // Hypixel's items set no select property but the display context
-  fn selected<'v>(&self, model: &'v Value) -> Result<&'v Value> {
+  fn select_model<'v>(&self, model: &'v Value) -> Result<&'v Value> {
     let property = id_field(model, "property");
     let mut selected = model.get("fallback");
 
@@ -307,16 +307,18 @@ impl Resolver<'_> {
   }
 
   /// The model a compass, clock or bow has at 0.
-  fn first_frame<'v>(&self, model: &'v Value) -> Result<&'v Value> {
+  fn range_model<'v>(&self, model: &'v Value) -> Result<&'v Value> {
     let entries = model.get("entries").and_then(Value::as_array);
 
-    let entry = entries.into_iter().flatten().rev().find(|entry| {
-      let threshold = entry.get("threshold").and_then(Value::as_f64);
-      threshold.is_some_and(|threshold| threshold <= 0.0)
+    let reached = entries.into_iter().flatten().filter_map(|entry| {
+      let threshold = entry.get("threshold")?.as_f64()?;
+      (threshold <= 0.0).then_some((threshold, entry))
     });
 
-    entry
-      .and_then(|entry| entry.get("model"))
+    let highest = reached.max_by(|(a, _), (b, _)| a.total_cmp(b));
+
+    highest
+      .and_then(|(_, entry)| entry.get("model"))
       .or_else(|| model.get("fallback"))
       .ok_or_else(|| self.invalid("it has no model for 0"))
   }
@@ -412,7 +414,7 @@ impl Resolver<'_> {
   }
 
   /// 1.8.9 drew block items through their own item model and its gui transform.
-  fn item_model(&self, selected: &str) -> String {
+  fn item_model_id(&self, selected: &str) -> String {
     let selected = namespaced(selected);
 
     if !split_id(&selected).1.starts_with("block/") {

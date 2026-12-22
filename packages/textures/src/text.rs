@@ -201,6 +201,13 @@ impl Layer {
       Layer::Text => 0.0,
     }
   }
+
+  fn color(self, color: u32) -> Rgba<u8> {
+    match self {
+      Layer::Shadow => rgb(shadow_color(color)),
+      Layer::Text => rgb(color),
+    }
+  }
 }
 
 fn pixels(units: f64, scale: f64) -> f64 {
@@ -278,10 +285,7 @@ impl Font {
     let mut seed = u64::from(options.tick) * SEED_STEP + 1;
 
     for Run { text, style } in runs {
-      let color = rgb(match layer {
-        Layer::Shadow => shadow_color(style.color),
-        Layer::Text => style.color,
-      });
+      let color = layer.color(style.color);
 
       for mut char in text.chars() {
         if style.obfuscated && char != ' ' {

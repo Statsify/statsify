@@ -143,14 +143,17 @@ impl<'a> LoadedLayer<'a> {
 
   fn draw(&self, canvas: &mut RgbaImage, scale: u32, tick: u64) {
     let model = self.model;
-    let rasterize = |quads: &[Quad], textures: &[RgbaImage], tints: &[u32]| {
+    let draw_quads = |quads: &[Quad], textures: &[RgbaImage], tints: &[u32]| {
       let gui = model.gui.as_ref();
       rasterize(quads, textures, tints, gui, model.gui_light, scale)
     };
 
     if let Some(passes) = &self.passes {
       for pass in passes {
-        draw_over(canvas, &rasterize(&pass.quads, &pass.textures, &pass.tints));
+        draw_over(
+          canvas,
+          &draw_quads(&pass.quads, &pass.textures, &pass.tints),
+        );
       }
 
       return;
@@ -163,7 +166,7 @@ impl<'a> LoadedLayer<'a> {
       .collect();
 
     if !model.generated {
-      draw_over(canvas, &rasterize(&model.quads, &frames, &self.colors));
+      draw_over(canvas, &draw_quads(&model.quads, &frames, &self.colors));
       return;
     }
 

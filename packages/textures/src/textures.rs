@@ -102,7 +102,7 @@ impl Texture {
       .get(&path)
       .ok_or_else(|| Error::MissingTexture(path.clone()))?;
 
-    let image = decode_png(file)?;
+    let image = decode_png(file).map_err(|_| Error::InvalidPng(path.clone()))?;
     let strip = Strip::read(stack, &path, image.dimensions())?;
 
     Ok(Self { image, strip })

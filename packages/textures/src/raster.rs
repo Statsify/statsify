@@ -237,6 +237,26 @@ impl<'a> Face<'a> {
     low.floor().max(0.0) as i64..=high.ceil().min(f64::from(size - 1)) as i64
   }
 
+  /// How far a pixel is from the first corner to the second and to the fourth, if it's on the face.
+  fn place(&self, x: i64, y: i64) -> Option<[f64; 2]> {
+    let [first, second, _, fourth] = self.screen;
+    let (ax, ay) = (second[0] - first[0], second[1] - first[1]);
+    let (bx, by) = (fourth[0] - first[0], fourth[1] - first[1]);
+    let determinant = ax * by - ay * bx;
+
+    let dx = x as f64 + 0.5 - first[0];
+    let dy = y as f64 + 0.5 - first[1];
+    let place = [
+      (dx * by - dy * bx) / determinant,
+      (ax * dy - ay * dx) / determinant,
+    ];
+
+    let is_edge_on = determinant.abs() < 1e-9;
+    let is_inside = place.iter().all(|value| (0.0..1.0).contains(value));
+
+    (is_inside && !is_edge_on).then_some(place)
+  }
+
   /// How much of each color channel its light and tint keep.
   fn color(&self, light: GuiLight, tints: &[u32]) -> [f64; 3] {
     let shade = match light {
@@ -251,6 +271,11 @@ impl<'a> Face<'a> {
   }
 }
 
+/// The value at a place on a face, from the values at its corners.
+fn interpolate([first, second, _, fourth]: [f64; 4], [s, t]: [f64; 2]) -> f64 {
+  first + s * (second - first) + t * (fourth - first)
+}
+
 /// The texture's pixel at a place from 0 to 1 across and down it.
 fn sample(texture: &RgbaImage, [u, v]: [f64; 2]) -> Rgba<u8> {
   let texel = |place: f64, size: u32| {
@@ -262,6 +287,12 @@ fn sample(texture: &RgbaImage, [u, v]: [f64; 2]) -> Rgba<u8> {
 }
 
 fn blend(pixel: &mut Rgba<u8>, color: [f64; 3], alpha: u8) {
+  if alpha == u8::MAX {
+    let [red, green, blue] = color.map(channel);
+    *pixel = Rgba([red, green, blue, alpha]);
+    return;
+  }
+
   let above = f64::from(alpha) / 255.0;
   let below = f64::from(pixel[3]) / 255.0;
   let total = above + below * (1.0 - above);
@@ -299,37 +330,20 @@ pub(crate) fn rasterize(
     let texture = &textures[face.quad.texture];
     let [red, green, blue] = face.color(light, tints);
 
-    // A pixel's place on the face is p0 + s (p1 - p0) + t (p3 - p0)
-    let [p0, p1, _, p3] = face.screen;
-    let (ax, ay) = (p1[0] - p0[0], p1[1] - p0[1]);
-    let (bx, by) = (p3[0] - p0[0], p3[1] - p0[1]);
-    let determinant = ax * by - ay * bx;
-
-    if determinant.abs() < 1e-9 {
-      continue;
-    }
-
-    let [uv0, uv1, _, uv3] = face.quad.uvs;
-
     for y in face.span(1, size) {
       for x in face.span(0, size) {
-        let dx = x as f64 + 0.5 - p0[0];
-        let dy = y as f64 + 0.5 - p0[1];
-        let s = (dx * by - dy * bx) / determinant;
-        let t = (ax * dy - ay * dx) / determinant;
-
-        if !(0.0..1.0).contains(&s) || !(0.0..1.0).contains(&t) {
+        let Some(place) = face.place(x, y) else {
           continue;
-        }
+        };
 
-        let z = p0[2] + s * (p1[2] - p0[2]) + t * (p3[2] - p0[2]);
+        let z = interpolate(face.screen.map(|corner| corner[2]), place);
         let index = (y as u32 * size + x as u32) as usize;
 
         if z < depth[index] {
           continue;
         }
 
-        let uv = [0, 1].map(|i| uv0[i] + s * (uv1[i] - uv0[i]) + t * (uv3[i] - uv0[i]));
+        let uv = [0, 1].map(|axis| interpolate(face.quad.uvs.map(|uv| uv[axis]), place));
         let Rgba([r, g, b, alpha]) = sample(texture, uv);
 
         if alpha <= ALPHA_CUTOFF {
