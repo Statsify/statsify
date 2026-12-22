@@ -134,3 +134,15 @@ export function fromSkyWarsKit(
 
   return slots;
 }
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("withSortedEnchantments", () => {
+    it("should sort enchantment ids as numbers and keep a key without any", () => {
+      expect(withSortedEnchantments("GOLD_SWORD:0:34,16")).toBe("GOLD_SWORD:0:16,34");
+      expect(withSortedEnchantments("ENCHANTED_BOOK:0:16,2,0")).toBe("ENCHANTED_BOOK:0:0,2,16");
+      expect(withSortedEnchantments("DIAMOND_AXE:0")).toBe("DIAMOND_AXE:0");
+    });
+  });
+}

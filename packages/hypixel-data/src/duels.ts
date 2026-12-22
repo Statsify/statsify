@@ -199,3 +199,27 @@ export function fromDuelsKit(
 
   return slots;
 }
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("parseToken", () => {
+    it("should split a stored item into its kit, material and copy number", () => {
+      expect(parseToken("necromancer_diamond_spade_9", "necromancer")).toEqual({
+        isKitItem: true,
+        material: "diamond_spade",
+        copy: 9,
+      });
+      expect(parseToken("water_bucket_2", undefined)).toEqual({
+        isKitItem: false,
+        material: "water_bucket",
+        copy: 2,
+      });
+      expect(parseToken("stone_axe", "necromancer")).toEqual({
+        isKitItem: false,
+        material: "stone_axe",
+        copy: 0,
+      });
+    });
+  });
+}
