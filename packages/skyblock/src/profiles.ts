@@ -27,6 +27,11 @@ const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] 
 
 export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
+export function hasMuseum(profile: APIData) {
+  const gameMode = getGameMode(profile);
+  return gameMode !== "bingo" && gameMode !== "stranded";
+}
+
 function isNewProfile(member: APIData) {
   const hasSkillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
@@ -42,6 +47,19 @@ function isNewProfile(member: APIData) {
     !hasSkillXp &&
     !inventoryOff
   );
+}
+
+const isPending = (member: APIData) => member.profile?.coop_invitation?.confirmed === false;
+
+// Co-op sums still count members who left.
+export const getCoopMembers = (profile: APIData) =>
+  Object.values<APIData>(profile.members).filter((member) => !isPending(member));
+
+// A member who left keeps a deletion_notice.
+function isMember(profile: APIData, uuid: string) {
+  const member = profile.members[uuid];
+  if (!member) return false;
+  return member.profile?.deletion_notice === undefined && !isPending(member);
 }
 
 export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
@@ -62,4 +80,27 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     bank: profile.banking?.balance,
     personalBank: member.profile?.bank_account,
   };
+}
+
+export const getProfileSummaries = (profiles: APIData[], uuid: string) =>
+  profiles
+    .filter((profile) => isMember(profile, uuid))
+    .map((profile) => toProfileSummary(profile, uuid));
+
+export function selectProfile(profiles: ProfileSummary[], segment?: string) {
+  if (segment !== undefined) {
+    const name = segment.toLowerCase();
+    return profiles.find(
+      ({ id, cuteName }) => id.toLowerCase() === name || cuteName.toLowerCase() === name
+    );
+  }
+
+  let highest: ProfileSummary | undefined;
+
+  for (const profile of profiles) {
+    if (profile.selected) return profile;
+    if (!highest || profile.xp > highest.xp) highest = profile;
+  }
+
+  return highest;
 }
