@@ -204,22 +204,22 @@ fn draw_durability(canvas: &mut RgbaImage, size: &InventorySize, slot: u32, item
     return;
   };
 
-  let left_of = |full: f64| (full - f64::from(damage) * full / f64::from(max)).round();
-  let green = left_of(255.0);
+  let remaining = |full: f64| (full - f64::from(damage) * full / f64::from(max)).round();
+  let green = remaining(255.0);
   let red = 255.0 - green;
 
-  let shadow = rgb(0x00_00_00);
+  let black = rgb(0x00_00_00);
   let worn = Rgba([channel((red / 4.0).floor()), 64, 0, u8::MAX]);
-  let left = Rgba([channel(red), channel(green), 0, u8::MAX]);
+  let unworn = Rgba([channel(red), channel(green), 0, u8::MAX]);
 
   let (slot_x, slot_y) = size.slot_origin(slot);
   let x = f64::from(slot_x) + BAR_ORIGIN.0;
   let y = f64::from(slot_y) + BAR_ORIGIN.1;
 
   for (width, height, color) in [
-    (BAR_WIDTH, 2.0, shadow),
+    (BAR_WIDTH, 2.0, black),
     (BAR_WIDTH - 1.0, 1.0, worn),
-    (left_of(BAR_WIDTH), 1.0, left),
+    (remaining(BAR_WIDTH), 1.0, unworn),
   ] {
     let bar = Rect::new(x, y, width, height);
     fill_rect(canvas, bar.scaled(f64::from(size.scale)), color);
