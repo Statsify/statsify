@@ -154,7 +154,7 @@ impl Pack {
     self.files.contains_key(path)
   }
 
-  pub(crate) fn paths(&self) -> impl Iterator<Item = &str> {
+  fn paths(&self) -> impl Iterator<Item = &str> {
     self.files.keys().map(String::as_str)
   }
 }
@@ -282,6 +282,11 @@ impl PackStack {
     }
 
     Ok(Self { packs })
+  }
+
+  /// Every pack's files, with a path once for each pack that has it.
+  pub(crate) fn paths(&self) -> impl Iterator<Item = &str> {
+    self.packs.iter().flat_map(Pack::paths)
   }
 
   /// The highest pack with any of these files.
