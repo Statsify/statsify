@@ -12,7 +12,7 @@ import { User, UserLogo } from "@statsify/schemas";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-export { HAS_PRIVATE_ASSETS, getAssetPath } from "./paths.ts";
+export { HAS_PRIVATE_ASSETS, getAssetPath, getResourcePackPath } from "./paths.ts";
 
 const getImage = (path: string) => loadImage(getAssetPath(path));
 

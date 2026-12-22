@@ -7,10 +7,10 @@
  */
 
 import { type HeadLoader, getItemIcon } from "../icons.js";
-import type { Canvas } from "skia-canvas";
+import type { Image } from "skia-canvas";
 import type { ItemTexture } from "@statsify/skyblock";
 
-export type ItemIcons = Map<ItemTexture, Canvas>;
+export type ItemIcons = Map<ItemTexture, Image>;
 
 const ICON_SIZE = 32;
 
@@ -35,7 +35,7 @@ export async function loadItemIcons(
 }
 
 export interface ItemSlotProps {
-  icon?: Canvas;
+  icon?: Image;
   size?: number;
 }
 

@@ -134,6 +134,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
         .map(toItemRequirement),
       color: item.color,
       skin: item.skin && getSkinHash(item.skin.value),
+      model: item.item_model,
       riftOnly: item.origin === "RIFT" && !item.rift_transferrable ? true : undefined,
       soulbound: item.soulbound ? true : undefined,
       // Hypixel sends 0 for some items that can't be sold to an NPC.

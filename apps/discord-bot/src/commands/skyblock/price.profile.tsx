@@ -11,7 +11,7 @@ import { Empty } from "./components/Empty.js";
 import { ItemSlot } from "./components/ItemSlot.js";
 import { RARITY_COLORS, formatPriceAge } from "./skyblock-format.js";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
-import type { Canvas } from "skia-canvas";
+import type { Image } from "skia-canvas";
 import type { PriceView } from "@statsify/skyblock";
 
 export const PRICE_ICON_SIZE = 64;
@@ -21,7 +21,7 @@ interface SkyBlockPriceProfileProps extends Pick<
   "background" | "logo" | "user" | "t"
 > {
   price: PriceView;
-  icon?: Canvas;
+  icon?: Image;
 }
 
 export const SkyBlockPriceProfile = ({

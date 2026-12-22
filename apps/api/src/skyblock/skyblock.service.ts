@@ -59,7 +59,7 @@ const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 const BINGO_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 8;
+const SECTION_VERSION = 9;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const STORED_COPIES = ["museum", "garden"] as const;
 
