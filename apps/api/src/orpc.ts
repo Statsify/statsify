@@ -20,6 +20,7 @@ import type {
   SkyBlockHeadsService,
   SkyBlockLeaderboardService,
   SkyBlockPricesService,
+  SkyBlockResourcesService,
   SkyBlockSearchService,
   SkyBlockService,
 } from "#skyblock";
@@ -43,6 +44,7 @@ export interface Services {
   skyblockHeadsService: SkyBlockHeadsService;
   skyblockLeaderboardService: SkyBlockLeaderboardService;
   skyblockPricesService: SkyBlockPricesService;
+  skyblockResourcesService: SkyBlockResourcesService;
   skyblockSearchService: SkyBlockSearchService;
   userService: UserService;
 }
