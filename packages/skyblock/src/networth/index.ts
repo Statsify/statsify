@@ -32,6 +32,7 @@ import {
 export interface NetworthSection {
   total: number;
   unsoulbound: number;
+  bank: number;
   coins: number;
   nonCosmetic: number;
   noInventory: boolean;
@@ -200,6 +201,7 @@ const NETWORTH: Section<"networth"> = {
     return {
       total: total.networth,
       unsoulbound: total.unsoulboundNetworth,
+      bank: total.bank,
       coins: add(total.purse, total.bank, total.personalBank),
       nonCosmetic: nonCosmetic.networth,
       noInventory: total.noInventory,

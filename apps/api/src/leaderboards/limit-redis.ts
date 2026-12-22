@@ -7,7 +7,7 @@
  */
 
 import { createRedisConnection } from "#redis";
-import { Guild, scanMetadata, Player } from "@statsify/schemas";
+import { Guild, scanMetadata, Player, SkyBlockStats } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { rootLogger } from "../logger.ts";
 
@@ -15,7 +15,7 @@ const logger = rootLogger.child({ context: "Redis Limiter" });
 const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const limit = async () => {
-  for (const constructor of [Player, Guild]) {
+  for (const constructor of [Player, Guild, SkyBlockStats]) {
     const oldLeaderboardPipeline = redis.multi();
     const limitLeaderboardPipeline = redis.multi();
 
