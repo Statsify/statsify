@@ -18,9 +18,10 @@ import type { ItemsResource, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
 import type { NetworthSection } from "../networth/index.ts";
 
-type SectionNeed = "museum" | "prices" | "items";
+export type SectionNeed = "museum" | "prices" | "items";
 
 export interface SectionInput {
+  uuid: string;
   profile: APIData;
   member: APIData;
   museum?: APIData;
@@ -46,8 +47,10 @@ export interface Section<K extends keyof MemberView> {
   compute(input: SectionInput): Promise<MemberView[K]>;
 }
 
+export const NETWORTH_SECTION = "networth";
+
 export const SECTIONS: {
-  [K in Exclude<keyof MemberView, "networth">]: Section<K>;
+  [K in Exclude<keyof MemberView, typeof NETWORTH_SECTION>]: Section<K>;
 } = {
   accessories: {
     needs: ["prices", "items"],
@@ -71,3 +74,10 @@ export const SECTIONS: {
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
 };
+
+export type SkyBlockSection = keyof MemberView;
+
+export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
+  ...(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]),
+  NETWORTH_SECTION,
+];

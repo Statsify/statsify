@@ -1,0 +1,36 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { modelOptions as ModelOptions, prop } from "@typegoose/typegoose";
+
+@ModelOptions({ schemaOptions: { collection: "skyblock", versionKey: false } })
+export class SkyBlockProfiles {
+  @prop({ required: true, unique: true })
+  uuid: string;
+
+  @prop({ required: true })
+  fetchedAt: number;
+
+  // The gzipped profiles are null for a player who never played SkyBlock.
+  @prop({ required: true })
+  data: Buffer;
+}
+
+@ModelOptions({
+  schemaOptions: { collection: "skyblockmuseum", versionKey: false },
+})
+export class SkyBlockMuseum {
+  @prop({ required: true, unique: true })
+  profileId: string;
+
+  @prop({ required: true })
+  fetchedAt: number;
+
+  @prop({ required: true })
+  data: Buffer;
+}
