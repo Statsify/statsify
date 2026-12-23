@@ -29,7 +29,7 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "Hypixel의 현재 게임 수를 봐요",
+    "game-counts": "Hypixel의 현재 게임별 플레이어 수를 봐요",
     "gtbhelper": "주어진 힌트로 가능한 Guess The Build의 정답 목록을 생성해요",
     "guild": "View your guild's stats",
     "guild-list": "길드의 구성원 목록을 봐요",
@@ -129,19 +129,19 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel 게임 수"
+      "title": "Hypixel 게임별 플레이어 수"
     },
     "gtbhelper": {
       "title": "가능한 Guess The Build 정답"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "도움이 필요하신가요? 저희의 $t(socials.discord)에 가입한 다음 티켓을 생성해 직접 문의해 주세요.",
       "games": {
         "description": "Statsify는 Hypixel에 있는 대다수 게임을 지원해요. 게임 내 전적을 보려면 `/[게임 이름]`처럼 입력하세요. 예를 들어 BedWars 전적을 보려면 `/bedwars`라고 입력하세요.",
         "title": "게임"
       },
       "session": {
-        "description": "Statsify는 `/session` 명령어를 통해 오늘 게임을 시작한 것처럼 전적을 확인할 수 있어요. `/reset session` 명령어을 사용하면 세션 전적를 초기화하고 새 세션을 시작할 수도 있죠.",
+        "description": "Statsify는 `/session` 명령어를 통해 오늘 게임을 시작한 것처럼 전적을 확인할 수 있어요. `/reset session` 명령어를 사용하면 세션 전적을 초기화하고 새 세션을 시작할 수도 있죠.",
         "title": "세션"
       },
       "leaderboards": {
@@ -165,7 +165,7 @@
       "translators": "번역가"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "플레이어의 소셜 미디어를 봐요"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "태그 `{{originalName}}`의 이름을 `{{newName}}`으로 변경했어요!",
         "title": "Successfully Renamed"
       }
     }
@@ -331,7 +331,7 @@
     "unavailable": "사용 불가",
     "username": "사용자 이름"
   },
-  "overall": "Overall",
+  "overall": "개요",
   "players": "플레이어",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -357,12 +357,12 @@
     "bombsPlanted": "설치한 폭탄",
     "bounty": "현상금",
     "bountyKills": "현상금 킬",
-    "bowHits": "Bow Hits",
+    "bowHits": "활로 맞힌 횟수",
     "bowKills": "활로 한 킬",
-    "bowShots": "Bow Shots",
+    "bowShots": "활로 쏜 횟수",
     "boxesPickedUp": "수집한 박스",
-    "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridging": "브릿지",
+    "bridgingRecords": "브릿지 기록",
     "bronzeTrophies": "동 트로피",
     "candyFound": "발견한 사탕",
     "challenges": "완료한 챌린지",
@@ -374,9 +374,9 @@
     "damage": "피해량",
     "deaths": "데스",
     "detectiveWins": "탐정으로 승리",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "100블록 대각선 브릿지",
+    "diagonalMedium": "50블록 대각선 브릿지",
+    "diagonalShort": "30블록 대각선 브릿지",
     "diamonds": "다이아몬드",
     "doorsOpened": "열린 문",
     "doublesWins": "2인전 승리",
@@ -459,7 +459,7 @@
     "highestKillstreak": "최다 연속킬",
     "highestScoreFinals": "개인 최고 파이널",
     "highestScoreQualifications": "개인 최고 Qualifiers",
-    "highestStreak": "최다 연승",
+    "highestStreak": "최다 연속킬",
     "hits": "힛 횟수",
     "humans-killed": "인간 킬",
     "infectedWins": "감염자로 승리",
@@ -473,7 +473,7 @@
     "killsAsMurderer": "살인자로 한 킬",
     "killsAsSurvivor": "생존자로 한 킬",
     "killsAsAlpha": "숙주로 한 킬",
-    "killstreaks": "연속킬",
+    "killstreaks": "연속킬 달성 횟수",
     "kit": "현재 키트",
     "knife": "칼",
     "knifeKills": "칼로 한 킬",
@@ -514,7 +514,7 @@
     "online": "온라인",
     "opals": "오팔",
     "overallWins": "총 승리",
-    "pearlClutching": "Pearl Clutching",
+    "pearlClutching": "엔더 진주 클러치",
     "perfectBuilds": "완벽한 건축물",
     "pingRange": "핑 범위",
     "playtime": "플레이 시간",
@@ -549,22 +549,22 @@
     "slumberTickets": "슬럼버 티켓",
     "soloWins": "솔로 승리",
     "souls": "영혼",
-    "coinConversions": "전환된 코인",
+    "coinConversions": "코인 전환 횟수",
     "starsEarned": "얻은 스타",
     "started": "시작",
     "status": "상태",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "100블록 일자 브릿지",
+    "straightMedium": "50블록 일자 브릿지",
+    "straightShort": "30블록 일자 브릿지",
+    "successRate": "성공률",
+    "successes": "성공 횟수",
     "suicides": "자살",
     "superVotes": "특별한 투표",
     "superluck": "Superluck",
     "support": "지원",
     "survivals": "생존",
     "survivorWins": "생존자로 승리",
-    "tags": "술래 횟수",
+    "tags": "태그 횟수",
     "tauntsUsed": "사용한 도발",
     "thrownKnifeKills": "던진 칼로 한 킬",
     "title": "칭호",
@@ -596,7 +596,7 @@
     "woolPlaced": "설치한 양털",
     "zombieKills": "좀비 킬",
     "potionsBrewed": "양조한 포션",
-    "positions": "위치",
+    "positions": "순위",
     "powerupsCollected": "수집한 파워업",
     "roundsCompleted": "완료한 라운드",
     "totalRounds": "총 라운드",
@@ -607,8 +607,8 @@
     "mapsCompleted": "완료한 맵",
     "arcadeWins": "아케이드 승리",
     "spec": "Spec",
-    "capturePoints": "점령 점수",
-    "defendPoints": "수비 점수",
+    "capturePoints": "점령한 거점",
+    "defendPoints": "수비한 거점",
     "draws": "무승부",
     "sheepThrown": "던진 양",
     "sheepKilled": "양 킬",
