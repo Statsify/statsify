@@ -282,8 +282,8 @@
       "title": "관리자 전용"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "같은 이름의 태그나 명령어가 존재해요!",
+      "title": "사용 중인 태그 이름"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,7 +302,7 @@
       "title": "지원되지 않는 파일 형식"
     }
   },
-  "here": "Here",
+  "here": "여기",
   "historical": {
     "newSession": "Statsify에서 **{{displayName}}**님의 세션 전적을 처음으로 확인했어요.",
     "setSessionReset": "세션 전적을 초기화했어요.",
@@ -398,7 +398,7 @@
     "finalAssists": "파이널 어시스트",
     "finalDeaths": "파이널 데스",
     "finalKills": "파이널 킬",
-    "fireballJumping": "Fireball Jumping",
+    "fireballJumping": "화염구 점프",
     "firstLogin": "최초 로그인",
     "fkdr": "FKDR",
     "forcefieldTime": "Forcefield 시간",
@@ -424,26 +424,26 @@
       "daily": "일간",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "날짜",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}}일 전",
       "gexp": "길드 경험치",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "게임당 길드 경험치",
       "guild": "길드",
       "guildMaster": "길드 마스터",
       "joinedAt": "가입일",
       "level": "길드 레벨",
       "members": "길드 멤버",
-      "misc": "Miscellaneous",
+      "misc": "기타",
       "monthly": "월간",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "길드 퀘스트",
       "rank": "길드 계급",
       "scaledGexp": "조정된 길드 경험치",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "이번 달",
+      "thisWeek": "이번 주",
+      "today": "오늘",
       "weekly": "주간",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "어제"
     },
     "hat": "모자",
     "heads": "머리",
@@ -499,7 +499,7 @@
     "mastery": "마스터리",
     "maxPoints": "최고 점수",
     "maxWave": "최고 라운드",
-    "mlg": "MLG",
+    "mlg": "착지법",
     "mode": "모드",
     "mostVampireKills": "최고 뱀파이어 킬",
     "mounts": "탄 횟수",
@@ -507,7 +507,7 @@
     "mysticsEnchanted": "마법 부여한 신화",
     "mythic-favor": "신화 Favor",
     "networkLevel": "네트워크 레벨",
-    "notAvailable": "N/A",
+    "notAvailable": "해당 없음",
     "objectives": "목표",
     "offensive": "공격",
     "offline": "오프라인",
