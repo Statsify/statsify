@@ -242,6 +242,34 @@ function getConsumableStats(member: APIData): Stats[] {
   ];
 }
 
+const PERSONAL_BESTS: Record<string, { stat: PlayerStat; cropsPerFortune: number }> = {
+  WHEAT: { stat: "wheat_fortune", cropsPerFortune: 10_000 },
+  CARROT_ITEM: { stat: "carrot_fortune", cropsPerFortune: 30_000 },
+  POTATO_ITEM: { stat: "potato_fortune", cropsPerFortune: 30_000 },
+  PUMPKIN: { stat: "pumpkin_fortune", cropsPerFortune: 10_000 },
+  MELON: { stat: "melon_slice_fortune", cropsPerFortune: 50_000 },
+  MUSHROOM_COLLECTION: { stat: "mushroom_fortune", cropsPerFortune: 10_000 },
+  CACTUS: { stat: "cactus_fortune", cropsPerFortune: 20_000 },
+  SUGAR_CANE: { stat: "sugar_cane_fortune", cropsPerFortune: 20_000 },
+  NETHER_STALK: { stat: "nether_wart_fortune", cropsPerFortune: 30_000 },
+  "INK_SACK:3": { stat: "cocoa_beans_fortune", cropsPerFortune: 30_000 },
+  DOUBLE_PLANT: { stat: "sunflower_fortune", cropsPerFortune: 20_000 },
+  MOONFLOWER: { stat: "moonflower_fortune", cropsPerFortune: 20_000 },
+  WILD_ROSE: { stat: "wild_rose_fortune", cropsPerFortune: 20_000 },
+};
+const PERSONAL_BEST_FORTUNE_LIMIT = 100;
+
+function getPersonalBestStats(jacob: APIData | undefined): Stats {
+  if (!jacob?.perks?.personal_bests) return {};
+
+  return sumStats(
+    Object.entries(PERSONAL_BESTS).map(([crop, { stat, cropsPerFortune }]) => {
+      const best = jacob.personal_bests?.[crop] ?? 0;
+      return { [stat]: Math.min(best / cropsPerFortune, PERSONAL_BEST_FORTUNE_LIMIT) };
+    })
+  );
+}
+
 const DNA_MILESTONE_MUTATIONS = [1, 10, 15, 20, 30, 40];
 const FARMING_FORTUNE_PER_DNA_MILESTONE = 5;
 
@@ -408,6 +436,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
     ...getProgressStats(member),
     ...getConsumableStats(member),
+    getPersonalBestStats(member.jacobs_contest),
     getAnalyzerStats(member),
   ]);
 
