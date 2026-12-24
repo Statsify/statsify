@@ -544,6 +544,8 @@
       "score": "Score Progress",
       "win": "Win Progress"
     },
+    "questCompleted": "Completed",
+    "questNotCompleted": "Not Completed",
     "quests": "Quests",
     "ranksGifted": "Ranks Gifted",
     "rebelKills": "Attacker Kills",

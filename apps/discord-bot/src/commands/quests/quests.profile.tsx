@@ -160,7 +160,11 @@ const GameTable = ({ quests, t, game, time, logos: [cross, check] }: GameTablePr
           {isOverall ? (
             <text>{t(completions)}</text>
           ) : (
-            <img margin={2} image={completions === 0 ? cross : check} />
+            <img
+              margin={2}
+              image={completions === 0 ? cross : check}
+              alt={completions === 0 ? t("stats.questNotCompleted") : t("stats.questCompleted")}
+            />
           )}
         </box>
       );

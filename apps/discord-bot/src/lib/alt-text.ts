@@ -22,6 +22,8 @@ const getText = (node: JSX.Element): string[] => {
     return PROGRESS_BAR.test(text) ? [] : [text];
   }
 
+  if (node.type === "img" && node.props.alt) return [node.props.alt];
+
   return node.children?.flatMap(getText) ?? [];
 };
 
