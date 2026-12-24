@@ -46,6 +46,17 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
       ? `${t("skyblock.unpriced", { count: networth.unpricedCount })} • `
       : "";
 
+  const getHiddenNote = () => {
+    if (profile.newProfile) return undefined;
+
+    const bankHidden = profile.bank === undefined;
+
+    if (networth.noInventory && bankHidden) return t("skyblock.itemsAndBankHidden");
+    if (networth.noInventory) return t("skyblock.itemsHidden");
+
+    return bankHidden ? t("skyblock.bankHidden") : undefined;
+  };
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
@@ -58,9 +69,7 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
       <If condition={items.length > 0}>
         <ItemGrid items={items} icons={icons} stacked padLastRow />
       </If>
-      <If condition={networth.noInventory && !profile.newProfile}>
-        <Empty text={t("skyblock.itemsHidden")} color="§c" />
-      </If>
+      <If condition={getHiddenNote()}>{(note) => <Empty text={note} color="§c" />}</If>
       <Empty text={`${unpriced}${formatPriceAge(t, networth.pricesAsOf)}`} />
     </Card>
   );
