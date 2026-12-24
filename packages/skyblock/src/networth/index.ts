@@ -116,10 +116,11 @@ function getTopItems(networth: NetworthResult, items: ItemsResource) {
   return mostValuable.map((priced) => toNetworthItem(priced, items));
 }
 
-// The library skips sacks and essence with an amount of 0 instead of pricing them.
+// The library skips empty museum slots, and sacks and essence with an amount of 0.
 function countUnpricedItems(parsed: Items, unstacked: NetworthResult) {
   const priceable = Object.values(parsed)
     .flat()
+    .filter((item: APIData) => Object.keys(item).length > 0)
     .filter((item: APIData) => !("amount" in item) || item.amount > 0);
 
   return priceable.length - getPricedItems(unstacked).length;
