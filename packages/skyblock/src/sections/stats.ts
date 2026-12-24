@@ -17,7 +17,7 @@ import {
   type Stats,
 } from "#types";
 import type { TreeLayout, TreeNode } from "../skill-tree.ts";
-import { SKILLS, getSkills } from "./skills.ts";
+import { SKILLS, type SkillsSection, getSkills } from "./skills.ts";
 import { getSlayers } from "./slayers.ts";
 import { add, roundTo } from "@statsify/math";
 import {
@@ -45,6 +45,8 @@ interface StatTotal {
 export interface StatsSection {
   stats: StatTotal[];
   weapon?: string;
+  noInventory: boolean;
+  noSkills: boolean;
 }
 
 // Vampire's level stats are Rift Time, a Rift-only stat.
@@ -225,13 +227,8 @@ function getProgressStats(member: APIData): Stats[] {
   ];
 }
 
-function getSkillStats(profile: APIData, member: APIData): Stats {
-  const skills = getSkills(profile, member)?.skills;
-
-  if (!skills) return {};
-
-  return sumStats(SKILLS.map((skill) => sumLevels(STAT_TABLES.skills[skill], skills[skill].level)));
-}
+const getSkillStats = ({ skills }: SkillsSection) =>
+  sumStats(SKILLS.map((skill) => sumLevels(STAT_TABLES.skills[skill], skills[skill].level)));
 
 const SLAYER_LEVELS: Record<(typeof STAT_SLAYERS)[number], Stats[]> = {
   zombie: [
@@ -367,6 +364,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     .find((item): item is APIData => item !== null && isWeapon(item));
 
   const pets = getPets(member, items);
+  const skills = getSkills(profile, member);
 
   const stats = toTotals([
     STAT_TABLES.base,
@@ -378,7 +376,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     getTuningStats(member.accessory_bag_storage?.tuning?.slot_0 ?? {}),
     getPetStats(pets.active) ?? {},
     { magic_find: getPetScoreMagicFind(pets.score) },
-    getSkillStats(profile, member),
+    skills ? getSkillStats(skills) : {},
     ...getSlayerStats(member),
     ...getShopStats(member),
     getTreeStats(getHotm(member).nodes, HOTM_LAYOUT),
@@ -386,5 +384,10 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     ...getProgressStats(member),
   ]);
 
-  return { stats, weapon: weapon && toItemView(weapon).name };
+  return {
+    stats,
+    weapon: weapon && toItemView(weapon).name,
+    noInventory: !inventory?.inv_contents,
+    noSkills: skills === null,
+  };
 }

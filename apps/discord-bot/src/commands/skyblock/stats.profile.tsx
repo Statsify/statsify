@@ -7,7 +7,8 @@
  */
 
 import { Card } from "./components/Card.js";
-import { type SidebarItem, Table } from "#components";
+import { Empty } from "./components/Empty.js";
+import { If, type SidebarItem, Table } from "#components";
 import { PLAYER_STATS, type PlayerStat, type StatGroup } from "@statsify/skyblock";
 import { GridRows } from "./components/ItemGrid.js";
 import { prettify } from "@statsify/util";
@@ -48,7 +49,7 @@ interface SkyBlockStatsProfileProps extends SkyBlockProfileProps {
 }
 
 export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStatsProfileProps) => {
-  const { stats, weapon } = profile.member.stats!;
+  const { stats, weapon, noInventory, noSkills } = profile.member.stats!;
   const sidebar: SidebarItem[] = weapon ? [[t("skyblock.weapon"), weapon, "§f"]] : [];
 
   const groupNames: Record<StatGroup, string> = {
@@ -80,9 +81,18 @@ export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStat
     );
   }
 
+  const getHiddenNote = () => {
+    if (profile.newProfile) return undefined;
+    if (noInventory && noSkills) return t("skyblock.gearAndSkillsHidden");
+    if (noInventory) return t("skyblock.gearHidden");
+
+    return noSkills ? t("skyblock.skillsHidden") : undefined;
+  };
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>{tables}</Table.table>
+      <If condition={getHiddenNote()}>{(note) => <Empty text={note} color="§c" />}</If>
     </Card>
   );
 };
