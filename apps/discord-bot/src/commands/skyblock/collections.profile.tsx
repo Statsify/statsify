@@ -49,6 +49,13 @@ export const SkyBlockCollectionsProfile = ({
     [t("skyblock.bossCollections"), t(collections.bossCollections), "§c"],
   ];
 
+  const amountsHidden = !profile.newProfile && items.some(({ amount }) => amount === undefined);
+
+  const getHiddenNote = () => {
+    if (amountsHidden) return t("skyblock.collectionsHidden");
+    return collections.memberHidden ? t("skyblock.memberCollectionsHidden") : undefined;
+  };
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <ItemGrid
@@ -64,9 +71,7 @@ export const SkyBlockCollectionsProfile = ({
         columns={3}
         stacked
       />
-      <If condition={collections.memberHidden}>
-        <Empty text={t("skyblock.memberCollectionsHidden")} color="§c" />
-      </If>
+      <If condition={getHiddenNote()}>{(note) => <Empty text={note} color="§c" />}</If>
     </Card>
   );
 };

@@ -449,6 +449,7 @@
     "chocolate": "Chocolate",
     "claims": "Claims",
     "classAverage": "Class Average",
+    "collectionsHidden": "The Collections API is off for this profile, so some tiers may be missing.",
     "completions": "Completions",
     "composter": "Composter",
     "composterUpgrades": {
