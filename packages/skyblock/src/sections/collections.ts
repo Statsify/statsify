@@ -22,6 +22,7 @@ export interface CollectionsSection {
   categories: { id: string; items: CollectionView[] }[];
   maxed: number;
   total: number;
+  memberHidden: boolean;
 }
 
 export interface CollectionView {
@@ -54,7 +55,8 @@ export function getCollections(
 ): CollectionsSection | null {
   if (!member.collection) return null;
 
-  const counted = getCoopMembers(profile).filter((other) => other.collection);
+  const members = getCoopMembers(profile);
+  const counted = members.filter((other) => other.collection);
   // A member with the API off can leave the sum under a tier already unlocked.
   const unlocked = member.player_data?.unlocked_coll_tiers ?? [];
   const reached = getUnlockedTiers(unlocked);
@@ -84,6 +86,10 @@ export function getCollections(
     categories,
     maxed: all.filter(({ tier, maxTier }) => tier === maxTier).length,
     total: all.length,
+    // The API still sends the unlocked tiers of a member whose Collections API is off.
+    memberHidden: members.some(
+      ({ collection, player_data }) => !collection && player_data?.unlocked_coll_tiers?.length > 0
+    ),
   };
 }
 
