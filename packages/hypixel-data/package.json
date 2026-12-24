@@ -11,10 +11,6 @@
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check"
   },
-  "dependencies": {
-    "@statsify/util": "workspace:^",
-    "prismarine-nbt": "2.8.0"
-  },
   "devDependencies": {
     "fflate": "^0.8.3"
   }
