@@ -20,7 +20,7 @@ export interface LevelBarProps {
 }
 
 export const LevelBar = ({ title, level, color, t, notes = [] }: LevelBarProps) => {
-  const progression = new Progression(level.xpCurrent, level.xpForNext ?? 0);
+  const progression = new Progression(level.progress, level.xpForNext === undefined ? 0 : 1);
 
   return (
     <box direction="column" location="center" width="100%">
