@@ -61,7 +61,8 @@ export function parseItemsResource(raw: APIData): ItemsResource {
       color: item.color,
       skin: item.skin && getSkinHash(item.skin.value),
       riftOnly: item.origin === "RIFT" && !item.rift_transferrable ? true : undefined,
-      npcPrice: item.npc_sell_price,
+      // Hypixel sends 0 for some items that can't be sold to an NPC.
+      npcPrice: item.npc_sell_price || undefined,
     };
   }
 
