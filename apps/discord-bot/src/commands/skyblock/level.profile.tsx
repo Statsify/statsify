@@ -7,7 +7,7 @@
  */
 
 import { Card } from "./components/Card.js";
-import { type SidebarItem, Table } from "#components";
+import { If, type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
 import { ItemGrid } from "./components/ItemGrid.js";
 import { formatMarketNote } from "./skyblock-format.js";
@@ -16,7 +16,8 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockLevelProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
   const section = profile.member.level!;
-  const { level, market, sources } = section;
+  const { level, market, bagReadable, sources } = section;
+  const bagHidden = !bagReadable && !profile.newProfile;
 
   const sidebar: SidebarItem[] = [[t("skyblock.xp"), t(level.xp), "§3"]];
 
@@ -55,8 +56,13 @@ export const SkyBlockLevelProfile = ({ profile, t, icons, ...card }: SkyBlockPro
           <ItemGrid items={items} icons={icons} stacked={stacked} padLastRow />
         </>
       ) : (
-        <Empty text={t("skyblock.noXpSources")} />
+        <If condition={!bagHidden}>
+          <Empty text={t("skyblock.noXpSources")} />
+        </If>
       )}
+      <If condition={bagHidden}>
+        <Empty text={t("skyblock.accessoriesHidden")} color="§c" />
+      </If>
       <Empty text={formatMarketNote(t, section, profile.gameMode)} />
     </Card>
   );

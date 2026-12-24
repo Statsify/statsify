@@ -370,6 +370,7 @@
   "players": "Players",
   "skyblock": {
     "accessories": "Accessories",
+    "accessoriesHidden": "The Inventory API is off for this profile, so accessories can't be checked.",
     "accessoryPower": "Accessory Power",
     "activePet": "Active Pet",
     "apGain": "+{{ap}} AP",
