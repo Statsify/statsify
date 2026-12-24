@@ -15,15 +15,17 @@ import type { HypixelService } from "#hypixel";
 const ELECTION_KEY = "skyblock:resource:election";
 const BINGO_KEY = "skyblock:resource:bingo";
 
-const ELECTION_MAX_AGE = minutesToMilliseconds(30);
-const BINGO_MAX_AGE = minutesToMilliseconds(30);
+const RESOURCE_MAX_AGE = minutesToMilliseconds(30);
+
+const isExpired = (fetchedAt: number) => Date.now() - fetchedAt > RESOURCE_MAX_AGE;
 
 // Hypixel can still send the last mayor after its term ends.
 const isMayorOutdated = ({ value, fetchedAt }: Copy<MayorView>) =>
-  getTerm(value, fetchedAt) !== undefined && getTerm(value, Date.now()) === undefined;
+  isExpired(fetchedAt) ||
+  (getTerm(value, fetchedAt) !== undefined && getTerm(value, Date.now()) === undefined);
 
 const isBingoOutdated = ({ value, fetchedAt }: Copy<APIData>) =>
-  fetchedAt < value.end && value.end <= Date.now();
+  isExpired(fetchedAt) || (fetchedAt < value.end && value.end <= Date.now());
 
 export class SkyBlockResourcesService {
   #mayor?: Copy<MayorView>;
@@ -39,7 +41,7 @@ export class SkyBlockResourcesService {
 
   async getMayor(): Promise<MayorView | undefined> {
     this.#mayor = await this.#copiesService.get(ELECTION_KEY, {
-      maxAge: ELECTION_MAX_AGE,
+      maxAge: RESOURCE_MAX_AGE,
       fetch: () => this.#hypixelService.getSkyBlockElection().then(toMayorView),
       last: this.#mayor,
       isOutdated: isMayorOutdated,
@@ -50,7 +52,7 @@ export class SkyBlockResourcesService {
 
   async getBingo(): Promise<APIData | undefined> {
     this.#bingo = await this.#copiesService.get(BINGO_KEY, {
-      maxAge: BINGO_MAX_AGE,
+      maxAge: RESOURCE_MAX_AGE,
       fetch: () => this.#hypixelService.getSkyBlockBingoResource(),
       last: this.#bingo,
       isOutdated: isBingoOutdated,
