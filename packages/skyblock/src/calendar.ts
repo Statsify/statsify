@@ -37,9 +37,9 @@ const ELECTION_END = { month: 2, day: 27 } as const;
 
 const EVENTS = [
   { key: "hoppitysHunt", month: 0, day: 1, days: 93 },
-  { key: "electionOver", ...ELECTION_END, days: 1 },
+  { key: "electionOver", ...ELECTION_END, days: 0 },
   { key: "travelingZoo", month: 3, day: 1, days: 3 },
-  { key: "electionOpens", month: 5, day: 27, days: 1 },
+  { key: "electionOpens", month: 5, day: 27, days: 0 },
   { key: "harvestFeast", month: 6, day: 1, days: 93 },
   { key: "spookyFestival", month: 7, day: 29, days: 3 },
   { key: "travelingZoo", month: 9, day: 1, days: 3 },
@@ -126,6 +126,12 @@ if (import.meta.vitest) {
     it("should move a past event to next year", () => {
       expect(findStart("newYear")).toBe(getDayStart({ year: 10, month: 11, day: 29 }));
       expect(findStart("electionOver")).toBe(getDayStart({ year: 11, month: 2, day: 27 }));
+    });
+
+    it("should list next year's election once this one has opened", () => {
+      const opening = getDayStart({ year: 10, month: 5, day: 27 });
+      const election = getNextEvents(opening, diana).find(({ key }) => key === "electionOpens");
+      expect(election?.start).toBe(getDayStart({ year: 11, month: 5, day: 27 }));
     });
 
     it("should run the Harvest Feast through a Grand Feast term only", () => {
