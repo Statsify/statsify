@@ -20,7 +20,7 @@
     "badge": "Change your badge for every profile",
     "badge-reset": "Profil Ikon Visszaállítása",
     "badge-view": "Jelenlegi Profil Ikon Megtekintése",
-    "cape": "Nézd meg valaki Minecraft és Optifine köpenyjeit",
+    "cape": "Nézd meg valaki Minecraft és Optifine köpenyeit",
     "quests-command": "Nézd meg a {{name}} küldetési statisztikáid",
     "close": "Close the current support ticket",
     "colors": "Minecraft színkódok listája",
@@ -85,7 +85,7 @@
       "set": "$t(emojis:config.success) Sikeresen frissítetted a profilod alsó részét."
     },
     "language": {
-      "description": "$t(emojis:config.success) Sikeresen frissítetted a nyelvezeted erre: `{{locale}}`."
+      "description": "$t(emojis:config.success) Sikeresen frissítetted a nyelved erre: `{{locale}}`."
     },
     "theme": {
       "profile": "Így fog kinézni a téma a profiljaidon",
@@ -94,12 +94,12 @@
     }
   },
   "cooldown": {
-    "description": "Kérlek várj `{{time}}` a `{{command}}` parancs újboli használata előtt.\n\nHa csökkenteni szeretnéd a várakozási időt, kattints [ide](https://statsify.net/premium)",
+    "description": "Kérlek várj `{{time}}` a `{{command}}` parancs újbóli használata előtt.\n\nHa csökkenteni szeretnéd a várakozási időt, kattints [ide](https://statsify.net/premium)",
     "title": "Jelenlegi Várakozási Idő"
   },
   "embeds": {
     "available": {
-      "blocked": "Hacsak ez a név ideiglenes vagy örökre le van tiltva a Mojang által.",
+      "blocked": "Hacsak ez a név nincs ideiglenesen vagy örökre letiltva a Mojang által.",
       "invalidCharacters": "Érvénytelen Karakterek",
       "tooLong": "Túl Hosszú"
     },
@@ -111,7 +111,7 @@
       "obfuscated": "Rejtett",
       "reset": "Visszaállítás",
       "shadowHex": "Árnyékos Hex Kód",
-      "strikethrough": "Áthúzozott",
+      "strikethrough": "Áthúzott",
       "title": "Minecraft Színkódok",
       "underline": "Aláhúzott"
     },
@@ -134,13 +134,13 @@
       "title": "Lehetséges GTB megoldások"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Segítség kell? Csatlakozz a $t(socials.discord) szerverünkhöz, és nyiss egy ticketet, hogy közvetlenül elérj minket.",
       "games": {
         "description": "A Statsify támogatja a legtöbb Hypixel játékot. Statisztikáid megtekintéséhez használd a `/[játék]` parancsot. Például `/bedwars` a BedWars statisztikáid megtekintéséhez.",
         "title": "Játékok"
       },
       "session": {
-        "description": "A Statsify lehetőséget ad statisztikáid megtekintésére ha használtad a `/session` parancsot. A `/reset session` paranccsal nullázhatod a munkamenet statisztikáid és indithatsz egy újat.",
+        "description": "A Statsify a `/session` paranccsal úgy mutatja a statisztikáidat, mintha ma kezdtél volna játszani. A `/reset session` paranccsal nullázhatod a munkamenet statisztikáid és indíthatsz egy újat.",
         "title": "Munkamenetek"
       },
       "leaderboards": {
@@ -164,7 +164,7 @@
       "translators": "Fordítók"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Közösségi Profilok"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Címke átnevezve: `{{originalName}}` → `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -227,7 +227,7 @@
       "title": "Nem Találhatóak Toplista Adatok Ennél A Pozíciónál"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "A megadott toplista-helyezés érvénytelen.",
       "title": "Érvénytelen Pozíció"
     },
     "leaderboardNotFound": {
@@ -259,7 +259,7 @@
       "title": "Nem Található Pozíció"
     },
     "noStatus": {
-      "description": "**{{displayName}}**'s Hypixel státusza nem található!",
+      "description": "**{{displayName}}** Hypixel státusza nem található!",
       "title": "Nem Található Státusz"
     },
     "playerLeaderboardNotFound": {
@@ -281,8 +281,8 @@
       "title": "Csak Staff"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Már létezik címke vagy parancs ezzel a névvel!",
+      "title": "Foglalt Címkenév"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -301,7 +301,7 @@
       "title": "Nem Támogatott Fájlformátum"
     }
   },
-  "here": "Here",
+  "here": "Itt",
   "historical": {
     "newSession": "**{{displayName}}** munkamenet statisztikái most először lettek megtekintve Statsify-on.",
     "setSessionReset": "Sikeresen visszaállítottad a munkamenet statisztikáid.",
@@ -330,7 +330,7 @@
     "unavailable": "Nem elérhető",
     "username": "Felhasználónév"
   },
-  "overall": "Overall",
+  "overall": "Összesített",
   "players": "Játékosok",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -356,16 +356,16 @@
     "bombsPlanted": "Elhelyezett Bombák",
     "bounty": "Vérdíj",
     "bountyKills": "Vérdíjasok Megölve",
-    "bowHits": "Bow Hits",
+    "bowHits": "Íj Találatok",
     "bowKills": "Íj Ölések",
-    "bowShots": "Bow Shots",
+    "bowShots": "Íj Lövések",
     "boxesPickedUp": "Felvett Szerencsedobozok",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Bridging Rekordok",
     "bronzeTrophies": "Bronz Trófeák",
     "candyFound": "Megtalált Cukorkák",
     "challenges": "Kihívások",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Ellenőrzőpontok",
     "class": "Kaszt",
     "coins": "Érmék",
     "contracts": "Szerződések",
@@ -373,11 +373,11 @@
     "damage": "Sebzés",
     "deaths": "Halálok",
     "detectiveWins": "Győzelmek Detektívként",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Átlós Hosszú",
+    "diagonalMedium": "Átlós Közepes",
+    "diagonalShort": "Átlós Rövid",
     "diamonds": "Gyémánt",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Kinyitott Ajtók",
     "doublesWins": "Doubles Győzelmek",
     "eggsFound": "Talált Tojások",
     "emeralds": "Smaragd",
@@ -392,8 +392,8 @@
     "extraUltimates": "Extra Ultimatek",
     "fastestDetectiveWin": "Leggyorsabb Győzelem Detektívként",
     "fastestMurdererWin": "Leggyorsabb Győzelem Gyilkosként",
-    "fastestWin": "Leggyorsabb Győzelem",
-    "fastestWoolCapture": "Leggyorsabb Gyapjú Elfoglalás",
+    "fastestWin": "Győzelmi Rekordidő",
+    "fastestWoolCapture": "Leggyorsabb Elfoglalás",
     "finalAssists": "Végső Asszisztálások",
     "finalDeaths": "Végső Halálok",
     "finalKills": "Végső Ölések",
@@ -408,10 +408,10 @@
     "giftsFound": "Megtalált Ajándékok",
     "giftsSent": "Elküldött Ajándékok",
     "goals": "Gólok",
-    "godfather": "Nagypapa",
+    "godfather": "Keresztapa",
     "godlikes": "Godlikes",
     "gold": "Arany",
-    "goldEarned": "Szerezett Aranyak",
+    "goldEarned": "Szerzett Aranyak",
     "goldPickedUp": "Felvett Arany",
     "goldRate": "Arany Arány",
     "goldSpent": "Elköltött Aranyak",
@@ -423,26 +423,26 @@
       "daily": "Napi",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Dátum",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} nappal ezelőtt",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP Játékonként",
       "guild": "Guild",
       "guildMaster": "Guild Mester",
       "joinedAt": "Csatlakozás",
       "level": "Guild Szint",
       "members": "Guild Tagok",
-      "misc": "Miscellaneous",
+      "misc": "Egyéb",
       "monthly": "Havi",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Küldetések",
       "rank": "Guild Rang",
       "scaledGexp": "Csökkentett GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Ebben a Hónapban",
+      "thisWeek": "Ezen a Héten",
+      "today": "Ma",
       "weekly": "Heti",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Tegnap"
     },
     "hat": "Sapka",
     "heads": "Fejek",
@@ -450,7 +450,7 @@
     "headshotKills": "Headshot Ölések",
     "headshots": "Headshotok",
     "headstart": "Előny",
-    "healing": "Regenerálódva",
+    "healing": "Gyógyítás",
     "heroKills": "Hős Ölések",
     "heroWins": "Győzelmek Hősként",
     "hidden": "Rejtett",
@@ -459,11 +459,11 @@
     "highestScoreFinals": "Döntő Egyéni Rekord",
     "highestScoreQualifications": "Selejtező Egyéni Rekord",
     "highestStreak": "Legnagyobb Streak",
-    "hits": "Lövések",
+    "hits": "Találatok",
     "humans-killed": "Megölt Túlélők",
     "infectedWins": "Győzelmek Fertőzöttként",
     "iron": "Vas",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Vásárolt Tárgyak",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Rúgások",
@@ -479,7 +479,7 @@
     "kwr": "KWR",
     "lapsCompleted": "Körök",
     "lastAction": "Utolsó Tevékenység",
-    "lastActionTime": "Utolsó Tevékenység",
+    "lastActionTime": "Utolsó Tevékenység Ideje",
     "lastAliveGames": "Utolsó Túlélői Alkalmak",
     "lastGame": "Utolsó Játék",
     "lastLogin": "Utolsó Belépés",
@@ -506,7 +506,7 @@
     "mysticsEnchanted": "Enchantolt Misztikek",
     "mythic-favor": "Mythic Favor",
     "networkLevel": "Hypixel Szint",
-    "notAvailable": "N/A",
+    "notAvailable": "Nincs",
     "objectives": "Teendők",
     "offensive": "Offenzív",
     "offline": "Offline",
@@ -518,7 +518,7 @@
     "pingRange": "Ping Hatáskör",
     "playtime": "Játékidő",
     "points": "Pontok",
-    "poopCollected": "Begyűjtött Ürülékek",
+    "poopCollected": "Felvett Ürülékek",
     "powerKicks": "Erős Lövések",
     "powerupActivations": "Elhasznált Power-Upok",
     "powerups": "Power-Upok",
@@ -552,16 +552,16 @@
     "starsEarned": "Szerzett Csillagok",
     "started": "Kezdet",
     "status": "Státusz",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Egyenes Hosszú",
+    "straightMedium": "Egyenes Közepes",
+    "straightShort": "Egyenes Rövid",
+    "successRate": "Sikerarány",
+    "successes": "Sikerek",
     "suicides": "Öngyilkosságok",
     "superVotes": "Szuper Szavazatok",
     "superluck": "Szuper Szerencse",
     "support": "Támasz",
-    "survivals": "Survivals",
+    "survivals": "Túlélések",
     "survivorWins": "Győzelmek Túlélőként",
     "tags": "Tagek",
     "tauntsUsed": "Elhasznált Tauntok",
@@ -620,10 +620,10 @@
     "grenadeKills": "Gránát Ölések"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Csatlakozz a **$t(socials.discord)** és szerezz **-20% várakozási időt** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Csatlakozz a **$t(socials.discord)** szerverünkhöz és szerezz **-20% várakozási időt** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Kattints **[ide](<https://statsify.net/invite>)**, hogy meghívd a Statsify-t a saját szerveredre!",
     "premium": "$t(emojis:logos.gold) **[Statsify Prémium](<https://statsify.net/premium>)** új funkciókat nyújt a felhasználóknak, mint például egyéni profil ikonok. Az összes előnyről találhatsz egy listát **[itt](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Nézd meg a toplistás pozícióidat **[Statsify Premium]**-al (<https://statsify.net/premium>) a `/rankings` használatával",
+    "rankings": "$t(emojis:logos.iron) Nézd meg a toplistás pozícióidat **[Statsify Premium](<https://statsify.net/premium>)**-mal a `/rankings` használatával",
     "verify": "$t(emojis:check) Használd a `/verify` parancsot, hogy a későbbiekben ne kelljen beírni a játékosneved és **10%-al kevesebb várakozási időd** legyen",
     "resetSession": "$t(emojis:reset) A munkamenet statisztikáid visszaállíthatod a `/reset session` paranccsal.",
     "sessions": "$t(emojis:reset) Kövesd a statisztikáid fejlődését a Munkamenetek segítségével és a `/session` paranccsal."

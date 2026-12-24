@@ -134,7 +134,7 @@
       "title": "Mümkün GTB Çözümleri"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Yardıma mı ihtiyacınız var? Bize doğrudan ulaşmak için $t(socials.discord) sunucumuza katılın ve bir ticket açın.",
       "games": {
         "description": "Statsify Hypixel'daki çoğu oyunu destekler. Bir oyundaki istatistiklerinizi görmek için `/[oyun]` yazın. Örneğin BedWars istatistiklerinizi görmek için `/bedwars` yazabilirsiniz.",
         "title": "Oyunlar"
@@ -164,7 +164,7 @@
       "translators": "Çevirenler"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Oyuncunun Sosyal Medyası"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "`{{originalName}}` etiketinin adı `{{newName}}` olarak değiştirildi!",
         "title": "Successfully Renamed"
       }
     }
@@ -227,7 +227,7 @@
       "title": "Bu Pozisyonda Leaderboard Verisi Yok"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Girdiğiniz leaderboard pozisyonu geçersiz.",
       "title": "Geçersiz Pozisyon"
     },
     "leaderboardNotFound": {
@@ -271,8 +271,8 @@
       "title": "Geçersiz Guild"
     },
     "premiumRequired": {
-      "description": "Tüm özelliklere [buradan] bakabilirsiniz.",
-      "preview": "Tüm özelliklere [buradan] bakabilirsiniz. Aşağıda hangi komutların ne yaptığı/değiştirdiğinin küçük bir ön izlenimi bulunmakta.",
+      "description": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz.",
+      "preview": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz. Aşağıda komutun ne yaptığının/değiştirdiğinin küçük bir ön izlenimi bulunmakta.",
       "title": "Bu komutu kullanabilmek için Statsify {{tier}} gerekli"
     },
     "staffOnly": {
@@ -281,8 +281,8 @@
       "title": "Sadece Personel"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Bu isimde bir etiket veya komut zaten var!",
+      "title": "Etiket Adı Kullanımda"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -301,7 +301,7 @@
       "title": "Desteklenmeyen Dosya Tipi"
     }
   },
-  "here": "Here",
+  "here": "Buraya tıklayın",
   "historical": {
     "newSession": "**{{displayName}}**'in oturum istatistikleri Statsify'da ilk defa görüntülendi.",
     "setSessionReset": "Oturum istatistikleriniz başarıyla sıfırlandı.",
@@ -330,7 +330,7 @@
     "unavailable": "Meşgul",
     "username": "Kullanıcı Adı"
   },
-  "overall": "Overall",
+  "overall": "Genel",
   "players": "Oyuncuları",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -356,12 +356,12 @@
     "bombsPlanted": "Yerleştirilen Bomba",
     "bounty": "Bounty",
     "bountyKills": "Bounty Öldürme",
-    "bowHits": "Bow Hits",
+    "bowHits": "İsabetli Ok",
     "bowKills": "Yay Öldürme",
-    "bowShots": "Bow Shots",
+    "bowShots": "Atılan Ok",
     "boxesPickedUp": "Toplanan Kutu",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Bridging Rekorları",
     "bronzeTrophies": "Bronz Madalyalar",
     "candyFound": "Bulunan Şekerler",
     "challenges": "Mücadeleler",
@@ -373,9 +373,9 @@
     "damage": "Hasar",
     "deaths": "Ölümler",
     "detectiveWins": "Dedektif Kazanmaları",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Çapraz Uzun",
+    "diagonalMedium": "Çapraz Orta",
+    "diagonalShort": "Çapraz Kısa",
     "diamonds": "Elmaslar",
     "doorsOpened": "Açılan Kapılar",
     "doublesWins": "Doubles Kazanmaları",
@@ -406,7 +406,7 @@
     "game-total": "{{game}} Toplam",
     "gamesPlayed": "Oynanan Oyunlar",
     "giftsFound": "Bulunan Hediyeler",
-    "giftsSent": "Gönderilen Hediyeler",
+    "giftsSent": "Gönderilen Hediye",
     "goals": "Goller",
     "godfather": "Godfather",
     "godlikes": "Godlike'lar",
@@ -423,26 +423,26 @@
       "daily": "Günlük",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Tarih",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} gün önce",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "Oyunlara Göre GEXP",
       "guild": "Guild",
       "guildMaster": "Guild Lideri",
       "joinedAt": "Katıldığı Tarih",
       "level": "Guild Seviyesi",
       "members": "Guild Üyeleri",
-      "misc": "Miscellaneous",
+      "misc": "Çeşitli",
       "monthly": "Aylık",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Görevleri",
       "rank": "Guild Rütbesi",
       "scaledGexp": "Ölçeklenmiş GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Bu Ay",
+      "thisWeek": "Bu Hafta",
+      "today": "Bugün",
       "weekly": "Haftalık",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Dün"
     },
     "hat": "Şapka",
     "heads": "Kafalar",
@@ -451,7 +451,7 @@
     "headshots": "Headshotlar",
     "headstart": "Headstart",
     "healing": "Şifa",
-    "heroKills": "Kahraman Öldürmeleri",
+    "heroKills": "Kahraman Öldürme",
     "heroWins": "Kahraman Kazanmaları",
     "hidden": "Gizli",
     "hiderWins": "Saklanan Kazanmaları",
@@ -460,7 +460,7 @@
     "highestScoreQualifications": "Qualifiers Kişisel En İyi Skor",
     "highestStreak": "En Yüksek Streak",
     "hits": "Vuruşlar",
-    "humans-killed": "Öldürülen İnsanlar",
+    "humans-killed": "Öldürülen İnsan",
     "infectedWins": "Enfekte Kazanmaları",
     "iron": "Demir",
     "itemsPurchased": "Satın Alınan Eşyalar",
@@ -506,7 +506,7 @@
     "mysticsEnchanted": "Büyülenen Mistikler",
     "mythic-favor": "Mitik Favor",
     "networkLevel": "Network Seviyesi",
-    "notAvailable": "N/A",
+    "notAvailable": "Yok",
     "objectives": "Objektifler",
     "offensive": "Saldırgan",
     "offline": "Çevrimdışı",
@@ -533,7 +533,7 @@
       "win": "Kazanma İlerlemesi"
     },
     "quests": "Görevler",
-    "ranksGifted": "Hediye Edilen Rütbeler",
+    "ranksGifted": "Hediye Edilen Rütbe",
     "rebelKills": "Attacker Öldürmeleri",
     "renown": "Renown",
     "rewardStreak": "Ödül Serisi",
@@ -542,7 +542,7 @@
     "score": "Skor",
     "seekerWins": "Arayan Kazanmaları",
     "shotAccuracy": "Atış Doğruluğu",
-    "shotsFired": "Ateşlenen Atışlar",
+    "shotsFired": "Ateşlenen Atış",
     "silver": "Gümüş",
     "silverTrophies": "Gümüş Madalyalar",
     "slumberTickets": "Slumber Bileti",
@@ -552,11 +552,11 @@
     "starsEarned": "Elde Edilen Yıldızlar",
     "started": "Başladığı Zaman",
     "status": "Statü",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Düz Uzun",
+    "straightMedium": "Düz Orta",
+    "straightShort": "Düz Kısa",
+    "successRate": "Başarı Oranı",
+    "successes": "Başarılı",
     "suicides": "İntiharlar",
     "superVotes": "Süper Oylar",
     "superluck": "Superluck",
@@ -565,7 +565,7 @@
     "survivorWins": "Sağ Kalan Kazanmaları",
     "tags": "Tagler",
     "tauntsUsed": "Kullanılan Tauntlar",
-    "thrownKnifeKills": "Atılan Bıçak Öldürmeleri",
+    "thrownKnifeKills": "Atılan Bıçak Öldürme",
     "title": "Unvan",
     "tokens": "Jetonlar",
     "total": "Toplam",
@@ -573,14 +573,14 @@
     "totalTrophies": "Toplam Madalyalar",
     "trail": "İz",
     "transfusion": "Transfusion",
-    "trapKills": "Tuzak Öldürmeleri",
+    "trapKills": "Tuzak Öldürme",
     "trigger": "Tetikleme",
     "tripleShot": "Triple Shot",
     "trophyRate": "Madalya Oranı",
     "ultimate": "Ultimate",
     "ultimatesCrafted": "Üretilen Ultimate",
     "utility": "Yardımcı",
-    "vampires-killed": "Öldürülen Vampirler",
+    "vampires-killed": "Öldürülen Vampir",
     "version": "Sürüm",
     "votes": "Oylar",
     "wallsFaced": "Karşılaşılan Duvarlar",
@@ -602,7 +602,7 @@
     "totalExp": "Toplam EXP",
     "gamesFinished": "Tamamlanan Oyunlar",
     "flawlessGames": "Kusursuz Oyunlar",
-    "fails": "Ölümler",
+    "fails": "Başarısız",
     "mapsCompleted": "Tamamlanan Haritalar",
     "arcadeWins": "Arcade Kazanmaları",
     "spec": "Spec",
@@ -620,7 +620,7 @@
     "grenadeKills": "El Bombası Öldürmeleri"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) $t(socials.discord) katılın ve **%20 daha az cooldown** kazanın $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) **$t(socials.discord)** sunucumuza katılın ve **%20 daha az cooldown** kazanın $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Statsify'ı kendi sunucunuza davet etmek için **[buraya](<https://statsify.net/invite>)** tıklayın!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** kişiselleştirilmiş profil rozetleri gibi ilave özellikler sunar. Tüm yararların listesini **[burada](<https://statsify.net/premium>)** bulabilirsiniz!",
     "rankings": "$t(emojis:logos.iron) En yüksek leaderboard pozisyonlarınızı **[Statsify Premium](<https://statsify.net/premium>)** ile `/rankings` kullanarak görüntüleyin",

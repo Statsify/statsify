@@ -36,8 +36,8 @@
     "guild-overall": "查看你的公会的统计资料摘要",
     "guild-top": "查看公会经验贡献",
     "help": "关于Statsify为你和你的服务器做什么的基本描述",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
+    "session-command": "查看您的{{name}}会话统计信息",
+    "session-delete": "删除您的会话统计数据",
     "hypixel-command": "查看您的{{name}}统计信息",
     "invite": "邀请Statsify",
     "language": "更改您看到回复的语言",
@@ -70,17 +70,17 @@
     "uuid": "获取玩家的我的世界UUID",
     "verify": "绑定您的Discord到您的我的世界账户",
     "watchdog": "查看Hypixel看门狗封禁次数",
-    "reset-session": "Reset your session stats"
+    "reset-session": "重置您的会话统计数据"
   },
   "config": {
     "badge": {
-      "profile": "这就是您的徽章在您的我的资料上的样子",
+      "profile": "这就是您的徽章在您的个人资料上的样子",
       "reset": "$t(emojis:config.reset) 成功地重置了您的徽章。",
       "set": "$t(emojis:config.success) 成功地更新了您的徽章。",
       "view": "$t(emojis:config.view) 您目前的徽章："
     },
     "footer": {
-      "profile": "这就是您的页脚在您的我的资料上的样子",
+      "profile": "这就是您的页脚在您的个人资料上的样子",
       "reset": "$t(emojis:config.reset) 成功地重置了您的页脚。",
       "set": "$t(emojis:config.success) 成功地更新了您的页脚。"
     },
@@ -88,14 +88,14 @@
       "description": "$t(emojis:config.success) 成功地将您的语言更新为`{{locale}}`。"
     },
     "theme": {
-      "profile": "这就是您的主题在您的我的资料上的样子",
+      "profile": "这就是您的主题在您的个人资料上的样子",
       "set": "$t(emojis:config.success) 成功地更新了您的主题。",
       "view": "$t(emojis:config.view) 您目前的主题："
     }
   },
   "cooldown": {
     "description": "请等待`{{time}}`再执行`{{command}}`。\n\n了解如何减少冷却时间请点击[这里](https://statsify.net/premium)",
-    "title": "主动冷却时间"
+    "title": "冷却中"
   },
   "embeds": {
     "available": {
@@ -134,14 +134,14 @@
       "title": "可能是 建筑猜猜乐 的解决方案"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "需要帮助吗？加入我们的 $t(socials.discord) 服务器并创建工单，即可直接联系我们。",
       "games": {
         "description": "Statsify支持Hypixel上提供的大多数游戏。要查看您在游戏中的统计数据，请执行`/[游戏名]`。例如：您可以执行`/bedwars`来查看您的起床战争的统计数据。",
         "title": "游戏"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Statsify 让您可以通过 `/session` 查看统计数据，就像您今天才开始游玩一样。使用 `/reset session` 可以重置您的会话统计数据并开始新的会话。",
+        "title": "会话"
       },
       "leaderboards": {
         "description": "Statsify通过`/leaderboard`命令提供成千上万的排行榜。执行`/leaderboard`，然后选择游戏模式，并选择一个排行榜来查看。您可以点击搜索按钮来搜索一个特定的玩家或位置。您还可以点击上下按钮来查看更多的页面。",
@@ -164,7 +164,7 @@
       "translators": "翻译人员"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "玩家社交媒体"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "标签 `{{originalName}}` 已重命名为 `{{newName}}`！",
         "title": "Successfully Renamed"
       }
     }
@@ -203,8 +203,8 @@
       "title": "无效的玩家"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "无效的会话",
+      "description": "**{{displayName}}** 没有活跃的会话。他们可以在验证后执行 `/session` 命令来创建会话。"
     },
     "invalidSearch": {
       "description": "我们不知道您到底在寻找什么！请输入一位玩家名、UUID或者@一位Discord用户。",
@@ -227,7 +227,7 @@
       "title": "此位置目前没有排行榜数据"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "您输入的排行榜位置无效。",
       "title": "无效的位置"
     },
     "leaderboardNotFound": {
@@ -239,7 +239,7 @@
       "title": "没有验证"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "**{{displayName}}** 尚未**验证**。他们必须执行 `/verify` 命令来验证他们的账户。",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -251,7 +251,7 @@
       "title": "没有披风"
     },
     "noGTBSolutions": {
-      "description": "我们无法找到任何所关于提示的解决方案！",
+      "description": "我们无法找到任何关于此提示的解决方案！",
       "title": "查不到任何 建筑猜猜乐 的解决方案"
     },
     "noRankings": {
@@ -281,8 +281,8 @@
       "title": "仅限工作人员"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "已存在同名的标签或命令！",
+      "title": "标签名称已被占用"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -301,11 +301,11 @@
       "title": "不支持的文件类型"
     }
   },
-  "here": "Here",
+  "here": "这里",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "Statsify首次获取到**{{displayName}}**的会话统计数据。",
+    "setSessionReset": "已成功重置您的会话统计数据。",
+    "deleteSession": "已成功删除您的会话统计数据。"
   },
   "leaderboard": {
     "guildInput": {
@@ -320,7 +320,7 @@
       "placeholder": "输入一位玩家的名字，例如：j4cobi"
     },
     "positionInput": {
-      "label": "按排行榜搜索",
+      "label": "按排行榜位置搜索",
       "placeholder": "输入一个排行榜的位置，例如：5000"
     }
   },
@@ -330,7 +330,7 @@
     "unavailable": "无法获得",
     "username": "帐号名称"
   },
-  "overall": "Overall",
+  "overall": "总览",
   "players": "玩家",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -341,7 +341,7 @@
     "achievementPoints": "成就点数",
     "adrenaline": "增长速度技能数",
     "assists": "助攻",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "母体胜场",
     "bblr": "BBLR",
     "bedsBroken": "摧毁的床数",
     "bedsLost": "被摧毁的床数",
@@ -356,16 +356,16 @@
     "bombsPlanted": "炸弹放置数",
     "bounty": "赏金",
     "bountyKills": "目标击杀数",
-    "bowHits": "Bow Hits",
+    "bowHits": "弓箭命中数",
     "bowKills": "弓箭击杀",
-    "bowShots": "Bow Shots",
+    "bowShots": "弓箭射击数",
     "boxesPickedUp": "箱子收集数",
-    "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridging": "搭路",
+    "bridgingRecords": "搭路记录",
     "bronzeTrophies": "青铜奖杯",
     "candyFound": "找到的糖果数",
     "challenges": "挑战",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "检查点",
     "class": "职业",
     "coins": "硬币",
     "contracts": "契约任务",
@@ -373,16 +373,16 @@
     "damage": "伤害",
     "deaths": "死亡数",
     "detectiveWins": "侦探胜利次数",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "斜向长距离",
+    "diagonalMedium": "斜向中距离",
+    "diagonalShort": "斜向短距离",
     "diamonds": "钻石收集",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "开门数",
     "doublesWins": "双人模式胜利次数",
     "eggsFound": "找到蛋的次数",
     "emeralds": "绿宝石收集",
     "empireKills": "守卫者击杀数",
-    "emblem": "Emblem",
+    "emblem": "徽章",
     "ended": "结束于",
     "endurance": "增益幅度技能数",
     "event-level": "活动等级",
@@ -393,11 +393,11 @@
     "fastestDetectiveWin": "侦探最快胜利",
     "fastestMurdererWin": "杀手最快胜利",
     "fastestWin": "最快胜利",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "捕获羊毛最快时间",
     "finalAssists": "最终助攻",
     "finalDeaths": "最终死亡数",
     "finalKills": "最终击杀数",
-    "fireballJumping": "Fireball Jumping",
+    "fireballJumping": "火球跳跃",
     "firstLogin": "首次登录",
     "fkdr": "FKDR",
     "forcefieldTime": "反射彩弹时间",
@@ -410,11 +410,11 @@
     "goals": "得分",
     "godfather": "额外生命技能数",
     "godlikes": "完美游戏次数",
-    "gold": "金锭收集",
-    "goldEarned": "Gold Earned",
+    "gold": "黄金",
+    "goldEarned": "获得的金币",
     "goldPickedUp": "捡起的金锭数",
-    "goldRate": "金锭率",
-    "goldSpent": "Gold Spent",
+    "goldRate": "金奖杯率",
+    "goldSpent": "金币花费",
     "goldTrophies": "黄金奖杯",
     "grandPrixTokens": "GP 代币",
     "guild": {
@@ -423,26 +423,26 @@
       "daily": "每日",
       "daily-gexp": "$t(stats.guild.daily)$t(stats.guild.gexp)",
       "date": "日期",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}}天前",
       "gexp": "公会经验",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "各游戏公会经验",
       "guild": "公会",
       "guildMaster": "公会会长",
       "joinedAt": "加入时间",
       "level": "公会等级",
       "members": "公会成员",
-      "misc": "Miscellaneous",
+      "misc": "其他",
       "monthly": "每月",
       "monthly-gexp": "$t(stats.guild.monthly)$t(stats.guild.gexp)",
       "quests": "公会任务",
       "rank": "公会Rank",
       "scaledGexp": "按比例的公会经验",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "本月",
+      "thisWeek": "本周",
+      "today": "今天",
       "weekly": "每周",
       "weekly-gexp": "$t(stats.guild.weekly)$t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "昨天"
     },
     "hat": "头饰",
     "heads": "头颅",
@@ -451,7 +451,7 @@
     "headshots": "爆头数",
     "headstart": "重生额外硬币技能数",
     "healing": "回复生命值",
-    "heroKills": "Hero Kills",
+    "heroKills": "英雄击杀数",
     "heroWins": "英雄胜利数",
     "hidden": "隐藏",
     "hiderWins": "躲藏者胜场",
@@ -463,33 +463,33 @@
     "humans-killed": "人类击杀数",
     "infectedWins": "感染者胜利次数",
     "iron": "铁锭收集",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "购买物品数",
     "karma": "人品值",
     "kdr": "KDR",
-    "kicks": "踢出数",
+    "kicks": "踢球数",
     "kills": "击杀数",
     "killsAsInfected": "作为感染者击杀数",
     "killsAsMurderer": "作为杀手击杀数",
     "killsAsSurvivor": "作为幸存者击杀数",
-    "killsAsAlpha": "Kills as Alpha",
-    "killstreaks": "连杀数",
+    "killsAsAlpha": "作为母体击杀数",
+    "killstreaks": "连杀次数",
     "kit": "当前的职业",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "匕首",
+    "knifeKills": "匕首击杀数",
     "kwr": "KWR",
     "lapsCompleted": "完成圈数",
-    "lastAction": "上次拍卖",
-    "lastActionTime": "上次拍卖时间",
-    "lastAliveGames": "最长存活时间",
+    "lastAction": "上次动作",
+    "lastActionTime": "上次动作时间",
+    "lastAliveGames": "最后存活次数",
     "lastGame": "最近游玩",
     "lastLogin": "上次登录",
     "layers": "羊毛层数",
     "level": "等级",
     "levelsGained": "得到等级",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "总声望",
     "loginTime": "登录时间",
     "logoutTime": "登出时间",
-    "longestGame": "Longest Game",
+    "longestGame": "最长游戏",
     "lootChests": "战利品宝箱",
     "losses": "败场",
     "magicalChests": "神秘宝箱",
@@ -500,26 +500,26 @@
     "maxWave": "最佳纪录",
     "mlg": "MLG",
     "mode": "模式",
-    "mostVampireKills": "吸血鬼最多击杀数",
+    "mostVampireKills": "最多吸血鬼击杀数",
     "mounts": "坐骑",
     "murdererWins": "杀手胜场数",
     "mysticsEnchanted": "神秘附魔",
     "mythic-favor": "神话之尘",
     "networkLevel": "服务器等级",
-    "notAvailable": "N/A",
+    "notAvailable": "无",
     "objectives": "目标",
     "offensive": "攻击技能",
     "offline": "离线",
     "online": "在线",
     "opals": "欧泊",
     "overallWins": "总胜利数",
-    "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "pearlClutching": "珍珠自救",
+    "perfectBuilds": "完美建造数",
     "pingRange": "Ping偏好",
     "playtime": "游戏时间",
     "points": "得分",
     "poopCollected": "便便收集数",
-    "powerKicks": "能量击杀数",
+    "powerKicks": "强力踢球数",
     "powerupActivations": "加成激活次数",
     "powerups": "加成次数",
     "prefix": "前缀",
@@ -543,25 +543,25 @@
     "seekerWins": "寻找者胜利次数",
     "shotAccuracy": "射击精准度",
     "shotsFired": "射击次数",
-    "silver": "银段",
+    "silver": "银币",
     "silverTrophies": "白银奖杯",
-    "slumberTickets": "Slumber Tickets",
+    "slumberTickets": "梦境票券",
     "soloWins": "单人模式胜利次数",
     "souls": "灵魂",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "硬币转换数",
     "starsEarned": "获得星星数",
     "started": "开始于",
     "status": "状态",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "直线长距离",
+    "straightMedium": "直线中距离",
+    "straightShort": "直线短距离",
+    "successRate": "成功率",
+    "successes": "成功次数",
     "suicides": "自杀数",
     "superVotes": "超级选票",
     "superluck": "增加雪球技能数",
     "support": "辅助技能",
-    "survivals": "Survivals",
+    "survivals": "存活次数",
     "survivorWins": "幸存者胜利数",
     "tags": "甩锅次数",
     "tauntsUsed": "嘲讽使用次数",
@@ -569,7 +569,7 @@
     "title": "头衔",
     "tokens": "代币",
     "total": "总计",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "梦境票券总数",
     "totalTrophies": "总奖杯数",
     "trail": "轨迹",
     "transfusion": "兑换额外金币技能数",
@@ -590,34 +590,34 @@
     "witherKills": "凋灵击杀数",
     "wlr": "WLR",
     "wool": "羊毛",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "已捕获羊毛数",
+    "woolPickedUp": "拾取羊毛数",
     "woolPlaced": "放置羊毛数",
     "zombieKills": "僵尸击杀数",
     "potionsBrewed": "酿造药水",
     "positions": "排名",
     "powerupsCollected": "加成收集次数",
     "roundsCompleted": "回合完成数",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "总回合数",
     "totalExp": "总计经验",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
-    "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "gamesFinished": "完成游戏数",
+    "flawlessGames": "无伤通关",
+    "fails": "失败",
+    "mapsCompleted": "完成地图数",
+    "arcadeWins": "Arcade 胜利次数",
+    "spec": "专精",
+    "capturePoints": "占领据点数",
+    "defendPoints": "防守据点数",
+    "draws": "平局数",
+    "sheepThrown": "扔出绵羊数",
+    "sheepKilled": "击杀绵羊数",
+    "magicWool": "射中魔法羊毛数",
+    "flagCaptures": "夺旗数",
+    "flagReturns": "夺回旗帜数",
+    "airTime": "滞空时间",
+    "potionsSplashed": "喷溅药水数",
+    "powerOrbs": "拾起能量球数",
+    "grenadeKills": "手榴弹击杀数"
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) 加入我们的**$t(socials.discord)**可以获得**减少20%的冷却时间** $t(emojis:heart)",
@@ -625,27 +625,27 @@
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)**提供额外的功能，如个性化的档案徽章。点击**[这里](<https://statsify.net/premium>)**可以找到所有的好处的功能清单！",
     "rankings": "$t(emojis:logos.iron) 获得**[Statsify Premium](<https://statsify.net/premium>)**并通过执行`/rankings`可以查看您在排行榜上的位置",
     "verify": "$t(emojis:check) 执行`/verify`可以在不输入用户名的情况下执行命令，也可以获得**减少10%的冷却时间**。",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "resetSession": "$t(emojis:reset) 你可以执行 `/reset session` 命令**重置**你的会话统计数据。",
+    "sessions": "$t(emojis:reset) 使用会话和 `/session` 命令追踪你的统计数据进度。"
   },
   "verification": {
     "invalidCode": {
       "title": "无效的验证码",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "请检查你的验证码或按照以下步骤重试： ",
+      "button": "观看教程"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "将你的Minecraft账户链接到Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "打开**我的世界**（`1.7.10` - `1.19.4`）并进入服务器列表",
+        "two": "连接至**`verify.statsify.net`**并复制显示的验证码",
+        "three": "回到**Discord**并点击下面的按钮，然后输入你的验证码"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "输入你的验证码",
+        "input": "验证码"
       },
-      "button": "Enter Verification Code"
+      "button": "输入验证码"
     },
     "notVerified": {
       "description": "你必须经过验证才能解除验证!",

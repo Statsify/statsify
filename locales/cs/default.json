@@ -37,7 +37,7 @@
     "guild-top": "Zobrazit GEXP nejproduktivnějších členů",
     "help": "Základní popis toho co pro tebe a tvůj server dělá Statsify",
     "session-command": "Zobrazit {{name}} statistiky za období",
-    "session-delete": "Delete your session stats",
+    "session-delete": "Smazat statistiky za období",
     "hypixel-command": "Zobrazit {{name}} statistiky",
     "invite": "Pozvat Statsify",
     "language": "Změnit jazyk, ve kterém vidíš odpovědi",
@@ -59,8 +59,8 @@
     "theme": "Change your theme for every profile",
     "theme-boxes": "Změnit vzhled profilových polí",
     "theme-font": "Změnit písmo profilů",
-    "theme-footer-icon": "Změnit svojí profilovou ikonu zápatí",
-    "theme-footer-message": "Změnit svojí profilovou zprávu zápatí. Můžeš použít například https://rgb.birdflop.com.",
+    "theme-footer-icon": "Změnit svoji profilovou ikonu zápatí",
+    "theme-footer-message": "Změnit svoji profilovou zprávu zápatí. Můžeš použít například https://rgb.birdflop.com.",
     "theme-footer-reset": "Resetovat svoje zápatí profilu",
     "theme-palette": "Změnit paletu barev profilů",
     "theme-view": "Zobrazit svůj aktuální motiv profilu",
@@ -134,14 +134,14 @@
       "title": "Možné GTB řešení"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Potřebuješ pomoct? Připoj se na náš $t(socials.discord) a založ ticket – tak nás kontaktuješ přímo.",
       "games": {
-        "description": "Statsify podporuje většinu her na Hypixelu. Pro zjistění tvých statistik použij `/[game]`. Použij například `/bedwars` pro zjistění BedWars statistik.",
+        "description": "Statsify podporuje většinu her na Hypixelu. Pro zjištění tvých statistik použij `/[game]`. Použij například `/bedwars` pro zjištění BedWars statistik.",
         "title": "Hry"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Statsify ti přes `/session` ukáže statistiky, jako bys začal hrát dnes. Pomocí `/reset session` můžeš statistiky za období vyresetovat a začít nové období.",
+        "title": "Období"
       },
       "leaderboards": {
         "description": "Statsify nabízí tisíce žebříčků skrz `/leaderboard` příkaz. Napiš `/leaderboard`, vyber si hru a statistiku k zobrazení. Poté pomocí tlačítka můžeš vyhledat daného hráče a pozici. Pomocí tlačítek se také můžeš pohybovat žebříčkem nahoru a dolů.",
@@ -164,7 +164,7 @@
       "translators": "Překladatelé"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Sociální sítě hráče"
     },
     "tags": {
       "deleted": {
@@ -172,14 +172,14 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Tag `{{originalName}}` byl přejmenován na `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
   },
   "errors": {
     "footerTooLong": {
-      "description": "Napsaná zpráva je příliž dlouhá. Musí mít, mimo barevné kódy, méně než 50 znaků.",
+      "description": "Napsaná zpráva je příliš dlouhá. Musí mít, mimo barevné kódy, méně než 50 znaků.",
       "title": "Zpráva je příliš dlouhá"
     },
     "guildLeaderboardNotFound": {
@@ -199,12 +199,12 @@
     "invalidPlayer": {
       "description_username": "Hráč pod přezdívkou `{{tag}}` nebyl nalezen!",
       "description_uuid": "Hráč pod UUID `{{tag}}` nebyl nalezen!",
-      "description_discordId": "Hráč s Discord ID `{{tag}}` nebyl nalazen!",
+      "description_discordId": "Hráč s Discord ID `{{tag}}` nebyl nalezen!",
       "title": "Neplatný hráč"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "Neplatné období",
+      "description": "**{{displayName}}** nemá žádné aktivní období. Může ho začít příkazem `/session`, pokud má ověřený účet."
     },
     "invalidSearch": {
       "description": "Nemohli jsme nalézt to, co hledáš! Napiš jméno, uuid nebo někoho označ.",
@@ -227,7 +227,7 @@
       "title": "Žádná data v žebříčku na této pozici"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Zadaná pozice v žebříčku je neplatná.",
       "title": "Neplatná pozice"
     },
     "leaderboardNotFound": {
@@ -239,7 +239,7 @@
       "title": "Chybějící ověření"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "**{{displayName}}** nemá **ověřený** účet. Musí ho ověřit příkazem `/verify`.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -281,8 +281,8 @@
       "title": "Pouze vedení"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Tag nebo příkaz s tímto názvem už existuje!",
+      "title": "Název tagu je obsazený"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -301,11 +301,11 @@
       "title": "Nepodporovaný typ souboru"
     }
   },
-  "here": "Here",
+  "here": "Zde",
   "historical": {
-    "newSession": "Statistiky hráče **{{displayName}}** byly ve Statsify zkontrolovány poprvé.",
-    "setSessionReset": "Tvoje statistiky za období byly úspěšně zrušeny.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "Statistiky hráče **{{displayName}}** za období byly ve Statsify zkontrolovány poprvé.",
+    "setSessionReset": "Tvoje statistiky za období byly úspěšně vyresetovány.",
+    "deleteSession": "Tvoje statistiky za období byly úspěšně smazány."
   },
   "leaderboard": {
     "guildInput": {
@@ -330,7 +330,7 @@
     "unavailable": "Nedostupný",
     "username": "Jméno"
   },
-  "overall": "Overall",
+  "overall": "Celkově",
   "players": "Hráči",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -341,13 +341,13 @@
     "achievementPoints": "Body úspěchů",
     "adrenaline": "Adrenaline",
     "assists": "Asistence",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Výhry za alfu",
     "bblr": "BBLR",
     "bedsBroken": "Zničené postele",
     "bedsLost": "Ztracené postele",
     "bestRound": "Nejlepší kolo",
     "bestTime": "Nejlepší čas",
-    "bestWinstreak": "Nejlepší série výher",
+    "bestWinstreak": "Max. série výher",
     "bigShot": "Velestřela",
     "blocksBroken": "Zničené bloky",
     "blocksPlaced": "Položené bloky",
@@ -356,16 +356,16 @@
     "bombsPlanted": "Položené bomby",
     "bounty": "Odměna za zabití",
     "bountyKills": "Zabito hráčů s odměnou za zabití",
-    "bowHits": "Bow Hits",
+    "bowHits": "Zásahy lukem",
     "bowKills": "Zabití lukem",
-    "bowShots": "Bow Shots",
+    "bowShots": "Výstřely lukem",
     "boxesPickedUp": "Sebrané boxy",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Rekordy Bridging",
     "bronzeTrophies": "Bronzové trofeje",
     "candyFound": "Nalezené sladkosti",
     "challenges": "Výzvy",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Checkpointy",
     "class": "Třída",
     "coins": "Mince",
     "contracts": "Kontrakty",
@@ -373,27 +373,27 @@
     "damage": "Poškození",
     "deaths": "Smrti",
     "detectiveWins": "Výhry za detektiva",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonální dlouhý",
+    "diagonalMedium": "Diagonální střední",
+    "diagonalShort": "Diagonální krátký",
     "diamonds": "Diamanty",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Otevřené dveře",
     "doublesWins": "Výhry v Doubles",
     "eggsFound": "Nalezená vejce",
     "emeralds": "Smaragdy",
     "empireKills": "Zabití za obránce",
-    "emblem": "Emblem",
+    "emblem": "Emblém",
     "ended": "Konec",
     "endurance": "Endurance",
     "event-level": "Event level",
     "event-exp": "Event XP",
     "exp": "XP",
     "expGained": "Získané XP",
-    "extraUltimates": "Vyrobené dodatečné ult. předměty",
+    "extraUltimates": "Ultimátní předměty navíc",
     "fastestDetectiveWin": "Nejrychlejší výhra za detektiva",
     "fastestMurdererWin": "Nejrychlejší výhra za vraha",
     "fastestWin": "Nejrychlejší výhra",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "Nejrychlejší ukořistění vlny",
     "finalAssists": "Finální asistence",
     "finalDeaths": "Finální smrti",
     "finalKills": "Finální zabití",
@@ -411,10 +411,10 @@
     "godfather": "Godfather",
     "godlikes": "Godlikes",
     "gold": "Zlato",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "Získané zlato",
     "goldPickedUp": "Sebraná zlata",
     "goldRate": "Míra zlatých trofejí",
-    "goldSpent": "Gold Spent",
+    "goldSpent": "Utracené zlato",
     "goldTrophies": "Zlaté trofeje",
     "grandPrixTokens": "Tokeny GP",
     "guild": {
@@ -423,26 +423,26 @@
       "daily": "Denní",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "Před {{days}} dny",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP podle her",
       "guild": "Guild",
       "guildMaster": "Guild vedoucí",
       "joinedAt": "Připojeno",
       "level": "Guild level",
       "members": "Členové guild",
-      "misc": "Miscellaneous",
+      "misc": "Různé",
       "monthly": "Měsíční",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild úkoly",
       "rank": "Guild hodnost",
       "scaledGexp": "Škálované GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Tento měsíc",
+      "thisWeek": "Tento týden",
+      "today": "Dnes",
       "weekly": "Týdenní",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Včera"
     },
     "hat": "Čepice",
     "heads": "Hlavy",
@@ -451,7 +451,7 @@
     "headshots": "Střely do hlavy",
     "headstart": "Headstart",
     "healing": "Léčení",
-    "heroKills": "Hero Kills",
+    "heroKills": "Zabití za hrdinu",
     "heroWins": "Výhry za hrdinu",
     "hidden": "Skryté",
     "hiderWins": "Výhry za schovávající",
@@ -463,7 +463,7 @@
     "humans-killed": "Zabití lidé",
     "infectedWins": "Výhry za nakažené",
     "iron": "Železo",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Zakoupené předměty",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Kopy",
@@ -471,11 +471,11 @@
     "killsAsInfected": "Zabití za nakažené",
     "killsAsMurderer": "Zabití za vraha",
     "killsAsSurvivor": "Zabití za přeživší",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Zabití za alfu",
     "killstreaks": "Série zabití",
     "kit": "Aktuální kit",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Nůž",
+    "knifeKills": "Zabití nožem",
     "kwr": "KWR",
     "lapsCompleted": "Kola",
     "lastAction": "Poslední akce",
@@ -486,10 +486,10 @@
     "layers": "Vrstvy",
     "level": "Level",
     "levelsGained": "Získané levely",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Proslulost celkem",
     "loginTime": "Doba přihlášení",
     "logoutTime": "Doba odhlášení",
-    "longestGame": "Longest Game",
+    "longestGame": "Nejdelší hra",
     "lootChests": "Loot Chests",
     "losses": "Prohry",
     "magicalChests": "Kouzelné truhly",
@@ -514,7 +514,7 @@
     "opals": "Opály",
     "overallWins": "Celkové výhry",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Perfektní stavby",
     "pingRange": "Ping rozsah",
     "playtime": "Odehraný čas",
     "points": "Body",
@@ -542,26 +542,26 @@
     "score": "Skóre",
     "seekerWins": "Výhry za hledající",
     "shotAccuracy": "Přesnost střelby",
-    "shotsFired": "Zasažené střely",
+    "shotsFired": "Výstřely",
     "silver": "Stříbro",
     "silverTrophies": "Stříbrné trofeje",
     "slumberTickets": "Slumber Tickets",
     "soloWins": "Výhry v Solo",
     "souls": "Duše",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Konverze mincí",
     "starsEarned": "Získané hvězdy",
     "started": "Začátek",
     "status": "Stav",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Rovný dlouhý",
+    "straightMedium": "Rovný střední",
+    "straightShort": "Rovný krátký",
+    "successRate": "Úspěšnost",
+    "successes": "Úspěchy",
     "suicides": "Sebevraždy",
     "superVotes": "Přednostní hlasy",
     "superluck": "Superluck",
     "support": "Podpora",
-    "survivals": "Survivals",
+    "survivals": "Přežití",
     "survivorWins": "Výhry za přeživší",
     "tags": "Předáno TNT",
     "tauntsUsed": "Použité posměchy",
@@ -569,7 +569,7 @@
     "title": "Titul",
     "tokens": "Tokeny",
     "total": "Celkem",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "Slumber Tickets celkem",
     "totalTrophies": "Celkem trofejí",
     "trail": "Stopa",
     "transfusion": "Transfusion",
@@ -578,7 +578,7 @@
     "tripleShot": "Trojstřela",
     "trophyRate": "Míra trofejí",
     "ultimate": "Ultimátní útok",
-    "ultimatesCrafted": "Vyrobené ultimatní předměty",
+    "ultimatesCrafted": "Ultimátní předměty",
     "utility": "Utilita",
     "vampires-killed": "Zabití upíři",
     "version": "Verze",
@@ -590,62 +590,62 @@
     "witherKills": "Zabití witherů",
     "wlr": "WLR",
     "wool": "Vlny",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "Ukořistěná vlna",
+    "woolPickedUp": "Sebraná vlna",
     "woolPlaced": "Položené vlny",
     "zombieKills": "Zabití zombií",
     "potionsBrewed": "Uvařené lektvary",
     "positions": "Pozice",
     "powerupsCollected": "Sebraná vylepšení",
     "roundsCompleted": "Dokončena kola",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "Celkem kol",
     "totalExp": "Celkem XP",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
+    "gamesFinished": "Dokončené hry",
+    "flawlessGames": "Bezchybné hry",
+    "fails": "Neúspěchy",
+    "mapsCompleted": "Dokončené mapy",
+    "arcadeWins": "Arcade výhry",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
+    "capturePoints": "Obsazené body",
+    "defendPoints": "Ubráněné body",
+    "draws": "Remízy",
+    "sheepThrown": "Hozené ovce",
+    "sheepKilled": "Zabité ovce",
+    "magicWool": "Kouzelná vlna",
+    "flagCaptures": "Ukořistěné vlajky",
+    "flagReturns": "Vrácené vlajky",
+    "airTime": "Čas ve vzduchu",
+    "potionsSplashed": "Hozené lektvary",
     "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "grenadeKills": "Zabití granátem"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Připoj se na náš **$t(socials.discord)** a získej **20% nižší časový limit* $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Připoj se na náš **$t(socials.discord)** a získej **20% nižší časový limit** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klikni **[zde](<https://statsify.net/invite>)** pro pozvání Statsify na svůj server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** nabízí dodatečné funkce jako například personalizované odznaky na profilu. Celý seznam výhod najdeš **[zde](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Zobraz si svoje přední pozice v žebříčku s **[Statsify Premium](<https://statsify.net/premium>)** použitím příkazu `/rankings`",
     "verify": "$t(emojis:check) Napiš `/verify` pro spouštění příkazů bez zadávání svého jména a také získej **10% nižší časový limit**",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "resetSession": "$t(emojis:reset) Statistiky za období můžeš **vyresetovat** pomocí `/reset session`.",
+    "sessions": "$t(emojis:reset) Sleduj svůj pokrok ve statistikách za období pomocí `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Neplatný ověřovací kód",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "Zkontroluj svůj ověřovací kód nebo to zkus znovu podle těchto kroků: ",
+      "button": "Zhlédni tutoriál"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Propoj svůj Minecraft účet se Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "Otevři **Minecraft** (`1.7.10` - `1.19.4`) a přejdi na seznam serverů",
+        "two": "Připoj se na **`verify.statsify.net`** a zkopíruj zobrazený kód",
+        "three": "Vrať se na **Discord**, klikni na tlačítko níže a zadej svůj kód"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "Zadej svůj ověřovací kód",
+        "input": "Ověřovací kód"
       },
-      "button": "Enter Verification Code"
+      "button": "Zadat ověřovací kód"
     },
     "notVerified": {
       "description": "Musíš být ověřen, než si budeš moci zrušit ověření!",

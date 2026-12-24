@@ -65,7 +65,7 @@
     "theme-palette": "Zmień paletę kolorów profili",
     "theme-view": "Zobacz bieżący motyw profilu",
     "ticket-menu": "Send the ticket message to the channel",
-    "unverify": "Odłącz swoje konto Discorda z kontem Minecraft",
+    "unverify": "Odłącz swoje konto Discorda od konta Minecraft",
     "user": "View someone's Statsify user info",
     "uuid": "Zdobądź czyjeś Minecraft UUID",
     "verify": "Połącz swoje konto Discord z kontem Minecraft",
@@ -134,7 +134,7 @@
       "title": "Możliwe rozwiązania GTB"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Potrzebujesz pomocy? Wejdź na nasz serwer $t(socials.discord) i utwórz ticket, aby skontaktować się z nami bezpośrednio.",
       "games": {
         "description": "Statsify obsługuje większość gier oferowanych na Hypixel. Aby sprawdzić swoje statystyki w grze wpisz `/[game]`. Na przykład możesz wpisać `/bedwars` aby sprawdzić swoje statystyki BedWars.",
         "title": "Gry"
@@ -164,7 +164,7 @@
       "translators": "Tłumacze"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Media społecznościowe gracza"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Nazwa tagu `{{originalName}}` została zmieniona na `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -227,7 +227,7 @@
       "title": "Brak danych tablicy wyników na tej pozycji"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Podana pozycja w tablicy wyników jest nieprawidłowa.",
       "title": "Nieprawidłowa pozycja"
     },
     "leaderboardNotFound": {
@@ -235,7 +235,7 @@
       "title": "Tablica wyników nie znaleziona"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> nie jest **zweryfikowany**. Aby o nich wspomnieć, muszą uruchomić `/verify`, aby zweryfikować swoje konto.",
+      "description": "<@{{tag}}> nie jest **zweryfikowany**. Aby o nim wspomnieć, musi uruchomić `/verify`, aby zweryfikować swoje konto.",
       "title": "Brak weryfikacji"
     },
     "missingPlayerVerification": {
@@ -281,8 +281,8 @@
       "title": "Tylko dla personelu"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Tag lub komenda o tej nazwie już istnieje!",
+      "title": "Nazwa tagu jest zajęta"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -301,7 +301,7 @@
       "title": "Nieobsługiwany typ pliku"
     }
   },
-  "here": "Here",
+  "here": "Tutaj",
   "historical": {
     "newSession": "Statystyki sesji **{{displayName}}** po raz pierwszy zostały sprawdzone w Statsify.",
     "setSessionReset": "Pomyślnie zresetowano twoje statystyki sesji.",
@@ -317,7 +317,7 @@
     },
     "playerInput": {
       "label": "Szukaj poprzez gracza",
-      "placeholder": "Wprowadź nazwę gracza, np. DownSyndromeKid"
+      "placeholder": "Wprowadź nazwę gracza, np. j4cobi"
     },
     "positionInput": {
       "label": "Szukaj według pozycji",
@@ -330,7 +330,7 @@
     "unavailable": "Niedostępny",
     "username": "Nazwa użytkownika"
   },
-  "overall": "Overall",
+  "overall": "Ogólne",
   "players": "Gracze",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -347,7 +347,7 @@
     "bedsLost": "Utracone Łóżka",
     "bestRound": "Najlepsza runda",
     "bestTime": "Najlepszy czas",
-    "bestWinstreak": "Najlepsza seria wygranych",
+    "bestWinstreak": "Najlepsza seria",
     "bigShot": "Duży strzał",
     "blocksBroken": "Zniszczone bloki",
     "blocksPlaced": "Postawione bloki",
@@ -356,16 +356,16 @@
     "bombsPlanted": "Podłożone bomby",
     "bounty": "Nagroda",
     "bountyKills": "Zabójstwa graczy z nagrodą za zabicie",
-    "bowHits": "Bow Hits",
+    "bowHits": "Trafienia z łuku",
     "bowKills": "Zabójstwa z Łuku",
-    "bowShots": "Bow Shots",
+    "bowShots": "Strzały z łuku",
     "boxesPickedUp": "Zgromadzone pudełka",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Rekordy Bridging",
     "bronzeTrophies": "Brązowe trofea",
     "candyFound": "Znalezione cukierki",
     "challenges": "Wyzwania",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Checkpointy",
     "class": "Klasa",
     "coins": "Monety",
     "contracts": "Kontrakty",
@@ -373,26 +373,26 @@
     "damage": "Obrażenia",
     "deaths": "Śmierci",
     "detectiveWins": "Wygrane w roli Detektywa",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Ukośny długi",
+    "diagonalMedium": "Ukośny średni",
+    "diagonalShort": "Ukośny krótki",
     "diamonds": "Diamenty",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Otwarte drzwi",
     "doublesWins": "Wygrane Dwójki",
     "eggsFound": "Znalezione Jajka",
     "emeralds": "Szmaragdy",
     "empireKills": "Zabójstwa jako Obrońca",
-    "emblem": "Emblem",
+    "emblem": "Emblemat",
     "ended": "Zakończono",
     "endurance": "Wytrwałość",
     "event-level": "Poziom Wydarzenia",
     "event-exp": "Punkty doświadczenia wydarzenia",
-    "exp": "Poziom Doświadczenia",
-    "expGained": "Uzyskany Poziom Doświadczenia",
-    "extraUltimates": "Wykonane dodatkowe produkty najwyższej jakości",
+    "exp": "EXP",
+    "expGained": "Uzyskany EXP",
+    "extraUltimates": "Dodatkowe superprzedmioty",
     "fastestDetectiveWin": "Najszybsza wygrana jako Detektyw",
     "fastestMurdererWin": "Najszybsza wygrana jako Morderca",
-    "fastestWin": "Najszybsza wygrana",
+    "fastestWin": "Rekordowa wygrana",
     "fastestWoolCapture": "Najszybsze zdobycie wełny",
     "finalAssists": "Finalne Asysty",
     "finalDeaths": "Finalne Śmierci",
@@ -400,7 +400,7 @@
     "fireballJumping": "Fireball Jumping",
     "firstLogin": "Pierwsze logowanie",
     "fkdr": "FKDR",
-    "forcefieldTime": "Czas spędzony w polu siłowym",
+    "forcefieldTime": "Czas w polu siłowym",
     "fortune": "Fortuna",
     "game": "Gra",
     "game-total": "{{game}} Łącznie",
@@ -408,12 +408,12 @@
     "giftsFound": "Znalezione prezenty",
     "giftsSent": "Wysłane prezenty",
     "goals": "Gole",
-    "godfather": "Bóg Ojciec",
+    "godfather": "Ojciec chrzestny",
     "godlikes": "Godlikes",
     "gold": "Złoto",
     "goldEarned": "Zdobyte złoto",
     "goldPickedUp": "Podniesione Złoto",
-    "goldRate": "Stawka złota",
+    "goldRate": "Wskaźnik złota",
     "goldSpent": "Wydane złoto",
     "goldTrophies": "Złote trofea",
     "grandPrixTokens": "Tokeny GP",
@@ -423,33 +423,33 @@
       "daily": "Dzienny",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Data",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} dni temu",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP według gier",
       "guild": "Gildia",
       "guildMaster": "Mistrz Gildii",
       "joinedAt": "Dołączono",
       "level": "Poziom Gildii",
       "members": "Członkowie Gildii",
-      "misc": "Miscellaneous",
+      "misc": "Różne",
       "monthly": "Miesięczny",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Zadania Gildii",
       "rank": "Ranga Gildii",
       "scaledGexp": "Skalowany GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "W tym miesiącu",
+      "thisWeek": "W tym tygodniu",
+      "today": "Dzisiaj",
       "weekly": "Tygodniowy",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Wczoraj"
     },
     "hat": "Czapka",
     "heads": "Głowy",
     "headsEaten": "Zjedzone Głowy",
     "headshotKills": "Zabójstwa Strzałem w głowę",
     "headshots": "Strzały w głowę",
-    "headstart": "Prowadzenia",
+    "headstart": "Przewaga na starcie",
     "healing": "Leczenie",
     "heroKills": "Zabójstwa jako bohater",
     "heroWins": "Wygrane jako Bohater",
@@ -472,7 +472,7 @@
     "killsAsMurderer": "Zabójstwa jako Morderca",
     "killsAsSurvivor": "Zabójstwa jako Ocalały",
     "killsAsAlpha": "Zabójstwa jako alfa",
-    "killstreaks": "Seria zabójstw",
+    "killstreaks": "Serie zabójstw",
     "kit": "Obecny zestaw",
     "knife": "Nóż",
     "knifeKills": "Zabójstwa nożem",
@@ -486,7 +486,7 @@
     "layers": "Warstwy",
     "level": "Poziom",
     "levelsGained": "Zdobyte poziomy",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Łączna reputacja",
     "loginTime": "Czas logowania",
     "logoutTime": "Czas wylogowania",
     "longestGame": "Najdłuższa gra",
@@ -500,13 +500,13 @@
     "maxWave": "Maksymalna fala",
     "mlg": "MLG",
     "mode": "Tryb",
-    "mostVampireKills": "Najwięcej zabójstw jako Wampir",
+    "mostVampireKills": "Najwięcej zabitych Wampirów",
     "mounts": "Osiodłane smoki",
     "murdererWins": "Wygrane jako Morderca",
-    "mysticsEnchanted": "Zaczarowani mistycy",
+    "mysticsEnchanted": "Zaczarowane Mystics",
     "mythic-favor": "Mityczna życzliwość",
     "networkLevel": "Poziom",
-    "notAvailable": "N/A",
+    "notAvailable": "Brak",
     "objectives": "Cele",
     "offensive": "Ofensywa",
     "offline": "Niedostępny",
@@ -542,7 +542,7 @@
     "score": "Wynik",
     "seekerWins": "Wygrane jako Szukający",
     "shotAccuracy": "Dokładność Strzałów",
-    "shotsFired": "Wystrzelone strzały",
+    "shotsFired": "Oddane strzały",
     "silver": "Srebro",
     "silverTrophies": "Srebrne trofea",
     "slumberTickets": "Senne bilety",
@@ -552,20 +552,20 @@
     "starsEarned": "Zdobyte Gwiazdki",
     "started": "Rozpoczęto",
     "status": "Status",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Prosty długi",
+    "straightMedium": "Prosty średni",
+    "straightShort": "Prosty krótki",
+    "successRate": "Skuteczność",
+    "successes": "Sukcesy",
     "suicides": "Samobójstwa",
     "superVotes": "Super Głosy",
     "superluck": "Superszczęście",
     "support": "Wsparcie",
-    "survivals": "Survivals",
+    "survivals": "Przetrwania",
     "survivorWins": "Wygrane jako Ocalały",
     "tags": "Tagi",
-    "tauntsUsed": "Wykorzystane Okrzyki",
-    "thrownKnifeKills": "Zabójstwa poprzez Rzucony Miecz",
+    "tauntsUsed": "Użyte okrzyki",
+    "thrownKnifeKills": "Zabójstwa z rzutu nożem",
     "title": "Tytuł",
     "tokens": "Tokeny",
     "total": "Łącznie",
@@ -578,7 +578,7 @@
     "tripleShot": "Potrójny Strzał",
     "trophyRate": "Wskaźnik Trofeów",
     "ultimate": "Ostateczny atak",
-    "ultimatesCrafted": "Najlepsze produkty wykonane",
+    "ultimatesCrafted": "Wykonane superprzedmioty",
     "utility": "Narzędzie",
     "vampires-killed": "Wampiry zabite",
     "version": "Wersja",
@@ -598,7 +598,7 @@
     "positions": "Pozycje",
     "powerupsCollected": "Zebrane ulepszenia",
     "roundsCompleted": "Ukończone rundy",
-    "totalRounds": "Całkowita liczba rund",
+    "totalRounds": "Wszystkie rundy",
     "totalExp": "Razem punktów doświadczenia",
     "gamesFinished": "Zakończone gry",
     "flawlessGames": "Bezbłędne gry",
@@ -606,8 +606,8 @@
     "mapsCompleted": "Ukończone mapy",
     "arcadeWins": "Wygrane w Arcade",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Punkty obrony",
+    "capturePoints": "Przejęte punkty",
+    "defendPoints": "Obronione punkty",
     "draws": "Remisy",
     "sheepThrown": "Rzucone owce",
     "sheepKilled": "Zabite owce",
@@ -648,14 +648,14 @@
       "button": "Wprowadź kod weryfikacyjny"
     },
     "notVerified": {
-      "description": "Musisz być zweryfikowany, zanim będziesz w stanie cofnąć weryfikacje!",
+      "description": "Musisz być zweryfikowany, zanim będziesz w stanie cofnąć weryfikację!",
       "title": "Nie zweryfikowany"
     },
     "requiredVerification": {
       "description": "Aby użyć tej komendy musisz zostać zweryfikowany. Wpisz `/verify`, aby zweryfikować swoje konto.",
       "title": "Wymagana weryfikacja"
     },
-    "successfulUnverification": "Pomyślnie cofnięto weryfikacje Twojego konta!",
+    "successfulUnverification": "Pomyślnie cofnięto weryfikację Twojego konta!",
     "successfulVerification": "Zostałeś zweryfikowany do nazwy użytkownika **{{displayName}}**"
   }
 }

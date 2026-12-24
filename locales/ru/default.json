@@ -7,7 +7,7 @@
     "guild-type": "Тип поиска гильдии для выполнения",
     "mojang-player": "Имя пользователя Minecraft или UUID",
     "number": "Номер",
-    "player-leaderboard": "Choose a leaderboard",
+    "player-leaderboard": "Выберите таблицу лидеров",
     "reason": "The reason for closing the support ticket",
     "server": "Имя сервера Minecraft или IP сервера",
     "tags-content": "The content of the tag",
@@ -36,20 +36,20 @@
     "guild-overall": "Просмотр сводки статистики вашей гильдии",
     "guild-top": "Посмотреть список лучших вкладчиков GEXP",
     "help": "Основное описание того, что Statsify делает для вас и вашего сервера",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
+    "session-command": "Посмотреть статистику игровой сессии в {{name}}",
+    "session-delete": "Удалить статистику своей сессии",
     "hypixel-command": "Посмотреть свою статистику {{name}}",
     "invite": "Пригласить Statsify",
-    "language": "Изменить язык, в котором вы видите ответы",
-    "leaderboard-command": "View {{name}} leaderboards",
-    "ping": "Просмотреть создателей и вкладчиков Statsify",
+    "language": "Изменить язык, на котором вы видите ответы",
+    "leaderboard-command": "Посмотреть таблицу лидеров в {{name}}",
+    "ping": "Просмотреть создателей и участников Statsify",
     "rankings": "Просмотреть свои лучшие позиции в таблице лидеров",
     "rankings-command": "Просмотреть свои лучшие позиции в таблице лидеров {{name}}",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Просмотр ваших {{name}} целей и расчётов",
     "server": "Просмотреть состояние сервера Minecraft",
     "skin": "Просмотреть чей-то скин в Minecraft",
-    "socials": "Просмотреть чьи-то связанные соцсети Hypxiel",
+    "socials": "Просмотреть чьи-то связанные соцсети Hypixel",
     "status": "Просмотреть чей-то статус Hypixel",
     "tags": "Manage support tags",
     "tags-create": "Create a support tag",
@@ -70,36 +70,36 @@
     "uuid": "Получить чей-то Minecraft UUID",
     "verify": "Привязать свои учётные записи Discord и Minecraft",
     "watchdog": "Посмотреть количество банов Hypixel Watchdog",
-    "reset-session": "Reset your session stats"
+    "reset-session": "Сбросить статистику игровой сессии"
   },
   "config": {
     "badge": {
       "profile": "Вот как будет выглядеть ваш значок на ваших профилях",
-      "reset": "$t(emojis:config.reset) Успешно сброшено ваш значок.",
-      "set": "$t(emojis:config.success) Успешно обновленно ваш значок.",
+      "reset": "$t(emojis:config.reset) Ваш значок успешно сброшен.",
+      "set": "$t(emojis:config.success) Ваш значок успешно обновлён.",
       "view": "$t(emojis:config.view) Ваш текущий значок:"
     },
     "footer": {
       "profile": "Вот как будет выглядеть нижний колонтитул на ваших профилях",
-      "reset": "$t(emojis:config.reset) Успешно сбросшено ваш нижний колонтитул.",
-      "set": "$t(emojis:config.success) Успешно обновлено ваш нижний колонтитул."
+      "reset": "$t(emojis:config.reset) Ваш нижний колонтитул успешно сброшен.",
+      "set": "$t(emojis:config.success) Ваш нижний колонтитул успешно обновлён."
     },
     "language": {
-      "description": "$t(emojis:config.success) Успешно обновлено ваш язык до '{{locale}}'."
+      "description": "$t(emojis:config.success) Ваш язык успешно изменён на `{{locale}}`."
     },
     "theme": {
       "profile": "Вот как будет выглядеть тема на ваших профилях",
-      "set": "$t(emojis:config.success) Успешно обновлено вашу тему.",
+      "set": "$t(emojis:config.success) Ваша тема успешно обновлена.",
       "view": "$t(emojis:config.view) Ваша текущая тема:"
     }
   },
   "cooldown": {
-    "description": "Пожалуйста, подождите `{{time}}`, прежде чем снова использовать `{{command}}`.\n\nУзнайте, как уменьшить время [here](https://statsify.net/premium)",
+    "description": "Пожалуйста, подождите `{{time}}`, прежде чем снова использовать `{{command}}`.\n\nУзнайте, как уменьшить время, [здесь](https://statsify.net/premium)",
     "title": "Активная перезарядка"
   },
   "embeds": {
     "available": {
-      "blocked": "За исключением того, что имя временно или навсегда заблокировано Mojang.",
+      "blocked": "Если только имя не заблокировано Mojang временно или навсегда.",
       "invalidCharacters": "Недопустимые символы",
       "tooLong": "Слишком длинный"
     },
@@ -134,14 +134,14 @@
       "title": "Возможные решения GTB"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Нужна помощь? Заходите в наш $t(socials.discord) и создайте тикет, чтобы связаться с нами напрямую.",
       "games": {
         "description": "Statsify поддерживает большинство игр, предлагаемых на Hypixel. Чтобы проверить статистику в игре, выполните команду `/[game]`. Например, вы можете запустить `/bedwars`, чтобы проверить статистику BedWars.",
         "title": "Игры"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Statsify позволяет вам проверять статистику так, будто вы начали играть только сегодня. Для этого воспользуйтесь командой `/session`. А чтобы сбросить статистику прошлой игровой сессии и начать новую, воспользуйтесь командой `/reset session`.",
+        "title": "Игровые сессии"
       },
       "leaderboards": {
         "description": "Statsify предлагает тысячи таблиц лидеров через команду `/leaderboard`. Запустите `/leaderboard`, затем выберите игровой режим и выберите таблицу лидеров. Вы можете нажать на кнопку поиска для поиска определенного игрока или позиции. Вы также можете нажать на кнопки вверх и вниз, чтобы просмотреть больше страниц.",
@@ -158,13 +158,13 @@
       "title": "Ссылки Statsify"
     },
     "ping": {
-      "contributors": "Вкладчики",
+      "contributors": "Участники",
       "core": "Главные",
       "title": "Создатели Statsify",
       "translators": "Переводчики"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Соцсети игрока"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Тег `{{originalName}}` переименован в `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -203,8 +203,8 @@
       "title": "Неверный игрок"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "Недействительная игровая сессия",
+      "description": "У игрока **{{displayName}}** нет активных игровых сессий. Этот игрок может начать игровую сессию с помощью команды `/session`, но только при условии, что он верифицирован."
     },
     "invalidSearch": {
       "description": "Мы не смогли выяснить, что именно вы искали!\nВведите имя пользователя, uuid, или discord.",
@@ -227,11 +227,11 @@
       "title": "Нет данных таблицы лидеров на этой позиции"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Указана неверная позиция в таблице лидеров.",
       "title": "Неверная позиция"
     },
     "leaderboardNotFound": {
-      "description": "Мы не можем найти 'таблицу лидеров`, которую вы ищете!",
+      "description": "Мы не можем найти `таблицу лидеров`, которую вы ищете!",
       "title": "Таблица лидеров не найдена"
     },
     "missingMentionVerification": {
@@ -239,7 +239,7 @@
       "title": "Отсутствующая верификация"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "Игрок **{{displayName}}** не **верифицирован**. Этот игрок должен воспользоваться командой `/verify`, чтобы верифицировать свой аккаунт.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -259,7 +259,7 @@
       "title": "Нет рейтинга"
     },
     "noStatus": {
-      "description": "Последний Hypixel статус игрока **{{displayName}}** не найдены!",
+      "description": "Последний Hypixel статус игрока **{{displayName}}** не найден!",
       "title": "Статус не найден"
     },
     "playerLeaderboardNotFound": {
@@ -271,8 +271,8 @@
       "title": "Недопустимая гильдия"
     },
     "premiumRequired": {
-      "description": "Посмотрите все доступные функции [here](https://statsify.net/premium).",
-      "preview": "Check out all the available features [here](https://statsify.net/premium). Below is a small preview of what the command does/changes.",
+      "description": "Посмотрите все доступные функции [здесь](https://statsify.net/premium).",
+      "preview": "Ознакомьтесь со всеми доступными функциями [здесь](https://statsify.net/premium). Ниже приведен небольшой обзор того, что делает/изменяет команда.",
       "title": "Для выполнения этой команды требуется Statsify {{tier}}"
     },
     "staffOnly": {
@@ -281,8 +281,8 @@
       "title": "Только для сотрудников"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Тег или команда с таким названием уже существует!",
+      "title": "Название тега занято"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -301,11 +301,11 @@
       "title": "Неподдерживаемый тип файла"
     }
   },
-  "here": "Here",
+  "here": "Здесь",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "Статистика сессии **{{displayName}}** впервые проверена в Statsify.",
+    "setSessionReset": "Статистика сессии успешно сброшена.",
+    "deleteSession": "Статистика сессии успешно удалена."
   },
   "leaderboard": {
     "guildInput": {
@@ -317,7 +317,7 @@
     },
     "playerInput": {
       "label": "Поиск по игроку",
-      "placeholder": "Введите имя игрока, например: unies, proofreader"
+      "placeholder": "Введите имя игрока, например: j4cobi"
     },
     "positionInput": {
       "label": "Поиск по позиции",
@@ -330,7 +330,7 @@
     "unavailable": "Недоступен",
     "username": "Имя пользователя"
   },
-  "overall": "Overall",
+  "overall": "Общее",
   "players": "Игроков",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -341,7 +341,7 @@
     "achievementPoints": "Очки достижений",
     "adrenaline": "Adrenaline",
     "assists": "Помощи",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Побед за альфу",
     "bblr": "BBLR",
     "bedsBroken": "Кроватей сломано",
     "bedsLost": "Кроватей потеряно",
@@ -356,16 +356,16 @@
     "bombsPlanted": "Бомб заложено",
     "bounty": "Награда",
     "bountyKills": "Убийств с наградой",
-    "bowHits": "Bow Hits",
+    "bowHits": "Попаданий из лука",
     "bowKills": "Убийств с лука",
-    "bowShots": "Bow Shots",
+    "bowShots": "Выстрелов из лука",
     "boxesPickedUp": "Ящиков собрано",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Рекорды Bridging",
     "bronzeTrophies": "Бронзовых Трофеев",
     "candyFound": "Конфет Найдено",
     "challenges": "Испытаний",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Чекпоинтов",
     "class": "Класс",
     "coins": "Монет",
     "contracts": "Контрактов",
@@ -373,27 +373,27 @@
     "damage": "Урона",
     "deaths": "Смертей",
     "detectiveWins": "Побед за детектива",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Длинная диагональ",
+    "diagonalMedium": "Средняя диагональ",
+    "diagonalShort": "Короткая диагональ",
     "diamonds": "Алмазов",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Дверей открыто",
     "doublesWins": "Побед в Doubles",
     "eggsFound": "Яиц найдено",
     "emeralds": "Изумрудов",
     "empireKills": "Убийств за защитника",
-    "emblem": "Emblem",
+    "emblem": "Эмблема",
     "ended": "Закончено",
     "endurance": "Endurance",
     "event-level": "Уровень события",
-    "event-exp": "Event EXP",
+    "event-exp": "Опыт события",
     "exp": "EXP",
     "expGained": "Опыта получено",
-    "extraUltimates": "Дополнительные ультимативные способности",
-    "fastestDetectiveWin": "Самый быстрая победа за детектива",
-    "fastestMurdererWin": "Самый быстрая победа за убийцу",
+    "extraUltimates": "Доп. ультимейтов",
+    "fastestDetectiveWin": "Самая быстрая победа за детектива",
+    "fastestMurdererWin": "Самая быстрая победа за убийцу",
     "fastestWin": "Самая быстрая победа",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "Самый быстрый захват шерсти",
     "finalAssists": "Финальной помощи",
     "finalDeaths": "Финальных смертей",
     "finalKills": "Финальных убийств",
@@ -401,7 +401,7 @@
     "firstLogin": "Первый логин",
     "fkdr": "FKDR",
     "forcefieldTime": "Времени в Силовом поле",
-    "fortune": "Endurance",
+    "fortune": "Fortune",
     "game": "Игра",
     "game-total": "{{game}} Всего",
     "gamesPlayed": "Игр сыграно",
@@ -411,38 +411,38 @@
     "godfather": "Godfather",
     "godlikes": "Богоподобных",
     "gold": "Золота",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "Золота заработано",
     "goldPickedUp": "Золота подобрано",
     "goldRate": "Шанс золотого трофея",
-    "goldSpent": "Gold Spent",
+    "goldSpent": "Золота потрачено",
     "goldTrophies": "Золотых Трофеев",
     "grandPrixTokens": "Токены GP",
     "guild": {
       "averageMemberGexp": "Средний GEXP участника",
-      "createdOn": "Создано на",
-      "daily": "Ежедневно",
+      "createdOn": "Создано",
+      "daily": "Дневной",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Дата",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} дн. назад",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP по играм",
       "guild": "Гильдия",
-      "guildMaster": "Создатель гильдии",
+      "guildMaster": "Глава гильдии",
       "joinedAt": "Присоединился",
       "level": "Уровень гильдии",
       "members": "Члены гильдии",
-      "misc": "Miscellaneous",
-      "monthly": "Ежемесячно",
+      "misc": "Разное",
+      "monthly": "Месячный",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Задания гильдии",
       "rank": "Ранг гильдии",
       "scaledGexp": "Масштабированный GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
-      "weekly": "Еженедельно",
+      "thisMonth": "В этом месяце",
+      "thisWeek": "На этой неделе",
+      "today": "Сегодня",
+      "weekly": "Недельный",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Вчера"
     },
     "hat": "Шляпа",
     "heads": "Головы",
@@ -451,7 +451,7 @@
     "headshots": "Выстрелов в голову",
     "headstart": "Headstart",
     "healing": "Исцелено",
-    "heroKills": "Hero Kills",
+    "heroKills": "Убийств за героя",
     "heroWins": "Побед за героя",
     "hidden": "Скрытый",
     "hiderWins": "Побед за прячущихся",
@@ -463,7 +463,7 @@
     "humans-killed": "Убито человек",
     "infectedWins": "Побед за заражённых",
     "iron": "Железа",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Предметов куплено",
     "karma": "Кармы",
     "kdr": "KDR",
     "kicks": "Пинков",
@@ -471,27 +471,27 @@
     "killsAsInfected": "Убийств за заражённых",
     "killsAsMurderer": "Убийств за убийцу",
     "killsAsSurvivor": "Убийств за выжившего",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Убийств за альфу",
     "killstreaks": "Серий убийств",
     "kit": "Текущий набор",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Нож",
+    "knifeKills": "Убийств ножом",
     "kwr": "KWR",
     "lapsCompleted": "Кругов",
     "lastAction": "Последнее действие",
     "lastActionTime": "Время последнего действия",
-    "lastAliveGames": "Разы будучи последним выжившим",
+    "lastAliveGames": "Раз последним выжившим",
     "lastGame": "Последняя игра",
     "lastLogin": "Последний вход",
     "layers": "Слоев",
     "level": "Уровень",
     "levelsGained": "Уровней получено",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Всего славы",
     "loginTime": "Время входа",
     "logoutTime": "Время выхода",
-    "longestGame": "Longest Game",
+    "longestGame": "Самая продолжительная игра",
     "lootChests": "Loot Chests",
-    "losses": "Потерь",
+    "losses": "Поражений",
     "magicalChests": "Волшебных Сундуков",
     "magicalKeys": "Волшебных ключей",
     "map": "Карта",
@@ -500,13 +500,13 @@
     "maxWave": "Макс. Волна",
     "mlg": "MLG",
     "mode": "Режим",
-    "mostVampireKills": "Наибольшее число убийств за вампира",
+    "mostVampireKills": "Наибольшее число убийств вампиров",
     "mounts": "Залезаний",
     "murdererWins": "Побед за убийцу",
     "mysticsEnchanted": "Мистиков зачаровано",
     "mythic-favor": "Мифической милости",
     "networkLevel": "Уровень Hypixel",
-    "notAvailable": "N/A",
+    "notAvailable": "Н/Д",
     "objectives": "Цели",
     "offensive": "Атака",
     "offline": "Офлайн",
@@ -514,16 +514,16 @@
     "opals": "Опалов",
     "overallWins": "Общих побед",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Идеальных построек",
     "pingRange": "Диапазон пинга",
     "playtime": "Игрового времени",
     "points": "Очков",
     "poopCollected": "Собрано навоза",
     "powerKicks": "Силовых пинков",
-    "powerupActivations": "Power-Up Activations",
-    "powerups": "Power-Ups",
+    "powerupActivations": "Активаций усилений",
+    "powerups": "Усилений",
     "prefix": "Префикс",
-    "prevent": "Предотвратить",
+    "prevent": "Предотвращено",
     "progression": {
       "exp": "Прогресс EXP",
       "gexp": "Прогресс GEXP",
@@ -536,32 +536,32 @@
     "ranksGifted": "Рангов подарено",
     "rebelKills": "Убийств за атакующего",
     "renown": "Славы",
-    "rewardStreak": "Reward Streak",
+    "rewardStreak": "Серия наград",
     "roundWins": "Побед в раундах",
-    "rune": "Рун",
+    "rune": "Руна",
     "score": "Счет",
     "seekerWins": "Побед за искателя",
     "shotAccuracy": "Точность выстрелов",
     "shotsFired": "Выстрелов",
     "silver": "Серебра",
     "silverTrophies": "Серебряных трофеев",
-    "slumberTickets": "Slumber Tickets",
+    "slumberTickets": "Купонов грёз",
     "soloWins": "Побед в соло",
     "souls": "Душ",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Конвертаций монет",
     "starsEarned": "Звёзд заработано",
     "started": "Начал",
     "status": "Статус",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Длинная прямая",
+    "straightMedium": "Средняя прямая",
+    "straightShort": "Короткая прямая",
+    "successRate": "Успешность",
+    "successes": "Удачных попыток",
     "suicides": "Суицидов",
     "superVotes": "Супер голосов",
     "superluck": "Superluck",
-    "support": "Поддержки",
-    "survivals": "Survivals",
+    "support": "Поддержка",
+    "survivals": "Выживаний",
     "survivorWins": "Побед за выживших",
     "tags": "Тегов",
     "tauntsUsed": "Использовано насмешек",
@@ -569,7 +569,7 @@
     "title": "Титул",
     "tokens": "Токенов",
     "total": "Всего",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "Купонов грёз всего",
     "totalTrophies": "Всего трофеев",
     "trail": "След",
     "transfusion": "Transfusion",
@@ -583,69 +583,69 @@
     "vampires-killed": "Убито вампиров",
     "version": "Версия",
     "votes": "Голосов",
-    "wallsFaced": "Столкнулся со стенами",
+    "wallsFaced": "Стен встречено",
     "wins": "Побед",
     "winstreak": "Серия побед",
     "witherDamage": "Урон иссушителю",
     "witherKills": "Убийств иссушителя",
     "wlr": "WLR",
     "wool": "Шерсти",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "Шерсти захвачено",
+    "woolPickedUp": "Шерсти подобрано",
     "woolPlaced": "Шерсти размещено",
     "zombieKills": "Зомби убито",
     "potionsBrewed": "Зелий сварено",
-    "positions": "Positions",
-    "powerupsCollected": "Power-Ups Collected",
-    "roundsCompleted": "Rounds Completed",
-    "totalRounds": "Total Rounds",
-    "totalExp": "Total EXP",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
-    "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "positions": "Позиции",
+    "powerupsCollected": "Собрано усилений",
+    "roundsCompleted": "Раундов пройдено",
+    "totalRounds": "Всего раундов",
+    "totalExp": "Всего опыта",
+    "gamesFinished": "Игр завершено",
+    "flawlessGames": "Безупречных игр",
+    "fails": "Неудачных попыток",
+    "mapsCompleted": "Карт пройдено",
+    "arcadeWins": "Побед в Arcade",
+    "spec": "Специализация",
+    "capturePoints": "Точек захвачено",
+    "defendPoints": "Точек защищено",
+    "draws": "Ничьи",
+    "sheepThrown": "Овец брошено",
+    "sheepKilled": "Овец убито",
+    "magicWool": "Магической шерсти",
+    "flagCaptures": "Флагов захвачено",
+    "flagReturns": "Флагов возвращено",
+    "airTime": "Время в воздухе",
+    "potionsSplashed": "Зелий брошено",
+    "powerOrbs": "Сфер силы",
+    "grenadeKills": "Убийств гранатой"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Присоединяйтесь к нам**$t(socials.discord)**, и получайте **перезарядку на 20% ниже** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Нажмите **[here] (<https://statsify.net/invite>)**, чтобы пригласить Statsify на свой сервер!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** предлагает дополнительные возможности, такие как персонализированные значки профиля. Найдите полный список преимуществ **[here](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Просматривайте вашу лучшую таблицу лидеров с **[Statsify Premium](<https://statsify.net/premium>)**, используя `/rankings`",
+    "discord": "$t(emojis:socials.discord) Присоединяйтесь к нашему **$t(socials.discord)** и получайте **перезарядку на 20% ниже** $t(emojis:heart)",
+    "invite": "$t(emojis:socials.discord) Нажмите **[здесь](<https://statsify.net/invite>)**, чтобы пригласить Statsify на свой сервер!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** предлагает дополнительные возможности, такие как персонализированные значки профиля. Найдите полный список преимуществ **[здесь](<https://statsify.net/premium>)**!",
+    "rankings": "$t(emojis:logos.iron) Просматривайте свои лучшие позиции в таблицах лидеров с **[Statsify Premium](<https://statsify.net/premium>)**, используя `/rankings`",
     "verify": "$t(emojis:check) Запустите `/verify` для выполнения команд без вставки имени пользователя и получите **перезарядку на 10% ниже**",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "resetSession": "$t(emojis:reset) Чтобы **сбросить** статистику игровой сессии, воспользуйтесь командой `/reset session`.",
+    "sessions": "$t(emojis:reset) Отслеживайте изменения в вашей статистике с помощью игровых сессий и команды `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Неверный код привязки",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "Проверьте правильность введения кода привязки или попробуйте снова, выполнив следующие действия: ",
+      "button": "Посмотреть инструкцию"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Привяжите аккаунт Minecraft к Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "Откройте **Minecraft** (`1.7.10` - `1.19.4`) и перейдите в список серверов",
+        "two": "Подключитесь к **`verify.statsify.net`** и скопируйте код, который отобразится",
+        "three": "Вернитесь в **Discord** и нажмите на кнопку ниже, и введите полученный код"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "Введите полученный код привязки",
+        "input": "Код привязки"
       },
-      "button": "Enter Verification Code"
+      "button": "Введите код привязки"
     },
     "notVerified": {
       "description": "Вы должны быть привязаны, прежде чем вы сможете отвязаться!",

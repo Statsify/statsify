@@ -28,7 +28,7 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "Exibe a contagem atual de partidas no Hypixel",
+    "game-counts": "Exibe a contagem atual de jogadores no Hypixel",
     "gtbhelper": "Gera uma lista de possíveis construções com base na dica dada",
     "guild": "View your guild's stats",
     "guild-list": "Exibe a lista de membros da sua guild",
@@ -37,7 +37,7 @@
     "guild-top": "Exibe seus melhores colaboradores de GXP",
     "help": "Uma descrição básica do que Statsify faz para você e seu servidor",
     "session-command": "Exibe as estatísticas da sua sessão de {{name}}",
-    "session-delete": "Delete your session stats",
+    "session-delete": "Apaga as estatísticas da sua sessão",
     "hypixel-command": "Exibe as estatísticas de {{name}}",
     "invite": "Convida o Statsify",
     "language": "Altera o idioma em que você vê as respostas",
@@ -108,7 +108,7 @@
       "color": "Cor",
       "italic": "Itálico",
       "mainHex": "Hex (Principal)",
-      "obfuscated": "Obfuscado",
+      "obfuscated": "Ofuscado",
       "reset": "Redefinir",
       "shadowHex": "Hex (Sombra)",
       "strikethrough": "Riscado",
@@ -134,7 +134,7 @@
       "title": "Possíveis soluções do GTB"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Precisa de ajuda? Entre no nosso $t(socials.discord) e abra um ticket para falar diretamente com a gente.",
       "games": {
         "description": "Statsify suporta a maioria dos jogos oferecidos no Hypixel. Para conferir suas estatísticas em um jogo use `/[game]`. Por exemplo, você pode executar `/bedwars` para conferir suas estatísticas do BedWars.",
         "title": "Jogos"
@@ -164,7 +164,7 @@
       "translators": "Tradutores"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Redes sociais do jogador"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "A tag `{{originalName}}` foi renomeada para `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -197,14 +197,14 @@
       "title": "Guild inválida"
     },
     "invalidPlayer": {
-      "description_username": "Uma jogador pelo nome de usuário de `{{tag}}` não pôde ser encontrado!",
+      "description_username": "Um jogador pelo nome de usuário de `{{tag}}` não pôde ser encontrado!",
       "description_uuid": "Um jogador com o UUID de `{{tag}}` não pôde ser encontrado!",
       "description_discordId": "Um jogador com o id de discord de `{{tag}}` não pôde ser encontrado!",
       "title": "Jogador inválido"
     },
     "invalidSession": {
       "title": "Sessão inválida",
-      "description": "**{{displayName}}** não tem sessões ativas. Ele pode inciar uma sessão executando `/session` enquanto é verificado."
+      "description": "**{{displayName}}** não tem sessões ativas. Ele pode iniciar uma sessão executando `/session` enquanto é verificado."
     },
     "invalidSearch": {
       "description": "Não conseguimos entender exatamente o que você estava procurando! Insira um nome de usuário, UUID, ou Discord.",
@@ -227,7 +227,7 @@
       "title": "Sem dados de pódio nesta posição"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "A posição do pódio que você digitou é inválida.",
       "title": "Posição inválida"
     },
     "leaderboardNotFound": {
@@ -235,7 +235,7 @@
       "title": "Pódio não encontrado"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> não é **verificado**. Para mencioná-lo, ele deve executar `/verify` para verificar a conta deles.",
+      "description": "<@{{tag}}> não é **verificado**. Para mencioná-lo, ele deve executar `/verify` para verificar a conta dele.",
       "title": "Não verificado"
     },
     "missingPlayerVerification": {
@@ -281,8 +281,8 @@
       "title": "Apenas staffers"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Já existe uma tag ou comando com esse nome!",
+      "title": "Nome de tag em uso"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -293,7 +293,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Algo deu errado, tente novamente mais tarde. Se persistir, reporte isto em nosso [Discord] (<https://statsify.net/discord>).",
+      "description": "Algo deu errado, tente novamente mais tarde. Se persistir, reporte isto em nosso [Discord](<https://statsify.net/discord>).",
       "title": "Ocorreu um erro desconhecido"
     },
     "unsupportedFileType": {
@@ -301,11 +301,11 @@
       "title": "Tipo de arquivo incompatível"
     }
   },
-  "here": "Here",
+  "here": "Aqui",
   "historical": {
     "newSession": "As estatísticas da sessão de **{{displayName}}** foram verificadas pela primeira vez no Statsify.",
     "setSessionReset": "Você reiniciou sua sessão de estatísticas com sucesso.",
-    "deleteSession": "Successfully deleted your session stats."
+    "deleteSession": "As estatísticas da sua sessão foram apagadas."
   },
   "leaderboard": {
     "guildInput": {
@@ -330,7 +330,7 @@
     "unavailable": "Indisponível",
     "username": "Usuário"
   },
-  "overall": "Overall",
+  "overall": "Geral",
   "players": "Jogadores",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -341,13 +341,13 @@
     "achievementPoints": "Pontos de conquista",
     "adrenaline": "Adrenalina",
     "assists": "Assistências",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Vitórias como Alfa",
     "bblr": "BBLR",
     "bedsBroken": "Camas destruídas",
     "bedsLost": "Camas perdidas",
     "bestRound": "Melhor rodada",
     "bestTime": "Melhor Tempo",
-    "bestWinstreak": "Melhor sequência de vitórias",
+    "bestWinstreak": "Melhor sequência",
     "bigShot": "Grandes disparos",
     "blocksBroken": "Blocos quebrados",
     "blocksPlaced": "Blocos colocados",
@@ -356,12 +356,12 @@
     "bombsPlanted": "Bombas plantadas",
     "bounty": "Recompensa",
     "bountyKills": "Alvos abatidos",
-    "bowHits": "Bow Hits",
+    "bowHits": "Acertos com arco",
     "bowKills": "Abates no Arco",
-    "bowShots": "Bow Shots",
+    "bowShots": "Disparos com arco",
     "boxesPickedUp": "Caixas coletadas",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Recordes de Bridging",
     "bronzeTrophies": "Troféus de Bronze",
     "candyFound": "Doces encontrados",
     "challenges": "Desafios",
@@ -373,16 +373,16 @@
     "damage": "Danos",
     "deaths": "Mortes",
     "detectiveWins": "Vitórias como Detetive",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonal longa",
+    "diagonalMedium": "Diagonal média",
+    "diagonalShort": "Diagonal curta",
     "diamonds": "Diamantes",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Portas abertas",
     "doublesWins": "Vitórias em Doubles",
     "eggsFound": "Ovos encontrados",
     "emeralds": "Esmeraldas",
     "empireKills": "Defensores abatidos",
-    "emblem": "Emblem",
+    "emblem": "Emblema",
     "ended": "Finalizado",
     "endurance": "Resistência",
     "event-level": "Nível de Evento",
@@ -423,35 +423,35 @@
       "daily": "Diário",
       "daily-gexp": "$t(stats.guild.gexp) $t(stats.guild.daily)",
       "date": "Data",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "Há {{days}} dias",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP por jogo",
       "guild": "Guild",
       "guildMaster": "Mestre da guild",
       "joinedAt": "Entrou em",
       "level": "Nível da guild",
       "members": "Membros da guild",
-      "misc": "Miscellaneous",
+      "misc": "Diversos",
       "monthly": "Mensal",
       "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Missões da guild",
-      "rank": "Pódio da guild",
+      "rank": "Rank na guild",
       "scaledGexp": "GEXP em escala",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Este mês",
+      "thisWeek": "Esta semana",
+      "today": "Hoje",
       "weekly": "Semanal",
       "weekly-gexp": "$t(stats.guild.gexp) $t(stats.guild.weekly)",
-      "yesterday": "Yesterday"
+      "yesterday": "Ontem"
     },
     "hat": "Chapéu",
     "heads": "Cabeças",
     "headsEaten": "Cabeças comidas",
     "headshotKills": "Abates com Headshot",
     "headshots": "Tiros na cabeça",
-    "headstart": "Cabeçalho",
+    "headstart": "Vantagem inicial",
     "healing": "Curar",
-    "heroKills": "Hero Kills",
+    "heroKills": "Abates como Herói",
     "heroWins": "Vitórias como Herói",
     "hidden": "Oculto",
     "hiderWins": "Vitórias como escondedor",
@@ -459,11 +459,11 @@
     "highestScoreFinals": "Recorde pessoal nas finais",
     "highestScoreQualifications": "Recorde pessoal nas qualificatórias",
     "highestStreak": "Maior Sequência",
-    "hits": "Danos",
+    "hits": "Acertos",
     "humans-killed": "Humanos mortos",
-    "infectedWins": "Vitórias Infectadas",
+    "infectedWins": "Vitórias como Infectado",
     "iron": "Ferros",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Itens comprados",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Chutes",
@@ -471,22 +471,22 @@
     "killsAsInfected": "Eliminações como Infectado",
     "killsAsMurderer": "Eliminações como Assassino",
     "killsAsSurvivor": "Eliminações como Sobrevivente",
-    "killsAsAlpha": "Kills as Alpha",
-    "killstreaks": "Sequência de Abates",
+    "killsAsAlpha": "Abates como Alfa",
+    "killstreaks": "Sequências de Abates",
     "kit": "Kit atual",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Faca",
+    "knifeKills": "Abates com faca",
     "kwr": "KWR",
     "lapsCompleted": "Voltas",
     "lastAction": "Última ação",
     "lastActionTime": "Hora da Última Ação",
-    "lastAliveGames": "Últimos Tempos Vivos",
+    "lastAliveGames": "Vezes como último vivo",
     "lastGame": "Último jogo",
     "lastLogin": "Último Login",
     "layers": "Camadas",
     "level": "Nível",
     "levelsGained": "Níveis Adquiridos",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Renome total",
     "loginTime": "Tempo de Login",
     "logoutTime": "Tempo de Logout",
     "longestGame": "Partida mais longa",
@@ -502,11 +502,11 @@
     "mode": "Modo",
     "mostVampireKills": "Mais vampiros abatidos",
     "mounts": "Montarias",
-    "murdererWins": "Vitórias como assasino",
+    "murdererWins": "Vitórias como assassino",
     "mysticsEnchanted": "Místicos encantados",
     "mythic-favor": "Favor místico",
     "networkLevel": "Hypixel Level",
-    "notAvailable": "N/A",
+    "notAvailable": "N/D",
     "objectives": "Objetivos",
     "offensive": "Ofensivo",
     "offline": "Offline",
@@ -514,7 +514,7 @@
     "opals": "Opalas",
     "overallWins": "Vitórias gerais",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Construções perfeitas",
     "pingRange": "Alcance de ping",
     "playtime": "Tempo de jogo",
     "points": "Pontos",
@@ -536,36 +536,36 @@
     "ranksGifted": "Ranks presenteados",
     "rebelKills": "Atacantes abatidos",
     "renown": "Renome",
-    "rewardStreak": "Recompensa por sequência",
+    "rewardStreak": "Sequência de prêmios",
     "roundWins": "Rodadas ganhas",
     "rune": "Runa",
     "score": "Pontuação",
     "seekerWins": "Vitórias como procurador",
     "shotAccuracy": "Precisão de tiros",
-    "shotsFired": "Tiros disparados",
+    "shotsFired": "Tiros",
     "silver": "Pratas",
     "silverTrophies": "Troféus de prata",
     "slumberTickets": "Ingressos",
     "soloWins": "Vitórias Solo",
     "souls": "Almas",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Conversão de coins",
     "starsEarned": "Estrelas ganhas",
     "started": "Iniciou",
     "status": "Status",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Reta longa",
+    "straightMedium": "Reta média",
+    "straightShort": "Reta curta",
+    "successRate": "Taxa de acerto",
+    "successes": "Acertos",
     "suicides": "Suicídios",
     "superVotes": "Supervotos",
     "superluck": "Supersorte",
     "support": "Suporte",
-    "survivals": "Survivals",
+    "survivals": "Sobrevivências",
     "survivorWins": "Vitórias como sobrevivente",
     "tags": "Tags",
-    "tauntsUsed": "Provocações usadas",
-    "thrownKnifeKills": "Abates com facas lançadas",
+    "tauntsUsed": "Provocações",
+    "thrownKnifeKills": "Abates com faca lançada",
     "title": "Título",
     "tokens": "Tokens",
     "total": "Total",
@@ -583,7 +583,7 @@
     "vampires-killed": "Vampiros mortos",
     "version": "Versão",
     "votes": "Votos",
-    "wallsFaced": "Paredes concertadas",
+    "wallsFaced": "Paredes enfrentadas",
     "wins": "Vitórias",
     "winstreak": "Sequência de vitórias",
     "witherDamage": "Dano aos Withers",
@@ -598,7 +598,7 @@
     "positions": "Posições",
     "powerupsCollected": "Poderes coletados",
     "roundsCompleted": "Rodadas concluídas",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "Total de rodadas",
     "totalExp": "EXP total",
     "gamesFinished": "Partidas finalizadas",
     "flawlessGames": "Partidas perfeitas",
@@ -606,18 +606,18 @@
     "mapsCompleted": "Mapas concluídos",
     "arcadeWins": "Vitórias no Arcade",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
+    "capturePoints": "Pontos capturados",
+    "defendPoints": "Pontos defendidos",
     "draws": "Empates",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "sheepThrown": "Ovelhas lançadas",
+    "sheepKilled": "Ovelhas mortas",
+    "magicWool": "Lã mágica",
+    "flagCaptures": "Bandeiras capturadas",
+    "flagReturns": "Bandeiras recuperadas",
+    "airTime": "Tempo no ar",
+    "potionsSplashed": "Poções arremessadas",
+    "powerOrbs": "Orbes de poder",
+    "grenadeKills": "Abates com granada"
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Entre no nosso $t(socials.discord) e receba **menos 20% de tempo de espera** $t(emojis:heart)",
@@ -637,7 +637,7 @@
     "instructions": {
       "title": "Vincule sua conta do Minecraft ao Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
+        "one": "Abra o **Minecraft** (`1.7.10` - `1.19.4`) e vá até a lista de servidores",
         "two": "Conecte-se à **`verify.statsify.net`** e copie o código exibido",
         "three": "Volte para o **Discord** e clique no botão abaixo, então digite seu código"
       },

@@ -7,7 +7,7 @@
     "guild-type": "Het type guild zoekopdracht om uit te voeren",
     "mojang-player": "Een Minecraft gebruikersnaam of UUID",
     "number": "Een getal",
-    "player-leaderboard": "Choose a leaderboard",
+    "player-leaderboard": "Kies een leaderboard",
     "reason": "The reason for closing the support ticket",
     "server": "Een Minecraft servernaam of het IP van een server",
     "tags-content": "The content of the tag",
@@ -21,7 +21,7 @@
     "badge-reset": "Reset je profiel badge",
     "badge-view": "Bekijk je huidige profiel badge",
     "cape": "Bekijk iemands Minecraft en Optifine capes",
-    "quests-command": "View your {{name}} questing stats",
+    "quests-command": "Bekijk je {{name}} opdrachtstatistieken",
     "close": "Close the current support ticket",
     "colors": "Een lijst met Minecraft kleurcodes",
     "commands": "View Statsify command usage",
@@ -36,12 +36,12 @@
     "guild-overall": "Een samenvatting van je guild statistieken bekijken",
     "guild-top": "Bekijk je top GEXP bijdragers",
     "help": "Een beschrijving van wat Statsify doet voor jou en je server",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
+    "session-command": "Bekijk je {{name}} sessiestatistieken",
+    "session-delete": "Verwijder je sessiestatistieken",
     "hypixel-command": "Bekijk je statistieken van {{name}}",
     "invite": "Statsify Uitnodigen",
     "language": "De taal waarin je reacties ziet wijzigen",
-    "leaderboard-command": "View {{name}} leaderboards",
+    "leaderboard-command": "Bekijk {{name}} leaderboards",
     "ping": "Bekijk Statsify's makers en bijdragers",
     "rankings": "Bekijk je top posities van de leaderboards",
     "rankings-command": "Bekijk je top {{name}} leaderboard posities",
@@ -70,7 +70,7 @@
     "uuid": "Verkrijg iemands Minecraft UUID",
     "verify": "Koppel je Discord en Minecraft accounts",
     "watchdog": "Bekijk Hypixel Watchdog ban aantallen",
-    "reset-session": "Reset your session stats"
+    "reset-session": "Reset je sessiestatistieken"
   },
   "config": {
     "badge": {
@@ -134,21 +134,21 @@
       "title": "Mogelijke GTB oplossingen"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Hulp nodig? Sluit je aan bij onze $t(socials.discord) en maak een ticket aan om rechtstreeks contact met ons op te nemen.",
       "games": {
         "description": "Statsify ondersteunt de meeste spellen die worden aangeboden op Hypixel. Om je statistieken in een spel te zien, voer je `/[game]` uit. Je kunt bijvoorbeeld `/bedwars` uitvoeren om je BedWars statistieken te bekijken.",
         "title": "Spellen"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Met Statsify kun je via `/session` je statistieken bekijken alsof je vandaag begon met spelen. Met `/reset session` reset je je sessiestatistieken en start je een nieuwe sessie.",
+        "title": "Sessies"
       },
       "leaderboards": {
         "description": "Statsify biedt duizenden leaderboards via het `/leaderboard` commando. Voer `/leaderboard` uit en kies een spelmodus en leaderboard om te bekijken. Je kunt op de zoekknop drukken om naar een specifieke speler of positie te zoeken. Klik op de knoppen omhoog en omlaag om meer pagina's te bekijken.",
         "title": "Leaderboards"
       },
       "minecraft": {
-        "description": "Je kunt algemene Minecraft informatie zoals skins, UUIDs, capes met `/skin`, `/uuid`, en `/cape` bekijken. Statsify heeft ook commando's om Minecraft tekst te genereren met `/text`. Bekijk Minecraft kleuren met `/colors` en voorbeeld Minecraft servers via `/server`.",
+        "description": "Je kunt algemene Minecraft informatie zoals skins, UUIDs, capes met `/skin`, `/uuid`, en `/cape` bekijken. Statsify heeft ook commando's om Minecraft tekst te genereren met `/text`. Bekijk Minecraft kleuren met `/colors` en bekijk een voorbeeld van Minecraft servers via `/server`.",
         "title": "Minecraft"
       },
       "title": "Statsify Hulp"
@@ -164,7 +164,7 @@
       "translators": "Vertalers"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Socials van de Speler"
     },
     "tags": {
       "deleted": {
@@ -172,7 +172,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "De tag `{{originalName}}` is hernoemd naar `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -191,20 +191,20 @@
       "title": "Hogere Tier Vereist"
     },
     "invalidGuild": {
-      "description_id": "A guild with the id of `{{tag}}` could not be found!",
-      "description_name": "A guild by the name of `{{tag}}` could not be found!",
-      "description_player": "A guild with the player `{{tag}}` could not be found!",
+      "description_id": "Een guild met de id `{{tag}}` kon niet gevonden worden!",
+      "description_name": "Een guild met de naam `{{tag}}` kon niet gevonden worden!",
+      "description_player": "Een guild met de speler `{{tag}}` kon niet gevonden worden!",
       "title": "Ongeldige Guild"
     },
     "invalidPlayer": {
-      "description_username": "A player by the username of `{{tag}}` could not be found!",
-      "description_uuid": "A player with the UUID of `{{tag}}` could not be found!",
-      "description_discordId": "A player with the discord id of `{{tag}}` could not be found!",
+      "description_username": "Een speler met de gebruikersnaam `{{tag}}` kon niet gevonden worden!",
+      "description_uuid": "Een speler met de UUID van `{{tag}}` kon niet gevonden worden!",
+      "description_discordId": "Een speler met het discord id van `{{tag}}` kon niet worden gevonden!",
       "title": "Ongeldige Speler"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "Ongeldige Sessie",
+      "description": "**{{displayName}}** heeft geen actieve sessies. Ze kunnen een sessie starten door `/session` uit te voeren als ze geverifieerd zijn."
     },
     "invalidSearch": {
       "description": "We konden niet precies vinden waar je naar zocht! Voer een gebruikersnaam, uuid of discord vermelding in.",
@@ -227,7 +227,7 @@
       "title": "Geen Leaderboard Gegevens Op Deze Positie"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "De leaderboardpositie die je hebt ingevoerd, is ongeldig.",
       "title": "Ongeldige Positie"
     },
     "leaderboardNotFound": {
@@ -239,7 +239,7 @@
       "title": "Verificatie Ontbreekt"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "**{{displayName}}** is niet **geverifieerd**. Diegene moet `/verify` uitvoeren om het account te verifiëren.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -272,7 +272,7 @@
     },
     "premiumRequired": {
       "description": "Bekijk alle beschikbare features [hier](https://statsify.net/premium).",
-      "preview": "Check out all the available features [here](https://statsify.net/premium). Below is a small preview of what the command does/changes.",
+      "preview": "Bekijk alle beschikbare features [hier](https://statsify.net/premium). Hieronder is een klein voorbeeld van wat het commando doet/verandert.",
       "title": "Statsify {{tier}} is vereist om dit commando te gebruiken"
     },
     "staffOnly": {
@@ -281,8 +281,8 @@
       "title": "Alleen Personeel"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Er bestaat al een tag of commando met die naam!",
+      "title": "Tagnaam Al In Gebruik"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -293,7 +293,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Er is iets fout gegaan, probeer het later opnieuw. Als dit aanhoud, meld het in onze [Discord](<https://statsify.net/discord>).",
+      "description": "Er is iets fout gegaan, probeer het later opnieuw. Als dit aanhoudt, meld het in onze [Discord](<https://statsify.net/discord>).",
       "title": "Een Onbekende Fout Is Opgetreden"
     },
     "unsupportedFileType": {
@@ -301,11 +301,11 @@
       "title": "Niet Ondersteund Bestandstype"
     }
   },
-  "here": "Here",
+  "here": "Hier",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "**{{displayName}}**'s sessiestatistieken zijn voor de eerste keer gecheckt op Statsify.",
+    "setSessionReset": "Succesvol je sessiestatistieken gereset.",
+    "deleteSession": "Je sessiestatistieken zijn verwijderd."
   },
   "leaderboard": {
     "guildInput": {
@@ -330,7 +330,7 @@
     "unavailable": "Onbeschikbaar",
     "username": "Gebruikersnaam"
   },
-  "overall": "Overall",
+  "overall": "Algemeen",
   "players": "Spelers",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -341,24 +341,24 @@
     "achievementPoints": "Prestatie Punten",
     "adrenaline": "Adrenaline",
     "assists": "Geholpen",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Alpha Gewonnen",
     "bblr": "BBLR",
     "bedsBroken": "Bedden Gebroken",
     "bedsLost": "Bedden Verloren",
     "bestRound": "Beste Ronde",
-    "bestTime": "Snelste Tijd",
+    "bestTime": "Beste Tijd",
     "bestWinstreak": "Beste Winreeks",
     "bigShot": "Groot Schot",
     "blocksBroken": "Blokken Gebroken",
     "blocksPlaced": "Blokken Geplaatst",
-    "blocksRan": "Blokken Gerent",
+    "blocksRan": "Blokken Gerend",
     "bombsDefused": "Bommen Ontmanteld",
     "bombsPlanted": "Bommen geplant",
     "bounty": "Premie",
     "bountyKills": "Premie Moorden",
-    "bowHits": "Bow Hits",
+    "bowHits": "Boogtreffers",
     "bowKills": "Boog Moorden",
-    "bowShots": "Bow Shots",
+    "bowShots": "Boogschoten",
     "boxesPickedUp": "Dozen Verzameld",
     "bridging": "Bridging",
     "bridgingRecords": "Bridging Records",
@@ -373,16 +373,16 @@
     "damage": "Schade",
     "deaths": "Doden",
     "detectiveWins": "Detective Overwinningen",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonaal Lang",
+    "diagonalMedium": "Diagonaal Middellang",
+    "diagonalShort": "Diagonaal Kort",
     "diamonds": "Diamanten",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Deuren Geopend",
     "doublesWins": "Duo's Gewonnen",
     "eggsFound": "Eieren Gevonden",
     "emeralds": "Smaragden",
     "empireKills": "Verdedigers Gedood",
-    "emblem": "Emblem",
+    "emblem": "Embleem",
     "ended": "Geëindigd",
     "endurance": "Uithoudingsvermogen",
     "event-level": "Event Level",
@@ -393,7 +393,7 @@
     "fastestDetectiveWin": "Snelste Detective Win",
     "fastestMurdererWin": "Snelste Moordenaar Overwinning",
     "fastestWin": "Snelste Win",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "Snelste Wolverovering",
     "finalAssists": "Geholpen Eliminaties",
     "finalDeaths": "Definitieve Doden",
     "finalKills": "Definitieve Moorden",
@@ -411,10 +411,10 @@
     "godfather": "Godvader",
     "godlikes": "Goddelijken",
     "gold": "Goud",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "Goud Verdiend",
     "goldPickedUp": "Goud Opgepakt",
-    "goldRate": "Goud Koers",
-    "goldSpent": "Gold Spent",
+    "goldRate": "Goudpercentage",
+    "goldSpent": "Goud Uitgegeven",
     "goldTrophies": "Gouden Trofeeën",
     "grandPrixTokens": "GP Tokens",
     "guild": {
@@ -423,47 +423,47 @@
       "daily": "Dagelijks",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} dagen geleden",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP per Spel",
       "guild": "Guild",
       "guildMaster": "Guild Meester",
       "joinedAt": "Lid Geworden Op",
       "level": "Guild Level",
       "members": "Guild Leden",
-      "misc": "Miscellaneous",
+      "misc": "Overig",
       "monthly": "Maandelijks",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Opdrachten",
       "rank": "Guild Rang",
       "scaledGexp": "Geschaalde GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Deze Maand",
+      "thisWeek": "Deze Week",
+      "today": "Vandaag",
       "weekly": "Wekelijks",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Gisteren"
     },
     "hat": "Hoed",
     "heads": "Hoofden",
     "headsEaten": "Hoofden Gegeten",
-    "headshotKills": "Gedood Door Hoofdschot",
+    "headshotKills": "Moorden met Hoofdschot",
     "headshots": "Hoofdschoten",
     "headstart": "Voorsprong",
     "healing": "Genezen",
-    "heroKills": "Hero Kills",
+    "heroKills": "Moorden als Held",
     "heroWins": "Held overwinningen",
     "hidden": "Verstopt",
     "hiderWins": "Als Verstopper Gewonnen",
     "highestKillstreak": "Hoogste Moordreeks",
-    "highestScoreFinals": "Definitief Persoonlijk Beste",
+    "highestScoreFinals": "Persoonlijk Record Finale",
     "highestScoreQualifications": "Persoonlijke Beste Kwalificaties",
     "highestStreak": "Hoogste Reeks",
     "hits": "Treffers",
     "humans-killed": "Mensen gedood",
     "infectedWins": "Geïnfecteerde Overwinningen",
     "iron": "Ijzer",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Items Gekocht",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Schoten",
@@ -471,11 +471,11 @@
     "killsAsInfected": "Moorden als Geïnfecteerde",
     "killsAsMurderer": "Moorden als Moordenaar",
     "killsAsSurvivor": "Moorden als Overlevende",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Moorden als Alpha",
     "killstreaks": "Moordreeksen",
     "kit": "Huidige Uitrusting",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Mes",
+    "knifeKills": "Moorden met Mes",
     "kwr": "KWR",
     "lapsCompleted": "Rondes",
     "lastAction": "Laatste Actie",
@@ -486,10 +486,10 @@
     "layers": "Lagen",
     "level": "Level",
     "levelsGained": "Levels Verkregen",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Totale Roem",
     "loginTime": "Login Tijd",
     "logoutTime": "Uitlog Tijd",
-    "longestGame": "Longest Game",
+    "longestGame": "Langste spel",
     "lootChests": "Loot Kisten",
     "losses": "Verloren",
     "magicalChests": "Magische Kisten",
@@ -506,7 +506,7 @@
     "mysticsEnchanted": "Mystica Betoverd",
     "mythic-favor": "Mythische Gunst",
     "networkLevel": "Netwerk Level",
-    "notAvailable": "N/A",
+    "notAvailable": "N.v.t.",
     "objectives": "Doelstellingen",
     "offensive": "Offensief",
     "offline": "Offline",
@@ -514,13 +514,13 @@
     "opals": "Opalen",
     "overallWins": "Algemene Overwinningen",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Perfecte Bouwwerken",
     "pingRange": "Ping Range",
     "playtime": "Speeltijd",
     "points": "Punten",
     "poopCollected": "Poep Verzameld",
     "powerKicks": "Krachtschoten",
-    "powerupActivations": "Power-Up Activations",
+    "powerupActivations": "Power-up Activaties",
     "powerups": "Power-Ups",
     "prefix": "Voorvoegsel",
     "prevent": "Voorkomen",
@@ -536,47 +536,47 @@
     "ranksGifted": "Rangen Geschonken",
     "rebelKills": "Aanvaller Moorden",
     "renown": "Roem",
-    "rewardStreak": "Reward Streak",
+    "rewardStreak": "Beloningsreeks",
     "roundWins": "Ronde Overwinningen",
     "rune": "Rune",
     "score": "Score",
     "seekerWins": "Zoeker Overwinningen",
     "shotAccuracy": "Schot Nauwkeurigheid",
-    "shotsFired": "Schoten Afgevuurd",
+    "shotsFired": "Schoten",
     "silver": "Zilver",
     "silverTrophies": "Zilveren Trofeeën",
-    "slumberTickets": "Slumber Tickets",
+    "slumberTickets": "Sluimerkaartjes",
     "soloWins": "Alleen Gewonnen",
     "souls": "Zielen",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Muntconversies",
     "starsEarned": "Sterren Verdiend",
     "started": "Gestart",
     "status": "Status",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Recht Lang",
+    "straightMedium": "Recht Middellang",
+    "straightShort": "Recht Kort",
+    "successRate": "Succesratio",
+    "successes": "Geslaagd",
     "suicides": "Zelfmoorden",
     "superVotes": "Super Stemmen",
     "superluck": "Supergeluk",
     "support": "Ondersteuning",
-    "survivals": "Survivals",
+    "survivals": "Overleefd",
     "survivorWins": "Gewonnen als Overlevende",
     "tags": "Tags",
-    "tauntsUsed": "Bespottingen Gebruikt",
-    "thrownKnifeKills": "Gegooide Messen Moorden",
+    "tauntsUsed": "Bespottingen",
+    "thrownKnifeKills": "Werpmes Moorden",
     "title": "Titel",
     "tokens": "Tokens",
     "total": "Totaal",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "Totaal Sluimerkaartjes",
     "totalTrophies": "Totale Trofeeën",
     "trail": "Spoor",
     "transfusion": "Transfusie",
     "trapKills": "Moorden met een Val",
     "trigger": "Trigger",
     "tripleShot": "Drievoudig Shot",
-    "trophyRate": "Trofee Koers",
+    "trophyRate": "Trofeepercentage",
     "ultimate": "Ultieme",
     "ultimatesCrafted": "Ultiemen Gemaakt",
     "utility": "Utiliteit",
@@ -590,69 +590,69 @@
     "witherKills": "Withers Gedood",
     "wlr": "WLR",
     "wool": "Wol",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "Wol Veroverd",
+    "woolPickedUp": "Wol Opgepakt",
     "woolPlaced": "Wol Geplaatst",
     "zombieKills": "Zombie Moorden",
-    "potionsBrewed": "Potions Brewed",
-    "positions": "Positions",
-    "powerupsCollected": "Power-Ups Collected",
-    "roundsCompleted": "Rounds Completed",
-    "totalRounds": "Total Rounds",
-    "totalExp": "Total EXP",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
+    "potionsBrewed": "Drankjes Gebrouwen",
+    "positions": "Posities",
+    "powerupsCollected": "Power-Ups verzameld",
+    "roundsCompleted": "Rondes voltooid",
+    "totalRounds": "Totale Rondes",
+    "totalExp": "Totale Ervaring",
+    "gamesFinished": "Spellen Voltooid",
+    "flawlessGames": "Foutloze Spellen",
+    "fails": "Mislukt",
+    "mapsCompleted": "Kaarten Voltooid",
+    "arcadeWins": "Arcade Gewonnen",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
+    "capturePoints": "Punten Veroverd",
+    "defendPoints": "Punten Verdedigd",
+    "draws": "Gelijkspel",
+    "sheepThrown": "Schapen Gegooid",
+    "sheepKilled": "Schapen Gedood",
+    "magicWool": "Magische Wol",
+    "flagCaptures": "Vlaggen Veroverd",
+    "flagReturns": "Vlaggen Heroverd",
+    "airTime": "Luchttijd",
+    "potionsSplashed": "Drankjes Gegooid",
     "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "grenadeKills": "Moorden met Granaat"
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Sluit je aan bij onze **$t(socials.discord)** en krijg **20% lagere cooldowns** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klik **[hier](<https://statsify.net/invite>)** om Statsify uit te nodigen voor je eigen server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** biedt extra features, zoals gepersonaliseerde profielbadges. Vind de volledige lijst met voordelen **[hier](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Bekijk jouw top leaderboard posities met **[Statsify Premium](<https://statsify.net/premium>)** door `/rankings` uit te voeren",
-    "verify": "$t(emojis:check) Voer `/verify` uit om commando's uit te voeren zonder je gebruikersnaam in te voeren en ook **10% lagere afkoeldowns** te ontvangen",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "verify": "$t(emojis:check) Voer `/verify` uit om commando's uit te voeren zonder je gebruikersnaam in te voeren en ook **10% lagere cooldowns** te ontvangen",
+    "resetSession": "$t(emojis:reset) Je kunt je sessiestatistieken **resetten** met `/reset session`.",
+    "sessions": "$t(emojis:reset) Volg de voortgang van je statistieken met sessies en `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Ongeldige verificatiecode",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "Controleer je verificatiecode of probeer het opnieuw door deze stappen te volgen: ",
+      "button": "Bekijk de tutorial"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Koppel je Minecraft-account aan Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) en ga naar de serverlijst",
+        "two": "Maak verbinding met **`verify.statsify.net`** en kopieer de weergegeven code",
+        "three": "Ga terug naar **Discord** en klik op de knop hieronder, voer vervolgens je code in"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "Voer je verificatiecode in",
+        "input": "Verificatiecode"
       },
-      "button": "Enter Verification Code"
+      "button": "Verificatiecode invullen"
     },
     "notVerified": {
-      "description": "Je moet geverifieerd zijn om te onverifieëren!",
+      "description": "Je moet geverifieerd zijn om je verificatie ongedaan te maken!",
       "title": "Niet geverifieerd"
     },
     "requiredVerification": {
-      "description": "Om dit commando te gebruiken moet je geverifieëerd zijn. Voer `/verify` uit om je account te verifieëren.",
+      "description": "Om dit commando te gebruiken moet je geverifieerd zijn. Voer `/verify` uit om je account te verifiëren.",
       "title": "Verificatie Vereist"
     },
     "successfulUnverification": "Je account is succesvol ongeverifieerd!",
