@@ -81,7 +81,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
   let currentIndex = 0;
   const editor = createPickEditor(context);
 
-  const mainController = pages.length > 1 ? new PageController(pages, currentIndex) : undefined;
+  const mainController = new PageController(pages, currentIndex);
 
   const subControllers = pages.map((page) =>
     "subPages" in page && page.subPages.length > 1
@@ -90,11 +90,12 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
   );
 
   const getActionRows = () =>
-    [mainController?.getActionRow(), subControllers[currentIndex]?.getActionRow()].filter(
+    [mainController.getActionRow(), subControllers[currentIndex]?.getActionRow()].filter(
       (row) => row !== undefined
     );
 
-  mainController?.register(listener, (interaction, index) => handler(interaction, index, 0));
+  mainController.register(listener, (interaction, index) => handler(interaction, index, 0));
+
   for (const [index, subController] of subControllers.entries()) {
     subController?.register(listener, (interaction, subIndex) =>
       handler(interaction, index, subIndex)
@@ -114,7 +115,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       });
     }
 
-    mainController?.switchPage(index);
+    mainController.switchPage(index);
     subControllers[index]?.switchPage(subIndex);
     currentIndex = index;
 
@@ -122,9 +123,12 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
   }
 
   function onTimeout() {
-    mainController?.unregister(listener);
+    mainController.unregister(listener);
+
     for (const subController of subControllers) subController?.unregister(listener);
+
     cache.clear();
+
     return editor.timeOut();
   }
 
@@ -217,6 +221,7 @@ export async function scrollingPagination(
     for (const component of controller) {
       listener.removeHook(component.getCustomId());
     }
+
     editor.timeOut();
     cache.clear();
   }
