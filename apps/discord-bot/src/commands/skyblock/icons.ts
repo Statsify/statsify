@@ -59,7 +59,7 @@ const WATER_COLOR = 0x38_5d_c6;
 const FIREWORK_COLOR = 0x8a_8a_8a;
 const PINE_COLOR = 0x61_99_61;
 const BIRCH_COLOR = 0x80_a7_55;
-const FOLIAGE_COLOR =0x48_b5_18;
+const FOLIAGE_COLOR = 0x48_b5_18;
 const LILY_PAD_COLOR = 0x71_c3_5c;
 
 // 1.8 potions keep their effect in Damage's low four bits.
