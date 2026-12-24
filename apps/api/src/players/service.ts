@@ -31,6 +31,8 @@ import {
 import { addLeaderboards } from "../leaderboards/leaderboard.service.ts";
 import { TransportError } from "../fetch.ts";
 
+export const PLAYER_CACHE_TIME = 120_000;
+
 function choosePlayerFetchInput(
   input: PlayerInput,
   cachedPlayer: Flatten<Player> | undefined
@@ -102,7 +104,7 @@ export async function updatePlayer(ctx: AppContext, data: APIData): Promise<void
     await deletePlayerSuggestion(ctx, mongoPlayer.username);
 
   player.guildId = mongoPlayer?.guildId;
-  player.expiresAt = Date.now() + 120_000;
+  player.expiresAt = Date.now() + PLAYER_CACHE_TIME;
 
   await savePlayer(ctx, player, false);
 }
