@@ -93,8 +93,6 @@ export function getBoostedRarity(pet: APIData): Rarity {
   return index < RARITIES.indexOf(highest) ? RARITIES[index + 1] : rarity;
 }
 
-const getPetMaxLevel = (type: string) => PETS.custom_pet_leveling[type]?.max_level ?? 100;
-
 // A boosted Bingo pet is Mythic, which has no offset of its own.
 function getPetOffset(type: string, rarity: Rarity) {
   const offsets = PETS.custom_pet_leveling[type]?.rarity_offset;
@@ -112,7 +110,7 @@ export function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level
 
   if (!costs) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
 
-  const maxLevel = getPetMaxLevel(pet.type);
+  const maxLevel = PETS.custom_pet_leveling[pet.type]?.max_level ?? 100;
   const zeroBased = getLevel(pet.exp, costs, maxLevel - 1);
 
   return { ...zeroBased, level: zeroBased.level + 1, maxLevel };
