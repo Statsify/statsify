@@ -242,6 +242,27 @@ function getConsumableStats(member: APIData): Stats[] {
   ];
 }
 
+const CROP_EXPORTS: Record<string, PlayerStat> = {
+  CARROLYN_EXPORT_CROP_FINE_FLOUR: "wheat_fortune",
+  CARROLYN_EXPORT_CROP_EXPORTABLE_CARROTS: "carrot_fortune",
+  CARROLYN_EXPORT_CROP_EXPIRED_PUMPKIN: "pumpkin_fortune",
+  CARROLYN_EXPORT_CROP_HALF_EATEN_MUSHROOM: "mushroom_fortune",
+  CARROLYN_EXPORT_CROP_POTTED_CACTUS: "cactus_fortune",
+  CARROLYN_EXPORT_CROP_WARTY: "nether_wart_fortune",
+  CARROLYN_EXPORT_CROP_SUPREME_CHOCOLATE_BAR: "cocoa_beans_fortune",
+  CARROLYN_EXPORT_CROP_PRICKLY_KISS: "wild_rose_fortune",
+};
+const FORTUNE_PER_CROP_EXPORT = 12;
+const HEALTH_PER_CROP_EXPORT = 5;
+
+function getCropExportStats(member: APIData): Stats[] {
+  const completed: string[] = member.leveling?.completed_tasks ?? [];
+
+  return Object.entries(CROP_EXPORTS)
+    .filter(([task]) => completed.includes(task))
+    .map(([, stat]) => ({ [stat]: FORTUNE_PER_CROP_EXPORT, health: HEALTH_PER_CROP_EXPORT }));
+}
+
 const PERSONAL_BESTS: Record<string, { stat: PlayerStat; cropsPerFortune: number }> = {
   WHEAT: { stat: "wheat_fortune", cropsPerFortune: 10_000 },
   CARROT_ITEM: { stat: "carrot_fortune", cropsPerFortune: 30_000 },
@@ -436,6 +457,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
     ...getProgressStats(member),
     ...getConsumableStats(member),
+    ...getCropExportStats(member),
     getPersonalBestStats(member.jacobs_contest),
     getAnalyzerStats(member),
   ]);
