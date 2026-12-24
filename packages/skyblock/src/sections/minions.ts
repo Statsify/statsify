@@ -60,12 +60,16 @@ function getMinionTypes(items: ItemsResource) {
   return types;
 }
 
+// Members who haven't joined since 0.28 still have the old id.
+const RENAMED_MINIONS: Record<string, string> = { FISHING: "COD" };
+
 function getCraftedTiers(profile: APIData) {
   const crafted = new Map<string, Set<number>>();
 
   for (const member of getCoopMembers(profile)) {
     for (const craft of member.player_data?.crafted_generators ?? []) {
-      const [, id, tier] = /^(.+)_(\d+)$/.exec(craft) ?? [];
+      const [, craftedId, tier] = /^(.+)_(\d+)$/.exec(craft) ?? [];
+      const id = RENAMED_MINIONS[craftedId] ?? craftedId;
       const tiers = crafted.get(id) ?? new Set();
 
       crafted.set(id, tiers.add(Number(tier)));
