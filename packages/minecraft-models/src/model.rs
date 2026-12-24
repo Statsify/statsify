@@ -145,13 +145,12 @@ impl Model {
         });
       }
 
-      let file = std::str::from_utf8(bytes)
-        .map_err(|error| error.to_string())
-        .and_then(|text| parse_model(text, version))
-        .map_err(|reason| Error::InvalidModel {
-          name: name.clone(),
-          reason,
-        })?;
+      let text = String::from_utf8_lossy(bytes);
+      let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+      let file = parse_model(text, version).map_err(|reason| Error::InvalidModel {
+        name: name.clone(),
+        reason,
+      })?;
 
       next = file.parent.clone();
       names.push(name);
