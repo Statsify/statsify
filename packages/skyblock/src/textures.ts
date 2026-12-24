@@ -70,12 +70,10 @@ export function getItemTexture(item: APIData): ItemTexture {
   };
 }
 
-const PAPER_ID = getLegacyMaterialId("PAPER")!;
-
 // Hypixel sends a trophy fish as paper with an item_model for each tier.
 export const getTrophyFishTexture = (id: string, tier: string): ItemTexture => ({
   kind: "item",
-  id: PAPER_ID,
+  id: getLegacyMaterialId("PAPER")!,
   damage: 0,
   ...getItemModel({ id: `${id}_${tier.toUpperCase()}` }),
 });
@@ -90,9 +88,9 @@ export function getResourceTexture({
   const pack = model ? { model } : {};
 
   if (skin) return { kind: "head", skin, ...pack };
-  const id = getLegacyMaterialId(material) ?? (model && PAPER_ID);
+  const id = getLegacyMaterialId(material);
 
-  if (!id) return undefined;
+  if (id === undefined) return undefined;
 
   const damage = durability ?? 0;
 

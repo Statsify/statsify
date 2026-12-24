@@ -34,7 +34,10 @@ const RENAMES: Record<string, string | null> = {
 const LEGACY_OVERRIDES: Record<string, string> = {
   "31:0": "minecraft:dead_bush",
   "355:0": "minecraft:red_bed",
-  // Hypixel numbers the items 1.8 never had from 501, since SkyBlock 0.27.4
+};
+
+// Hypixel numbers the items 1.8 never had from 501, since SkyBlock 0.27.4
+const HYPIXEL_ITEMS: Record<string, string> = {
   "501:0": "minecraft:copper_sword",
   "502:0": "minecraft:copper_shovel",
   "503:0": "minecraft:copper_pickaxe",
@@ -136,7 +139,7 @@ for (const { id, variations = [] } of [...items, ...blocks]) {
 }
 
 const variants = Map.groupBy(
-  Object.entries({ ...legacy.items, ...LEGACY_OVERRIDES })
+  Object.entries({ ...legacy.items, ...LEGACY_OVERRIDES, ...HYPIXEL_ITEMS })
     .map(([key, name]) => {
       const [id, damage] = key.split(":").map(Number);
       return { id, damage, name };
@@ -196,6 +199,11 @@ const drawn = new Set([
 // Entries look like GOLD_CHESTPLATE(315, 1, 112)
 for (const [, name, id] of strFromU8(materials).matchAll(/^\s+([A-Z0-9_]+)\((\d+)/gm)) {
   if (drawn.has(Number(id))) output.materials[name] = Number(id);
+}
+
+for (const [key, name] of Object.entries(HYPIXEL_ITEMS)) {
+  const material = withoutNamespace(name).replace("shovel", "spade").toUpperCase();
+  output.materials[material] = Number(key.split(":")[0]);
 }
 
 if (missing.length > 0) {
