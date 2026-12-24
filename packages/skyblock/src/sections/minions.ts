@@ -27,10 +27,10 @@ export interface MinionsSection {
 
 const BASE_SLOTS = 5;
 
-// The wiki's Minion page gives the unique crafts that each add a slot.
+// The wiki's Minions page lists these up to 700 and a limit of 33 slots that needs one more step.
 const SLOT_CRAFTS = [
   5, 15, 30, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500, 550, 600, 650,
-  700,
+  700, 750,
 ];
 
 function getCraftedSlots(unique: number) {
@@ -126,7 +126,8 @@ if (import.meta.vitest) {
       expect(getCraftedSlots(4)).toEqual({ slots: 5, next: 5 });
       expect(getCraftedSlots(5)).toEqual({ slots: 6, next: 15 });
       expect(getCraftedSlots(699)).toEqual({ slots: 26, next: 700 });
-      expect(getCraftedSlots(719)).toEqual({ slots: 27, next: undefined });
+      expect(getCraftedSlots(749)).toEqual({ slots: 27, next: 750 });
+      expect(getCraftedSlots(798)).toEqual({ slots: 28, next: undefined });
     });
   });
 }
