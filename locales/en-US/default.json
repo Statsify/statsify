@@ -526,7 +526,7 @@
       "gold": "Unspent Gold",
       "silver": "Unspent Silver"
     },
-    "memberCollectionsHidden": "A co-op member's Collections API is off, so their part isn't counted.",
+    "memberCollectionsHidden": "The Collections API is off for someone who is or was in this co-op, so their part isn't counted.",
     "milestone": "Milestone",
     "milestoneTier": "Tier {{tier}}",
     "mineshafts": "Mineshafts Entered",
