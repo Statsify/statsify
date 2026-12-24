@@ -137,18 +137,10 @@ export class Interaction {
   }
 
   async editReply(data: Message | IMessage) {
-    try {
-      await this.#request({
-        method: "patch",
-        path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
-        body: this.convertToApiData(data),
-      });
-    } catch (error) {
-      // Users can delete the reply before the bot edits it on its own
-      if (!(error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code))) {
-        throw error;
-      }
-    }
+    const body = this.convertToApiData(data);
+
+    // Discord sometimes reports a reply as missing while it still exists
+    if (!(await this.#editExistingReply(body))) await this.#editExistingReply(body);
   }
 
   async deleteReply() {
@@ -184,6 +176,25 @@ export class Interaction {
   convertToApiData(m: Message | IMessage) {
     const message = m instanceof Message ? m : new Message(m);
     return message.toAPI(getLocalizeFunction(this.getLocale()));
+  }
+
+  async #editExistingReply(body: RestClient.RequestOptions["body"]) {
+    try {
+      await this.#request({
+        method: "patch",
+        path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
+        body,
+      });
+
+      return true;
+    } catch (error) {
+      // Users can delete the reply before the bot edits it on its own
+      if (error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code)) {
+        return false;
+      }
+
+      throw error;
+    }
   }
 
   async #request(options: RestClient.RequestOptions) {
