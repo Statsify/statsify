@@ -398,7 +398,9 @@ export class McInventory extends HTMLElement {
     const frame = imageData(moving ? textures.drawSlots(still, moving.slots, size, tick) : still);
     const atlas = !textures.hasFont;
 
+    const itemChanged = this.#view?.items[this.#hovered] !== shown[this.#hovered];
     this.#replaceView({ textures, size, atlas, items: shown, moving });
+    if (itemChanged) this.unhover();
     this.#canvas.width = frame.width;
     this.#canvas.height = frame.height;
     this.#canvas.getContext("2d")!.putImageData(frame, 0, 0);

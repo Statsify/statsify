@@ -2,6 +2,7 @@ use image::RgbaImage;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::Clamped;
 
+use crate::canvas::read_png;
 use crate::glint::MS_PER_TICK;
 use crate::inventory::TITLE_ORIGIN;
 use crate::tooltip::PADDING;
@@ -170,8 +171,10 @@ impl Textures {
 
   /// Keeps a skin's PNG for the player heads that give its URL.
   #[wasm_bindgen(js_name = addSkin)]
-  pub fn add_skin(&mut self, url: String, png: Vec<u8>) {
+  pub fn add_skin(&mut self, url: String, png: Vec<u8>) -> Result<(), JsError> {
+    read_png(&png)?;
     self.skins.insert(url, png);
+    Ok(())
   }
 
   /// Draws an item, `16 * scale` pixels square, at a game tick (20 a second).
