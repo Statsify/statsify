@@ -82,7 +82,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
   let currentIndex = 0;
   let currentSubIndex = 0;
-  let currentMessage: Message;
+  let currentMessage = await getMessage(currentIndex, currentSubIndex);
 
   const mainController = new PageController(pages, currentIndex);
 
@@ -145,7 +145,6 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
 
   setTimeout(onTimeout, timeout);
 
-  currentMessage = await getMessage(currentIndex, currentSubIndex);
   return withControls(currentMessage, getActionRows());
 }
 
@@ -169,7 +168,6 @@ export async function scrollingPagination(
   timeout = 300_000
 ) {
   let currentIndex = startingIndex;
-  let currentMessage: Message;
   const cache = new Map<number, Message>();
   const t = context.t();
 
@@ -183,7 +181,9 @@ export async function scrollingPagination(
     return message;
   };
 
-  if (pages.length === 1) return getMessage(currentIndex);
+  let currentMessage = await getMessage(currentIndex);
+
+  if (pages.length === 1) return currentMessage;
 
   const userId = context.getInteraction().getUserId();
 
@@ -232,7 +232,6 @@ export async function scrollingPagination(
 
   setTimeout(onTimeout, timeout);
 
-  currentMessage = await getMessage(currentIndex);
   return withControls(currentMessage, [new ActionRowBuilder(controller)]);
 }
 

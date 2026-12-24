@@ -11,7 +11,6 @@ import {
   ButtonBuilder,
   CommandContext,
   GuildArgument,
-  IMessage,
   Interaction,
   MediaGalleryBuilder,
   SelectMenuBuilder,
@@ -99,9 +98,18 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
     let page = 0;
     let modeIndex = 0;
-    let currentMessage: IMessage;
 
     const cache = new Map<string, Buffer>();
+
+    let currentMessage = await this.#getGuildTopPageMessage(
+      cache,
+      props,
+      modes[modeIndex][1],
+      modes[modeIndex][0],
+      page,
+      theme
+    );
+
     const listener = CommandListener.getInstance();
 
     const changePage =
@@ -162,18 +170,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       listener.removeHook(dropdown.getCustomId());
     }, 300_000);
 
-    const message = await this.#getGuildTopPageMessage(
-      cache,
-      props,
-      modes[modeIndex][1],
-      modes[modeIndex][0],
-      page,
-      theme
-    );
-
-    currentMessage = message;
-
-    return withControls(message, components);
+    return withControls(currentMessage, components);
   }
 
   protected getGuild(context: CommandContext) {
