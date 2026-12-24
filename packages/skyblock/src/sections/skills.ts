@@ -55,7 +55,6 @@ function getForagingUnlocks(member: APIData) {
 
   let unlocks = Math.min(extra, FORAGING_COLLECTION_UNLOCKS);
 
-  // Agatha's Milestone IV raises the cap by two, and Miria's IV and V by one.
   if (agatha >= 4) unlocks += 2;
   if (miria >= 4) unlocks++;
   if (miria >= 5) unlocks++;

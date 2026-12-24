@@ -70,7 +70,7 @@ function getBagItems(blob: APIData, contacts: number, items: ItemsResource) {
   return bagItems.toSorted((a, b) => b.power - a.power);
 }
 
-// Two variants in one bag list each other, and the stronger one is counted first.
+// The stronger of two variants in one bag is counted first.
 function getReplacement(id: string, counted: Set<string>, owned: Set<string>) {
   const upgrades = getUpgrades(id);
 
