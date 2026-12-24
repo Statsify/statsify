@@ -137,6 +137,7 @@ export async function paginate(
     mainController?.unregister(listener);
 
     for (const subController of subControllers) subController?.unregister(listener);
+
     cache.clear();
 
     return editor.timeOut();
