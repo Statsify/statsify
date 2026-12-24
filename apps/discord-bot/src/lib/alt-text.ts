@@ -27,23 +27,27 @@ const getText = (node: JSX.Element): string[] => {
 
 const joinWords = (texts: string[]) => texts.filter(Boolean).join(" ");
 
+const getListRows = (list: JSX.Element) => {
+  const columns = list.children!.map((column) =>
+    column.children!.map((cell) => joinWords(getText(cell)))
+  );
+
+  return columns[0].map((_, index) => joinWords(columns.map((column) => column[index])));
+};
+
 const getAltText = (card: JSX.Element): string => {
   const header: string[] = [];
   const cells: string[] = [];
 
   const walk = (node: JSX.Element, inHeader = false) => {
-    const isHeader = inHeader || node.component === Header.name;
-
     if (node.component === Sidebar.name || node.component === Footer.name) return;
+
+    const isHeader = inHeader || node.component === Header.name;
 
     if (node.component === HeaderBody.name) {
       header.push(getText(node).at(-1)!);
     } else if (node.component === List.name) {
-      const columns = node.children!.map((column) =>
-        column.children!.map((cell) => joinWords(getText(cell)))
-      );
-      const rows = columns[0].map((_, index) => columns.map((column) => column[index]));
-      cells.push(...rows.map(joinWords));
+      cells.push(...getListRows(node));
     } else if (isHeader && node.type === "text") {
       header.push(...getText(node));
     } else if (!isHeader && node.children?.some((child) => child.type === "text")) {
@@ -60,7 +64,9 @@ const getAltText = (card: JSX.Element): string => {
 
   for (const cell of cells.filter(Boolean)) {
     const next = `${altText}${separator}${cell}`;
+
     if (next.length > ALT_TEXT_CHARACTER_LIMIT) break;
+
     altText = next;
     separator = ", ";
   }
