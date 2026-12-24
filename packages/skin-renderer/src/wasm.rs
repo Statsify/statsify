@@ -161,7 +161,9 @@ impl App {
         }
       }
     }
+  }
 
+  fn collect_ready_renderers(&mut self) {
     // Poll the receivers to see if any renderers are ready. If a renderer is ready
     // we can remove the receiver and check for any staged models
     self.receivers.retain(|window_id, rx| match rx.try_recv() {
@@ -190,6 +192,7 @@ impl App {
 impl ApplicationHandler for App {
   fn new_events(&mut self, event_loop: &ActiveEventLoop, _cause: StartCause) {
     self.process_messages(event_loop);
+    self.collect_ready_renderers();
   }
 
   fn resumed(&mut self, _event_loop: &ActiveEventLoop) {}
