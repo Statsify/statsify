@@ -27,6 +27,11 @@
       "overrideDatasource": "docker"
     },
     {
+      "description": "Keep the Dockerfile's Rust in the same update as rust-toolchain.toml",
+      "matchPackageNames": ["rust"],
+      "groupName": "rust"
+    },
+    {
       "matchPackageNames": ["pnpm"],
       "groupName": "pnpm"
     },
