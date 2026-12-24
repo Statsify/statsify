@@ -36,10 +36,23 @@ export interface JacobCrop {
   personalBest?: number;
 }
 
+// Hypixel's personal_bests leave out unclaimed contests and those before November 2023.
+export function getContestBests(contests: APIData = {}) {
+  const bests: Record<string, number> = {};
+
+  for (const [key, { collected }] of Object.entries<APIData>(contests)) {
+    // A key is the year, the date and the crop, like 524:9_24:INK_SACK:3.
+    const crop = key.split(":").slice(2).join(":");
+    bests[crop] = Math.max(bests[crop] ?? 0, collected);
+  }
+
+  return bests;
+}
+
 export function getJacob(member: APIData, items: ItemsResource): JacobSection | null {
   const jacob = member.jacobs_contest;
   const brackets = jacob?.unique_brackets ?? {};
-  const bests = jacob?.personal_bests ?? {};
+  const bests = getContestBests(jacob?.contests);
   const cropIds = new Set([...Object.values<string[]>(brackets).flat(), ...Object.keys(bests)]);
   const contests = Object.keys(jacob?.contests ?? {}).length;
 
@@ -67,4 +80,20 @@ export function getJacob(member: APIData, items: ItemsResource): JacobSection | 
       farmingLevelCap: jacob.perks?.farming_level_cap ?? 0,
     },
   };
+}
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getContestBests", () => {
+    it("should keep each crop's most collected", () => {
+      expect(
+        getContestBests({
+          "523:2_11:WHEAT": { collected: 700 },
+          "524:9_24:WHEAT": { collected: 300 },
+          "524:9_24:INK_SACK:3": { collected: 500 },
+        })
+      ).toEqual({ WHEAT: 700, "INK_SACK:3": 500 });
+    });
+  });
 }

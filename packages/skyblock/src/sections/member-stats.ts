@@ -12,10 +12,10 @@ import { BESTIARY, COLLECTIONS } from "#data";
 import { DUNGEON_CLASSES, type DungeonFloor, type DungeonsSection } from "./dungeons.ts";
 import { POWDERS } from "./hotm.ts";
 import { add } from "@statsify/math";
+import { getContestBests } from "./jacob.ts";
 import { isMember, toProfileSummary } from "../profiles.ts";
 import { readBag } from "./accessories.ts";
 import type { MemberView, SectionInput, SkyBlockSection } from "./index.ts";
-import type { APIData } from "@statsify/util";
 import type { SkyBlockBoards } from "@statsify/schemas";
 
 export const MEMBER_STATS_SECTIONS: SkyBlockSection[] = [
@@ -71,19 +71,6 @@ function getAllFloorBoards({ normal, master }: DungeonsSection["floors"]) {
     master6,
     master7,
   };
-}
-
-// Hypixel's personal_bests only count contests claimed after buying Anita's perk.
-function getContestBests(contests: APIData = {}) {
-  const bests: Record<string, number> = {};
-
-  for (const [key, { collected }] of Object.entries<APIData>(contests)) {
-    // A key is the year, the date and the crop, like 524:9_24:INK_SACK:3.
-    const crop = key.split(":").slice(2).join(":");
-    bests[crop] = Math.max(bests[crop] ?? 0, collected);
-  }
-
-  return bests;
 }
 
 const getCropBoards = (bests: Record<string, number>) => ({
@@ -235,18 +222,6 @@ export function toMemberStats(
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
-
-  suite("getContestBests", () => {
-    it("should keep each crop's most collected", () => {
-      expect(
-        getContestBests({
-          "523:2_11:WHEAT": { collected: 700 },
-          "524:9_24:WHEAT": { collected: 300 },
-          "524:9_24:INK_SACK:3": { collected: 500 },
-        })
-      ).toEqual({ WHEAT: 700, "INK_SACK:3": 500 });
-    });
-  });
 
   suite("getSkillAverageOrder", () => {
     it("should rank by the shown average first", () => {
