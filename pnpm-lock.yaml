@@ -251,7 +251,7 @@ catalogs:
       version: 4.6.7
 
 patchedDependencies:
-  skyhelper-networth@2.11.1: dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698
+  skyhelper-networth@2.13.0: dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698
 
 importers:
 
@@ -767,8 +767,8 @@ importers:
         specifier: 2.8.0
         version: 2.8.0
       skyhelper-networth:
-        specifier: 2.11.1
-        version: 2.11.1(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: 2.13.0
+        version: 2.13.0(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
 
   packages/util: {}
 
@@ -6037,8 +6037,8 @@ packages:
     resolution: {integrity: sha512-Y4K2xKy1nxj6fhT/ZTHQ+KJnSqV/oOXqbgjML8ie2Jj8eJ3satsiz9y/L8OWYclpNhEAvBSOIurdZ9hDs6fsGA==}
     engines: {node: '>=18'}
 
-  skyhelper-networth@2.11.1:
-    resolution: {integrity: sha512-wDVwu6UD9KcozNRxElX/F40L2nAgguc7rre/KduMKo0ppYK8WX/NJ+mN3kfaIwd4vfhzdhWwbxkhPUd1wB+HGw==}
+  skyhelper-networth@2.13.0:
+    resolution: {integrity: sha512-m68UfMwCtcm35cJRKtGukbtltYc+Z9GAyAmYdaSfdBFD5VlG/uNlG5OLZLtoah+AImaK7+keiQSd92dO84FP9A==}
 
   slash@3.0.0:
     resolution: {integrity: sha512-g9Q1haeby36OSStwb4ntCGGGaKsaVSjQ68fBxoQcutl5fS1vuY18H3wSt3jFyFtrkx+Kz0V1G85A4MyAdDMi2Q==}
@@ -11492,7 +11492,7 @@ snapshots:
       - kerberos
       - supports-color
 
-  skyhelper-networth@2.11.1(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
+  skyhelper-networth@2.13.0(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2):
     dependencies:
       axios: 1.22.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       prismarine-nbt: 2.8.0

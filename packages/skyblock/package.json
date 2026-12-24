@@ -29,6 +29,6 @@
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
     "prismarine-nbt": "2.8.0",
-    "skyhelper-networth": "2.11.1"
+    "skyhelper-networth": "2.13.0"
   }
 }
