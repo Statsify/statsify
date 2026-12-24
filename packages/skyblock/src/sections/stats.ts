@@ -210,21 +210,46 @@ const HEALTH_PER_CATACOMBS_LEVEL = 2;
 const CATACOMBS_HEALTH_LEVEL_LIMIT = 50;
 const HEALTH_PER_SKYBLOCK_LEVEL = 5;
 const SKYBLOCK_LEVELS_PER_STRENGTH = 5;
-const HEALTH_PER_REAPER_PEPPER = 1;
 
 function getProgressStats(member: APIData): Stats[] {
   const milestone = member.bestiary?.milestone?.last_claimed_milestone ?? 0;
   const catacombs = getCatacombsLevel(member).level;
   const { level } = toSkyBlockLevel(member.leveling?.experience ?? 0);
-  const peppers = member.player_data?.reaper_peppers_eaten ?? 0;
 
   return [
     { health: HEALTH_PER_BESTIARY_MILESTONE * milestone },
     { health: HEALTH_PER_CATACOMBS_LEVEL * Math.min(catacombs, CATACOMBS_HEALTH_LEVEL_LIMIT) },
     { health: HEALTH_PER_SKYBLOCK_LEVEL * level },
     { strength: Math.floor(level / SKYBLOCK_LEVELS_PER_STRENGTH) },
-    { health: HEALTH_PER_REAPER_PEPPER * peppers },
   ];
+}
+
+const PEST_CHANCE_PER_LARVA = 2;
+
+function getConsumableStats(member: APIData): Stats[] {
+  const eaten = member.player_data;
+  const chocolate = member.events?.easter;
+  const larva = member.garden_player_data?.larva_consumed ?? 0;
+
+  return [
+    scaleStats({ health: 1, cold_resistance: 1 }, eaten?.reaper_peppers_eaten ?? 0),
+    { foraging_fortune: eaten?.bee_saliva_eaten },
+    { respiration: eaten?.isopod_husks_eaten },
+    { intelligence: member.winter_player_data?.refined_jyrre_uses },
+    { bonus_pest_chance: PEST_CHANCE_PER_LARVA * larva },
+    { cocoa_beans_fortune: chocolate?.refined_dark_cacao_truffles },
+    { cocoa_beans_fortune: chocolate?.shop?.cocoa_fortune_upgrades },
+  ];
+}
+
+const DNA_MILESTONE_MUTATIONS = [1, 10, 15, 20, 30, 40];
+const FARMING_FORTUNE_PER_DNA_MILESTONE = 5;
+
+function getAnalyzerStats(member: APIData): Stats {
+  const analyzed = member.garden_player_data?.analyzed_greenhouse_crops?.length ?? 0;
+  const reached = DNA_MILESTONE_MUTATIONS.filter((mutations) => analyzed >= mutations).length;
+
+  return { farming_fortune: FARMING_FORTUNE_PER_DNA_MILESTONE * reached };
 }
 
 const getSkillStats = ({ skills }: SkillsSection) =>
@@ -382,6 +407,8 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     getTreeStats(getHotm(member).nodes, HOTM_LAYOUT),
     getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
     ...getProgressStats(member),
+    ...getConsumableStats(member),
+    getAnalyzerStats(member),
   ]);
 
   return {
