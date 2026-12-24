@@ -80,9 +80,13 @@ const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
           ))}
         </Table.tr>
       </Table.ts>
-      <Table.ts title={`§6${t("skyblock.trophyFish")} §8(${legend}§8)`}>
-        <ItemGrid items={fish} columns={3} stacked />
-      </Table.ts>
+      {fishing.trophyFishCaught > 0 ? (
+        <Table.ts title={`§6${t("skyblock.trophyFish")} §8(${legend}§8)`}>
+          <ItemGrid items={fish} columns={3} stacked />
+        </Table.ts>
+      ) : (
+        <Empty text={t("skyblock.noTrophyFish")} />
+      )}
     </Table.table>
   );
 };
