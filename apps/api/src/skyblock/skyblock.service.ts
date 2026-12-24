@@ -170,10 +170,7 @@ export class SkyBlockService {
       `profiles:${uuid}`,
       cache,
       fetch
-    ).catch((error: unknown) => {
-      if (error instanceof HypixelUnavailableError) throw toUnavailable(error);
-      throw error;
-    });
+    );
 
     if (!stored?.value) throw new SkyBlockNotFoundException("skyblock");
 
@@ -197,16 +194,7 @@ export class SkyBlockService {
     const fetch = async (): Promise<APIData> =>
       (await this.#hypixelService.getSkyBlockMuseum(profileId)).members;
 
-    return this.#getStored(
-      this.#museumModel,
-      { profileId },
-      `museum:${profileId}`,
-      cache,
-      fetch
-    ).catch((error: unknown) => {
-      if (error instanceof HypixelUnavailableError) return undefined;
-      throw error;
-    });
+    return this.#getStored(this.#museumModel, { profileId }, `museum:${profileId}`, cache, fetch);
   }
 
   async #getStored<C extends types.AnyParamConstructor<StoredResponse>, T>(
@@ -224,7 +212,7 @@ export class SkyBlockService {
     const failure = await this.#getRecentFailure(key);
 
     if (failure) {
-      if (!stored) throw failure;
+      if (!stored) throw toUnavailable(failure);
 
       logger.warn(
         { key, storedAt: stored.fetchedAt },
@@ -249,7 +237,7 @@ export class SkyBlockService {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
       await this.#recordFailure(key, error, stored?.fetchedAt);
-      if (!stored) throw error;
+      if (!stored) throw toUnavailable(error);
 
       return readStored<T>(stored);
     }
