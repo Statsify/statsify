@@ -52,15 +52,28 @@ export function getCrimson(member: APIData): CrimsonSection | null {
   const mages = island.mages_reputation ?? 0;
   const barbarians = island.barbarians_reputation ?? 0;
 
-  // Hypixel sends the record at 0 before the member picks a faction.
-  const started = island.selected_faction || mages !== 0 || barbarians !== 0;
-
-  if (!started && Object.keys(tiers).length === 0) return null;
-
   const dojo = DOJO_TESTS.map((test) => ({
     test,
     points: island.dojo?.[`dojo_points_${test}`] ?? 0,
   }));
+
+  const dojoPoints = add(...dojo.map(({ points }) => points));
+
+  const minibosses = Object.entries(MINIBOSSES).map(([boss, id]) => ({
+    boss,
+    kills: member.bestiary?.kills?.[id] ?? 0,
+  }));
+
+  // Hypixel sends the record at 0 before the member does anything on the island.
+  const started =
+    island.selected_faction ||
+    mages !== 0 ||
+    barbarians !== 0 ||
+    Object.keys(tiers).length > 0 ||
+    dojoPoints > 0 ||
+    minibosses.some(({ kills }) => kills > 0);
+
+  if (!started) return null;
 
   return {
     faction: island.selected_faction,
@@ -71,10 +84,7 @@ export function getCrimson(member: APIData): CrimsonSection | null {
       texture: { kind: "head", skin: KUUDRA_KEYS[tier] },
     })),
     dojo,
-    dojoPoints: add(...dojo.map(({ points }) => points)),
-    minibosses: Object.entries(MINIBOSSES).map(([boss, id]) => ({
-      boss,
-      kills: member.bestiary?.kills?.[id] ?? 0,
-    })),
+    dojoPoints,
+    minibosses,
   };
 }
