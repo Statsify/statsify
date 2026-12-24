@@ -10,6 +10,7 @@ import { type APIData, type Flatten, flatten } from "@statsify/util";
 import { Player, Status, deserialize, serialize } from "@statsify/schemas";
 import {
   CacheLevel,
+  HypixelUnavailableError,
   PlayerNotFoundError,
   PlayerSearchBy,
   PlayerStatusNotFoundError,
@@ -18,16 +19,33 @@ import {
 import { all } from "better-all";
 import { addPlayerSuggestion, deletePlayerSuggestion } from "../search/service.ts";
 import type { AppContext } from "../orpc.ts";
-import { Result } from "typescript-result";
-import { fetchPlayer } from "../hypixel.ts";
+import { err, ok, Result, safeTry } from "neverthrow";
+import {
+  fetchPlayer,
+  fetchRecentGames,
+  fetchStatus,
+  HypixelError,
+  HypixelErrorKind,
+  shouldCache,
+} from "../hypixel.ts";
 import { addLeaderboards } from "../leaderboards/leaderboard.service.ts";
+import { TransportError } from "../fetch.ts";
+
+function choosePlayerFetchInput(
+  input: PlayerInput,
+  cachedPlayer: Flatten<Player> | undefined
+): PlayerInput {
+  if (input.kind === PlayerSearchBy.Id || !cachedPlayer) return input;
+  // TODO: sometimes lookup by username in case name changes
+  return { kind: PlayerSearchBy.Id, id: cachedPlayer.uuid };
+}
 
 export async function getPlayer(
   ctx: AppContext,
   input: PlayerInput,
   cacheLevel: CacheLevel,
   selector?: Record<string, boolean>
-): Promise<Result<Player, PlayerNotFoundError>> {
+): Promise<Result<Player, PlayerNotFoundError | HypixelUnavailableError>> {
   // ensure we have all the necessary data to replace the player document if we don't do a cache only request
   if (selector && Object.keys(selector).length > 0) {
     selector.uuid = true;
@@ -37,45 +55,47 @@ export async function getPlayer(
     selector.expiresAt = true;
   }
 
-  const mongoPlayer = await getCachedPlayer(ctx, input, selector);
+  const cachedPlayer = await getCachedPlayer(ctx, input, selector);
 
-  if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
-    return Result.ok(deserialize(Player, mongoPlayer));
+  if (cachedPlayer && shouldCache(cachedPlayer.expiresAt, cacheLevel)) {
+    return ok(deserialize(Player, cachedPlayer));
   }
 
-  const playerResult = await fetchPlayer(mongoPlayer?.uuid ?? tag);
-  playerResult.andThen;
+  const playerResult = await fetchPlayer(choosePlayerFetchInput(input, cachedPlayer));
 
-  if (player) {
-    player.expiresAt = Date.now() + 120_000;
-    player.sessionReset = mongoPlayer?.sessionReset;
-    player.guildId = mongoPlayer?.guildId;
-
-    if (mongoPlayer && mongoPlayer.username !== player.username)
-      await deletePlayerSuggestion(ctx, mongoPlayer.username);
-
-    const flatPlayer = await savePlayer(ctx, player, true);
-
-    flatPlayer.isNew = !mongoPlayer;
-
-    return Result.ok(deserialize(Player, flatPlayer));
-  } else if (mongoPlayer) {
-    return Result.ok(deserialize(Player, mongoPlayer));
+  if (playerResult.isErr()) {
+    return playerResult.orElse((error) => {
+      if (error.kind === HypixelErrorKind.NotFound) return err(new PlayerNotFoundError());
+      if (!cachedPlayer) return err(new HypixelUnavailableError({ cause: error }));
+      return ok(deserialize(Player, cachedPlayer));
+    });
   }
 
-  return Result.error(new PlayerNotFoundError());
+  const player = playerResult.value;
+
+  player.expiresAt = Date.now() + 120_000;
+  player.sessionReset = cachedPlayer?.sessionReset;
+  player.guildId = cachedPlayer?.guildId;
+
+  const hasNameChanged = cachedPlayer && cachedPlayer.username !== player.username;
+
+  const [flatPlayer] = await Promise.all([
+    savePlayer(ctx, player, true),
+    hasNameChanged ? deletePlayerSuggestion(ctx, cachedPlayer.username) : Promise.resolve(),
+  ]);
+
+  flatPlayer.isNew = !cachedPlayer;
+
+  return ok(deserialize(Player, flatPlayer));
 }
 
-export async function updatePlayer(ctx: AppContext, data: APIData) {
+export async function updatePlayer(ctx: AppContext, data: APIData): Promise<void> {
   const player = new Player(data);
 
   const mongoPlayer = await getCachedPlayer(
     ctx,
     { kind: PlayerSearchBy.Id, id: player.uuid },
-    {
-      username: true,
-      guildId: true,
-    }
+    { username: true, guildId: true }
   );
 
   if (mongoPlayer && mongoPlayer.username !== player.username)
@@ -84,11 +104,20 @@ export async function updatePlayer(ctx: AppContext, data: APIData) {
   player.guildId = mongoPlayer?.guildId;
   player.expiresAt = Date.now() + 120_000;
 
-  return savePlayer(ctx, player, false);
+  await savePlayer(ctx, player, false);
 }
 
-export async function getStatus(ctx: AppContext, input: PlayerInput) {
-  const { player, recentGames, status } = await all({
+export async function getStatus(
+  ctx: AppContext,
+  input: PlayerInput
+): Promise<
+  Result<Status, PlayerNotFoundError | PlayerStatusNotFoundError | HypixelUnavailableError>
+> {
+  const {
+    player: playerResult,
+    recentGames: recentGamesResult,
+    status: statusResult,
+  } = await all({
     player() {
       return getPlayer(ctx, input, CacheLevel.Cache, {
         uuid: true,
@@ -99,40 +128,52 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
     },
     async id() {
       if (input.kind === PlayerSearchBy.Id) {
-        return Result.ok(input.id);
-      } else {
-        const playerResult = await this.$.player;
-        return playerResult.map((player) => player.uuid);
+        return ok(input.id);
       }
+
+      const playerResult = await this.$.player;
+      return playerResult.map((player) => player.uuid);
     },
     async status() {
       const idResult = await this.$.id;
-      return idResult.map((id) => this.#hypixelService.getStatus(id) as Promise<Status>);
+      return idResult.asyncAndThen((id) => fetchStatus(id));
     },
     async recentGames() {
-      return this.#hypixelService.getRecentGames(await this.$.id);
+      const idResult = await this.$.id;
+      return idResult.asyncAndThen((id) => fetchRecentGames(id));
     },
   });
 
-  if (!status)
-    return Result.error(
-      new PlayerStatusNotFoundError({
-        data: {
-          player: {
-            uuid: player.uuid,
-            displayName: player.displayName,
+  return safeTry(async function* () {
+    const player = yield* playerResult;
+    const status = yield* statusResult.mapErr((error) => {
+      if (error instanceof HypixelError || error instanceof TransportError) {
+        if (error.kind !== HypixelErrorKind.NotFound)
+          return new HypixelUnavailableError({ cause: error });
+
+        return new PlayerStatusNotFoundError({
+          data: {
+            player: {
+              uuid: player.uuid,
+              displayName: player.displayName,
+            },
           },
-        },
-      })
-    );
+        });
+      }
 
-  status.displayName = player.displayName;
-  status.prefixName = player.prefixName;
-  status.uuid = player.uuid;
-  status.actions = player.status;
-  status.recentGames = recentGames;
+      return error;
+    });
 
-  return Result.ok(status);
+    const recentGames = recentGamesResult.unwrapOr([]);
+
+    status.displayName = player.displayName;
+    status.prefixName = player.prefixName;
+    status.uuid = player.uuid;
+    status.actions = player.status;
+    status.recentGames = recentGames;
+
+    return ok(status);
+  });
 }
 
 /**
@@ -140,10 +181,13 @@ export async function getStatus(ctx: AppContext, input: PlayerInput) {
  * @param tag UUID or Username of the player
  * @description Deletes a player from mongo and redis
  */
-export async function deletePlayer(ctx: AppContext, input: PlayerInput) {
-  const player = await getCachedPlayer(ctx, input, {});
+export async function deletePlayer(
+  ctx: AppContext,
+  input: PlayerInput
+): Promise<Result<void, PlayerNotFoundError>> {
+  const player = await getCachedPlayer(ctx, input);
 
-  if (!player) return Result.error(new PlayerNotFoundError());
+  if (!player) return err(new PlayerNotFoundError());
 
   await Promise.all([
     ctx.players.deleteOne({ uuid: player.uuid }).exec(),
@@ -151,10 +195,14 @@ export async function deletePlayer(ctx: AppContext, input: PlayerInput) {
     addLeaderboards(ctx, Player, player, "uuid", true),
   ]);
 
-  return Result.ok();
+  return ok();
 }
 
-async function savePlayer(ctx: AppContext, player: Player, registerAutocomplete: boolean) {
+async function savePlayer(
+  ctx: AppContext,
+  player: Player,
+  registerAutocomplete: boolean
+): Promise<Flatten<Player>> {
   const flatPlayer = flatten(player);
   const serializedPlayer = serialize<Player>(Player, flatPlayer);
 

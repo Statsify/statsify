@@ -9,8 +9,8 @@
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { ChoiceArgument } from "./choice.argument.js";
-import { GuildQuery } from "@statsify/api-client";
 import { LocalizationString } from "#messages";
+import { GuildSearchBy } from "@statsify/contract";
 
 class GuildQueryArgument extends AbstractArgument {
   description: LocalizationString;
@@ -30,9 +30,9 @@ class GuildTypeArgument extends ChoiceArgument {
       name: "type",
       required: false,
       choices: [
-        ["name", GuildQuery.NAME],
-        ["player", GuildQuery.PLAYER],
-        ["id", GuildQuery.ID],
+        ["name", GuildSearchBy.Name],
+        ["player", GuildSearchBy.Player],
+        ["id", GuildSearchBy.Id],
       ],
     });
 

@@ -7,20 +7,22 @@
  */
 
 import { authed } from "../orpc.ts";
+import { getOrThrow } from "../result.ts";
 import { deleteSession, getSession, getSessionAndReset } from "./service.ts";
 
 export const sessionsRouter = authed.sessions.router({
-  get: authed.sessions.get.handler(async ({ input: { params, userUuid }, context }) => {
-    const player = await getSession(context, params.slug, userUuid);
-    return player;
+  get: authed.sessions.get.handler(async ({ input: { params, query }, context }) => {
+    const player = await getSession(context, params.slug, query.userUuid);
+    return getOrThrow(player);
   }),
 
   reset: authed.sessions.reset.handler(async ({ input: { params }, context }) => {
     const player = await getSessionAndReset(context, params.slug);
-    return player;
+    return getOrThrow(player);
   }),
 
   delete: authed.sessions.delete.handler(async ({ input: { params }, context }) => {
-    await deleteSession(context, params.id);
+    const result = await deleteSession(context, params.id);
+    getOrThrow(result);
   }),
 });

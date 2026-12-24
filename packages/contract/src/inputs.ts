@@ -70,6 +70,19 @@ export const GuildInputSchema = z.discriminatedUnion("by", [
 
 export type GuildInput = z.infer<typeof GuildInputSchema>;
 
+export const HydratedGuildInputSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal(GuildSearchBy.Id), id: GuildIdSchema }),
+  z.object({ kind: z.literal(GuildSearchBy.Name), name: GuildNameSchema }),
+  z.object({
+    kind: z.literal(GuildSearchBy.Player),
+    uuid: UuidSchema,
+    displayName: z.string(),
+    guildId: GuildIdSchema.optional(),
+  }),
+]);
+
+export type HydratedGuildInput = z.infer<typeof HydratedGuildInputSchema>;
+
 export const UserSearchBy = {
   DiscordId: "DISCORD_ID",
   Uuid: "UUID",

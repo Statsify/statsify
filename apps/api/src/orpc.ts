@@ -10,7 +10,6 @@ import { AuthRole, contract, getAuthMeta } from "@statsify/contract";
 import { implement, ORPCError } from "@orpc/server";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { RedisClient } from "./redis.ts";
-import type { Connection as MongoConnection } from "mongoose";
 import { config } from "@statsify/config";
 import type { ReturnModelType } from "@typegoose/typegoose";
 import type { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
@@ -18,7 +17,6 @@ import { limitKey } from "./auth/service.ts";
 
 export interface AppContext {
   redis: RedisClient;
-  mongo: MongoConnection;
   commands: ReturnModelType<typeof Commands>;
   guilds: ReturnModelType<typeof Guild>;
   players: ReturnModelType<typeof Player>;

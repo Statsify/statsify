@@ -6,190 +6,233 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { deserialize, Guild, GuildMember } from "@statsify/schemas";
+import { deserialize, Guild, GuildMember, serialize } from "@statsify/schemas";
 import type { AppContext } from "../orpc.ts";
-import { type GuildInput, CacheLevel, GuildSearchBy, PlayerSearchBy } from "@statsify/contract";
-import { flatten } from "@statsify/util";
-import { fetchGuild } from "../hypixel.ts";
+import {
+  type GuildInput,
+  type HydratedGuildInput,
+  CacheLevel,
+  GuildNotFoundError,
+  GuildSearchBy,
+  HypixelUnavailableError,
+  PlayerNotFoundError,
+  PlayerNotInGuildError,
+  PlayerSearchBy,
+} from "@statsify/contract";
+import { flatten, type Flatten } from "@statsify/util";
+import { fetchGuild, HypixelErrorKind, shouldCache } from "../hypixel.ts";
 import { getPlayer } from "../players/service.ts";
+import { Logger } from "@statsify/logger";
+import { addLeaderboards } from "../leaderboards/leaderboard.service.ts";
+import { err, ok, safeTry, type Result } from "neverthrow";
 
 export async function getGuild(
   ctx: AppContext,
   input: GuildInput,
   cache: CacheLevel
-): Promise<Guild> {
-  let [cachedGuild, tag, displayName] = await getCachedGuild(ctx, input);
+): Promise<
+  Result<
+    Guild,
+    PlayerNotFoundError | PlayerNotInGuildError | HypixelUnavailableError | GuildNotFoundError
+  >
+> {
+  return safeTry(async function* () {
+    const hydratedInput = yield* await hydrateGuildInput(ctx, input);
+    let cachedGuild = await getCachedGuild(ctx, hydratedInput);
 
-  if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
-    return {
-      ...deserialize(Guild, flatten(cachedGuild)),
-      cached: true,
-    };
-  }
-
-  const guild = await fetchGuild(tag, type.toLowerCase() as Lowercase<GuildQuery>);
-
-  if (!guild) {
-    await this.#handleGuildNotFound(cachedGuild, tag, type);
-    throw new GuildNotFoundException(displayName);
-  }
-
-  // The cached guild isn't the one we got from the API, so merge with our saved copy of that guild instead
-  if (guild.id !== cachedGuild?.id) {
-    [cachedGuild] = await getCachedGuild(guild.id, GuildQuery.ID);
-  }
-
-  const memberMap = Object.fromEntries(
-    (cachedGuild?.members ?? []).map((member) => [member.uuid, member])
-  );
-
-  const guildExpHistory: Record<string, number> = {};
-  const requireGuildId: string[] = [];
-
-  const fetchMembers = guild.members.map(async (member) => {
-    const cacheMember = memberMap[member.uuid];
-
-    await getMemberName(member, cacheMember);
-
-    // These members will need their player document updated with the correct guild id
-    if (member.guildId !== guild.id) {
-      requireGuildId.push(member.uuid);
-      member.guildId = guild.id;
+    if (cachedGuild && shouldCache(cachedGuild.expiresAt, cache)) {
+      return ok(deserialize(Guild, flatten(cachedGuild)));
     }
 
-    // Merge the exp history from hypixel and the cached guild
-    const combinedExpHistory = {
-      ...cacheMember?.expHistoryDays?.reduce(
-        (acc, day, index) => {
-          acc[day] = cacheMember.expHistory[index];
-          return acc;
-        },
-        {} as Record<string, number>
-      ),
-      ...Object.fromEntries(
-        member.expHistoryDays.map((day, index) => [day, member.expHistory[index]])
-      ),
-    };
+    const guildResult = await fetchGuild(hydratedInput);
 
-    // Add all the days to the guild total exp history
-    for (const [index, [day, exp]] of Object.entries(combinedExpHistory)
+    if (guildResult.isErr()) {
+      const error = guildResult.error;
+      if (error.kind === HypixelErrorKind.NotFound) {
+        if (cachedGuild) await handleGuildNotFound(ctx, hydratedInput, cachedGuild);
+        return err(new GuildNotFoundError());
+      }
+
+      if (cachedGuild) return ok(deserialize(Guild, flatten(cachedGuild)));
+      return err(new HypixelUnavailableError({ cause: error }));
+    }
+
+    const guild = guildResult.value;
+
+    // The cached guild isn't the one we got from the API, so merge with our saved copy of that guild instead
+    // This could happen if players switch guilds or a guild renames
+    if (cachedGuild && guild.id !== cachedGuild.id) {
+      cachedGuild = await getCachedGuild(ctx, { kind: GuildSearchBy.Id, id: guild.id });
+    }
+
+    const memberMap = Object.fromEntries(
+      (cachedGuild?.members ?? []).map((member) => [member.uuid, member])
+    );
+
+    const guildExpHistory: Record<string, number> = {};
+    const requireGuildId: string[] = [];
+
+    const fetchMembers = guild.members.map(async (member) => {
+      const cacheMember = memberMap[member.uuid];
+
+      await getMemberName(ctx, member, cacheMember);
+
+      // These members will need their player document updated with the correct guild id
+      if (member.guildId !== guild.id) {
+        requireGuildId.push(member.uuid);
+        member.guildId = guild.id;
+      }
+
+      // Merge the exp history from hypixel and the cached guild
+      const combinedExpHistory = {
+        ...cacheMember?.expHistoryDays?.reduce(
+          (acc, day, index) => {
+            acc[day] = cacheMember.expHistory[index];
+            return acc;
+          },
+          {} as Record<string, number>
+        ),
+        ...Object.fromEntries(
+          member.expHistoryDays.map((day, index) => [day, member.expHistory[index]])
+        ),
+      };
+
+      // Add all the days to the guild total exp history
+      for (const [index, [day, exp]] of Object.entries(combinedExpHistory)
+        .toSorted()
+        .toReversed()
+        .slice(0, 30)
+        .entries()) {
+        member.expHistory[index] = exp;
+        member.expHistoryDays[index] = day;
+        guildExpHistory[day] = guildExpHistory[day] ? guildExpHistory[day] + exp : exp;
+        member.monthly += exp;
+      }
+
+      guild.questParticipation = guild.questParticipation + member.questParticipation;
+
+      return member;
+    });
+
+    guild.members = await Promise.all(fetchMembers);
+
+    await ctx.players
+      .updateMany({ uuid: { $in: requireGuildId } }, { guildId: guild.id })
+      .lean()
+      .exec();
+
+    // Get scaled gexp
+    for (const [index, [day, exp]] of Object.entries(guildExpHistory)
       .toSorted()
       .toReversed()
       .slice(0, 30)
       .entries()) {
-      member.expHistory[index] = exp;
-      member.expHistoryDays[index] = day;
-      guildExpHistory[day] = guildExpHistory[day] ? guildExpHistory[day] + exp : exp;
-      member.monthly += exp;
+      const scaled = scaleGexp(exp);
+
+      guild.expHistory[index] = exp;
+      guild.expHistoryDays[index] = day;
+      guild.scaledExpHistory[index] = scaled;
+
+      if (index === 0) {
+        guild.daily = exp;
+        guild.scaledDaily = scaled;
+      }
+
+      if (index < 7) {
+        guild.weekly += exp;
+        guild.scaledWeekly += scaled;
+      }
+
+      guild.monthly += exp;
+      guild.scaledMonthly += scaled;
     }
 
-    guild.questParticipation = guild.questParticipation + member.questParticipation;
+    // Cache guilds responses for 10 minutes
+    guild.expiresAt = Date.now() + 600_000;
 
-    return member;
+    const flatGuild = await saveGuild(ctx, guild);
+    return ok(deserialize(Guild, flatGuild));
   });
+}
 
-  guild.members = await Promise.all(fetchMembers);
-
-  await this.#playerModel
-    .updateMany({ uuid: { $in: requireGuildId } }, { guildId: guild.id })
-    .lean()
-    .exec();
-
-  // Get scaled gexp
-  for (const [index, [day, exp]] of Object.entries(guildExpHistory)
-    .toSorted()
-    .toReversed()
-    .slice(0, 30)
-    .entries()) {
-    const scaled = scaleGexp(exp);
-
-    guild.expHistory[index] = exp;
-    guild.expHistoryDays[index] = day;
-    guild.scaledExpHistory[index] = scaled;
-
-    if (index === 0) {
-      guild.daily = exp;
-      guild.scaledDaily = scaled;
-    }
-
-    if (index < 7) {
-      guild.weekly += exp;
-      guild.scaledWeekly += scaled;
-    }
-
-    guild.monthly += exp;
-    guild.scaledMonthly += scaled;
-  }
-
-  // Cache guilds responses for 10 minutes
-  guild.expiresAt = Date.now() + 600_000;
-
+async function saveGuild(ctx: AppContext, guild: Guild): Promise<Flatten<Guild>> {
   const flatGuild = flatten(guild);
   const serializedGuild = serialize(Guild, flatGuild);
 
-  await this.#guildModel
-    .replaceOne({ id: guild.id }, serializedGuild, { upsert: true })
-    .lean()
-    .exec();
+  await Promise.all([
+    ctx.guilds.replaceOne({ id: guild.id }, serializedGuild, { upsert: true }).exec(),
+    addLeaderboards(ctx, Guild, serializedGuild, "id"),
+  ]);
 
-  await this.#guildLeaderboardService.addLeaderboards(Guild, serializedGuild, "id");
-
-  return deserialize(Guild, flatGuild);
+  return flatGuild;
 }
 
-async function getCachedGuild(
+async function hydrateGuildInput(
   ctx: AppContext,
   input: GuildInput
-): Promise<[guild: Guild | null, tag: string, displayName?: string]> {
-  tag = tag.toLowerCase();
+): Promise<Result<HydratedGuildInput, PlayerNotFoundError | HypixelUnavailableError>> {
+  if (input.kind !== GuildSearchBy.Player) {
+    return ok(input);
+  }
 
-  if (input.kind === GuildSearchBy.Player) {
-    const player = await getPlayer(ctx, input.slug, CacheLevel.CacheOnly, {
+  return safeTry(async function* () {
+    const player = yield* await getPlayer(ctx, input.slug, CacheLevel.CacheOnly, {
       uuid: true,
       displayName: true,
       guildId: true,
     });
 
-    if (!player) throw new PlayerNotFoundException();
-
-    if (!player.guildId) return [null, player.uuid, player.displayName];
-
-    const guild = (await this.#guildModel
-      .findOne()
-      .where("id")
-      .equals(player.guildId)
-      .lean()
-      .exec()) as Guild;
-
-    return [guild, player.uuid, player.displayName];
-  }
-
-  const guild = (await this.#guildModel
-    .findOne()
-    .where(type === GuildQuery.ID ? "id" : "nameToLower")
-    .equals(tag)
-    .lean()
-    .exec()) as Guild;
-
-  return [guild, tag];
+    return ok({
+      kind: GuildSearchBy.Player,
+      uuid: player.uuid,
+      displayName: player.displayName,
+      guildId: player.guildId,
+    });
+  });
 }
 
-async function handleGuildNotFound(cachedGuild: Guild | null, tag: string, type: GuildQuery) {
-  // There is nothing to delete so just escape
-  if (!cachedGuild) return;
+function guildFilters(input: HydratedGuildInput) {
+  switch (input.kind) {
+    case GuildSearchBy.Id:
+      return { id: input.id };
+    case GuildSearchBy.Name:
+      return { nameToLower: input.name.toLowerCase() };
+    case GuildSearchBy.Player:
+      // TODO: make guildId required in the type somehow
+      return { id: input.guildId };
+  }
+}
 
-  if (type === GuildQuery.PLAYER) {
+async function getCachedGuild(
+  ctx: AppContext,
+  input: HydratedGuildInput
+): Promise<Guild | undefined> {
+  const guild = await ctx.guilds.findOne(guildFilters(input)).lean().exec();
+  if (!guild) return undefined;
+
+  guild.cached = true;
+  return guild;
+}
+
+async function deleteGuild(ctx: AppContext, cachedGuild: Guild) {
+  await Promise.all([
+    ctx.guilds.deleteOne({ id: cachedGuild.id }).exec(),
+    ctx.players.updateMany({ guildId: cachedGuild.id }, { $unset: { guildId: true } }).exec(),
+    addLeaderboards(ctx, Guild, flatten(cachedGuild), "id", true),
+  ]);
+}
+
+async function handleGuildNotFound(ctx: AppContext, input: HydratedGuildInput, cachedGuild: Guild) {
+  if (input.kind === GuildSearchBy.Player) {
     // Remove this guild id from the player document, because the player is no longer in the guild
-    return await this.#playerModel
-      .updateOne({ $unset: { guildId: "" } })
-      .where("uuid")
-      .equals(tag)
-      .lean()
-      .exec();
+    await ctx.players.updateOne({ uuid: input.uuid }, { $unset: { guildId: "" } }).exec();
+    return;
   }
 
-  return await this.#guildModel.deleteOne({ id: cachedGuild.id }).lean().exec();
+  await deleteGuild(ctx, cachedGuild);
 }
+
+const logger = new Logger("GuildLogger");
 
 async function getMemberName(ctx: AppContext, member: GuildMember, cachedMember?: GuildMember) {
   if (cachedMember && Date.now() < cachedMember.expiresAt) {
@@ -200,7 +243,7 @@ async function getMemberName(ctx: AppContext, member: GuildMember, cachedMember?
     return;
   }
 
-  const player = await getPlayer(
+  const playerResult = await getPlayer(
     ctx,
     { kind: PlayerSearchBy.Id, id: member.uuid },
     CacheLevel.CacheOnly,
@@ -209,9 +252,10 @@ async function getMemberName(ctx: AppContext, member: GuildMember, cachedMember?
       displayName: true,
       guildId: true,
     }
-  ).catch(() => null);
+  );
 
-  if (player) {
+  if (playerResult.isOk()) {
+    const player = playerResult.value;
     member.username = player.username;
     member.displayName = player.displayName;
     member.guildId = player.guildId;
@@ -222,7 +266,7 @@ async function getMemberName(ctx: AppContext, member: GuildMember, cachedMember?
   }
 
   if (!member.username) {
-    this.#logger.error(`Could not get username data for: ${member.uuid}`);
+    logger.error(`Could not get username data for: ${member.uuid}`);
 
     member.username = `ERROR ${member.uuid}`;
     member.displayName = member.username;

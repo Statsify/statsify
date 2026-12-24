@@ -19,6 +19,8 @@ import { ORPCError } from "@orpc/server";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 import type { AppContext } from "../orpc.ts";
 
+const logger = new Logger("LeaderboardLogger");
+
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
 export async function addLeaderboards<T>(
@@ -112,7 +114,7 @@ export async function getLeaderboardRange<T>(
     ? getLeaderboardField(constructor, extraDisplay, false)
     : undefined;
 
-  const additionalStats = await this.getAdditionalStats(
+  const additionalStats = await getAdditionalStats(
     leaderboard.map(({ id }) => id),
     [...additionalFields.filter((k) => k !== field), ...(extraDisplay ? [extraDisplay] : [])]
   );
@@ -157,7 +159,7 @@ export async function getLeaderboardRange<T>(
   const missing = leaderboard.length - data.length;
 
   if (missing > 0) {
-    this.#logger.warn(
+    logger.warn(
       `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
     );
   }
@@ -265,15 +267,4 @@ function getLeaderboardExpiryTime(leaderboard: LeaderboardEnabledMetadata): numb
   const reset = parse(leaderboard.resetEvery, "EEEE", now, { in: HYPIXEL_TIME_ZONE });
 
   return getUnixTime(reset > now ? reset : addWeeks(reset, 1));
-}
-
-export abstract class LeaderboardService {
-  readonly #logger = new Logger("LeaderboardService");
-
-  protected abstract searchLeaderboardInput(input: string, field: string): Promise<number>;
-
-  protected abstract getAdditionalStats(
-    ids: string[],
-    fields: string[]
-  ): Promise<Map<string, LeaderboardAdditionalStats>>;
 }

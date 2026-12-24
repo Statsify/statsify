@@ -21,7 +21,7 @@ import {
   BadgeNotFoundError,
 } from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
-import { Result } from "typescript-result";
+import { err, ok, Result, safeTry } from "neverthrow";
 
 const mediaRoute = await config("api.mediaRoot");
 
@@ -36,10 +36,10 @@ function userFilter(input: UserInput) {
 
 function nullableToResult<T, E>(value: T | null | undefined, onNull: () => E) {
   if (value === null || value === undefined) {
-    return Result.error(onNull());
+    return err(onNull());
   }
 
-  return Result.ok(value);
+  return ok(value);
 }
 
 export async function getUser(
@@ -81,13 +81,14 @@ export async function getBadge(
   ctx: AppContext,
   input: UserInput
 ): Promise<Result<Buffer, BadgeNotFoundError | UserNotFoundError>> {
-  return Result.gen(async function* () {
+  return safeTry(async function* () {
     const user = yield* await getUser(ctx, input);
     const path = badgePath(user);
 
-    if (!path) return Result.error(new BadgeNotFoundError());
+    if (!path) return err(new BadgeNotFoundError());
 
-    return readFile(path);
+    const buffer = await readFile(path);
+    return ok(buffer);
   });
 }
 
@@ -102,11 +103,11 @@ export async function updateBadge(
     .lean()
     .exec();
 
-  if (!user) return Result.error(new UserNotFoundError());
+  if (!user) return err(new UserNotFoundError());
 
   await writeFile(badgePathForId(user.id), badge);
 
-  return Result.ok();
+  return ok();
 }
 
 export async function deleteBadge(
@@ -118,18 +119,18 @@ export async function deleteBadge(
     .lean()
     .exec();
 
-  if (!user) return Result.error(new UserNotFoundError());
+  if (!user) return err(new UserNotFoundError());
 
   await rm(badgePathForId(user.id), { force: true });
 
-  return Result.ok();
+  return ok();
 }
 
 export async function verifyUser(
   ctx: AppContext,
   input: VerifyInput
 ): Promise<Result<User, VerifyCodeNotFoundError>> {
-  return Result.gen(async function* () {
+  return safeTry(async function* () {
     const uuid = yield* await getUuidFromVerifyInput(ctx, input);
 
     // Unverify anyone previously linked to this uuid
@@ -148,7 +149,7 @@ export async function verifyUser(
       .lean()
       .exec();
 
-    return Result.ok(user);
+    return ok(user);
   });
 }
 
@@ -157,7 +158,7 @@ async function getUuidFromVerifyInput(
   input: VerifyInput
 ): Promise<Result<string, VerifyCodeNotFoundError>> {
   if (input.method === VerifyBy.Force) {
-    return Result.ok(input.uuid);
+    return ok(input.uuid);
   }
 
   const verifyCode = await ctx.verifyCodes

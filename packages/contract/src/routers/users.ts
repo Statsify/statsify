@@ -8,23 +8,15 @@
 
 import { AuthRole, authed } from "../auth.ts";
 import { UserInputSchema, VerifyInputSchema } from "../inputs.ts";
-import { error, type } from "@orpc/contract";
+import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { User } from "@statsify/schemas";
+import { BadgeNotFoundError, UserNotFoundError, VerifyCodeNotFoundError } from "../errors.ts";
 
 const admin = authed({ role: AuthRole.ADMIN, weight: 1 });
 
 const UserParams = z.object({ slug: UserInputSchema });
-
-export const UserNotFoundError = error("UserNotFound");
-export type UserNotFoundError = InstanceType<typeof UserNotFoundError>;
-
-export const VerifyCodeNotFoundError = error("VerifyCodeNotFound");
-export type VerifyCodeNotFoundError = InstanceType<typeof VerifyCodeNotFoundError>;
-
-export const BadgeNotFoundError = error("BadgeNotFound");
-export type BadgeNotFoundError = InstanceType<typeof BadgeNotFoundError>;
 
 export const users = {
   get: admin

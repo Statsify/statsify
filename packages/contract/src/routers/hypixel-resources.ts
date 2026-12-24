@@ -10,13 +10,20 @@ import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import type { GameCounts, Watchdog } from "@statsify/schemas";
 import { authed, AuthRole } from "../auth.ts";
+import { HypixelUnavailableError } from "../errors.ts";
 
 export const hypixelResources = {
   watchdog: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/hypixel-resources/watchdog" }))
-    .output(type<Watchdog>()),
+    .output(type<Watchdog>())
+    .errors({
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
 
   gamecounts: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/hypixel-resources/gamecounts" }))
-    .output(type<GameCounts>()),
+    .output(type<GameCounts>())
+    .errors({
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
 };

@@ -7,34 +7,33 @@
  */
 
 import { authed, AuthRole } from "../auth.ts";
-import { CacheLevelSchema, PlayerInputSchema, UuidSchema } from "../inputs.ts";
-import { error, type } from "@orpc/contract";
+import { CacheLevel, CacheLevelSchema, PlayerInputSchema } from "../inputs.ts";
+import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { Player, Status } from "@statsify/schemas";
 import { rankings } from "./leaderboards.ts";
-
-export const PlayerNotFoundError = error("PlayerNotFound");
-export const PlayerStatusNotFoundError = error("PlayerStatusNotFound", {
-  data: z.object({
-    player: z.object({
-      uuid: UuidSchema,
-      displayName: z.string(),
-    }),
-  }),
-});
-
-export type PlayerNotFoundError = typeof PlayerNotFoundError;
+import {
+  HypixelUnavailableError,
+  PlayerNotFoundError,
+  PlayerStatusNotFoundError,
+} from "../errors.ts";
 
 const PlayerSlugParams = z.object({ slug: PlayerInputSchema });
 
 export const players = {
   get: authed({ weight: 1, role: AuthRole.MEMBER })
     .meta(openapi({ method: "GET", path: "/players/{slug}" }))
-    .input(z.object({ params: PlayerSlugParams, query: z.object({ cache: CacheLevelSchema }) }))
+    .input(
+      z.object({
+        params: PlayerSlugParams,
+        query: z.object({ cache: CacheLevelSchema }).default({ cache: CacheLevel.Cache }),
+      })
+    )
     .output(type<Player>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
 
   update: authed({ weight: 0, role: AuthRole.WORKER })
@@ -59,6 +58,7 @@ export const players = {
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
       [PlayerStatusNotFoundError.code]: PlayerStatusNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
 
   rankings: rankings(`/players/{slug}/rankings`),

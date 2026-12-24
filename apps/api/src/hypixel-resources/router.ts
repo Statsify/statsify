@@ -6,24 +6,25 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { HypixelUnavailableError } from "@statsify/contract";
+import { fetchGameCounts, fetchWatchdog } from "../hypixel.ts";
 import { authed } from "../orpc.ts";
+import { getOrThrow } from "../result.ts";
 
 export const hypixelResourcesRouter = authed.hypixelResources.router({
-  watchdog: authed.hypixelResources.watchdog.handler(async ({ context }) => {
-    const watchdog = await context.hypixelService.getWatchdog();
+  watchdog: authed.hypixelResources.watchdog.handler(async () => {
+    const watchdog = await fetchWatchdog().mapErr(
+      (error) => new HypixelUnavailableError({ cause: error })
+    );
 
-    return {
-      success: !!watchdog,
-      watchdog,
-    };
+    return getOrThrow(watchdog);
   }),
 
-  gamecounts: authed.hypixelResources.gamecounts.handler(async ({ context }) => {
-    const gamecounts = await context.hypixelService.getGameCounts();
+  gamecounts: authed.hypixelResources.gamecounts.handler(async () => {
+    const gamecounts = await fetchGameCounts().mapErr(
+      (error) => new HypixelUnavailableError({ cause: error })
+    );
 
-    return {
-      success: !!gamecounts,
-      gamecounts,
-    };
+    return getOrThrow(gamecounts);
   }),
 });

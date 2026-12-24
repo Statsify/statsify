@@ -11,8 +11,8 @@ import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import { authed, AuthRole } from "../auth.ts";
-import { PlayerNotFoundError } from "./players.ts";
 import type { Skin } from "@statsify/schemas";
+import { MojangUnavailableError, PlayerNotFoundError } from "../errors.ts";
 
 const UuidParams = z.object({ id: UuidSchema });
 
@@ -23,6 +23,7 @@ export const skins = {
     .output(type<Blob>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [MojangUnavailableError.code]: MojangUnavailableError,
     }),
 
   render: authed({ weight: 1, role: AuthRole.MEMBER })
@@ -31,6 +32,7 @@ export const skins = {
     .output(type<Blob>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [MojangUnavailableError.code]: MojangUnavailableError,
     }),
 
   renderExtruded: authed({ weight: 1, role: AuthRole.MEMBER })
@@ -39,6 +41,7 @@ export const skins = {
     .output(type<Blob>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [MojangUnavailableError.code]: MojangUnavailableError,
     }),
 
   get: authed({ weight: 1, role: AuthRole.MEMBER })
@@ -47,5 +50,6 @@ export const skins = {
     .output(type<Skin>())
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [MojangUnavailableError.code]: MojangUnavailableError,
     }),
 };

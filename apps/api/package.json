@@ -33,9 +33,9 @@
     "date-fns": "catalog:",
     "inquirer": "^14.3.0",
     "mongoose": "catalog:",
+    "neverthrow": "^8.2.0",
     "redis": "catalog:",
     "skia-canvas": "catalog:",
-    "typescript-result": "^3.5.2",
     "undici": "catalog:",
     "zod": "catalog:"
   }

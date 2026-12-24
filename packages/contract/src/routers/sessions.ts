@@ -8,22 +8,17 @@
 
 import { DiscordIdSchema, PlayerInputSchema, UuidSchema } from "../inputs.ts";
 import { authed, AuthRole } from "../auth.ts";
-import { error, type } from "@orpc/contract";
+import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type { Player } from "@statsify/schemas";
-import { PlayerNotFoundError } from "./players.ts";
-
-export const SessionNotFoundError = error("SesionNotFound", {
-  data: z.object({
-    player: z.object({
-      uuid: UuidSchema,
-      displayName: z.string(),
-    }),
-  }),
-});
-
-export type SessionNotFoundError = typeof SessionNotFoundError;
+import {
+  HypixelUnavailableError,
+  PlayerNotFoundError,
+  SessionNotFoundError,
+  UserNotFoundError,
+  UserNotVerifiedError,
+} from "../errors.ts";
 
 export const sessions = {
   get: authed({ weight: 2, role: AuthRole.MEMBER })
@@ -38,14 +33,24 @@ export const sessions = {
     .errors({
       [PlayerNotFoundError.code]: PlayerNotFoundError,
       [SessionNotFoundError.code]: SessionNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
 
   reset: authed({ weight: 2, role: AuthRole.ADMIN })
     .meta(openapi({ method: "PATCH", path: "/sessions/{slug}" }))
     .input(z.object({ params: z.object({ slug: PlayerInputSchema }) }))
-    .output(type<Player>()),
+    .output(type<Player>())
+    .errors({
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [SessionNotFoundError.code]: SessionNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
 
   delete: authed({ weight: 1, role: AuthRole.ADMIN })
     .meta(openapi({ method: "DELETE", path: "/sessions/{id}", successStatus: 204 }))
-    .input(z.object({ params: z.object({ id: DiscordIdSchema }) })),
+    .input(z.object({ params: z.object({ id: DiscordIdSchema }) }))
+    .errors({
+      [UserNotFoundError.code]: UserNotFoundError,
+      [UserNotVerifiedError.code]: UserNotVerifiedError,
+    }),
 };

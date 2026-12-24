@@ -28,15 +28,10 @@ setGlobalOptions({
   schemaOptions: { _id: false },
 });
 
-const { connection: mongo } = await mongoose.connect(await config("database.mongoUri"), {
-  maxPoolSize: 200,
-  minPoolSize: 20,
-});
-
+await mongoose.connect(await config("database.mongoUri"));
 const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const app = createApp({
-  mongo,
   redis,
   commands: getModelForClass(Commands),
   guilds: getModelForClass(Guild),

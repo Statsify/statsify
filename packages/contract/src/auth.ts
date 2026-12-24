@@ -35,7 +35,7 @@ export const authed = (meta: AuthMeta) =>
   oc
     .meta(openapi({ inputStructure: "detailed" }))
     .meta(authMeta(meta))
-    .input(z.object({ headers: z.object({ "x-api-key": z.string() }) }))
+    .input(z.object({ headers: z.object({ "x-api-key": z.string().optional() }).optional() }))
     .errors({
       [UnauthorizedError.code]: UnauthorizedError,
       [TooManyRequestsError.code]: TooManyRequestsError,

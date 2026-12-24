@@ -17,39 +17,42 @@ import {
   updateUser,
   verifyUser,
 } from "./service.ts";
+import { getOrThrow } from "../result.ts";
 
 export const usersRouter = authed.users.router({
   get: authed.users.get.handler(async ({ input: { params }, context }) => {
     const user = await getUser(context, params.slug);
-    return user.getOrThrow();
+    return getOrThrow(user);
   }),
 
   update: authed.users.update.handler(async ({ input: { params, body }, context }) => {
     const user = await updateUser(context, params.slug, body as Partial<User>);
-    return user.getOrThrow();
+    return getOrThrow(user);
   }),
 
   badge: authed.users.badge.handler(async ({ input: { params }, context }) => {
     const badge = await getBadge(context, params.slug);
-    return png(badge.getOrThrow());
+    return png(getOrThrow(badge));
   }),
 
   updateBadge: authed.users.updateBadge.handler(async ({ input: { params, body }, context }) => {
     const badge = Buffer.from(await body.arrayBuffer());
-    await updateBadge(context, params.slug, badge);
+    const result = await updateBadge(context, params.slug, badge);
+    getOrThrow(result);
   }),
 
   deleteBadge: authed.users.deleteBadge.handler(async ({ input: { params }, context }) => {
-    await deleteBadge(context, params.slug);
+    const result = await deleteBadge(context, params.slug);
+    getOrThrow(result);
   }),
 
   verify: authed.users.verify.handler(async ({ input: { body }, context }) => {
     const result = await verifyUser(context, body);
-    return result.getOrThrow();
+    return getOrThrow(result);
   }),
 
   unverify: authed.users.unverify.handler(async ({ input: { params }, context }) => {
     const user = await unverifyUser(context, params.slug);
-    return user.getOrThrow();
+    return getOrThrow(user);
   }),
 });

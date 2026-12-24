@@ -45,8 +45,7 @@ export {
   type UserInput,
   type PlayerInput,
   type GuildInput,
+  type HydratedGuildInput,
   type VerifyInput,
 } from "./inputs.ts";
-export { SessionNotFoundError } from "./routers/sessions.ts";
-export { PlayerNotFoundError, PlayerStatusNotFoundError } from "./routers/players.ts";
-export { UserNotFoundError, VerifyCodeNotFoundError, BadgeNotFoundError } from "./routers/users.ts";
+export * from "./errors.ts";

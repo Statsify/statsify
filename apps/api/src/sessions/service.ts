@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ORPCError } from "@orpc/server";
 import { Player, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import {
@@ -15,15 +14,22 @@ import {
   PlayerNotFoundError,
   type PlayerInput,
   CacheLevel,
+  HypixelUnavailableError,
+  UserNotFoundError,
+  UserNotVerifiedError,
 } from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
 import { getPlayer } from "../players/service.ts";
-import { Result, AsyncResult } from "typescript-result";
+import { err, ok, Result, ResultAsync, safeTry } from "neverthrow";
 
-export function getSessionAndReset(ctx: AppContext, input: PlayerInput) {
-  return Result.gen(async function* () {
+export function getSessionAndReset(
+  ctx: AppContext,
+  input: PlayerInput
+): ResultAsync<Player, PlayerNotFoundError | HypixelUnavailableError> {
+  return safeTry(async function* () {
     const player = yield* await getPlayer(ctx, input, CacheLevel.Live);
-    return resetPlayer(ctx, player);
+    await resetPlayer(ctx, player);
+    return ok(player);
   });
 }
 
@@ -42,25 +48,25 @@ export function getSession(
   ctx: AppContext,
   input: PlayerInput,
   userUuid?: string
-): AsyncResult<Player, PlayerNotFoundError | SessionNotFoundError> {
-  return Result.gen(async function* () {
+): ResultAsync<Player, PlayerNotFoundError | SessionNotFoundError | HypixelUnavailableError> {
+  return safeTry(async function* () {
     const player = yield* await getPlayer(ctx, input, CacheLevel.CacheOnly, {
       uuid: true,
       displayName: true,
     });
 
-    let oldPlayer = (await ctx.sessions.findOne({ uuid: player.uuid }).lean().exec()) as
-      | Player
-      | undefined;
+    let oldPlayer: Player | null = await ctx.sessions.findOne({ uuid: player.uuid }).lean().exec();
 
     let isNew = false;
 
     if (!oldPlayer && userUuid !== player.uuid)
-      return Result.error(
+      return err(
         new SessionNotFoundError({
           data: {
-            uuid: player.uuid,
-            displayName: player.displayName,
+            player: {
+              uuid: player.uuid,
+              displayName: player.displayName,
+            },
           },
         })
       );
@@ -83,12 +89,19 @@ export function getSession(
     merged.sessionReset = oldPlayer.sessionReset;
     merged.isNew = isNew;
 
-    return merged;
+    return ok(merged);
   });
 }
 
-export async function deleteSession(ctx: AppContext, discordId: string) {
+export async function deleteSession(
+  ctx: AppContext,
+  discordId: string
+): Promise<Result<void, UserNotFoundError | UserNotVerifiedError>> {
   const user = await ctx.users.findOne({ id: discordId }, { uuid: true }).lean().exec();
-  if (!user || !user.uuid) throw new ORPCError("UNAUTHORIZED");
+  if (!user) return err(new UserNotFoundError());
+  if (!user.uuid) return err(new UserNotVerifiedError());
+
   await ctx.sessions.deleteOne({ uuid: user.uuid }).lean().exec();
+
+  return ok();
 }

@@ -11,12 +11,9 @@ import {
   ApplicationCommandOptionType,
 } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
-import { ApiService } from "#services";
 import { CommandContext } from "#command";
-import { Container } from "typedi";
 import { LocalizationString } from "#messages";
-
-const apiClient = Container.get(ApiService);
+import { client } from "@statsify/api-client";
 
 export class PlayerArgument extends AbstractArgument {
   description: LocalizationString;
@@ -35,17 +32,26 @@ export class PlayerArgument extends AbstractArgument {
   }
 
   async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
-    const query = context.option<string>(this.name).trim().toLowerCase();
+    const input = context.option<string>(this.name).trim().toLowerCase();
 
-    const searched = { name: query, value: query };
+    const searched = { name: input, value: input };
 
-    if (query.length > 16) return [searched];
+    if (input.length > 16) return [searched];
 
-    const players = await apiClient.getPlayerAutocomplete(query);
+    const [error, suggestions] = await client.search.players({ query: { q: input } });
 
-    let results = players.map((p) => ({ name: p, value: p }));
+    if (error) {
+      // TODO: handle error better
+      console.error(error);
+      return [];
+    }
 
-    if (query && (players.length === 0 || !players.some((p) => p.toLowerCase() === query))) {
+    let results = suggestions.map((p) => ({ name: p, value: p }));
+
+    if (
+      input &&
+      (suggestions.length === 0 || !suggestions.some((p) => p.toLowerCase() === input))
+    ) {
       results = results.slice(0, 24);
       results.push(searched);
     }

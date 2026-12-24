@@ -8,37 +8,27 @@
 
 import { Player } from "@statsify/schemas";
 import { authed } from "../orpc.ts";
-import { getPlayer } from "./service.ts";
+import { deletePlayer, getPlayer, getStatus, updatePlayer } from "./service.ts";
+import { getOrThrow } from "../result.ts";
 
 export const playersRouter = authed.players.router({
   get: authed.players.get.handler(async ({ input: { params, query }, context }) => {
     const player = await getPlayer(context, params.slug, query.cache);
-    return player;
+    return getOrThrow(player);
   }),
 
-  update: authed.players.update.handler(({ input, context }) =>
-    context.playerService.update(input)
-  ),
-
-  group: authed.players.group.handler(({ input: { start, end }, context }) =>
-    context.playerService.getPlayers(start, end)
-  ),
-
-  delete: authed.players.delete.handler(async ({ input: { query }, context }) => {
-    const deleted = await context.playerService.delete(query.player);
-
-    return {
-      success: deleted,
-    };
+  update: authed.players.update.handler(async ({ input: { body }, context }) => {
+    await updatePlayer(context, body);
   }),
 
-  status: authed.players.status.handler(async ({ input: { player: tag }, context }) => {
-    const status = await context.playerService.getStatus(tag);
+  delete: authed.players.delete.handler(async ({ input: { params }, context }) => {
+    const result = await deletePlayer(context, params.slug);
+    getOrThrow(result);
+  }),
 
-    return {
-      success: !!status,
-      status,
-    };
+  status: authed.players.status.handler(async ({ input: { params }, context }) => {
+    const status = await getStatus(context, params.slug);
+    return getOrThrow(status);
   }),
 
   rankings: authed.players.rankings.handler(({ input: { fields, uuid }, context }) =>

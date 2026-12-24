@@ -6,26 +6,29 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { PlayerSearchBy } from "@statsify/contract";
 import { authed, png } from "../orpc.ts";
-import { getHead } from "./service.ts";
+import { getHead, getRender, getSkin } from "./service.ts";
+import { getOrThrow } from "../result.ts";
 
 export const skinsRouter = authed.skins.router({
-  head: authed.skins.head.handler(async ({ input: { params }, errors }) => {
-    const head = await getHead(params.id);
-    if (!head) throw errors.PlayerNotFound();
-    return png(head);
+  get: authed.skins.get.handler(async ({ input: { params }, context }) => {
+    const skin = await getSkin(context, { kind: PlayerSearchBy.Id, id: params.id });
+    return getOrThrow(skin);
   }),
 
-  render: authed.skins.render.handler(async ({ input: { uuid }, context }) =>
-    png(await context.skinService.getRender(uuid, false))
-  ),
+  head: authed.skins.head.handler(async ({ input: { params }, context }) => {
+    const head = await getHead(context, params.id);
+    return png(getOrThrow(head));
+  }),
 
-  extrudedRender: authed.skins.extrudedRender.handler(async ({ input: { uuid }, context }) =>
-    png(await context.skinService.getRender(uuid, true))
-  ),
+  render: authed.skins.render.handler(async ({ input: { params }, context }) => {
+    const render = await getRender(context, params.id, false);
+    return png(getOrThrow(render));
+  }),
 
-  textures: authed.skins.textures.handler(async ({ input: { player }, context }) => {
-    const skin = await context.skinService.getSkin(player);
-    return { success: !!skin, skin };
+  renderExtruded: authed.skins.renderExtruded.handler(async ({ input: { params }, context }) => {
+    const render = await getRender(context, params.id, true);
+    return png(getOrThrow(render));
   }),
 });

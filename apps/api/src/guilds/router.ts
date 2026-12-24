@@ -7,11 +7,12 @@
  */
 
 import { authed } from "../orpc.ts";
+import { getOrThrow } from "../result.ts";
 import { getGuild } from "./service.ts";
 
 export const guildsRouter = authed.guilds.router({
   get: authed.guilds.get.handler(async ({ input: { params, query }, context }) => {
     const guild = await getGuild(context, params, query.cache);
-    return guild;
+    return getOrThrow(guild);
   }),
 });
