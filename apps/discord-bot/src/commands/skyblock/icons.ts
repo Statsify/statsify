@@ -44,7 +44,8 @@ const WATER_COLOR = 0x38_5d_c6;
 const FIREWORK_COLOR = 0x8a_8a_8a;
 const PINE_COLOR = 0x61_99_61;
 const BIRCH_COLOR = 0x80_a7_55;
-const VINE_COLOR = 0x48_b5_18;
+const FOLIAGE_COLOR = 0x48_b5_18;
+const GRASS_COLOR = 0x68_a3_16;
 const LILY_PAD_COLOR = 0x71_c3_5c;
 
 // 1.8 potions keep their effect in Damage's low four bits.
@@ -68,11 +69,9 @@ const POTION_EFFECTS = [
 ];
 const SPLASH = 0x40_00;
 
-type Tint = number | "grass" | "foliage";
-
 interface Layer {
   path: string;
-  tint?: Tint;
+  tint?: number;
 }
 
 type FlatIcon =
@@ -80,14 +79,13 @@ type FlatIcon =
   | { kind: "chest" | "banner" | "face"; path: string }
   | { kind: "head"; skin: string };
 
-const getBlockTint = (id: number, damage: number): Tint | undefined => {
-  if (id === LEAVES) return [undefined, PINE_COLOR, BIRCH_COLOR][damage & 3] ?? "foliage";
-  if (id === LEAVES_2) return "foliage";
+const getBlockTint = (id: number, damage: number) => {
+  if (id === LEAVES) return [FOLIAGE_COLOR, PINE_COLOR, BIRCH_COLOR][damage & 3] ?? FOLIAGE_COLOR;
+  if (id === LEAVES_2 || id === VINE) return FOLIAGE_COLOR;
 
   if ((id === TALL_GRASS && damage > 0) || (id === DOUBLE_PLANT && (damage === 2 || damage === 3)))
-    return "grass";
+    return GRASS_COLOR;
 
-  if (id === VINE) return VINE_COLOR;
   if (id === LILY_PAD) return LILY_PAD_COLOR;
 
   return undefined;
@@ -115,7 +113,7 @@ function getLayers({ id, damage, color }: LegacyTexture, path: string): Layer[] 
   if (id === FIREWORK_CHARGE)
     return [{ path }, { path: "items/fireworks_charge_overlay", tint: FIREWORK_COLOR }];
 
-  if (id === GRASS) return [{ path }, { path: "blocks/grass_side_overlay", tint: "grass" }];
+  if (id === GRASS) return [{ path }, { path: "blocks/grass_side_overlay", tint: GRASS_COLOR }];
 
   return [{ path, tint: getBlockTint(id, damage) }];
 }
@@ -146,27 +144,6 @@ const loadTexture = (path: string) => {
   return image;
 };
 
-const colormaps = new Map<string, Promise<number>>();
-
-// 1.8 colors inventory grass and leaves at temperature 0.5 and rainfall 1.0.
-const getColormapColor = (name: "grass" | "foliage") => {
-  let color = colormaps.get(name);
-
-  if (!color) {
-    color = loadTexture(`colormap/${name}`).then((image) => {
-      const canvas = createCanvas(image.width, image.height);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(image, 0, 0);
-      const [red, green, blue] = ctx.getImageData(127, 127, 1, 1).data;
-
-      return (red << 16) | (green << 8) | blue;
-    });
-    colormaps.set(name, color);
-  }
-
-  return color;
-};
-
 async function drawLayer({ path, tint }: Layer) {
   const image = await loadTexture(path);
   const layer = createCanvas(BASE_SIZE, BASE_SIZE);
@@ -176,9 +153,8 @@ async function drawLayer({ path, tint }: Layer) {
   ctx.drawImage(image, 0, 0, image.width, image.width, 0, 0, BASE_SIZE, BASE_SIZE);
 
   if (tint !== undefined) {
-    const color = typeof tint === "number" ? tint : await getColormapColor(tint);
     ctx.globalCompositeOperation = "multiply";
-    ctx.fillStyle = `#${color.toString(16).padStart(6, "0")}`;
+    ctx.fillStyle = `#${tint.toString(16).padStart(6, "0")}`;
     ctx.fillRect(0, 0, BASE_SIZE, BASE_SIZE);
     ctx.globalCompositeOperation = "destination-in";
     ctx.drawImage(image, 0, 0, image.width, image.width, 0, 0, BASE_SIZE, BASE_SIZE);
