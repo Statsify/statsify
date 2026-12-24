@@ -202,11 +202,7 @@ export class SkyBlockService {
     return { uuid, displayName };
   }
 
-  async #getStoredCopies(
-    summary: ProfileSummary,
-    sections: SkyBlockSection[],
-    cache: CacheLevel
-  ) {
+  async #getStoredCopies(summary: ProfileSummary, sections: SkyBlockSection[], cache: CacheLevel) {
     const { id: profileId } = summary;
     const needs = sections.flatMap((name) => ALL_SECTIONS[name].needs);
 
