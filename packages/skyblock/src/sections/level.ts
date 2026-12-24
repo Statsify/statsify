@@ -26,6 +26,7 @@ export interface SkyBlockLevelSection {
   level: Level;
   pricesAsOf: number;
   market: boolean;
+  bagReadable: boolean;
   sources: {
     // A pet's id is its price key, or its type when it has no market.
     id: string;
@@ -59,7 +60,7 @@ async function getAccessorySources(
 ) {
   const accessories = await getAccessorySteps(member, items, prices, market);
 
-  if (!accessories) return [];
+  if (!accessories) return null;
 
   const { bag, steps } = accessories;
   const highest = member.accessory_bag_storage?.highest_magical_power;
@@ -171,15 +172,14 @@ export async function getSkyBlockLevel(
   prices: PriceMap,
   market: boolean
 ): Promise<SkyBlockLevelSection> {
-  const sources = [
-    ...(await getAccessorySources(member, items, prices, market)),
-    ...getPetSources(member, prices, market),
-  ];
+  const accessorySources = await getAccessorySources(member, items, prices, market);
+  const sources = [...(accessorySources ?? []), ...getPetSources(member, prices, market)];
 
   return {
     level: toSkyBlockLevel(member.leveling?.experience ?? 0),
     pricesAsOf: prices.asOf,
     market,
+    bagReadable: accessorySources !== null,
     sources: sources.toSorted(compareSources).slice(0, SOURCES_LIMIT),
   };
 }
