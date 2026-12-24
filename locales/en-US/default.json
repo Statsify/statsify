@@ -427,7 +427,7 @@
     "networth": "Networth",
     "noAccessories": "No accessories yet.",
     "noBinListing": "No BIN listing",
-    "noInactiveAccessories": "Every accessory in the bag counts.",
+    "noInactiveAccessories": "No duplicate, replaced or locked accessories.",
     "noMarket": "Prices don't apply: {{mode}} profiles can't use the Auction House or the Bazaar.",
     "noMissingAccessories": "Every accessory is collected!",
     "noPets": "No pets yet.",
