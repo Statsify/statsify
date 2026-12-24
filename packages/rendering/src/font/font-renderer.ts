@@ -56,13 +56,15 @@ const getGlyphRuns = (
     imageData.data[((top + y) * imageData.width + left + x) * 4 + 3] !== 0;
 
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (!isOpaque(x, y)) continue;
+    let length = 0;
 
-      const start = x;
-      while (x < width && isOpaque(x, y)) x++;
-
-      runs.push(start, y, x - start);
+    for (let x = 0; x <= width; x++) {
+      if (x < width && isOpaque(x, y)) {
+        length++;
+      } else if (length > 0) {
+        runs.push(x - length, y, length);
+        length = 0;
+      }
     }
   }
 
@@ -89,6 +91,7 @@ export class FontRenderer {
         .map(async (file) => {
           const id = file.replace("unicode_page_", "").replace(".png", "");
           const characters = CHARACTERS_BY_PAGE.get(id);
+
           if (!characters) return;
 
           this.#loadPage(id, characters, await loadImage(join(fontPath, file)));
@@ -209,6 +212,7 @@ export class FontRenderer {
 
     for (const upperUnicode of characters) {
       const { start = 0, width } = sizes[isAscii ? "ascii" : "unicode"][upperUnicode];
+
       if (!width) continue;
 
       const { x, y } = this.#getCharacterIndexLocation(upperUnicode.toLowerCase(), isAscii);
