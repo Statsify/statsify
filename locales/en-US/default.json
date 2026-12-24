@@ -608,7 +608,7 @@
     "powerStats": "{{power}} Power",
     "prestige": "Prestige",
     "pricesAsOf": "Prices as of {{time}} ago",
-    "profileSkillsHidden": "The Skills API is off for this profile, so these aren't its own levels.",
+    "profileSkillsHidden": "The Skills API is off for this profile, so its own levels can't be shown.",
     "purse": "Purse",
     "rabbits": "Rabbits",
     "replacedBy": "Replaced by {{name}}",
