@@ -84,7 +84,12 @@ function getPriceEntries(bins: Map<string, number[]>, bazaar: Bazaar, items: Ite
   for (const [key, prices] of bins) {
     if (prices.length < MIN_BIN_LISTINGS) continue;
     const coins = atLeastNpc(key, getBinPrice(prices));
-    entries[key] = { coins, source: "bin", listings: prices.length };
+    entries[key] = {
+      coins,
+      source: "bin",
+      lowest: Math.min(...prices),
+      listings: prices.length,
+    };
   }
 
   for (const [id, { buyPrice }] of Object.entries(bazaar)) {
@@ -143,7 +148,7 @@ export function toPriceView(
   const described = describeKey(id, items);
   const entry = getOwn(map.entries, id);
   const lowestBin =
-    entry?.source === "bin" ? { coins: entry.coins, listings: entry.listings } : undefined;
+    entry?.source === "bin" ? { coins: entry.lowest, listings: entry.listings } : undefined;
   const product = getOwn(bazaar, id);
   const npc = getOwn(items.items, id)?.npcPrice;
 
@@ -228,8 +233,8 @@ if (import.meta.vitest) {
       };
 
       expect(getPriceEntries(bins, bazaar, items)).toEqual({
-        TERMINATOR: { coins: 500, source: "bin", listings: 2 },
-        HILT_OF_REVELATIONS: { coins: 150_000, source: "bin", listings: 2 },
+        TERMINATOR: { coins: 500, source: "bin", lowest: 500, listings: 2 },
+        HILT_OF_REVELATIONS: { coins: 150_000, source: "bin", lowest: 129_999, listings: 2 },
         HYPERION: { coins: 100, source: "npc" },
         ENCHANTED_DIAMOND: { coins: 1700, source: "bazaar", buy: 2000 },
         LOW_BID: { coins: 50, source: "bazaar", buy: 2000 },
