@@ -73,7 +73,20 @@ function getAllFloorBoards({ normal, master }: DungeonsSection["floors"]) {
   };
 }
 
-const getCropBoards = (bests: APIData = {}) => ({
+// Hypixel's personal_bests only count contests claimed after buying Anita's perk.
+function getContestBests(contests: APIData = {}) {
+  const bests: Record<string, number> = {};
+
+  for (const [key, { collected }] of Object.entries<APIData>(contests)) {
+    // A key is the year, the date and the crop, like 524:9_24:INK_SACK:3.
+    const crop = key.split(":").slice(2).join(":");
+    bests[crop] = Math.max(bests[crop] ?? 0, collected);
+  }
+
+  return bests;
+}
+
+const getCropBoards = (bests: Record<string, number>) => ({
   cactus: bests.CACTUS ?? 0,
   carrot: bests.CARROT_ITEM ?? 0,
   cocoaBeans: bests["INK_SACK:3"] ?? 0,
@@ -200,7 +213,7 @@ export function toMemberStats(
   if (fishing) stats.trophyFish = fishing.trophyFishCaught;
   if (chocolate) stats.chocolate = chocolate.total;
 
-  stats.crops = getCropBoards(member.jacobs_contest?.personal_bests);
+  stats.crops = getCropBoards(getContestBests(member.jacobs_contest?.contests));
   stats.collections = {};
 
   for (const { key, id } of COLLECTION_BOARDS) {
@@ -222,6 +235,18 @@ export function toMemberStats(
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
+
+  suite("getContestBests", () => {
+    it("should keep each crop's most collected", () => {
+      expect(
+        getContestBests({
+          "523:2_11:WHEAT": { collected: 700 },
+          "524:9_24:WHEAT": { collected: 300 },
+          "524:9_24:INK_SACK:3": { collected: 500 },
+        })
+      ).toEqual({ WHEAT: 700, "INK_SACK:3": 500 });
+    });
+  });
 
   suite("getSkillAverageOrder", () => {
     it("should rank by the shown average first", () => {
