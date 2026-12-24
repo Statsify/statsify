@@ -119,3 +119,18 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
     activeCount,
   };
 }
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getAccessoryPower", () => {
+    it("should count the Hegemony Artifact twice", () => {
+      expect(getAccessoryPower("HEGEMONY_ARTIFACT", "LEGENDARY", 0)).toBe(32);
+    });
+
+    it("should add one power to the Abicase for every two contacts", () => {
+      expect(getAccessoryPower("ABICASE", "RARE", 3)).toBe(9);
+      expect(getAccessoryPower("ABICASE", "RARE", 4)).toBe(10);
+    });
+  });
+}
