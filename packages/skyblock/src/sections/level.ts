@@ -117,13 +117,16 @@ function getMarketPets(prices: PriceMap) {
   return options;
 }
 
+// Bingo profiles start with the Bingo pet, and Montezuma stays in the Rift without a pet score.
+const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
+
 function getHighestRarityPets() {
   const options: PetOption[] = [];
 
   for (const [type, heads] of Object.entries(PET_TEXTURES.pets)) {
     const rarity = PET_RARITIES.findLast((scored) => heads[scored]);
 
-    if (!rarity) continue;
+    if (!rarity || UNAVAILABLE_PETS.includes(type)) continue;
 
     const name = `${prettify(rarity)} ${getPetName(type)}`;
     options.push({ id: type, type, name, rarity, points: getPetScorePoints(rarity) });
