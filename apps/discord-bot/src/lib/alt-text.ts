@@ -52,7 +52,10 @@ const getAltText = (card: JSX.Element): string => {
       cells.push(...getListRows(node));
     } else if (isHeader && node.type === "text") {
       header.push(...getText(node));
-    } else if (!isHeader && node.children?.some((child) => child.type === "text")) {
+    } else if (
+      !isHeader &&
+      node.children?.some((child) => child.type === "text" || child.props.alt)
+    ) {
       cells.push(joinWords(getText(node)));
     } else {
       for (const child of node.children ?? []) walk(child, isHeader);

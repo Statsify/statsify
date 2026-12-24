@@ -16,11 +16,11 @@ import {
   formatProgression,
   lineXpBar,
 } from "#components";
-import { GameId, Guild, GuildMember, Progression, User } from "@statsify/schemas";
+import { FormattedGame, GameId, Guild, GuildMember, Progression, User } from "@statsify/schemas";
 import { GexpTable } from "./gexp.table.js";
 import { LocalizeFunction } from "@statsify/discord";
 import { StyleLocation } from "@statsify/rendering";
-import { arrayGroup, wordGroup } from "@statsify/util";
+import { arrayGroup, removeFormatting, wordGroup } from "@statsify/util";
 import { formatDateTime } from "#lib/format-date-time";
 import { ratio } from "@statsify/math";
 import type { Image } from "skia-canvas";
@@ -144,7 +144,7 @@ const GuildOverallPage = ({
   t,
 }: GuildOverallPageProps) => {
   const createdAt = formatDateTime(t, guild.createdAt);
-  const preferredGames = guild.preferredGames.map((g) => gameIcons[g]);
+  const { preferredGames } = guild;
   const formattedRanking = ranking ? ` §8[§7#§f${t(ranking)}§8]` : "";
 
   return (
@@ -191,9 +191,10 @@ const GuildOverallPage = ({
       <If condition={preferredGames.length > 0}>
         <GuildBlock title="Preferred Games" width="100%">
           <box {...box} direction="row">
-            {preferredGames.map((g, i) => (
+            {preferredGames.map((game, i) => (
               <img
-                image={g}
+                image={gameIcons[game]}
+                alt={removeFormatting(FormattedGame[game as GameId])}
                 width={32}
                 height={32}
                 margin={{
