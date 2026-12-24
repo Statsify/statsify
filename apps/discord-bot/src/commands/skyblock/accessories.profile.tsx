@@ -46,6 +46,8 @@ export const SkyBlockAccessoriesProfile = ({
     [t("skyblock.missing"), t(accessories.missingCount), "§c"],
   ];
 
+  const stacked = accessories.market || accessories.missing.some(({ outsideBag }) => outsideBag);
+
   const getStepValue = (step: MissingAccessory) => {
     const { accessoryPower, outsideBag, cost, coinsPerAccessoryPower } = step;
     const gain = `§d${t("skyblock.apGain", { ap: t(accessoryPower) })}`;
@@ -75,7 +77,7 @@ export const SkyBlockAccessoriesProfile = ({
           <box width="100%">
             <text>{`§l${t(accessories.market ? "skyblock.cheapestAccessoryPower" : "skyblock.mostAccessoryPower")}`}</text>
           </box>
-          <ItemGrid items={missing} icons={icons} padLastRow />
+          <ItemGrid items={missing} icons={icons} stacked={stacked} padLastRow />
         </>
       ) : (
         <Empty text={t("skyblock.noMissingAccessories")} color="§a" />
