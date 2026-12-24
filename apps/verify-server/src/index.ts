@@ -18,6 +18,8 @@ import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 
+const DATABASE_CONNECTION_TIMEOUT = 10_000;
+
 const logger = createLogger("verify-server");
 
 const messageTitle = "§9§lStatsify Verification Server\n\n§r§7";
@@ -35,7 +37,9 @@ const codeCreatedMessage = (code: string, time: Date) => {
 
 const verificationFailedMessage = `${messageTitle}Verification is temporarily unavailable.`;
 
-await connect(await config("database.mongoUri"));
+await connect(await config("database.mongoUri"), {
+  serverSelectionTimeoutMS: DATABASE_CONNECTION_TIMEOUT,
+});
 
 const verifyCodesModel = getModelForClass(VerifyCode);
 
