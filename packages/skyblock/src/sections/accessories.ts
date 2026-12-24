@@ -90,6 +90,16 @@ function getAccessoryPower(id: string, rarity: Rarity | undefined, contacts: num
   return power;
 }
 
+const meetsRequirement = (member: APIData, requirement: ItemRequirement) =>
+  requirement.type === "SLAYER"
+    ? getSlayerLevel(member, requirement.boss).level >= requirement.level
+    : getHotmLevel(member).level >= requirement.tier;
+
+function meetsRequirements(member: APIData, id: string, items: ItemsResource) {
+  const requirements = items.items[id]?.requirements ?? [];
+  return requirements.every((requirement) => meetsRequirement(member, requirement));
+}
+
 const isBagAccessory = (id: string, item: ItemsResource["items"][string]) =>
   item.category === "ACCESSORY" && !item.riftOnly && !IGNORED_ACCESSORIES.has(id);
 
@@ -118,7 +128,8 @@ async function getStoredAccessories(member: APIData, items: ItemsResource) {
 
       const resource = items.items[id];
 
-      if (resource && isBagAccessory(id, resource)) stored.push(toItemView(item));
+      if (!resource || !isBagAccessory(id, resource)) continue;
+      if (meetsRequirements(member, id, items)) stored.push(toItemView(item));
     }
   }
 
@@ -140,11 +151,6 @@ function getBagItems(blob: APIData, contacts: number, items: ItemsResource) {
 
   return bagItems;
 }
-
-const meetsRequirement = (member: APIData, requirement: ItemRequirement) =>
-  requirement.type === "SLAYER"
-    ? getSlayerLevel(member, requirement.boss).level >= requirement.level
-    : getHotmLevel(member).level >= requirement.tier;
 
 function readBag(member: APIData, items: ItemsResource): Bag | null {
   const blob = member.inventory?.bag_contents?.talisman_bag;
@@ -180,9 +186,7 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     counted.add(id);
     active.push(item);
 
-    const requirements = items.items[id]?.requirements ?? [];
-
-    if (requirements.every((requirement) => meetsRequirement(member, requirement))) {
+    if (meetsRequirements(member, id, items)) {
       activeCount++;
       accessoryPower += power;
     }
@@ -246,6 +250,7 @@ async function getMissingAccessories(
 
   for (const [id, item] of Object.entries(items.items)) {
     if (!item.tier || !isBagAccessory(id, item) || owned.has(id)) continue;
+    if (!meetsRequirements(member, id, items)) continue;
 
     const hasUpgrade = getUpgrades(id).some(
       (upgrade) => owned.has(upgrade) || outsideBag.has(upgrade)
