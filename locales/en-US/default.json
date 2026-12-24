@@ -466,9 +466,9 @@
     "masterFloor": "M{{floor}}",
     "masterMode": "Master Mode",
     "medals": {
-      "bronze": "Bronze Medals",
-      "gold": "Gold Medals",
-      "silver": "Silver Medals"
+      "bronze": "Unspent Bronze",
+      "gold": "Unspent Gold",
+      "silver": "Unspent Silver"
     },
     "mineshafts": "Mineshafts Entered",
     "minibosses": "Minibosses",
