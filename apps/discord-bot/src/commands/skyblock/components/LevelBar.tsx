@@ -11,6 +11,8 @@ import { formatProgression, lineXpBar } from "#components";
 import type { Level } from "@statsify/skyblock";
 import type { LocalizeFunction } from "@statsify/discord";
 
+const EMPTY_BAR_COLOR = "§7";
+
 export interface LevelBarProps {
   title: string;
   level: Level;
@@ -42,7 +44,7 @@ export const LevelBar = ({ title, level, color, t, notes = [] }: LevelBarProps) 
           currentLevel: "",
           nextLevel: "",
           showProgress: false,
-          renderXp: lineXpBar(color),
+          renderXp: lineXpBar(color === EMPTY_BAR_COLOR ? "§f" : color),
         })}
       </text>
       <>
