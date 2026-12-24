@@ -104,8 +104,11 @@ function getMarketPets(prices: PriceMap) {
     if (!pet || cost === undefined) continue;
 
     const { type, rarity, level } = pet;
-    const maxed = level === getPetMaxLevel(type);
-    const points = getPetScorePoints(rarity) + Number(maxed);
+    const rarityPoints = getPetScorePoints(rarity);
+
+    if (rarityPoints === 0) continue;
+
+    const points = rarityPoints + Number(level === getPetMaxLevel(type));
 
     options.push({ id: key, type, name: getPetKeyName(pet), rarity, points, cost });
   }
