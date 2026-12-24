@@ -41,7 +41,7 @@ export interface PlayerRef {
   displayName: string;
 }
 
-export const MUSEUM_MILESTONES = 25;
+export const MUSEUM_MILESTONES = 40;
 
 export interface ProfileSummary {
   id: string;
