@@ -123,7 +123,7 @@ export class SkyBlockService {
 
     const profile = profiles.find(({ profile_id }) => profile_id === summary.id)!;
     const museum =
-      needs.has("museum") && hasMuseum(profile)
+      needs.has("museum") && hasMuseum(summary)
         ? await this.#getMuseum(profile.profile_id, cache)
         : undefined;
 

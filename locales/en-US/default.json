@@ -526,6 +526,7 @@
     "noMasterModeRuns": "No Master Mode runs yet.",
     "noMissingAccessories": "Every accessory is collected!",
     "noMuseum": "Nothing donated to the museum yet, or the Museum API is off.",
+    "noMuseumAccess": "{{mode}} profiles can't use the museum.",
     "noPets": "No pets yet.",
     "noRift": "No Rift visits yet.",
     "noRuns": "No dungeon runs yet.",
