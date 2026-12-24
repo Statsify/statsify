@@ -57,6 +57,25 @@ function getBinPrice(prices: number[]) {
   return isOutlier ? second : lowest;
 }
 
+const COMBINED_BOOK = /^(ENCHANTMENT_.+_)([2-5])$/;
+
+// Two books of a level combine into one of the next, up to level V.
+function getSellPrice(id: string, bazaar: Bazaar): number {
+  const { sellPrice, buyPrice } = bazaar[id];
+  const [, name, level] = COMBINED_BOOK.exec(id) ?? [];
+  const lowerId = `${name}${Number(level) - 1}`;
+
+  if (!bazaar[lowerId]) return sellPrice;
+
+  const lowerPrice = getSellPrice(lowerId, bazaar);
+
+  if (sellPrice <= 0 || sellPrice >= lowerPrice) return sellPrice;
+
+  const combinedPrice = lowerPrice * 2;
+
+  return buyPrice > 0 ? Math.max(sellPrice, Math.min(combinedPrice, buyPrice)) : combinedPrice;
+}
+
 function getPriceEntries(bins: Map<string, number[]>, bazaar: Bazaar, items: ItemsResource) {
   const atLeastNpc = (id: string, coins: number) => Math.max(coins, items.items[id]?.npcPrice ?? 0);
 
@@ -68,8 +87,11 @@ function getPriceEntries(bins: Map<string, number[]>, bazaar: Bazaar, items: Ite
     entries[key] = { coins, source: "bin", listings: prices.length };
   }
 
-  for (const [id, { sellPrice, buyPrice }] of Object.entries(bazaar)) {
+  for (const [id, { buyPrice }] of Object.entries(bazaar)) {
+    const sellPrice = getSellPrice(id, bazaar);
+
     if (sellPrice <= 0) continue;
+
     entries[id] = { coins: atLeastNpc(id, sellPrice), source: "bazaar", buy: buyPrice };
   }
 
@@ -121,6 +143,35 @@ if (import.meta.vitest) {
       expect(getBinPrice([1, 900, 5000])).toBe(1);
       expect(getBinPrice([1, 900])).toBe(1);
       expect(getBinPrice([500, 900, 950])).toBe(500);
+    });
+  });
+
+  suite("getSellPrice", () => {
+    const unsold = { buyPrice: 0, buyMovingWeek: 1, sellMovingWeek: 1 };
+
+    it("should price a book under the level below at two of that level", () => {
+      const bazaar: Bazaar = {
+        ENCHANTMENT_FEAST_1: { ...unsold, sellPrice: 100 },
+        ENCHANTMENT_FEAST_2: { ...unsold, sellPrice: 40 },
+        ENCHANTMENT_FEAST_3: { ...unsold, sellPrice: 0.1, buyPrice: 300 },
+        ENCHANTMENT_FEAST_4: { ...unsold, sellPrice: 350 },
+      };
+
+      expect(getSellPrice("ENCHANTMENT_FEAST_2", bazaar)).toBe(200);
+      expect(getSellPrice("ENCHANTMENT_FEAST_3", bazaar)).toBe(300);
+      expect(getSellPrice("ENCHANTMENT_FEAST_4", bazaar)).toBe(350);
+    });
+
+    it("should leave books nobody buys and levels past V alone", () => {
+      const bazaar: Bazaar = {
+        ENCHANTMENT_CHAMPION_1: { ...unsold, sellPrice: 100 },
+        ENCHANTMENT_CHAMPION_2: { ...unsold, sellPrice: 0 },
+        ENCHANTMENT_SMITE_5: { ...unsold, sellPrice: 100 },
+        ENCHANTMENT_SMITE_6: { ...unsold, sellPrice: 40 },
+      };
+
+      expect(getSellPrice("ENCHANTMENT_CHAMPION_2", bazaar)).toBe(0);
+      expect(getSellPrice("ENCHANTMENT_SMITE_6", bazaar)).toBe(40);
     });
   });
 
