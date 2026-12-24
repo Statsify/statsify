@@ -45,7 +45,8 @@ type InactiveReason =
   | { reason: "requirement" }
   | { reason: "replaced"; replacedBy: { id: string; name: string } };
 
-type InactiveAccessory = Pick<ItemView, "id" | "name" | "rarity" | "texture"> & {
+type InactiveAccessory = Pick<ItemView, "id" | "rarity" | "texture"> & {
+  name: string;
   count: number;
 } & InactiveReason;
 
