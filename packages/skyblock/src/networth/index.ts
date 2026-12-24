@@ -27,6 +27,7 @@ export interface NetworthSection {
   unsoulbound: number;
   coins: number;
   nonCosmetic: number;
+  noInventory: boolean;
   pricesAsOf: number;
   categories: Record<string, number>;
   topItems: NetworthItem[];
@@ -168,6 +169,7 @@ export const NETWORTH: Section<"networth"> = {
       unsoulbound: total.unsoulboundNetworth,
       coins: add(total.purse, total.bank, total.personalBank),
       nonCosmetic: nonCosmetic.networth,
+      noInventory: total.noInventory,
       pricesAsOf: prices!.asOf,
       categories: getCategoryTotals(total),
       topItems: getTopItems(total, items!),
