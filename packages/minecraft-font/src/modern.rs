@@ -92,8 +92,10 @@ fn add_font(
   stack.push(path.clone());
 
   for file in files {
+    let text = String::from_utf8_lossy(&file);
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     let definition: Definition =
-      serde_json::from_slice(&file).map_err(|error| format!("{path}: {error}"))?;
+      serde_json::from_str(text).map_err(|error| format!("{path}: {error}"))?;
 
     // Minecraft's font options (uniform, jp) are all off unless the player turns them on.
     let providers = definition
