@@ -232,7 +232,8 @@ export class SkyBlockService {
   }
 
   async #getPlayerProfiles(tag: string, cache: CacheLevel) {
-    const player = await this.#getPlayer(tag, cache);
+    const playerCache = cache === CacheLevel.LIVE ? CacheLevel.CACHE : cache;
+    const player = await this.#getPlayer(tag, playerCache);
     const { uuid } = player;
     const fetch = () => this.#hypixelService.getSkyBlockProfiles(uuid);
     const stored = await this.#getStored(
