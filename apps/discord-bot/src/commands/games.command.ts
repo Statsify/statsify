@@ -122,21 +122,26 @@ export class GamesCommand {
     listener.addHook(menu.getCustomId(), async (interaction) => {
       if (interaction.getUserId() !== userId) return;
 
+      clearTimeout(timeout);
       listener.removeHook(menu.getCustomId());
 
       const { command } = GAMES[Number(interaction.getData().values[0])];
 
-      const message = await Container.get(command)
-        .run(context)
-        .catch((error) => {
-          if (error instanceof Message) return error;
-          throw error;
-        });
+      try {
+        const message = await Container.get(command)
+          .run(context)
+          .catch((error) => {
+            if (error instanceof Message) return error;
+            throw error;
+          });
 
-      message.components ??= [];
+        message.components ??= [];
 
-      await context.reply(message);
-      clearTimeout(timeout);
+        await context.reply(message);
+      } catch (error) {
+        await context.getInteraction().deleteReply();
+        throw error;
+      }
     });
 
     return new Message({ components: [new ActionRowBuilder([menu])] });
