@@ -29,7 +29,7 @@ const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
   health: ["\uE010", "❤"],
   healthRegen: ["\uE011", "❣"],
   heatResistance: ["\uE012", "♨"],
-  petLuck: ["\uE013", "♣"],
+  petGrowth: ["\uE013", "♣"],
   mending: ["\uE014", "☄"],
   miningSpeed: ["\uE015", "⸕"],
   miningSpread: ["\uE016", "▚"],

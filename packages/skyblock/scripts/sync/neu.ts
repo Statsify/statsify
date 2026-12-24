@@ -182,7 +182,7 @@ function readPetItem(lore: string[]) {
 
   for (const sentence of sentences) {
     if (!sentence.startsWith("Grants ")) continue;
-    if (/\b(?:when|while|for each|for every|per|against|mobs)\b/.test(sentence)) continue;
+    if (/\b(?:when|while|for each|for every|per|against|from|mobs)\b/.test(sentence)) continue;
 
     flat.push(
       ...parseStatRewards(sentence),
@@ -270,6 +270,7 @@ const MISSING_KILL_IDS: Record<string, string[]> = {
   "Cretan Bull": ["cretan_bull_95"],
   "Emerald Slime": ["emerald_slime_15"],
   "Minos Hunter": ["minos_hunter_80"],
+  Poochtergeist: ["poochtergeist_120"],
   "Stranded Nymph": ["stranded_nymph_95"],
 };
 

@@ -233,6 +233,19 @@ function readAccessoryItems(items: APIData[]) {
   return accessories;
 }
 
+// The wiki links these accessories, and NEU doesn't.
+const MISSING_FAMILIES = [
+  [
+    "FISH_AFFINITY_TALISMAN",
+    "FISH_AFFINITY_RING",
+    "FISH_AFFINITY_ARTIFACT",
+    "FISH_AFFINITY_RELIC",
+    "FISH_AFFINITY_HEIRLOOM",
+  ],
+  ["HASTE_TALISMAN", "HASTE_RING", "HASTE_ARTIFACT"],
+  ["WOLF_TALISMAN", "WOLF_RING", "WOLF_ARTIFACT"],
+];
+
 async function readAccessories(items: APIData[]) {
   const accessories = readAccessoryItems(items);
   const misc = await readJson("constants/misc.json");
@@ -245,8 +258,13 @@ async function readAccessories(items: APIData[]) {
   }
 
   // talisman_upgrades misses some steps, like Pesthunter Artifact to Relic.
-  for (const [parent, children] of Object.entries<string[]>(parents)) {
-    const family = [parent, ...children].filter((id) => accessories.has(id));
+  const families = Object.entries<string[]>(parents).map(([parent, children]) => [
+    parent,
+    ...children,
+  ]);
+
+  for (const ids of [...families, ...MISSING_FAMILIES]) {
+    const family = ids.filter((id) => accessories.has(id));
 
     for (const id of family) {
       const { rank } = accessories.get(id)!;

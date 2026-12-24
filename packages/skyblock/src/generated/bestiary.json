@@ -608,7 +608,7 @@
           "bracket": "1",
           "cap": 200,
           "ids": ["redstone_pigman_10"],
-          "name": "Redstone Pigman"
+          "name": "Redstone Piglin"
         },
         {
           "bracket": "2",
@@ -802,14 +802,8 @@
         {
           "bracket": "3",
           "cap": 4000,
-          "ids": ["howling_spirit_35"],
-          "name": "Howling Spirit"
-        },
-        {
-          "bracket": "3",
-          "cap": 4000,
-          "ids": ["pack_spirit_30"],
-          "name": "Pack Spirit"
+          "ids": ["howling_spirit_35", "pack_spirit_30", "wild_spirit_40"],
+          "name": "Park Spirits"
         },
         {
           "bracket": "4",
@@ -953,6 +947,18 @@
           "cap": 125,
           "ids": ["phanpyre_10"],
           "name": "Phanpyre"
+        },
+        {
+          "bracket": "4",
+          "cap": 1000,
+          "ids": ["poochtergeist_160", "poochtergeist_120"],
+          "name": "Poochtergeist"
+        },
+        {
+          "bracket": "3",
+          "cap": 4000,
+          "ids": ["restless_spirit_120"],
+          "name": "Restless Spirit"
         },
         {
           "bracket": "CRITTERS_2",

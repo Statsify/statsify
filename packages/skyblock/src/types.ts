@@ -214,7 +214,7 @@ export const PLAYER_STATS = [
   },
   { id: "speed", symbol: "✦", color: "§f", group: "misc" },
   { id: "magic_find", symbol: "✯", color: "§b", group: "misc" },
-  { id: "pet_luck", symbol: "♣", color: "§d", group: "misc" },
+  { id: "pet_growth", symbol: "♣", color: "§d", group: "misc" },
   { id: "tracking", symbol: "❃", color: "§d", group: "misc" },
   { id: "respiration", symbol: "⚶", color: "§3", group: "misc" },
   { id: "pressure_resistance", symbol: "❍", color: "§9", group: "misc" },

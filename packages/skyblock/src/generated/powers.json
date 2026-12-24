@@ -131,9 +131,18 @@
     },
     "stats": {
       "attack_speed": 20.83,
-      "crit_damage": 80.99,
-      "speed": 5.79,
-      "strength": 69.42
+      "crit_damage": 92.56,
+      "defense": 46.28,
+      "strength": 23.14
+    }
+  },
+  "labgrown": {
+    "accessoryPower": 250,
+    "bonus": {
+      "true_defense": 10
+    },
+    "stats": {
+      "defense": 231.41
     }
   },
   "mythical": {
