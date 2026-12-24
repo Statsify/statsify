@@ -17,28 +17,6 @@ export const PET_RARITIES = RARITIES.slice(0, 6);
 
 const COSTS_TO_LEVEL_100 = 99;
 
-const PET_OFFSETS = new Set([
-  ...Object.values(PETS.pet_rarity_offset),
-  ...Object.values(PETS.custom_pet_leveling).flatMap(({ rarity_offset = {} }) =>
-    Object.values(rarity_offset)
-  ),
-]);
-
-const getCostsByOffset = (costsPast100: number[] = []) =>
-  new Map(
-    Array.from(PET_OFFSETS, (offset) => [
-      offset,
-      [...PETS.pet_levels.slice(offset, offset + COSTS_TO_LEVEL_100), ...costsPast100],
-    ])
-  );
-
-const PET_COSTS = getCostsByOffset();
-
-const CUSTOM_PET_COSTS = new Map<string, typeof PET_COSTS>();
-for (const [type, { pet_levels }] of Object.entries(PETS.custom_pet_leveling)) {
-  if (pet_levels) CUSTOM_PET_COSTS.set(type, getCostsByOffset(pet_levels));
-}
-
 interface LevelOptions {
   overflow?: boolean;
 }
@@ -105,12 +83,13 @@ function getPetOffset(type: string, rarity: Rarity) {
 }
 
 export function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level {
-  const costsByOffset = CUSTOM_PET_COSTS.get(pet.type) ?? PET_COSTS;
-  const costs = costsByOffset.get(getPetOffset(pet.type, rarity));
+  const offset = getPetOffset(pet.type, rarity);
 
-  if (!costs) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
+  if (offset === undefined) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
 
-  const maxLevel = PETS.custom_pet_leveling[pet.type]?.max_level ?? 100;
+  const { pet_levels: costsPast100 = [], max_level: maxLevel = 100 } =
+    PETS.custom_pet_leveling[pet.type] ?? {};
+  const costs = [...PETS.pet_levels.slice(offset, offset + COSTS_TO_LEVEL_100), ...costsPast100];
   const zeroBased = getLevel(pet.exp, costs, maxLevel - 1);
 
   return { ...zeroBased, level: zeroBased.level + 1, maxLevel };
