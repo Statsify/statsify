@@ -399,6 +399,7 @@
     "floor": "F{{floor}}",
     "highestFloor": "Highest Floor",
     "hotmLevel": "HOTM Level",
+    "itemsHidden": "The Inventory API is off for this profile, so most items aren't counted.",
     "level": "SkyBlock Level",
     "listings": "BIN Listings",
     "loadout": "Loadout",

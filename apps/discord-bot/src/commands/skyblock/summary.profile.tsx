@@ -19,6 +19,7 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
     profile.bank === undefined
       ? missing("§6")
       : { value: t(Math.floor(profile.bank)), color: "§6" };
+  const networthHidden = networth!.noInventory && !profile.newProfile;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.level"), t(profile.level), profile.levelColor],
@@ -35,13 +36,15 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
         <Table.tr>
           <Table.td
             title={t("skyblock.networth")}
-            value={t(Math.floor(networth!.total))}
-            color="§6"
+            {...(networthHidden
+              ? missing("§6")
+              : { value: t(Math.floor(networth!.total)), color: "§6" })}
           />
           <Table.td
             title={t("skyblock.nonCosmeticNetworth")}
-            value={t(Math.floor(networth!.nonCosmetic))}
-            color="§e"
+            {...(networthHidden
+              ? missing("§e")
+              : { value: t(Math.floor(networth!.nonCosmetic)), color: "§e" })}
           />
         </Table.tr>
         <Table.tr>

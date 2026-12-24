@@ -58,6 +58,9 @@ export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlock
       <If condition={items.length > 0}>
         <ItemGrid items={items} icons={icons} stacked padLastRow />
       </If>
+      <If condition={networth.noInventory && !profile.newProfile}>
+        <Empty text={t("skyblock.itemsHidden")} color="§c" />
+      </If>
       <Empty text={`${unpriced}${formatPriceAge(t, networth.pricesAsOf)}`} />
     </Card>
   );
