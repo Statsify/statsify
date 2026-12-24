@@ -510,10 +510,12 @@ function getTuningTotal(
 
   if (box > 0 && box < MAX_TUNING_BOX) return;
 
-  const total =
-    Math.floor(accessoryPower / ACCESSORY_POWER_PER_TUNING_POINT) +
-    enrichments +
-    (box === 0 ? 0 : MAX_TUNING_BOX_POINTS);
+  const total = add(
+    Math.floor(accessoryPower / ACCESSORY_POWER_PER_TUNING_POINT),
+    enrichments,
+    box === 0 ? 0 : MAX_TUNING_BOX_POINTS,
+    member.accessory_bag_storage?.liquid_tuning_consumed
+  );
 
   return total < spent ? undefined : total;
 }
