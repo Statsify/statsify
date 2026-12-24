@@ -23,7 +23,7 @@ use crate::renderer::SkinRenderer;
 // communicate with JavaScript
 static mut JS_MESSAGE_QUEUE: Lazy<Vec<JsMessage>> = Lazy::new(Vec::new);
 
-// winit's web backend numbers device buttons by the DOM's `PointerEvent.button`
+// winit's web backend numbers the left button 0 in device events
 const LEFT_BUTTON_ID: ButtonId = 0;
 
 // Basic events that can be triggered from JavaScript
