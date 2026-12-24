@@ -23,9 +23,8 @@ export interface ExperimentsSection {
 const TIERS = Array.from({ length: 6 }, (_, tier) => tier);
 
 export function getExperiments(member: APIData): ExperimentsSection | null {
-  const raw = member.experimentation;
-
-  if (!raw) return null;
+  const raw = member.experimentation ?? {};
+  const serums = raw.serums_drank ?? 0;
 
   const games = EXPERIMENTS.map((game) => {
     const data = raw[game] ?? {};
@@ -37,5 +36,11 @@ export function getExperiments(member: APIData): ExperimentsSection | null {
     };
   });
 
-  return { games, serums: raw.serums_drank ?? 0 };
+  const started =
+    serums > 0 ||
+    games.some(
+      ({ bonusClicks, claims, bestScore }) => bonusClicks > 0 || claims > 0 || bestScore > 0
+    );
+
+  return started ? { games, serums } : null;
 }
