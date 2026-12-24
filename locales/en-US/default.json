@@ -626,6 +626,7 @@
       "trusted": "Trusted"
     },
     "requirementNotMet": "Requirement not met",
+    "riftNotCounted": "Rift items aren't counted in the networth.",
     "seaCreatureKills": "Sea Creature Kills",
     "seaCreatures": "Sea Creatures",
     "secrets": "Secrets",
