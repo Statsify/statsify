@@ -9,6 +9,7 @@
 import { Card, EmptyCard } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
 import { GridRows } from "./components/ItemGrid.js";
+import { hasMuseum } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -16,7 +17,11 @@ export const SkyBlockMuseumProfile = ({ profile, t, ...card }: SkyBlockProfilePr
   const { museum } = profile.member;
 
   if (!museum) {
-    return <EmptyCard {...card} name={profile.displayName} text={t("skyblock.noMuseum")} />;
+    const text = hasMuseum(profile)
+      ? t("skyblock.noMuseum")
+      : t("skyblock.noMuseumAccess", { mode: prettify(profile.gameMode) });
+
+    return <EmptyCard {...card} name={profile.displayName} text={text} />;
   }
 
   const sidebar: SidebarItem[] = [
