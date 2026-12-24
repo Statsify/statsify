@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { Result } from "neverthrow";
+import { err, ok, type Result } from "neverthrow";
 
 export function getOrThrow<T, E>(result: Result<T, E>): T {
   return result.match(
@@ -15,4 +15,12 @@ export function getOrThrow<T, E>(result: Result<T, E>): T {
       throw error;
     }
   );
+}
+
+export function nullableToResult<T, E>(value: T | null | undefined, onNull: () => E) {
+  if (value === null || value === undefined) {
+    return err(onNull());
+  }
+
+  return ok(value);
 }

@@ -22,6 +22,7 @@ import {
 } from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
 import { err, ok, Result, safeTry } from "neverthrow";
+import { nullableToResult } from "../result.ts";
 
 const mediaRoute = await config("api.mediaRoot");
 
@@ -32,14 +33,6 @@ function userFilter(input: UserInput) {
     case UserSearchBy.Uuid:
       return { uuid: input.id };
   }
-}
-
-function nullableToResult<T, E>(value: T | null | undefined, onNull: () => E) {
-  if (value === null || value === undefined) {
-    return err(onNull());
-  }
-
-  return ok(value);
 }
 
 export async function getUser(
