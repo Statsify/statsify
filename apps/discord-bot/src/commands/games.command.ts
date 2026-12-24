@@ -122,7 +122,6 @@ export class GamesCommand {
     listener.addHook(menu.getCustomId(), async (interaction) => {
       if (interaction.getUserId() !== userId) return;
 
-      clearTimeout(timeout);
       listener.removeHook(menu.getCustomId());
 
       const { command } = GAMES[Number(interaction.getData().values[0])];
@@ -136,7 +135,8 @@ export class GamesCommand {
 
       message.components ??= [];
 
-      return context.reply(message);
+      await context.reply(message);
+      clearTimeout(timeout);
     });
 
     return new Message({ components: [new ActionRowBuilder([menu])] });
