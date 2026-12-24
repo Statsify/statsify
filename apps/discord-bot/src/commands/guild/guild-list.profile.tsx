@@ -40,6 +40,28 @@ const MemberBox = ({ member, extraWidth = 0 }: MemberBoxProps) => (
   </box>
 );
 
+interface MemberRowProps {
+  members: string[];
+  extraWidth: number;
+}
+
+const MemberRow = ({ members, extraWidth }: MemberRowProps) => {
+  const extraWidthPerMember = extraWidth / members.length;
+
+  return (
+    <div width="100%" location="left">
+      {members.map((member, i) => (
+        <MemberBox
+          member={member}
+          extraWidth={
+            Math.floor(extraWidthPerMember * (i + 1)) - Math.floor(extraWidthPerMember * i)
+          }
+        />
+      ))}
+    </div>
+  );
+};
+
 export const GuildListProfile = ({ guild, background, logo, user, t }: GuildListProfileProps) => {
   // The width of each member row
   const WIDTH = 1600;
@@ -97,22 +119,6 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
         }
       }
 
-      const justifiedRows = rows.map((row, index) => {
-        if (index === rows.length - 1)
-          return row.members.map((member) => <MemberBox member={member} />);
-
-        const extraWidthPerMember = (WIDTH - row.width) / row.members.length;
-
-        return row.members.map((member, i) => (
-          <MemberBox
-            member={member}
-            extraWidth={
-              Math.floor(extraWidthPerMember * (i + 1)) - Math.floor(extraWidthPerMember * i)
-            }
-          />
-        ));
-      });
-
       return (
         <div width="100%" direction="column">
           <box width="100%">
@@ -122,10 +128,8 @@ export const GuildListProfile = ({ guild, background, logo, user, t }: GuildList
             </text>
           </box>
           <>
-            {justifiedRows.map((row) => (
-              <div width="100%" location="left">
-                {row}
-              </div>
+            {rows.map(({ members, width }, i) => (
+              <MemberRow members={members} extraWidth={i < rows.length - 1 ? WIDTH - width : 0} />
             ))}
           </>
         </div>
