@@ -31,7 +31,8 @@ function getBestiaryTier(kills: number, cap: number, bracket: number[]) {
 }
 
 function getFamily({ ids, cap, bracket }: BestiaryFamily, kills: APIData): BestiaryFamilyView {
-  const total = add(...ids.map((id) => kills[id]));
+  // Hypixel sends a count too big for it as a negative number.
+  const total = add(...ids.map((id) => Math.max(kills[id] ?? 0, 0)));
   return getBestiaryTier(total, cap, BESTIARY.brackets[bracket]);
 }
 
