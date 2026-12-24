@@ -7,10 +7,11 @@
  */
 
 import { Card, HiddenCard } from "./components/Card.js";
+import { Empty } from "./components/Empty.js";
+import { If, type SidebarItem } from "#components";
 import { ItemGrid } from "./components/ItemGrid.js";
 import { formatFraction, formatProgress } from "./skyblock-format.js";
 import type { MemberView } from "@statsify/skyblock";
-import type { SidebarItem } from "#components";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const getCategoryItems = (collections: MemberView["collections"], category: string) =>
@@ -59,6 +60,9 @@ export const SkyBlockCollectionsProfile = ({
         columns={3}
         stacked
       />
+      <If condition={collections.memberHidden}>
+        <Empty text={t("skyblock.memberCollectionsHidden")} color="§c" />
+      </If>
     </Card>
   );
 };
