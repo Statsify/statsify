@@ -46,6 +46,20 @@ const TOP_ITEMS = 10;
 // Sacks and essence come back with neither item nor petData.
 type Priced = Omit<Item, "item"> & { item?: APIData; petData?: APIData };
 
+const PRICED_PET_STEPS = [
+  { lower: "LVL_1_", higher: "LVL_100_" },
+  { lower: "LVL_100_", higher: "LVL_200_" },
+];
+
+// skyhelper-networth reads a missing level as 0 coins and slides the levels below it down to that.
+function fillPetPrices(prices: Record<string, number>) {
+  for (const { lower, higher } of PRICED_PET_STEPS) {
+    for (const key of Object.keys(prices)) {
+      if (key.startsWith(lower)) prices[key.replace(lower, higher)] ??= prices[key];
+    }
+  }
+}
+
 let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
 
 function toNetworthPrices(map: PriceMap): Record<string, number> {
@@ -53,6 +67,7 @@ function toNetworthPrices(map: PriceMap): Record<string, number> {
     const prices = Object.fromEntries(
       Object.entries(map.entries).map(([key, { coins }]) => [key, coins])
     );
+    fillPetPrices(prices);
     networthPrices = { asOf: map.asOf, prices };
   }
 
