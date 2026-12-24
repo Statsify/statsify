@@ -8,6 +8,7 @@
 
 import { Card, HiddenCard } from "./components/Card.js";
 import { Table } from "#components";
+import { Empty } from "./components/Empty.js";
 import { GridRows } from "./components/ItemGrid.js";
 import { type LevelBarProps, LevelBarRows, getPastMaxNotes } from "./components/LevelBar.js";
 import { SKILLS, type Skill } from "@statsify/skyblock";
@@ -90,6 +91,7 @@ export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfilePr
           </GridRows>
         </Table.ts>
       </Table.table>
+      <Empty text={t("skyblock.profileSkillsHidden")} color="§c" />
     </Card>
   );
 };
