@@ -23,9 +23,12 @@ const POWDER_COLORS: Record<Powder, string> = {
 export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
   const { level, loadout, tokens, ability, powder } = profile.member.hotm!;
 
+  // Hypixel also sends Pickobulus as pickaxe_toss, a name players don't know.
+  const abilityId = ability === "pickaxe_toss" ? "pickobulus" : ability;
+
   const sidebar: SidebarItem[] = [
     [t("skyblock.tokensSpent"), formatFraction(t, tokens.spent, tokens.total, "§5"), "§5"],
-    [t("skyblock.pickaxeAbility"), ability ? prettify(ability) : t("skyblock.none"), "§e"],
+    [t("skyblock.pickaxeAbility"), abilityId ? prettify(abilityId) : t("skyblock.none"), "§e"],
   ];
 
   if (loadout.total > 1)
