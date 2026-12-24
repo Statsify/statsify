@@ -99,7 +99,6 @@ export interface PowerStat {
 
 export interface ItemView {
   id: string;
-  name: string;
   rarity?: Rarity;
   texture: ItemTexture;
   // An accessory's enrichment is its stat id.
