@@ -38,7 +38,7 @@ interface Section<K extends keyof MemberView> {
   compute(input: SectionInput): Promise<MemberView[K]>;
 }
 
-export const SECTIONS: { [K in keyof MemberView]: Section<K> } = {
+export const SECTIONS: { [K in keyof MemberView]-?: Section<K> } = {
   accessories: {
     needs: ["items"],
     compute: async ({ member, items }) => getAccessories(member, items!),
