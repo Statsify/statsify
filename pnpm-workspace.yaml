@@ -38,4 +38,4 @@ allowBuilds:
   workerd: false
 
 patchedDependencies:
-  skyhelper-networth@2.11.1: patches/skyhelper-networth@2.11.1.patch
+  skyhelper-networth@2.13.0: patches/skyhelper-networth@2.13.0.patch
