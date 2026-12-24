@@ -69,7 +69,7 @@ export interface Level {
 
 // Prices are per unit.
 export type PriceEntry =
-  | { coins: number; source: "bin"; listings: number }
+  | { coins: number; source: "bin"; lowest: number; listings: number }
   | { coins: number; source: "bazaar"; buy: number }
   | { coins: number; source: "npc" };
 
