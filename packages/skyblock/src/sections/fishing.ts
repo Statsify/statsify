@@ -47,10 +47,10 @@ export function getFishing(member: APIData): FishingSection | null {
   const fished = member.player_stats?.items_fished ?? {};
   const totalFished = fished.total ?? 0;
 
-  // Hypixel can send both with every count at 0.
-  if (totalFished === 0 && caught("total_caught") === 0) return null;
-
   const seaCreatures = getSeaCreatures(member);
+
+  // Hypixel can send both with every count at 0.
+  if (totalFished === 0 && caught("total_caught") === 0 && seaCreatures.length === 0) return null;
 
   return {
     trophyFish: Object.entries(TROPHY_FISH).map(([id, name]) => ({
