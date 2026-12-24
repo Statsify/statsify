@@ -27,6 +27,10 @@ async function getPage(page: number, timeout: number): Promise<APIData> {
     signal: AbortSignal.timeout(timeout),
   });
 
+  const endedDuringPull = page > 0 && response.status === 404;
+
+  if (endedDuringPull) return { auctions: [] };
+
   if (!response.ok) {
     throw new Error(`auctions page ${page} answered ${response.status}`);
   }
