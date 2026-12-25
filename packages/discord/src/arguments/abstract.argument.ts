@@ -34,6 +34,7 @@ export abstract class AbstractArgument {
   channel_types?: ChannelType;
   min_value?: number;
   max_value?: number;
+  max_length?: number;
   autocomplete?: boolean;
 
   toJSON() {
@@ -49,6 +50,7 @@ export abstract class AbstractArgument {
       channel_types: this.channel_types,
       min_value: this.min_value,
       max_value: this.max_value,
+      max_length: this.max_length,
       autocomplete: this.autocomplete,
     };
   }
@@ -64,6 +66,7 @@ export abstract class AbstractArgument {
       d.channel_types !== other.channel_types ||
       d.min_value !== other.min_value ||
       d.max_value !== other.max_value ||
+      d.max_length !== other.max_length ||
       d.autocomplete !== other.autocomplete ||
       Boolean(d.choices) !== Boolean(other.choices)
     ) {
