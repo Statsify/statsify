@@ -18,7 +18,7 @@ export interface PetsSection {
   pets: PetView[];
 }
 
-interface PetView {
+export interface PetView {
   uuid?: string;
   type: string;
   name: string;

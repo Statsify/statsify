@@ -28,7 +28,7 @@ export const SKILLS = [
   "social",
 ] as const;
 
-type Skill = (typeof SKILLS)[number];
+export type Skill = (typeof SKILLS)[number];
 
 export interface SkillsSection {
   average: number;
