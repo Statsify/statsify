@@ -29,6 +29,7 @@ import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
 import { loadImage } from "@statsify/rendering";
+import type { Image } from "skia-canvas";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -341,7 +342,7 @@ export class ApiService {
     return data;
   }
 
-  async #requestImage(url: string, params?: Record<string, unknown>) {
+  async #requestImage(url: string, params?: Record<string, unknown>): Promise<Image> {
     const buffer = await this.#request<Buffer>(url, params, "GET", {
       responseType: "arraybuffer",
     });

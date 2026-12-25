@@ -19,6 +19,7 @@
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
+    "skia-canvas": "catalog:",
     "undici": "catalog:"
   }
 }
