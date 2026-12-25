@@ -14,12 +14,17 @@ import {
   MessageService,
 } from "@statsify/discord";
 import { GatewayDispatchEvents, GatewayGuildMemberUpdateDispatchData } from "discord-api-types/v10";
-import { STATUS_COLORS } from "@statsify/logger";
+import { STATUS_COLORS, appendRequestAttribute } from "@statsify/logger";
 import { Service } from "typedi";
 import { User, UserTier } from "@statsify/schemas";
 import { UserService } from "#services";
 import { config } from "@statsify/config";
-import { rootLogger } from "../logger.js";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "statsify.premium.change"?: string[];
+  }
+}
 
 // Highest tier first, so findTier and findRoleTier pick the highest one a member has
 const PREMIUM_TIERS = [
@@ -46,8 +51,6 @@ const NITRO_BOOSTER_ROLE = await config("supportBot.nitroBoosterRole");
 
 const PREMIUM_LOG_CHANNEL = await config("supportBot.premiumLogsChannel");
 const GUILD_ID = await config("supportBot.guild");
-
-const logger = rootLogger.child({ context: "GuildMemberUpdateEventListener" });
 
 @Service()
 export class GuildMemberUpdateEventListener extends AbstractEventListener<GatewayDispatchEvents.GuildMemberUpdate> {
@@ -251,7 +254,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   #log(message: string) {
-    logger.debug(message);
+    appendRequestAttribute("statsify.premium.change", message);
 
     const embed = new EmbedBuilder()
       .color(message.includes("ADDING") ? STATUS_COLORS.success : STATUS_COLORS.error)

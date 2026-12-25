@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import type { RedisClient } from "#redis";
 
 export interface RedisPlayer {
@@ -21,10 +22,12 @@ export class PlayerSearchService {
   }
 
   async get(query: string): Promise<string[]> {
-    const results = await this.#redis.ft.sugGet("player:autocomplete", query, {
-      FUZZY: query.length > 2,
-      MAX: 25,
-    });
+    const results = await Sentry.startSpan({ op: "redis", name: "search players" }, () =>
+      this.#redis.ft.sugGet("player:autocomplete", query, {
+        FUZZY: query.length > 2,
+        MAX: 25,
+      })
+    );
 
     return results ?? [];
   }
