@@ -59,10 +59,11 @@ export type Ranking = {
   rank: number;
 };
 
-export function rankings<T, Path extends `/${string}`, ItemInput>(
+export function rankings<T, Path extends `/${string}`, ItemInput, Errors extends ErrorMap>(
   constructor: Constructor<T>,
   path: Path,
-  paramsSchema: z.ZodType<ItemInput>
+  paramsSchema: z.ZodType<ItemInput>,
+  errors: Errors
 ) {
   return authed({ weight: 5, role: AuthRole.MEMBER })
     .meta(openapi({ method: "QUERY", path }))
@@ -72,5 +73,6 @@ export function rankings<T, Path extends `/${string}`, ItemInput>(
         params: paramsSchema,
       })
     )
-    .output(type<Ranking[]>());
+    .output(type<Ranking[]>())
+    .errors(errors);
 }

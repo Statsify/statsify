@@ -61,5 +61,8 @@ export const players = {
       [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
 
-  rankings: rankings(Player, `/players/{slug}/rankings`, PlayerSlugParams),
+  rankings: rankings(Player, `/players/{slug}/rankings`, PlayerSlugParams, {
+    [PlayerNotFoundError.code]: PlayerNotFoundError,
+    [HypixelUnavailableError.code]: HypixelUnavailableError,
+  }),
 };

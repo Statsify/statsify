@@ -37,5 +37,10 @@ export const guilds = {
       [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
 
-  rankings: rankings(Guild, "/guilds/{by}/{slug}/rankings", GuildInputSchema),
+  rankings: rankings(Guild, "/guilds/{by}/{slug}/rankings", GuildInputSchema, {
+    [GuildNotFoundError.code]: GuildNotFoundError,
+    [PlayerNotInGuildError.code]: PlayerNotInGuildError,
+    [PlayerNotFoundError.code]: PlayerNotFoundError,
+    [HypixelUnavailableError.code]: HypixelUnavailableError,
+  }),
 };
