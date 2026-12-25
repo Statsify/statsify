@@ -8,52 +8,40 @@
 
 import { AuthRole, contract, getAuthMeta } from "@statsify/contract";
 import { implement, ORPCError } from "@orpc/server";
-import type { AuthService } from "./auth/auth.service.ts";
-import type { CommandsService } from "#commands";
-import type { GuildLeaderboardService, GuildService } from "#guild";
-import type { HypixelService } from "#hypixel";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
-import type { SessionService } from "#session";
-import type { SkinService } from "#skin";
-import type { UserService } from "#user";
-import type { RedisClient } from "#redis";
-import type { Connection as MongoConnection } from "mongoose";
+import type { RedisClient } from "./redis.ts";
 import { config } from "@statsify/config";
+import type { ReturnModelType } from "@typegoose/typegoose";
+import type { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
+import { limitKey } from "./auth/service.ts";
+import type { Connection as MongoConnection } from "mongoose";
 
-export interface Services {
-  authService: AuthService;
-  commandsService: CommandsService;
-  guildService: GuildService;
-  guildLeaderboardService: GuildLeaderboardService;
-  hypixelService: HypixelService;
-  playerService: PlayerService;
-  playerLeaderboardService: PlayerLeaderboardService;
-  playerSearchService: PlayerSearchService;
-  sessionService: SessionService;
-  skinService: SkinService;
-  userService: UserService;
-}
-
-export interface Connections {
-  redis: RedisClient;
+export interface AppContext {
   mongo: MongoConnection;
+  redis: RedisClient;
+  commands: ReturnModelType<typeof Commands>;
+  guilds: ReturnModelType<typeof Guild>;
+  players: ReturnModelType<typeof Player>;
+  sessions: ReturnModelType<typeof Session>;
+  skins: ReturnModelType<typeof Skin>;
+  users: ReturnModelType<typeof User>;
+  verifyCodes: ReturnModelType<typeof VerifyCode>;
 }
 
-export interface Context extends Services, Connections {
+export interface RequestContext extends AppContext {
   request: IncomingMessage;
   response: ServerResponse;
 }
 
-export const os = implement(contract).$context<Context>();
+export const os = implement(contract).$context<RequestContext>();
 
-export const authMiddleware = os.middleware(async ({ context, procedure, next }) => {
+const authMiddleware = os.middleware(async ({ context, procedure, next }) => {
   if (await config("api.ignoreAuth", { required: false })) {
     return next();
   }
 
   const { weight = 1, role = AuthRole.MEMBER } = getAuthMeta(procedure) ?? {};
-  const { request, response, authService } = context;
+  const { request, response } = context;
 
   const apiKey =
     (request.headers["x-api-key"] as string | undefined) ??
@@ -61,7 +49,7 @@ export const authMiddleware = os.middleware(async ({ context, procedure, next })
 
   if (!apiKey) throw new ORPCError("UNAUTHORIZED");
 
-  const keyInfo = await authService.limited(apiKey, weight, role);
+  const keyInfo = await limitKey(context, apiKey, weight, role);
 
   response.setHeader("x-ratelimit-used", keyInfo.used);
   response.setHeader("x-ratelimit-total", keyInfo.limit);

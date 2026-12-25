@@ -6,10 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { defineMeta, oc, type } from "@orpc/contract";
+import { defineMeta, error, oc } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { GetKeyResponse } from "@statsify/api-client";
 
 export const AuthRole = {
   MEMBER: 0,
@@ -20,29 +19,26 @@ export const AuthRole = {
 export type AuthRole = (typeof AuthRole)[keyof typeof AuthRole];
 
 export interface AuthMeta {
-  weight?: number;
-  role?: AuthRole;
+  weight: number;
+  role: AuthRole;
 }
 
-export const [authMeta, getAuthMeta] = defineMeta(
+const [authMeta, getAuthMeta] = defineMeta(
   "auth",
   (incoming: AuthMeta, current: AuthMeta | undefined) => ({ ...current, ...incoming })
 );
 
-export const auth = {
-  createKey: oc
-    .meta(openapi({ method: "POST", path: "/auth/key", successStatus: 201 }))
-    .meta(authMeta({ role: AuthRole.ADMIN }))
-    .input(z.object({ name: z.string() }))
-    .output(type<string>()),
+export const UnauthorizedError = error("UNAUTHORIZED");
+export const TooManyRequestsError = error("TOO_MANY_REQUESTS");
 
-  getKey: oc
-    .meta(openapi({ method: "GET", path: "/auth/key", inputStructure: "detailed" }))
-    .input(
-      z.object({
-        query: z.object({ key: z.string().optional() }),
-        headers: z.object({ "x-api-key": z.string().optional() }),
-      })
-    )
-    .output(type<GetKeyResponse>()),
-};
+export const authed = (meta: AuthMeta) =>
+  oc
+    .meta(openapi({ inputStructure: "detailed" }))
+    .meta(authMeta(meta))
+    .input(z.object({ headers: z.object({ "x-api-key": z.string().optional() }).optional() }))
+    .errors({
+      [UnauthorizedError.code]: UnauthorizedError,
+      [TooManyRequestsError.code]: TooManyRequestsError,
+    });
+
+export { getAuthMeta };

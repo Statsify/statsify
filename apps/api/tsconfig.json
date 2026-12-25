@@ -5,7 +5,6 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../../packages/api-client" },
     { "path": "../../packages/assets" },
     { "path": "../../packages/config" },
     { "path": "../../packages/contract" },

@@ -10,39 +10,44 @@ import { COMMON_ERROR_STATUSES, DEFAULT_ERROR_STATUS, ValidationError } from "@o
 import { OpenAPIHandler } from "@orpc/openapi/node";
 import { RequestLimitHandlerPlugin } from "@orpc/server/plugins";
 import { STATUS_CODES, createServer } from "node:http";
-import { authRouter } from "#auth";
-import { commandsRouter } from "#commands";
-import { guildRouter } from "#guild";
-import { hypixelResourcesRouter } from "#hypixel-resources";
+import { commandsRouter } from "./commands/router.ts";
+import { guildsRouter } from "./guilds/router.ts";
+import { hypixelResourcesRouter } from "./hypixel-resources/router.ts";
 import { os } from "./orpc.ts";
-import { playerRouter } from "#player";
-import { sentryInterceptor } from "#sentry";
-import { sessionRouter } from "#session";
-import { skinRouter } from "#skin";
-import { userRouter } from "#user";
-import { homeRouter } from "./home/home.router.ts";
-import type { ErrorResponse } from "@statsify/api-client";
-import type { Connections, Services } from "./orpc.ts";
+import { playersRouter } from "./players/router.ts";
+import { sentryInterceptor } from "./sentry.ts";
+import { searchRouter } from "./search/router.ts";
+import { sessionsRouter } from "./sessions/router.ts";
+import { skinsRouter } from "./skins/router.ts";
+import { usersRouter } from "./users/router.ts";
+import { homeRouter } from "./home/router.ts";
+import type { AppContext } from "./orpc.ts";
+import { playerLeaderboardsRouter } from "./players/leaderboards.ts";
+import { guildLeaderboardsRouter } from "./guilds/leaderboards.ts";
 
 const BODY_LIMIT = 5_000_000;
 const KEEP_ALIVE_TIMEOUT = 72_000;
 
 const router = os.router({
-  auth: authRouter,
   commands: commandsRouter,
-  guild: guildRouter,
+  guilds: guildsRouter,
   hypixelResources: hypixelResourcesRouter,
-  player: playerRouter,
-  session: sessionRouter,
-  skin: skinRouter,
-  user: userRouter,
+  players: playersRouter,
+  leaderboards: {
+    guilds: guildLeaderboardsRouter,
+    players: playerLeaderboardsRouter,
+  },
+  search: searchRouter,
+  sessions: sessionsRouter,
+  skins: skinsRouter,
+  users: usersRouter,
   home: homeRouter,
 });
 
 const handler = new OpenAPIHandler(router, {
   plugins: [new RequestLimitHandlerPlugin({ maxBodySize: BODY_LIMIT })],
   interceptors: [sentryInterceptor],
-  errorResponseBodyEncoder: (error): ErrorResponse => {
+  errorResponseBodyEncoder: (error) => {
     const statusCode =
       (COMMON_ERROR_STATUSES as Record<string, number>)[error.code] ?? DEFAULT_ERROR_STATUS;
     const body = { statusCode, error: STATUS_CODES[statusCode] };
@@ -55,10 +60,10 @@ const handler = new OpenAPIHandler(router, {
   },
 });
 
-export function createApp(services: Services, connections: Connections) {
+export function createApp(ctx: AppContext) {
   const server = createServer(async (request, response) => {
     const { matched } = await handler.handle(request, response, {
-      context: { ...services, ...connections, request, response },
+      context: { ...ctx, request, response },
     });
 
     if (matched) return;

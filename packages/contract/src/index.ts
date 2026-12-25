@@ -6,26 +6,65 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { auth } from "./auth.ts";
-import { commands } from "./commands.ts";
-import { guild } from "./guild.ts";
-import { hypixelResources } from "./hypixel-resources.ts";
-import { player } from "./player.ts";
-import { session } from "./session.ts";
-import { skin } from "./skin.ts";
-import { user } from "./user.ts";
-import { home } from "./home.ts";
+import { Guild, Player } from "@statsify/schemas";
+import { commands } from "./routers/commands.ts";
+import { guilds } from "./routers/guilds.ts";
+import { home } from "./routers/home.ts";
+import { hypixelResources } from "./routers/hypixel-resources.ts";
+import { leaderboards } from "./routers/leaderboards.ts";
+import { players } from "./routers/players.ts";
+import { search } from "./routers/search.ts";
+import { sessions } from "./routers/sessions.ts";
+import { skins } from "./routers/skins.ts";
+import { users } from "./routers/users.ts";
+import { GuildInputSchema, LeaderboardFilterSchema, PlayerInputSchema } from "./inputs.ts";
+import {
+  GuildNotFoundError,
+  HypixelUnavailableError,
+  PlayerNotFoundError,
+  PlayerNotInGuildError,
+} from "./errors.ts";
 
 export const contract = {
-  auth,
   commands,
-  guild,
-  hypixelResources,
-  player,
-  session,
-  skin,
-  user,
+  guilds,
   home,
+  hypixelResources,
+  leaderboards: {
+    players: leaderboards(Player, "/players", LeaderboardFilterSchema(PlayerInputSchema), {
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
+    guilds: leaderboards(Guild, "/guilds", LeaderboardFilterSchema(GuildInputSchema), {
+      [GuildNotFoundError.code]: GuildNotFoundError,
+      [PlayerNotInGuildError.code]: PlayerNotInGuildError,
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
+  },
+  players,
+  search,
+  sessions,
+  skins,
+  users,
 };
 
 export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
+export {
+  UserSearchBy,
+  GuildSearchBy,
+  PlayerSearchBy,
+  VerifyBy,
+  LeaderboardFilterBy,
+  HypixelUsernameSchema,
+  CacheLevel,
+  type UserInput,
+  type PlayerInput,
+  type GuildInput,
+  type HydratedGuildInput,
+  type VerifyInput,
+  type LeaderboardFilter,
+} from "./inputs.ts";
+export * from "./errors.ts";
+export type { Leaderboard, LeaderboardItem, Ranking } from "./routers/leaderboards.ts";
+export { type HealthCheck, HealthStatus } from "./routers/home.ts";
