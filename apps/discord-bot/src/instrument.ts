@@ -15,6 +15,7 @@ Sentry.init({
   ...(await discordSentryOptions("discordBot")),
   ...(await profilingOptions("discordBot")),
   integrations: [
+    Sentry.pinoIntegration(),
     Sentry.httpIntegration({ ignoreIncomingRequests: () => true }),
     nodeProfilingIntegration(),
     Sentry.nodeRuntimeMetricsIntegration(),

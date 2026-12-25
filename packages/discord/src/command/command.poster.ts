@@ -7,16 +7,16 @@
  */
 
 import { APIApplicationCommand } from "discord-api-types/v10";
-import { Logger } from "@statsify/logger";
 import { RestClient } from "tiny-discord";
 import { Service } from "typedi";
 import { parseDiscordResponse } from "#util/parse-discord-error";
 import { readFile, writeFile } from "node:fs/promises";
 import type { CommandResolvable } from "./command.resolvable.js";
+import { rootLogger } from "../logger.js";
 
 @Service()
 export class CommandPoster {
-  readonly #logger = new Logger("CommandPoster");
+  readonly #logger = rootLogger.child({ context: "CommandPoster" });
 
   readonly #rest: RestClient;
 
@@ -59,7 +59,7 @@ export class CommandPoster {
     const commandsToPost = [...commands.values()];
 
     if (!(await this.#shouldPost(commands, guildId))) {
-      this.#logger.log("No changes to commands, skipping");
+      this.#logger.debug("No changes to commands, skipping");
       return null;
     }
 
@@ -88,7 +88,7 @@ export class CommandPoster {
       })
     );
 
-    this.#logger.log(`Successfully posted ${commandsToPost.length} commands`);
+    this.#logger.debug(`Successfully posted ${commandsToPost.length} commands`);
     return cmds;
   }
 

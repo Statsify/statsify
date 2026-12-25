@@ -11,16 +11,14 @@ import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@sta
 import { Container } from "typedi";
 import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
-import { Logger } from "@statsify/logger";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 import { join } from "node:path";
 import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
+import { rootLogger } from "./logger.ts";
 
 const directory = import.meta.dirname;
-
-const logger = new Logger("support-bot");
 
 setGlobalOptions({ schemaOptions: { _id: false } });
 
@@ -60,5 +58,5 @@ Container.get(TicketService).init();
 
 await listener.listen();
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
+process.on("uncaughtException", (error) => rootLogger.error(error));
+process.on("unhandledRejection", (reason) => rootLogger.error(reason));

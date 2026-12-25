@@ -8,10 +8,10 @@
 
 import { createRedisConnection } from "#redis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
-import { Logger } from "@statsify/logger";
 import { config } from "@statsify/config";
+import { rootLogger } from "../logger.ts";
 
-const logger = new Logger("Redis Limiter");
+const logger = rootLogger.child({ context: "Redis Limiter" });
 const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const limit = async () => {
@@ -53,8 +53,8 @@ const limit = async () => {
     // oxlint-disable-next-line no-await-in-loop
     await limitLeaderboardPipeline.execAsPipeline();
 
-    logger.log(`Limited ${leaderboards.length} ${name} leaderboards`);
-    logger.log(
+    logger.debug(`Limited ${leaderboards.length} ${name} leaderboards`);
+    logger.debug(
       `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
     );
   }

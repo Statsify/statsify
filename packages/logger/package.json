@@ -17,6 +17,10 @@
     "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
     "chalk": "catalog:",
-    "date-fns": "catalog:"
+    "date-fns": "catalog:",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.2.0"
   }
 }
