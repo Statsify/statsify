@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { MemberView } from "./sections/index.ts";
+
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
   getValue: (key: K) => V
@@ -32,6 +34,11 @@ export const RARITIES = [
 export type Rarity = (typeof RARITIES)[number];
 export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
 
+export interface PlayerRef {
+  uuid: string;
+  displayName: string;
+}
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
@@ -46,6 +53,11 @@ export interface ProfileSummary {
   personalBank?: number;
 }
 
+export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
+  profiles: ProfileSummary[];
+  member: MemberView;
+}
+
 export interface Level {
   level: number;
   maxLevel: number;
@@ -57,7 +69,7 @@ export interface Level {
 
 // Prices are per unit.
 export type PriceEntry =
-  | { coins: number; source: "bin"; listings: number }
+  | { coins: number; source: "bin"; lowest: number; listings: number }
   | { coins: number; source: "bazaar"; buy: number }
   | { coins: number; source: "npc" };
 
@@ -107,4 +119,20 @@ export interface ItemsResource {
       npcPrice?: number;
     }
   >;
+}
+
+export interface PriceView {
+  id: string;
+  name: string;
+  rarity?: Rarity;
+  texture?: ItemTexture;
+  bazaar?: BazaarProduct;
+  lowestBin?: { coins: number; listings: number };
+  npc?: number;
+  asOf: number;
+}
+
+export interface ItemMatch {
+  id: string;
+  name: string;
 }

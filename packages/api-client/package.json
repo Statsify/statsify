@@ -18,6 +18,7 @@
     "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",
+    "@statsify/skyblock": "workspace:^",
     "@statsify/util": "workspace:^",
     "undici": "catalog:"
   }
