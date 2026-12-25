@@ -26,7 +26,7 @@ import {
   getSelectedPowerStats,
   readBag,
 } from "./accessories.ts";
-import { normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
+import { hasDungeonStats, normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
 import { decodeInventory } from "#nbt";
 import { toItemView } from "#items";
 import { getCatacombsLevel } from "./dungeons.ts";
@@ -45,6 +45,7 @@ interface StatTotal {
 export interface StatsSection {
   stats: StatTotal[];
   weapon?: string;
+  inDungeon: boolean;
   noInventory: boolean;
   noSkills: boolean;
 }
@@ -74,14 +75,12 @@ const sumLevels = (levels: Stats[], level: number) => sumStats(levels.slice(0, l
 const scaleStats = (stats: Stats, factor: number): Stats =>
   Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
-function getLoreStats(items: (APIData | null)[]): Stats {
+const getLore = (item: APIData): string[] => (item.tag?.display?.Lore ?? []).map(normalizeItemText);
+
+function getLoreStats(items: APIData[]): Stats {
   const values: StatValue[] = [];
 
-  for (const item of items) {
-    if (!item) continue;
-
-    const lore: string[] = (item.tag?.display?.Lore ?? []).map(normalizeItemText);
-
+  for (const lore of items.map(getLore)) {
     for (const line of lore) {
       const value = parseStatLine(line);
       if (value) values.push(value);
@@ -93,8 +92,8 @@ function getLoreStats(items: (APIData | null)[]): Stats {
   return sumValues(values);
 }
 
-const getInventoryStats = (blob: APIData | undefined) =>
-  blob ? getLoreStats(decodeInventory(blob)) : {};
+const getInventoryItems = (blob: APIData | undefined) =>
+  blob ? decodeInventory(blob).filter((item): item is APIData => item !== null) : [];
 
 function getAccessoryStats(
   member: APIData,
@@ -437,15 +436,19 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     .slice(0, HOTBAR_SIZE)
     .find((item): item is APIData => item !== null && isWeapon(item));
 
+  const gear = [
+    ...getInventoryItems(inventory?.inv_armor),
+    ...getInventoryItems(inventory?.equipment_contents),
+    ...(weapon ? [weapon] : []),
+  ];
+
   const pets = getPets(member, items);
   const skills = getSkills(profile, member);
 
   const stats = toTotals([
     STAT_TABLES.base,
     WIKI_BASE,
-    getInventoryStats(inventory?.inv_armor),
-    getInventoryStats(inventory?.equipment_contents),
-    weapon ? getLoreStats([weapon]) : {},
+    getLoreStats(gear),
     ...getAccessoryStats(member, items, inventoryItems),
     getTuningStats(member.accessory_bag_storage?.tuning?.slot_0 ?? {}),
     getPetStats(pets.active) ?? {},
@@ -465,6 +468,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
   return {
     stats,
     weapon: weapon && toItemView(weapon).name,
+    inDungeon: gear.some((item) => hasDungeonStats(getLore(item))),
     noInventory: !inventory?.inv_contents,
     noSkills: skills === null,
   };

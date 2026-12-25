@@ -49,7 +49,7 @@ interface SkyBlockStatsProfileProps extends SkyBlockProfileProps {
 }
 
 export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStatsProfileProps) => {
-  const { stats, weapon, noInventory, noSkills } = profile.member.stats!;
+  const { stats, weapon, inDungeon, noInventory, noSkills } = profile.member.stats!;
   const sidebar: SidebarItem[] = weapon ? [[t("skyblock.weapon"), weapon, "§f"]] : [];
 
   const groupNames: Record<StatGroup, string> = {
@@ -92,6 +92,9 @@ export const SkyBlockStatsProfile = ({ profile, t, page, ...card }: SkyBlockStat
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>{tables}</Table.table>
+      <If condition={inDungeon}>
+        <Empty text={t("skyblock.gearInDungeon")} color="§c" />
+      </If>
       <If condition={getHiddenNote()}>{(note) => <Empty text={note} color="§c" />}</If>
     </Card>
   );

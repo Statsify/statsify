@@ -114,6 +114,19 @@ export function parseStatLine(line: string): StatValue | undefined {
   return stat && { stat, value: parseAmount(match[2]) };
 }
 
+const DUNGEON_VALUE = "§8(+";
+
+// Outside a dungeon, a dungeon item's stat lines end with its higher value inside one.
+export function hasDungeonStats(lore: string[]) {
+  const stats = lore.filter((line) => parseStatLine(line));
+
+  return (
+    stats.length > 0 &&
+    removeFormatting(lore.at(-1)!).includes(" DUNGEON ") &&
+    !stats.some((line) => line.includes(DUNGEON_VALUE))
+  );
+}
+
 const CONDITION = /\b(?:against|while|when)\b/;
 
 const LEADING_STAT_NAME = /^[A-Z][\w']*(?: [A-Z][\w']*)*/;
@@ -171,6 +184,20 @@ export function parseStatRewards(text: string): StatValue[] {
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
+
+  suite("hasDungeonStats", () => {
+    const rarity = "§6§lLEGENDARY DUNGEON BOOTS";
+
+    it("should find a dungeon item without its gray dungeon value", () => {
+      expect(hasDungeonStats(["§7Health: §c+2,008.3 §e(+60)", "", rarity])).toBe(true);
+      expect(hasDungeonStats(["§7Health: §c+316.5 §e(+60) §8(+1,932.8)", "", rarity])).toBe(false);
+    });
+
+    it("should skip an item with no stats or not from dungeons", () => {
+      expect(hasDungeonStats(["§7Stuff", rarity])).toBe(false);
+      expect(hasDungeonStats(["§7Health: §c+380.96 §e(+60)", "§6§lLEGENDARY BOOTS"])).toBe(false);
+    });
+  });
 
   suite("normalizeItemText", () => {
     it("should draw stat glyphs as their 1.8 symbols", () => {
