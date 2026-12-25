@@ -9,6 +9,7 @@
 import * as Sentry from "@sentry/node";
 import { config } from "@statsify/config";
 import pino from "pino";
+import { inspect } from "node:util";
 
 export const STATUS_COLORS = {
   debug: 0xc700e7,
@@ -29,9 +30,13 @@ export function createLogger(name: string) {
     level: "debug",
     hooks: {
       logMethod(args, method, level) {
-        const [error] = args as unknown[];
+        const [error, ...rest] = args as unknown[];
 
-        if (error instanceof Error && level >= pino.levels.values.error) {
+        if (level < pino.levels.values.error || typeof error === "string") {
+          return method.apply(this, args);
+        }
+
+        if (error instanceof Error) {
           const span = Sentry.getActiveSpan();
 
           if (span) {
@@ -42,6 +47,8 @@ export function createLogger(name: string) {
           }
 
           Sentry.captureException(error);
+        } else if (rest.length === 0) {
+          return method.call(this, inspect(error, { depth: 3, breakLength: Infinity }));
         }
 
         method.apply(this, args);
