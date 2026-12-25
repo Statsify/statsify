@@ -7,17 +7,26 @@
  */
 
 import {
+  ActionRowBuilder,
   ApiService,
+  ButtonBuilder,
   ChoiceArgument,
+  ColorPickerBuilder,
   Command,
   CommandContext,
   ErrorMessage,
   IMessage,
+  LabelBuilder,
   LocalizeFunction,
+  ModalBuilder,
   SubCommand,
   TextArgument,
 } from "@statsify/discord";
-import { ApplicationCommandOptionType } from "discord-api-types/v10";
+import {
+  ApplicationCommandOptionType,
+  ButtonStyle,
+  InteractionResponseType,
+} from "discord-api-types/v10";
 import { DemoProfile } from "./demo.profile.js";
 import {
   User,
@@ -34,6 +43,8 @@ import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { removeFormatting } from "@statsify/util";
 import { render } from "@statsify/rendering";
+
+const BOX_COLOR_PICKER_TIMEOUT = 300_000;
 
 @Command({ description: (t) => t("commands.theme") })
 export class ThemeCommand {
@@ -105,6 +116,67 @@ export class ThemeCommand {
   palette(context: CommandContext) {
     const palette = context.option<UserPalette>("palette");
     return this.#updateField(context, "theme", "palette", palette);
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.theme-boxcolor"),
+    tier: UserTier.DIAMOND,
+    preview: "palette.png",
+  })
+  async boxColor(context: CommandContext) {
+    const user = context.getUser();
+    const t = context.t();
+
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+
+    const profile = await this.#getProfile(t, "theme", user);
+    const userId = context.getInteraction().getUserId();
+    const listener = context.getListener();
+
+    const colorPicker = new ColorPickerBuilder()
+      .required(false)
+      .default(user.theme?.boxColor ?? undefined);
+
+    const modal = new ModalBuilder()
+      .title((t) => t("config.theme.boxColor.title"))
+      .component(
+        new LabelBuilder(colorPicker)
+          .label((t) => t("config.theme.boxColor.label"))
+          .description((t) => t("config.theme.boxColor.description"))
+      );
+
+    const button = new ButtonBuilder()
+      .label((t) => t("config.theme.boxColor.button"))
+      .style(ButtonStyle.Primary);
+
+    const row = new ActionRowBuilder([button]);
+
+    listener.addHook(button.getCustomId(), (interaction) => {
+      if (interaction.getUserId() !== userId) return;
+      return { type: InteractionResponseType.Modal, data: modal.build(t) };
+    });
+
+    listener.addHook(modal.getCustomId(), async (interaction) => {
+      context.setUser(await this.#apiService.getUser(userId));
+
+      const boxColor: number | null = interaction.getData().components[0].component.value;
+      const message = await this.#updateField(context, "theme", "boxColor", boxColor);
+      colorPicker.default(boxColor ?? undefined);
+
+      await context.reply({ ...message, components: [row], attachments: [] });
+    });
+
+    setTimeout(() => {
+      listener.removeHook(button.getCustomId());
+      listener.removeHook(modal.getCustomId());
+      context.reply({ components: [] });
+    }, BOX_COLOR_PICKER_TIMEOUT);
+
+    return {
+      content: t("config.theme.view"),
+      files: [{ name: "theme.png", data: profile, type: "image/png" }],
+      components: [row],
+    };
   }
 
   @SubCommand({ description: (t) => t("commands.theme-view") })

@@ -6,8 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Fill } from "@statsify/rendering";
-import { UserPalette } from "@statsify/schemas";
+import { Box, type Fill, hexToRgb, parseColor, rgbToString } from "@statsify/rendering";
+import { UserPalette, type UserTheme } from "@statsify/schemas";
 
 export interface Palette {
   background?: Fill | null;
@@ -17,7 +17,7 @@ export interface Palette {
   };
 }
 
-export const getColorPalette = (palette: UserPalette): Palette | undefined => {
+const getPresetPalette = (palette: UserPalette): Palette | undefined => {
   switch (palette) {
     case UserPalette.DEFAULT:
       return undefined;
@@ -44,4 +44,20 @@ export const getColorPalette = (palette: UserPalette): Palette | undefined => {
         background: null,
       };
   }
+};
+
+export const getColorPalette = ({
+  palette = UserPalette.DEFAULT,
+  boxColor,
+}: UserTheme): Palette | undefined => {
+  const preset = getPresetPalette(palette);
+  if (boxColor === undefined || boxColor === null) return preset;
+
+  const [, , , alpha] = parseColor((preset?.boxes?.color as string) ?? Box.DEFAULT_COLOR);
+  const [red, green, blue] = hexToRgb(boxColor.toString(16).padStart(6, "0"));
+
+  return {
+    ...preset,
+    boxes: { ...preset?.boxes, color: rgbToString([red, green, blue, alpha]) },
+  };
 };

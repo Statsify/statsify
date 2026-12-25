@@ -58,6 +58,7 @@
     "tags-rename": "Rename a support tag",
     "text": "Generate Minecraft text",
     "theme": "Change your theme for every profile",
+    "theme-boxcolor": "Pick a custom color for the profile boxes",
     "theme-boxes": "Change the appearance of the profile boxes",
     "theme-font": "Change the font of the profiles",
     "theme-footer-icon": "Change your profile's footer icon",
@@ -89,6 +90,12 @@
       "description": "$t(emojis:config.success) Successfully updated your language to `{{locale}}`."
     },
     "theme": {
+      "boxColor": {
+        "button": "Pick Color",
+        "description": "Submit without a color to go back to your palette's box color",
+        "label": "Box Color",
+        "title": "Box Color"
+      },
       "profile": "This is how your theme will look on your profiles",
       "set": "$t(emojis:config.success) Successfully updated your theme.",
       "view": "$t(emojis:config.view) Your current theme:"
