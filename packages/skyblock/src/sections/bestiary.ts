@@ -30,14 +30,39 @@ function getBestiaryTier(kills: number, cap: number, bracket: number[]) {
   return { tier: countTiersReached(kills, thresholds), maxTier: thresholds.length };
 }
 
-function getFamily({ ids, cap, bracket }: BestiaryFamily, kills: APIData): BestiaryFamilyView {
-  // Hypixel sends a count too big for it as a negative number.
-  const total = add(...ids.map((id) => Math.max(kills[id] ?? 0, 0)));
+const MOB_LEVEL = /_\d+$/;
+
+// Stranded's kill ids are "island_<mob>_<level>", at levels the families don't list.
+const STRANDED_FAMILY_IDS = new Map<string, string>();
+
+for (const id of BESTIARY.pages.flatMap(({ families }) => families.flatMap(({ ids }) => ids))) {
+  const mob = `island_${id.replace(MOB_LEVEL, "")}`;
+  // Only one of two families that share a mob may count its kills.
+  if (!STRANDED_FAMILY_IDS.has(mob)) STRANDED_FAMILY_IDS.set(mob, id);
+}
+
+function countKills(kills: Record<string, number>) {
+  const counts = new Map<string, number>();
+
+  for (const [id, count] of Object.entries(kills)) {
+    const familyId = STRANDED_FAMILY_IDS.get(id.replace(MOB_LEVEL, "")) ?? id;
+    // Hypixel sends a count too big for it as a negative number.
+    counts.set(familyId, add(counts.get(familyId) ?? 0, Math.max(count, 0)));
+  }
+
+  return counts;
+}
+
+function getFamily(
+  { ids, cap, bracket }: BestiaryFamily,
+  kills: Map<string, number>
+): BestiaryFamilyView {
+  const total = add(...ids.map((id) => kills.get(id) ?? 0));
   return getBestiaryTier(total, cap, BESTIARY.brackets[bracket]);
 }
 
 export function getBestiary(member: APIData): BestiarySection {
-  const kills = member.bestiary?.kills ?? {};
+  const kills = countKills(member.bestiary?.kills ?? {});
 
   const pages = BESTIARY.pages.map(({ category, name, families }) => ({
     category,
@@ -70,6 +95,17 @@ if (import.meta.vitest) {
       expect(getBestiaryTier(0, 100, bracket)).toEqual({ tier: 0, maxTier: 4 });
       expect(getBestiaryTier(20, 100, bracket)).toEqual({ tier: 2, maxTier: 4 });
       expect(getBestiaryTier(5000, 100, bracket)).toEqual({ tier: 4, maxTier: 4 });
+    });
+  });
+
+  suite("countKills", () => {
+    it("should add a Stranded profile's kills at any level to the mob's first family", () => {
+      const kills = { enderman_1: 2, island_enderman_1: 3, island_enderman_20: 4 };
+      expect(countKills(kills)).toEqual(new Map([["enderman_1", 9]]));
+    });
+
+    it("should count an overflowed kill count as zero", () => {
+      expect(countKills({ zombie_1: -5, island_zombie_2: 3 })).toEqual(new Map([["zombie_1", 3]]));
     });
   });
 }
