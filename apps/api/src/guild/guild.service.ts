@@ -10,12 +10,12 @@ import {
   CacheLevel,
   GuildNotFoundException,
   GuildQuery,
+  HypixelUnavailableException,
   PlayerNotFoundException,
 } from "@statsify/api-client";
 import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.ts";
 import { HypixelService } from "#hypixel";
-import { ORPCError } from "@orpc/server";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
@@ -23,7 +23,7 @@ import { rootLogger } from "../logger.ts";
 
 const logger = rootLogger.child({ context: "GuildService" });
 
-const GUILD_CACHE_DURATION = 600_000;
+export const GUILD_CACHE_DURATION = 600_000;
 
 export class GuildService {
   readonly #hypixelService: HypixelService;
@@ -42,7 +42,11 @@ export class GuildService {
     this.#guildLeaderboardService = guildLeaderboardService;
   }
 
-  async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
+  async get(
+    inputtedTag: string,
+    type: GuildQuery,
+    cache: CacheLevel
+  ): Promise<{ guild: Guild; hypixelUnavailable: boolean }> {
     const [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     // A player's saved guild id isn't cleared when they leave
@@ -54,7 +58,7 @@ export class GuildService {
       listsPlayer &&
       this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)
     ) {
-      return this.#fromCache(cachedGuild);
+      return { guild: this.#fromCache(cachedGuild), hypixelUnavailable: false };
     }
 
     // When we find a cachedGuild by name, query Hypixel by its id instead.
@@ -69,9 +73,11 @@ export class GuildService {
         query,
         queryType.toLowerCase() as Lowercase<GuildQuery>
       );
-    } catch {
-      if (cachedGuild && listsPlayer) return this.#fromCache(cachedGuild);
-      throw new ORPCError("SERVICE_UNAVAILABLE");
+    } catch (error) {
+      if (!cachedGuild || !listsPlayer || !(error instanceof HypixelUnavailableException)) {
+        throw error;
+      }
+      return { guild: this.#fromCache(cachedGuild), hypixelUnavailable: true };
     }
 
     if (askedByStoredId && guild?.nameToLower !== tag) {
@@ -85,7 +91,7 @@ export class GuildService {
       throw new GuildNotFoundException(displayName);
     }
 
-    return this.#save(guild, cachedGuild);
+    return { guild: await this.#save(guild, cachedGuild), hypixelUnavailable: false };
   }
 
   async #save(guild: Guild, cachedGuild: Guild | null) {
@@ -260,13 +266,28 @@ export class GuildService {
       return;
     }
 
-    const player = await this.#playerService
-      .get(member.uuid, CacheLevel.CACHE_ONLY, {
+    const errorName = `ERROR ${member.uuid}`;
+    let player: Player | null;
+
+    try {
+      player = await this.#playerService.get(member.uuid, CacheLevel.CACHE_ONLY, {
         username: true,
         displayName: true,
         guildId: true,
-      })
-      .catch(() => null);
+      });
+    } catch (error) {
+      if (error instanceof HypixelUnavailableException) {
+        if (cachedMember && cachedMember.username !== errorName) {
+          member.username = cachedMember.username;
+          member.displayName = cachedMember.displayName;
+        }
+
+        member.expiresAt = Date.now();
+        return;
+      }
+
+      player = null;
+    }
 
     if (player) {
       member.username = player.username;
@@ -281,8 +302,8 @@ export class GuildService {
     if (!member.username) {
       logger.error(`Could not get username data for: ${member.uuid}`);
 
-      member.username = `ERROR ${member.uuid}`;
-      member.displayName = member.username;
+      member.username = errorName;
+      member.displayName = errorName;
 
       // Try again in 10 minutes
       member.expiresAt = Date.now() + 600_000;

@@ -155,7 +155,7 @@ const GuildOverallPage = ({
             <div location="center">
               <text {...text}>{`§b${t("stats.guild.guildMaster")}:`}</text>
               <img image={skin} margin={{ left: 8, right: 8 }} />
-              <text {...text}>{guildMaster.displayName}</text>
+              <text {...text}>{guildMaster.displayName ?? "ERROR"}</text>
             </div>
             <text {...text}>{`§3${t("stats.guild.createdOn")}: §7${createdAt}`}</text>
             <text {...text}>

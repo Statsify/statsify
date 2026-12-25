@@ -168,7 +168,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       theme
     );
 
-    return message;
+    return { ...message, ...this.apiService.hypixelBusyNotice(guild) };
   }
 
   protected getGuild(context: CommandContext) {
@@ -217,7 +217,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       .map(
         (m) =>
           ({
-            name: m.displayName,
+            name: m.displayName ?? "ERROR",
             value: typeof key === "string" ? m[key] : m.expHistory[key],
           }) as GuildTopMember
       )
