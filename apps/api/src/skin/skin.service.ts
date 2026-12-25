@@ -16,7 +16,12 @@ import { fetch } from "undici";
 import { getAssetPath, getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getHelmetModel, getKartModel, parseSuitPiece } from "./kart-cosmetics.ts";
-import { WARLORDS_ARMOR, WARLORDS_HELMETS, getWarlordsWeaponModel } from "./warlords-cosmetics.ts";
+import {
+  WARLORDS_ARMOR,
+  WARLORDS_HELMETS,
+  WARLORDS_MOUNTS,
+  getWarlordsWeaponModel,
+} from "./warlords-cosmetics.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 import { join } from "node:path";
 import { getSmashHero } from "./smash-cosmetics.ts";
@@ -35,6 +40,8 @@ import type {
   Skull,
   SkinRenderOptions,
   SmashRenderInput,
+  WarlordsMountId,
+  WarlordsMountRenderInput,
   WarlordsRenderInput,
   WarlordsWeaponRenderInput,
 } from "@statsify/contract";
@@ -167,6 +174,7 @@ export class SkinService {
     armor,
     team,
     weapon,
+    mount,
     extruded,
     ...camera
   }: WarlordsRenderInput): Promise<Buffer> {
@@ -183,16 +191,26 @@ export class SkinService {
     }
 
     const piece = WARLORDS_ARMOR[armor][team];
-    const [pack, player] = await Promise.all([
+    const [pack, player, sceneMount] = await Promise.all([
       this.#loadPack(WARLORDS_PACK, { chestplate: piece, leggings: piece, boots: piece }),
       this.#getScenePlayer(uuid),
+      mount && loadMount(mount),
     ]);
 
     return renderScene(
       pack.library,
-      { models, player: { ...player, armor: pack.armor, extruded } },
+      { models, mount: sceneMount, player: { ...player, armor: pack.armor, extruded } },
       camera
     );
+  }
+
+  async getWarlordsMountRender({ mount, ...camera }: WarlordsMountRenderInput): Promise<Buffer> {
+    const [{ library }, sceneMount] = await Promise.all([
+      this.#loadPack(WARLORDS_PACK, {}),
+      loadMount(mount),
+    ]);
+
+    return renderScene(library, { models: [], mount: sceneMount }, camera);
   }
 
   async getWarlordsWeaponRender({ weapon, ...camera }: WarlordsWeaponRenderInput): Promise<Buffer> {
@@ -447,6 +465,17 @@ async function resolveSuit(suit: Suit, textures?: string): Promise<Armor> {
   ]);
 
   return { chestplate, leggings, boots };
+}
+
+async function loadMount(mount: WarlordsMountId) {
+  const { entity, textures } = WARLORDS_MOUNTS[mount];
+  const layers = await Promise.all(
+    textures.map((texture) =>
+      readFile(getMinecraftTexturePath(`textures/entity/horse/${texture}.png`, "1.8.9"))
+    )
+  );
+
+  return { entity, textures: layers };
 }
 
 function drawHeroSkin(color: number) {

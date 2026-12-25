@@ -66,6 +66,8 @@ export interface ModelInstance {
   framed?: boolean
 }
 
+export type MountEntity = 'horse' | 'donkey'
+
 export interface PackAssets {
   /** Model JSON by name under `models`, such as `block/furnace`. */
   models: Record<string, string>
@@ -97,7 +99,22 @@ export declare function renderSkin(skin: Uint8Array, slim: boolean, extruded: bo
 
 export interface Scene {
   player?: ScenePlayer
+  /** What the player rides, seated on its saddle. Without a player, it's drawn alone. */
+  mount?: SceneMount
   models: Array<ModelInstance>
+}
+
+export interface SceneMount {
+  /**
+   * The 1.8 entity, saddled and standing still. Zombie and skeleton horses are horses with
+   * their own texture.
+   */
+  entity: MountEntity
+  /**
+   * Texture layers (PNG) drawn over each other into one texture, as the game layers a horse's
+   * coat, markings and armor.
+   */
+  textures: Array<Uint8Array>
 }
 
 export interface SceneOutput {
@@ -118,5 +135,6 @@ export interface ScenePlayer {
   glint?: Uint8Array
   /** Cape texture (PNG). */
   cape?: Uint8Array
+  /** Sits on the scene's mount when there is one, stands otherwise. */
   pose?: Pose
 }
