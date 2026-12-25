@@ -1,0 +1,42 @@
+{
+  "name": "@statsify/textures",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.cjs"
+    }
+  },
+  "scripts": {
+    "build:napi": "napi build --platform --release && mv index.js index.cjs",
+    "build:napi:debug": "napi build --platform && mv index.js index.cjs",
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test"
+  },
+  "devDependencies": {
+    "@statsify/minecraft-models": "workspace:^"
+  },
+  "napi": {
+    "binaryName": "textures",
+    "dtsHeaderFile": "header.d.ts",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-gnu",
+      "i686-pc-windows-msvc",
+      "armv7-unknown-linux-gnueabihf",
+      "aarch64-linux-android",
+      "x86_64-unknown-freebsd",
+      "aarch64-unknown-linux-musl",
+      "aarch64-pc-windows-msvc",
+      "armv7-linux-androideabi"
+    ]
+  }
+}
