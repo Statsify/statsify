@@ -103,7 +103,7 @@ export abstract class AbstractCommandListener {
   protected getCommandAndData(
     command: CommandResolvable,
     data: any,
-    name = command.name
+    name = command.slashCommandName
   ): [command: CommandResolvable, data: any, name: string] {
     if (!data.options || data.options.length === 0) return [command, data, name];
 
