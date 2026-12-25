@@ -7,7 +7,13 @@
  */
 
 import { Container, Footer, type GameEntry, GameList, Header } from "#components";
-import { FormattedGame, type GameId, Parkour, scanMetadata } from "@statsify/schemas";
+import {
+  FormattedGame,
+  type GameId,
+  type Parkour,
+  ParkourSchema,
+  getFields,
+} from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 import type { Image } from "skia-canvas";
@@ -16,7 +22,7 @@ interface ParkourProfileProps extends BaseProfileProps {
   gameIcons: Record<GameId, Image>;
 }
 
-const LOBBIES = scanMetadata(Parkour).map(([lobby]) => lobby as keyof Parkour);
+const LOBBIES = getFields(ParkourSchema).map(({ path }) => path as keyof Parkour);
 
 export const ParkourProfile = ({
   skin,

@@ -8,15 +8,15 @@
 
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { createLogger } from "@statsify/logger";
-import { UserLogo, VerifyCode } from "@statsify/schemas";
+import { UserLogo, type VerifyCode, VerifyCodeSchema } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
-import { connect } from "mongoose";
+import { connect, model } from "mongoose";
 import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";
-import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import { toMongoose } from "@statsify/schemas/mongoose";
 
 const logger = createLogger("verify-server");
 
@@ -33,7 +33,10 @@ const codeCreatedMessage = (code: string, time: Date) => {
 
 await connect(await config("database.mongoUri"));
 
-const verifyCodesModel = getModelForClass(VerifyCode);
+const verifyCodesModel = model<VerifyCode>(
+  VerifyCodeSchema.name,
+  toMongoose(VerifyCodeSchema, { id: true })
+);
 
 const serverLogo = readFileSync(getLogoPath(UserLogo.DEFAULT, 64), {
   encoding: "base64",
@@ -92,7 +95,7 @@ server.on("login", async (client) => {
       return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
 
     const code = await generateCode(verifyCodesModel);
-    const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
+    const verifyCode = await verifyCodesModel.create({ uuid, code });
 
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
   } catch (error) {

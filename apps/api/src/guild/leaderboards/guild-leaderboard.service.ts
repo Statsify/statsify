@@ -7,13 +7,13 @@
  */
 
 import { GUILD_ID_REGEX, GuildNotFoundException } from "@statsify/api-client";
-import { Guild } from "@statsify/schemas";
+import { GuildSchema } from "@statsify/schemas";
 import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
 import { flatten } from "@statsify/util";
-import { getModelForClass } from "@typegoose/typegoose";
+import { getModel } from "@statsify/schemas/mongoose";
 
 export class GuildLeaderboardService extends LeaderboardService {
-  readonly #guildModel = getModelForClass(Guild);
+  readonly #guildModel = getModel(GuildSchema);
 
   protected async searchLeaderboardInput(input: string, field: string): Promise<number> {
     if (!GUILD_ID_REGEX.test(input)) {
@@ -29,7 +29,7 @@ export class GuildLeaderboardService extends LeaderboardService {
       input = guild.id;
     }
 
-    const ranking = await this.getLeaderboardRankings(Guild, [field], input);
+    const ranking = await this.getLeaderboardRankings(GuildSchema, [field], input);
 
     const rank = ranking?.[0]?.rank;
     if (!rank) throw new GuildNotFoundException();

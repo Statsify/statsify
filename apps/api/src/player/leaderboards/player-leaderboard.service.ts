@@ -8,15 +8,15 @@
 
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
 import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Player } from "@statsify/schemas";
+import { PlayerSchema } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
-import { getModelForClass } from "@typegoose/typegoose";
+import { getModel } from "@statsify/schemas/mongoose";
 import type { PlayerService } from "#player";
 import type { RedisClient } from "#redis";
 
 export class PlayerLeaderboardService extends LeaderboardService {
   readonly #getPlayerService: () => PlayerService;
-  readonly #playerModel = getModelForClass(Player);
+  readonly #playerModel = getModel(PlayerSchema);
 
   constructor(getPlayerService: () => PlayerService, redis: RedisClient) {
     super(redis);
@@ -37,7 +37,7 @@ export class PlayerLeaderboardService extends LeaderboardService {
       input = player.uuid;
     }
 
-    const ranking = await this.getLeaderboardRankings(Player, [field], input);
+    const ranking = await this.getLeaderboardRankings(PlayerSchema, [field], input);
 
     if (!ranking || !ranking[0] || !ranking[0].rank) throw new PlayerNotFoundException();
 
