@@ -484,6 +484,7 @@
     "gardenLevel": "Garden Level",
     "gearAndSkillsHidden": "The Inventory and Skills APIs are off, so gear, accessories and skill levels aren't counted.",
     "gearHidden": "The Inventory API is off for this profile, so gear and accessories aren't counted.",
+    "gearInDungeon": "The gear was last saved in a dungeon, so its stats are higher than usual.",
     "giftsGiven": "Gifts Given",
     "greenhouseCrops": "Greenhouse Crops",
     "highestDamage": "Highest Crit",
