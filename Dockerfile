@@ -47,7 +47,8 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
     cd /src && \
-    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
+    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned && \
+    for manifest in packages/*/Cargo.toml; do cp -r --parents "$manifest" "${manifest%Cargo.toml}src" /pruned/full; done
 
 FROM base AS deps
 WORKDIR /app
