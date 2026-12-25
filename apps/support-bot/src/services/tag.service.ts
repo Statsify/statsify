@@ -51,9 +51,6 @@ export class TagService {
 
     const command = this.createCommand(tag);
 
-    const listener = CommandListener.getInstance();
-    listener.addCommand(command);
-
     const { id } = await this.#commandPoster.post(
       command,
       await config("supportBot.applicationId"),
@@ -64,6 +61,8 @@ export class TagService {
       .replaceOne({ name }, { id, ...tag }, { upsert: true })
       .lean()
       .exec();
+
+    CommandListener.getInstance().addCommand(command);
 
     return command;
   }
@@ -121,8 +120,8 @@ export class TagService {
 
     if (!tag) throw new ErrorMessage("errors.tagNotFound");
 
-    await this.delete(originalName);
     await this.create(newName, tag.content, tag.attachment);
+    await this.delete(originalName);
   }
 
   #validateName(name: string) {
