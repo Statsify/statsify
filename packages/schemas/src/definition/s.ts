@@ -18,6 +18,8 @@ declare const REF: unique symbol;
 
 export type ResetEvery =
   | "day"
+  | "month"
+  | "year"
   | "monday"
   | "tuesday"
   | "wednesday"
