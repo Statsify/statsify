@@ -778,6 +778,9 @@ importers:
       '@statsify/math':
         specifier: workspace:^
         version: link:../math
+      '@statsify/schemas':
+        specifier: workspace:^
+        version: link:../schemas
       '@statsify/util':
         specifier: workspace:^
         version: link:../util
