@@ -1,25 +1,24 @@
 use std::sync::Arc;
-use wgpu::TextureFormat;
 use winit::dpi::PhysicalSize;
 use winit::window::Window;
 
 use super::backend::{Backend, OutputTexture};
-use crate::error::Result as SkinRendererResult;
+use crate::error::Result as RenderResult;
 
 pub struct WasmBackend {
   device: wgpu::Device,
   queue: wgpu::Queue,
   adapter: wgpu::Adapter,
-  pub surface: wgpu::Surface<'static>,
+  pub(crate) surface: wgpu::Surface<'static>,
 
   window: Arc<Window>,
-  pub size: PhysicalSize<u32>,
+  pub(crate) size: PhysicalSize<u32>,
 
-  pub mouse_pressed: bool,
+  pub(crate) mouse_pressed: bool,
 }
 
 impl WasmBackend {
-  pub async fn new(window: Window) -> SkinRendererResult<Self> {
+  pub async fn new(window: Window) -> RenderResult<Self> {
     let instance = Self::create_instance();
     let window = Arc::new(window);
     let surface = instance.create_surface(Arc::clone(&window))?;
@@ -47,21 +46,6 @@ impl Backend for WasmBackend {
 
   fn queue(&self) -> &wgpu::Queue {
     &self.queue
-  }
-
-  async fn request_device(
-    adapter: &wgpu::Adapter,
-  ) -> Result<(wgpu::Device, wgpu::Queue), wgpu::RequestDeviceError> {
-    adapter
-      .request_device(&wgpu::DeviceDescriptor {
-        label: None,
-        required_features: wgpu::Features::empty(),
-        required_limits: wgpu::Limits::downlevel_defaults(),
-        experimental_features: wgpu::ExperimentalFeatures::disabled(),
-        memory_hints: Default::default(),
-        trace: wgpu::Trace::Off,
-      })
-      .await
   }
 
   fn create_config(&self) -> wgpu::SurfaceConfiguration {
@@ -93,7 +77,7 @@ impl Backend for WasmBackend {
     config
   }
 
-  fn get_output_texture(&self) -> OutputTexture {
+  fn get_output_texture(&self) -> OutputTexture<'_> {
     match self.surface.get_current_texture() {
       wgpu::CurrentSurfaceTexture::Success(texture)
       | wgpu::CurrentSurfaceTexture::Suboptimal(texture) => texture,
