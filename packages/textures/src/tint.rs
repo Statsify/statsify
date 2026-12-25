@@ -1,10 +1,10 @@
 use image::{Rgba, RgbaImage};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::pack::namespaced;
-use crate::textures::texture;
-use crate::{Error, ItemStack, PackStack, PotionEffect, Result};
+use crate::textures::{texture, Source};
+use crate::{Error, ItemStack, PotionEffect, Result};
 
 /// 26.3's colors for the effects 1.8 items can carry.
 const EFFECT_COLORS: [(&str, u32); 23] = [
@@ -59,7 +59,7 @@ pub(crate) fn dye_color(dye: &str) -> Result<u32> {
   }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum TintSource {
   Constant(u32),
@@ -110,7 +110,7 @@ impl TintSource {
     })
   }
 
-  pub(crate) fn color(&self, stack: &PackStack, item: &ItemStack) -> Result<u32> {
+  pub(crate) fn color(&self, source: &impl Source, item: &ItemStack) -> Result<u32> {
     Ok(match *self {
       Self::Constant(color) | Self::Default(color) => color,
       Self::Dye(default) => item.color.unwrap_or(default),
@@ -121,7 +121,7 @@ impl TintSource {
       Self::Grass {
         temperature,
         downfall,
-      } => grass_color(&texture(stack, "colormap/grass")?, temperature, downfall)?,
+      } => grass_color(&texture(source, "colormap/grass")?, temperature, downfall)?,
     })
   }
 }

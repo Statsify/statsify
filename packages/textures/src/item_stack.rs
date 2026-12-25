@@ -1,16 +1,17 @@
 #[cfg(not(target_arch = "wasm32"))]
 use napi_derive::napi;
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
 #[cfg_attr(not(target_arch = "wasm32"), napi(object))]
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Deserialize)]
 pub struct PotionEffect {
   pub id: String,
   pub amplifier: Option<u32>,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), napi(object))]
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct BannerLayer {
   pub pattern: String,
   #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "DyeColor"))]
@@ -19,7 +20,8 @@ pub struct BannerLayer {
 
 /// An item in 26.3's terms.
 #[cfg_attr(not(target_arch = "wasm32"), napi(object))]
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ItemStack {
   pub id: String,
   /// The item model definition to draw instead of the id's.

@@ -10,7 +10,7 @@ use crate::canvas::channel;
 pub(crate) type Vec3 = [f64; 3];
 
 /// A model's gui display transform: scale, then rotation, then translation in model units.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Transform {
   pub rotation: [Vec3; 3],
   pub translation: Vec3,
@@ -61,7 +61,7 @@ impl Default for Transformation {
 }
 
 /// A face in model units, with indices into the textures and tints drawn with it.
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Quad {
   pub corners: [Vec3; 4],
   pub uvs: [[f64; 2]; 4],

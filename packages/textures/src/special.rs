@@ -8,9 +8,9 @@ use crate::items::Special;
 use crate::pack::split_id;
 use crate::raster::{box_quads, transform_quads, Quad, Transformation, Vec3};
 use crate::renderer::Skins;
-use crate::textures::texture;
+use crate::textures::{texture, Source};
 use crate::tint::dye_color;
-use crate::{Error, ItemStack, PackStack, Result};
+use crate::{Error, ItemStack, Result};
 
 /// Quads drawn together over their own depth buffer.
 pub(crate) struct Pass {
@@ -88,18 +88,18 @@ fn entity_texture(folder: &str, id: &str) -> String {
 }
 
 pub(crate) fn passes(
-  stack: &PackStack,
+  source: &impl Source,
   special: &Special,
   item: &ItemStack,
   skins: &Skins,
 ) -> Result<Vec<Pass>> {
   let mut passes = match (special.kind.as_str(), &special.texture, &special.color) {
-    ("minecraft:chest", Some(texture), _) => vec![chest(stack, texture)?],
-    ("minecraft:shulker_box", Some(texture), _) => vec![shulker_box(stack, texture)?],
-    ("minecraft:banner", _, Some(color)) => banner(stack, color, item)?,
-    ("minecraft:shield", ..) => shield(stack, item)?,
-    ("minecraft:player_head", ..) => vec![player_head(stack, item, skins)?],
-    ("minecraft:head", ..) => vec![mob_head(stack, special, item)?],
+    ("minecraft:chest", Some(texture), _) => vec![chest(source, texture)?],
+    ("minecraft:shulker_box", Some(texture), _) => vec![shulker_box(source, texture)?],
+    ("minecraft:banner", _, Some(color)) => banner(source, color, item)?,
+    ("minecraft:shield", ..) => shield(source, item)?,
+    ("minecraft:player_head", ..) => vec![player_head(source, item, skins)?],
+    ("minecraft:head", ..) => vec![mob_head(source, special, item)?],
     _ => return Err(unsupported(special, item)),
   };
 
@@ -122,9 +122,9 @@ fn unsupported(special: &Special, item: &ItemStack) -> Error {
   }
 }
 
-fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
+fn chest(source: &impl Source, id: &str) -> Result<Pass> {
   Ok(Pass::from_boxes(
-    texture(stack, &entity_texture("chest", id))?,
+    texture(source, &entity_texture("chest", id))?,
     &[
       ([1.0, 0.0, 1.0], [14.0, 10.0, 14.0], [0.0, 19.0]),
       ([1.0, 9.0, 1.0], [14.0, 5.0, 14.0], [0.0, 0.0]),
@@ -133,9 +133,9 @@ fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
   ))
 }
 
-fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
+fn shulker_box(source: &impl Source, id: &str) -> Result<Pass> {
   Ok(Pass::from_boxes(
-    texture(stack, &entity_texture("shulker", id))?,
+    texture(source, &entity_texture("shulker", id))?,
     &[
       ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
       ([-8.0, 8.0, -8.0], [16.0, 12.0, 16.0], [0.0, 0.0]),
@@ -143,9 +143,9 @@ fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
   ))
 }
 
-fn banner(stack: &PackStack, color: &str, item: &ItemStack) -> Result<Vec<Pass>> {
+fn banner(source: &impl Source, color: &str, item: &ItemStack) -> Result<Vec<Pass>> {
   let mut pole = Pass::from_boxes(
-    texture(stack, "entity/banner/banner_base")?,
+    texture(source, "entity/banner/banner_base")?,
     &[
       ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
       ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
@@ -155,7 +155,7 @@ fn banner(stack: &PackStack, color: &str, item: &ItemStack) -> Result<Vec<Pass>>
   pole.quads.extend(banner_flag(&pole.textures[0]));
 
   let mut passes = vec![pole];
-  passes.extend(patterns(stack, "banner", color, item, banner_flag)?);
+  passes.extend(patterns(source, "banner", color, item, banner_flag)?);
 
   Ok(passes)
 }
@@ -166,7 +166,7 @@ fn banner_flag(texture: &RgbaImage) -> Vec<Quad> {
   quads
 }
 
-fn shield(stack: &PackStack, item: &ItemStack) -> Result<Vec<Pass>> {
+fn shield(source: &impl Source, item: &ItemStack) -> Result<Vec<Pass>> {
   let has_patterns = item.patterns.as_ref().is_some_and(|p| !p.is_empty());
 
   // A shield with only patterns has a white base under them
@@ -181,7 +181,7 @@ fn shield(stack: &PackStack, item: &ItemStack) -> Result<Vec<Pass>> {
   };
 
   let mut handle = Pass::from_boxes(
-    texture(stack, base)?,
+    texture(source, base)?,
     &[([-1.0, -3.0, -1.0], [2.0, 6.0, 6.0], [26.0, 0.0])],
   );
 
@@ -190,7 +190,7 @@ fn shield(stack: &PackStack, item: &ItemStack) -> Result<Vec<Pass>> {
   let mut passes = vec![handle];
 
   if let Some(color) = color {
-    passes.extend(patterns(stack, "shield", color, item, shield_plate)?);
+    passes.extend(patterns(source, "shield", color, item, shield_plate)?);
   }
 
   Ok(passes)
@@ -200,20 +200,20 @@ fn shield_plate(texture: &RgbaImage) -> Vec<Quad> {
   box_quads(SHIELD_PLATE.0, SHIELD_PLATE.1, [0.0; 2], texture, 0.0)
 }
 
-fn player_head(stack: &PackStack, item: &ItemStack, skins: &Skins) -> Result<Pass> {
+fn player_head(source: &impl Source, item: &ItemStack, skins: &Skins) -> Result<Pass> {
   let skin = match &item.skin {
     Some(url) => skin(skins, url)?,
-    None => texture(stack, DEFAULT_SKIN)?,
+    None => texture(source, DEFAULT_SKIN)?,
   };
 
   Ok(head(skin, true))
 }
 
-fn mob_head(stack: &PackStack, special: &Special, item: &ItemStack) -> Result<Pass> {
+fn mob_head(source: &impl Source, special: &Special, item: &ItemStack) -> Result<Pass> {
   let mob = special.variant.as_deref();
 
   match HEADS.iter().find(|(name, ..)| Some(*name) == mob) {
-    Some(&(_, id, hat)) => Ok(head(texture(stack, id)?, hat)),
+    Some(&(_, id, hat)) => Ok(head(texture(source, id)?, hat)),
     None => Err(unsupported(special, item)),
   }
 }
@@ -234,7 +234,7 @@ fn head(texture: RgbaImage, hat: bool) -> Pass {
 
 /// The base color and each pattern as passes of their own, or they'd lose depth ties and stripe.
 fn patterns(
-  stack: &PackStack,
+  source: &impl Source,
   folder: &str,
   base: &str,
   item: &ItemStack,
@@ -248,7 +248,7 @@ fn patterns(
   }
 
   for (pattern, color) in layers {
-    let texture = texture(stack, &entity_texture(folder, pattern))?;
+    let texture = texture(source, &entity_texture(folder, pattern))?;
     let mut quads = part(&texture);
 
     for quad in &mut quads {

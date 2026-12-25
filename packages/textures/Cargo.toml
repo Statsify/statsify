@@ -19,6 +19,9 @@ strum = { version = "0.27.2", features = ["derive"] }
 thiserror = { workspace = true }
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2.100"
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 napi = { workspace = true, features = ["serde-json"] }
 napi-derive = { workspace = true }

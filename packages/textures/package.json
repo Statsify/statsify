@@ -6,15 +6,23 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.cjs"
-    }
+    },
+    "./wasm": {
+      "types": "./pkg/statsify_textures.d.ts",
+      "default": "./pkg/statsify_textures.js"
+    },
+    "./mc-inventory": "./ui/mc-inventory.ts"
   },
   "scripts": {
     "build:napi": "napi build --platform --release && mv index.js index.cjs",
     "build:napi:debug": "napi build --platform && mv index.js index.cjs",
-    "lint": "cargo clippy --fix --allow-dirty",
-    "lint:ci": "cargo clippy -- -D warnings",
-    "fmt": "cargo fmt",
-    "fmt:ci": "cargo fmt --check",
+    "build:wasm": "wasm-pack build --target web --release",
+    "build:wasm:debug": "wasm-pack build --target web --dev",
+    "typecheck": "tsc",
+    "lint": "cargo clippy --fix --allow-dirty && oxlint ui scripts",
+    "lint:ci": "cargo clippy -- -D warnings && oxlint --format=github ui scripts",
+    "fmt": "cargo fmt && oxfmt",
+    "fmt:ci": "cargo fmt --check && oxfmt --check",
     "test": "cargo test",
     "atlas": "node scripts/atlas.ts"
   },
