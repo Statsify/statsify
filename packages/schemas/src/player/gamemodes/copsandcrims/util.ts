@@ -172,3 +172,15 @@ export function getFormattedLevel(
   const emblem = EMBLEM_MAP[selectedEmblem.replace("emblem_", "")] ?? EMBLEM_MAP[DEFAULT_EMBLEM];
   return schemeFormatter(level, emblem);
 }
+
+if (import.meta.vitest) {
+  const { suite, it, expect } = import.meta.vitest;
+
+  suite("getIntendedLevelFormatted", () => {
+    it("should format a level with the best scheme and emblem it unlocks", () => {
+      expect(getIntendedLevelFormatted(0)).toBe("§7[0▶]");
+      expect(getIntendedLevelFormatted(19)).toBe("§7[19✌]");
+      expect(getIntendedLevelFormatted(20)).toBe("§2[20✌]");
+    });
+  });
+}
