@@ -12,18 +12,27 @@ import {
   type ItemView,
   type ItemsResource,
   type Rarity,
+  type Slots,
 } from "#types";
 import { getItemTexture, getSkinHash } from "#textures";
+import { decodeInventory } from "#nbt";
+import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
 
-const RARITY_NAMES = RARITIES.map((rarity) => rarity.replace("_", " "));
+const RARITY_NAMES = new Map<string, Rarity>([
+  ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
+  // Jerry's cosmetics call Legendary "LEGENJERRY".
+  ["LEGENJERRY", "LEGENDARY"],
+]);
 
-// Recombobulated items open the rarity line with an obfuscated "a".
-const RARITY_LINE = new RegExp(`^(?:a )?(?:SHINY )?(${RARITY_NAMES.join("|")})\\b`);
+const RARITY_LINE = new RegExp(`^(?:SHINY )?(${[...RARITY_NAMES.keys()].join("|")})\\b`);
+
+export const getRarityLine = (lore: string[]) =>
+  removeFormatting(normalizeItemText(lore.at(-1) ?? "")).trim();
 
 function getLoreRarity(lore: string[]): Rarity | undefined {
-  const rarity = RARITY_LINE.exec(removeFormatting(lore.at(-1) ?? "").trim())?.[1];
-  return rarity?.replace(" ", "_") as Rarity | undefined;
+  const name = RARITY_LINE.exec(getRarityLine(lore))?.[1];
+  return name === undefined ? undefined : RARITY_NAMES.get(name);
 }
 
 export function toItemView(item: APIData): ItemView {
@@ -33,16 +42,35 @@ export function toItemView(item: APIData): ItemView {
 
   return {
     id,
+    name: normalizeItemText(item.tag?.display?.Name ?? id),
     rarity: getLoreRarity(lore),
     texture: getItemTexture(item),
     enrichment: attributes.talisman_enrichment,
   };
 }
 
+export function decodeSlots(blob: APIData): Slots {
+  return decodeInventory(blob).map((item) => item && toItemView(item));
+}
+
 const CHECKED_REQUIREMENTS = ["SLAYER", "HEART_OF_THE_MOUNTAIN"];
 
 const toItemRequirement = ({ type, slayer_boss_type, level, tier }: APIData): ItemRequirement =>
   type === "SLAYER" ? { type, boss: slayer_boss_type, level } : { type, tier };
+
+// The museum keeps an armor set under the set's key, which its pieces name.
+function parseMuseumEntries(rawItems: APIData[]): ItemsResource["museum"] {
+  const museum: ItemsResource["museum"] = {};
+
+  for (const { id, museum_data: data } of rawItems) {
+    if (!data?.category) continue;
+    museum[id] = data.category;
+
+    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
+  }
+
+  return museum;
+}
 
 export function parseItemsResource(raw: APIData): ItemsResource {
   const items: ItemsResource["items"] = {};
@@ -69,7 +97,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
     };
   }
 
-  return { items };
+  return { museum: parseMuseumEntries(raw.items), items };
 }
 
 if (import.meta.vitest) {
