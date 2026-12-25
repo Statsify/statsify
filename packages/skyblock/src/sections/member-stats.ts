@@ -8,14 +8,18 @@
 
 import { AVERAGED, SKILLS, type Skill, getSkillXp } from "./skills.ts";
 import { type KuudraTier, type Level, SLAYER_BOSSES } from "#types";
-import { DUNGEON_CLASSES } from "./dungeons.ts";
+import { BESTIARY, COLLECTIONS } from "#data";
+import { DUNGEON_CLASSES, type DungeonFloor, type DungeonsSection } from "./dungeons.ts";
+import { POWDERS } from "./hotm.ts";
 import { add } from "@statsify/math";
+import { getContestBests } from "./jacob.ts";
 import { isMember, toProfileSummary } from "../profiles.ts";
 import { readBag } from "./accessories.ts";
 import type { MemberView, SectionInput, SkyBlockSection } from "./index.ts";
 import type { SkyBlockBoards } from "@statsify/schemas";
 
 export const MEMBER_STATS_SECTIONS: SkyBlockSection[] = [
+  "bestiary",
   "chocolate",
   "crimson",
   "dungeons",
@@ -39,6 +43,77 @@ const KUUDRA_STATS = {
 type LeveledSkill = Exclude<Skill, "social">;
 const LEVELED_SKILLS = SKILLS.filter((skill): skill is LeveledSkill => skill !== "social");
 
+const getFloorBoards = ({ completions, fastestSPlus = 0 }: DungeonFloor) => ({
+  completions,
+  fastestSPlus,
+});
+
+function getAllFloorBoards({ normal, master }: DungeonsSection["floors"]) {
+  const [entrance, floor1, floor2, floor3, floor4, floor5, floor6, floor7] =
+    normal.map(getFloorBoards);
+  const [master1, master2, master3, master4, master5, master6, master7] =
+    master.map(getFloorBoards);
+
+  return {
+    entrance,
+    floor1,
+    floor2,
+    floor3,
+    floor4,
+    floor5,
+    floor6,
+    floor7,
+    master1,
+    master2,
+    master3,
+    master4,
+    master5,
+    master6,
+    master7,
+  };
+}
+
+const getCropBoards = (bests: Record<string, number>) => ({
+  cactus: bests.CACTUS ?? 0,
+  carrot: bests.CARROT_ITEM ?? 0,
+  cocoaBeans: bests["INK_SACK:3"] ?? 0,
+  melon: bests.MELON ?? 0,
+  moonflower: bests.MOONFLOWER ?? 0,
+  mushroom: bests.MUSHROOM_COLLECTION ?? 0,
+  netherWart: bests.NETHER_STALK ?? 0,
+  potato: bests.POTATO_ITEM ?? 0,
+  pumpkin: bests.PUMPKIN ?? 0,
+  sugarCane: bests.SUGAR_CANE ?? 0,
+  sunflower: bests.DOUBLE_PLANT ?? 0,
+  wheat: bests.WHEAT ?? 0,
+  wildRose: bests.WILD_ROSE ?? 0,
+});
+
+export const getCollectionBoards = (collections: { items: { id: string; name: string }[] }[]) =>
+  collections.flatMap(({ items }) =>
+    items.map(({ id, name }) => ({ key: id.replace(":", "-"), id, name }))
+  );
+
+const toSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .replaceAll(/[^\da-z]+/g, "_")
+    .replaceAll(/^_|_$/g, "");
+
+// Two bestiary pages can share a family name.
+export const getBestiaryBoards = (bestiary: {
+  pages: { name: string; families: { name: string }[] }[];
+}) =>
+  bestiary.pages.flatMap((page) =>
+    page.families.map((family) => ({
+      key: `${toSlug(page.name)}_${toSlug(family.name)}`,
+      name: `${family.name} (${page.name})`,
+    }))
+  );
+
+const COLLECTION_BOARDS = getCollectionBoards(COLLECTIONS);
+const BESTIARY_BOARDS = getBestiaryBoards(BESTIARY);
+
 // 13 bits hold hundredths of an average up to 60, and 40 bits the XP.
 const XP_SPAN = 2 ** 40;
 
@@ -51,7 +126,8 @@ export function toMemberStats(
   { uuid, profile, member, items }: Pick<SectionInput, "uuid" | "profile" | "member" | "items">,
   view: MemberView
 ): Partial<SkyBlockBoards> {
-  const { chocolate, crimson, dungeons, fishing, hotm, networth, pets, skills, slayers } = view;
+  const { bestiary, chocolate, crimson, dungeons, fishing, hotm, networth, pets, skills, slayers } =
+    view;
   const summary = toProfileSummary(profile, uuid);
   const stats: Partial<SkyBlockBoards> = {
     xp: summary.xp,
@@ -64,6 +140,7 @@ export function toMemberStats(
     const othersBank = networth.bank - networth.bank / members;
     stats.networth = Math.floor(networth.total - othersBank);
     stats.nonCosmeticNetworth = Math.floor(networth.nonCosmetic - othersBank);
+    stats.unsoulboundNetworth = Math.floor(networth.unsoulbound - othersBank);
   }
 
   if (skills) {
@@ -89,6 +166,7 @@ export function toMemberStats(
     }
 
     stats.secrets = dungeons.secrets;
+    stats.floors = getAllFloorBoards(dungeons.floors);
   }
 
   if (slayers) {
@@ -102,11 +180,18 @@ export function toMemberStats(
 
   if (crimson) {
     for (const { tier, completions } of crimson.kuudra) stats[KUUDRA_STATS[tier]] = completions;
+
+    stats.magesReputation = crimson.reputation.mages;
+    stats.barbariansReputation = crimson.reputation.barbarians;
   }
 
   if (hotm) {
     stats.hotmXp = Math.floor(hotm.level.xp);
     stats.hotmLevel = hotm.level.level;
+
+    for (const powder of POWDERS) {
+      stats[`${powder}Powder`] = hotm.powder[powder].total;
+    }
   }
 
   stats.accessoryPower = readBag(member, items!)?.accessoryPower ?? 0;
@@ -114,6 +199,23 @@ export function toMemberStats(
   if (pets) stats.petScore = pets.score;
   if (fishing) stats.trophyFish = fishing.trophyFishCaught;
   if (chocolate) stats.chocolate = chocolate.total;
+
+  stats.crops = getCropBoards(getContestBests(member.jacobs_contest?.contests));
+  stats.collections = {};
+
+  for (const { key, id } of COLLECTION_BOARDS) {
+    stats.collections[key] = member.collection?.[id] ?? 0;
+  }
+
+  if (bestiary) {
+    // The section lists its families in the same order as BESTIARY_BOARDS.
+    const families = bestiary.pages.flatMap((page) => page.families);
+    stats.bestiary = {};
+
+    for (const [index, { key }] of BESTIARY_BOARDS.entries()) {
+      stats.bestiary[key] = families[index].kills;
+    }
+  }
 
   return stats;
 }
