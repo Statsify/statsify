@@ -9,7 +9,7 @@
 import { ApiSubModeForMode, ArcadeModes, Zombies, ZombiesMapDifficulty } from "@statsify/schemas";
 import { Historical, Table } from "#components";
 import { LocalizeFunction } from "@statsify/discord";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "#lib/format-record-time";
 import type { ProfileTime } from "#commands/base.hypixel-command";
 
 interface ZombiesMapColumnProps {
@@ -22,7 +22,7 @@ interface ZombiesMapColumnProps {
 const ZombiesMapColumn = ({ title, stats, t, time }: ZombiesMapColumnProps) => {
   const mapStat =
     stats.wins >= 1
-      ? [t("stats.fastestWin"), formatRecordTime(stats.fastestWin)]
+      ? [t("stats.fastestWin"), formatRecordTime(t, stats.fastestWin)]
       : [t("stats.bestRound"), t(stats.bestRound)];
 
   return (
@@ -84,7 +84,7 @@ export const ZombiesMapDifficultyTable = ({ stats, t, time }: ZombiesMapDifficul
       <Historical.exclude time={time}>
         <Table.td
           title={t("stats.fastestWin")}
-          value={formatRecordTime(stats.fastestWin)}
+          value={formatRecordTime(t, stats.fastestWin)}
           color="§b"
           size="small"
         />

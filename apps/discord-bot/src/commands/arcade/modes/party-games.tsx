@@ -8,7 +8,7 @@
 
 import { Historical, Table } from "#components";
 import { ProfileTime } from "#commands/base.hypixel-command";
-import { formatRaceTime } from "@statsify/util";
+import { formatBestTime } from "#lib/format-best-time";
 import type { ArcadeModes, PartyGames, SubModeForMode } from "@statsify/schemas";
 import type { LocalizeFunction } from "@statsify/discord";
 
@@ -48,17 +48,13 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
         <Table.tr>
           <Table.td
             title="Anvil Spleef"
-            value={
-              stats.anvilSpleefBestTime === 0 ? "§7N/A" : formatRaceTime(stats.anvilSpleefBestTime)
-            }
+            value={formatBestTime(t, stats.anvilSpleefBestTime)}
             color="§a"
             size="inline"
           />
           <Table.td
             title="Lab Escape"
-            value={
-              stats.labEscapeBestTime === 0 ? "§7N/A" : formatRaceTime(stats.labEscapeBestTime)
-            }
+            value={formatBestTime(t, stats.labEscapeBestTime)}
             color="§a"
             size="inline"
           />
@@ -66,19 +62,13 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
         <Table.tr>
           <Table.td
             title="Jigsaw Rush"
-            value={
-              stats.jigsawRushBestTime === 0 ? "§7N/A" : formatRaceTime(stats.jigsawRushBestTime)
-            }
+            value={formatBestTime(t, stats.jigsawRushBestTime)}
             color="§a"
             size="inline"
           />
           <Table.td
             title="The Floor Is Lava"
-            value={
-              stats.theFloorIsLavaBestTime === 0
-                ? "§7N/A"
-                : formatRaceTime(stats.theFloorIsLavaBestTime)
-            }
+            value={formatBestTime(t, stats.theFloorIsLavaBestTime)}
             color="§a"
             size="inline"
           />
@@ -86,19 +76,13 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
         <Table.tr>
           <Table.td
             title="Chicken Rings"
-            value={
-              stats.chickenRingsBestTime === 0
-                ? "§7N/A"
-                : formatRaceTime(stats.chickenRingsBestTime)
-            }
+            value={formatBestTime(t, stats.chickenRingsBestTime)}
             color="§a"
             size="inline"
           />
           <Table.td
             title="Jungle Jump"
-            value={
-              stats.jungleJumpBestTime === 0 ? "§7N/A" : formatRaceTime(stats.jungleJumpBestTime)
-            }
+            value={formatBestTime(t, stats.jungleJumpBestTime)}
             color="§a"
             size="inline"
           />
@@ -106,19 +90,13 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
         <Table.tr>
           <Table.td
             title="Bombardment"
-            value={
-              stats.bombardmentBestTime === 0 ? "§7N/A" : formatRaceTime(stats.bombardmentBestTime)
-            }
+            value={formatBestTime(t, stats.bombardmentBestTime)}
             color="§a"
             size="inline"
           />
           <Table.td
             title="Minecart Racing"
-            value={
-              stats.minecartRacingBestTime === 0
-                ? "§7N/A"
-                : formatRaceTime(stats.minecartRacingBestTime)
-            }
+            value={formatBestTime(t, stats.minecartRacingBestTime)}
             color="§a"
             size="inline"
           />
@@ -126,9 +104,7 @@ const PartyGamesOverallTable = ({ stats, t, time }: PartyGamesSubModeTableProps)
         <Table.tr>
           <Table.td
             title="Spider Maze"
-            value={
-              stats.spiderMazeBestTime === 0 ? "§7N/A" : formatRaceTime(stats.spiderMazeBestTime)
-            }
+            value={formatBestTime(t, stats.spiderMazeBestTime)}
             color="§a"
             size="inline"
           />
