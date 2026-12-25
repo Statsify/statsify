@@ -135,7 +135,7 @@ export abstract class AbstractCommandListener {
     context,
     preconditions = [],
     message,
-  }: ExecuteCommandOptions) {
+  }: ExecuteCommandOptions): Promise<boolean> {
     try {
       for (const precondition of preconditions) {
         precondition();
@@ -143,7 +143,7 @@ export abstract class AbstractCommandListener {
 
       const response = await command.execute(context);
 
-      if (typeof response !== "object") return;
+      if (typeof response !== "object") return true;
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
@@ -152,11 +152,17 @@ export abstract class AbstractCommandListener {
         ...response,
         content: response?.content ?? tip?.content,
       });
+
+      return true;
     } catch (err) {
-      if (err instanceof Message) return context.reply(err);
+      if (err instanceof Message) {
+        await context.reply(err);
+        return false;
+      }
 
       this.logger.error(`An error occurred when running "${commandName}"`);
       this.logger.error(err);
+      return false;
     }
   }
 

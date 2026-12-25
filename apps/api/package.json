@@ -6,6 +6,7 @@
   "main": "src/index.ts",
   "imports": {
     "#auth": "./src/auth/index.ts",
+    "#autocomplete": "./src/autocomplete/index.ts",
     "#commands": "./src/commands/index.ts",
     "#guild": "./src/guild/index.ts",
     "#player": "./src/player/index.ts",
