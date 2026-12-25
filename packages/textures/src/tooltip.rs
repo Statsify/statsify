@@ -46,6 +46,15 @@ pub(crate) fn load_names(stack: &PackStack) -> Result<Names> {
   Ok(names)
 }
 
+/// The translation keys an item's English name may be under, the item's first.
+pub(crate) fn name_keys(id: &str) -> [String; 2] {
+  let path = without_namespace(id);
+  [
+    format!("item.minecraft.{path}"),
+    format!("block.minecraft.{path}"),
+  ]
+}
+
 fn prefixed(text: &Value, codes: &str, style: &[(&str, Value)]) -> Value {
   if let Value::String(text) = text {
     return Value::String(format!("{codes}{text}"));
@@ -78,10 +87,9 @@ fn plain_name<'a>(item: &ItemStack, names: &'a Names) -> Result<&'a str> {
     return Ok(name);
   }
 
-  let path = without_namespace(&item.id);
-  names
-    .get(&format!("item.minecraft.{path}"))
-    .or_else(|| names.get(&format!("block.minecraft.{path}")))
+  name_keys(&item.id)
+    .iter()
+    .find_map(|key| names.get(key))
     .map(String::as_str)
     .ok_or_else(|| Error::MissingName(item.id.clone()))
 }

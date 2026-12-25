@@ -1,3 +1,4 @@
+mod atlas;
 mod canvas;
 mod error;
 mod glint;
@@ -16,6 +17,7 @@ mod textures;
 mod tint;
 mod tooltip;
 
+pub use atlas::{Atlas, AtlasMap};
 pub use error::{Error, Result};
 pub use inventory::{InventoryRenderer, InventorySize};
 pub use item_stack::{BannerLayer, ItemStack, PotionEffect};

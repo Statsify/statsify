@@ -15,7 +15,7 @@ const TITLE_HEIGHT: u32 = 17;
 
 const TITLE_ORIGIN: (u32, u32) = (8, 6);
 
-const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
+pub(crate) const CHEST_SCREEN: &str = "minecraft:gui/container/generic_54";
 const CHEST_SCREEN_SIZE: f64 = 256.0;
 const CHEST_SCREEN_BOTTOM: u32 = 215;
 const CHEST_ROWS: u32 = 6;

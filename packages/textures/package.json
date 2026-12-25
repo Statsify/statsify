@@ -15,7 +15,8 @@
     "lint:ci": "cargo clippy -- -D warnings",
     "fmt": "cargo fmt",
     "fmt:ci": "cargo fmt --check",
-    "test": "cargo test"
+    "test": "cargo test",
+    "atlas": "node scripts/atlas.ts"
   },
   "devDependencies": {
     "@statsify/minecraft-font": "workspace:^",

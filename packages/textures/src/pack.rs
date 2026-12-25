@@ -150,6 +150,10 @@ impl Pack {
   pub fn has(&self, path: &str) -> bool {
     self.files.contains_key(path)
   }
+
+  fn paths(&self) -> impl Iterator<Item = &str> {
+    self.files.keys().map(String::as_str)
+  }
 }
 
 /// The pack's `pack.mcmeta` and the folder it's in, which can be a level down.
@@ -277,6 +281,11 @@ impl PackStack {
     Ok(Self { packs })
   }
 
+  /// Every pack's files, with a path once for each pack that has it.
+  pub(crate) fn paths(&self) -> impl Iterator<Item = &str> {
+    self.packs.iter().flat_map(Pack::paths)
+  }
+
   /// The highest pack with any of these files.
   pub fn find_pack(&self, paths: &[&str]) -> Option<&Pack> {
     let has_any = |pack: &&Pack| paths.iter().any(|path| pack.has(path));
@@ -360,6 +369,17 @@ pub(crate) fn split_id(id: &str) -> (&str, &str) {
 pub(crate) fn asset_path(id: &str, folder: &str, extension: &str) -> String {
   let (namespace, path) = split_id(id);
   format!("assets/{namespace}/{folder}/{path}{extension}")
+}
+
+/// The resource at a path, the reverse of [`asset_path`], if the path is in that folder.
+pub(crate) fn resource_id(path: &str, folder: &str, extension: &str) -> Option<String> {
+  let (namespace, rest) = path.strip_prefix("assets/")?.split_once('/')?;
+  let name = rest
+    .strip_prefix(folder)?
+    .strip_prefix('/')?
+    .strip_suffix(extension)?;
+
+  Some(format!("{namespace}:{name}"))
 }
 
 #[cfg(test)]

@@ -78,6 +78,11 @@ COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
+FROM base AS packs
+WORKDIR /app/packages/assets
+COPY packages/assets .
+RUN node --run packs
+
 # build the bots' Minecraft fonts
 FROM rust:${RUST_VERSION}-slim-bookworm AS fonts
 RUN apt-get update && apt-get install -y --no-install-recommends g++ && \
@@ -118,6 +123,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     useradd --system --uid 10001 --gid statsify --no-create-home statsify
 WORKDIR /app
 COPY --from=backgrounds /app/assets assets
+COPY --from=packs /app/assets/public/resource-packs assets/public/resource-packs
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
