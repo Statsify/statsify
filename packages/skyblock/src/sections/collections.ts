@@ -57,9 +57,13 @@ export function getCollections(
 
   const members = getCoopMembers(profile);
   const counted = members.filter((other) => other.collection);
-  // A member with the API off can leave the sum under a tier already unlocked.
-  const unlocked = member.player_data?.unlocked_coll_tiers ?? [];
-  const reached = getUnlockedTiers(unlocked);
+  // The API still sends the unlocked tiers of a member whose Collections API is off.
+  const memberHidden = members.some(
+    ({ collection, player_data }) => !collection && player_data?.unlocked_coll_tiers?.length > 0
+  );
+  // A hidden member can leave the sum under a tier already unlocked.
+  const unlocked = memberHidden ? member.player_data?.unlocked_coll_tiers : undefined;
+  const reached = getUnlockedTiers(unlocked ?? []);
 
   const getView = ({ id, name, tiers }: Collection) => {
     const item = items.items[id];
@@ -86,10 +90,7 @@ export function getCollections(
     categories,
     maxed: all.filter(({ tier, maxTier }) => tier === maxTier).length,
     total: all.length,
-    // The API still sends the unlocked tiers of a member whose Collections API is off.
-    memberHidden: members.some(
-      ({ collection, player_data }) => !collection && player_data?.unlocked_coll_tiers?.length > 0
-    ),
+    memberHidden,
   };
 }
 
