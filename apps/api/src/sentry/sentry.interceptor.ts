@@ -7,13 +7,13 @@
  */
 
 import * as Sentry from "@sentry/node";
-import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import { URL } from "node:url";
 import type { Context } from "../orpc.ts";
 import type { StandardHandlerInterceptor } from "@orpc/server/standard";
+import { rootLogger } from "../logger.ts";
 
-const logger = new Logger("SentryInterceptor");
+const logger = rootLogger.child({ context: "SentryInterceptor" });
 
 export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
   context: { request },

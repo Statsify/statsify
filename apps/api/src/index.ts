@@ -11,7 +11,6 @@ import { AuthService } from "#auth";
 import { CommandsService } from "#commands";
 import { GuildLeaderboardService, GuildService } from "#guild";
 import { HypixelService } from "#hypixel";
-import { Logger } from "@statsify/logger";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SessionService } from "#session";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
@@ -22,8 +21,7 @@ import { createApp } from "./app.ts";
 import { createRedisConnection } from "#redis";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
-
-const logger = new Logger("api");
+import { rootLogger } from "./logger.ts";
 
 const mediaRoot = await config("api.mediaRoot");
 
@@ -72,8 +70,8 @@ const host = "127.0.0.1";
 const port = await config("api.port");
 
 app.listen({ host, port }, () => {
-  logger.log(`Listening on http://${host}:${port}`);
+  rootLogger.info(`Listening on http://${host}:${port}`);
 });
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
+process.on("uncaughtException", (error) => rootLogger.error(error));
+process.on("unhandledRejection", (reason) => rootLogger.error(reason));

@@ -9,9 +9,9 @@
 import { Agent, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
-import { Logger } from "@statsify/logger";
 import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
+import { rootLogger } from "../logger.ts";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -19,8 +19,9 @@ const HYPIXEL_API_URL = "https://api.hypixel.net/";
 const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
+const logger = rootLogger.child({ context: "HypixelService" });
+
 export class HypixelService {
-  readonly #logger = new Logger("HypixelService");
   #resources = new Map<string, APIData>();
 
   shouldCache(expirey: number, cache: CacheLevel): boolean {
@@ -34,7 +35,7 @@ export class HypixelService {
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        logger.error(err);
         return null;
       });
   }
@@ -46,7 +47,7 @@ export class HypixelService {
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        logger.error(err);
         return null;
       });
   }
@@ -58,7 +59,7 @@ export class HypixelService {
         return [];
       })
       .catch((err) => {
-        this.#logger.error(err);
+        logger.error(err);
         return [];
       });
   }
@@ -70,7 +71,7 @@ export class HypixelService {
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        logger.error(err);
         return null;
       });
   }
@@ -79,7 +80,7 @@ export class HypixelService {
     return this.#request<APIData>("/watchdogstats")
       .then((data) => new Watchdog(data))
       .catch((err) => {
-        this.#logger.error(err);
+        logger.error(err);
         return null;
       });
   }
@@ -91,7 +92,7 @@ export class HypixelService {
         return null;
       })
       .catch((err) => {
-        this.#logger.error(err);
+        logger.error(err);
         return null;
       });
   }
@@ -100,7 +101,7 @@ export class HypixelService {
     if (this.#resources.has(resource) && !forceUpdate) return this.#resources.get(resource);
 
     const resourceData = await this.#request<APIData>(`/resources/${resource}`).catch((err) => {
-      this.#logger.error(err);
+      logger.error(err);
       return null;
     });
 

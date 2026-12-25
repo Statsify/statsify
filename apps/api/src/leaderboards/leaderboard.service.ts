@@ -15,16 +15,16 @@ import {
   getLeaderboardFields,
 } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
-import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
+import { rootLogger } from "../logger.ts";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
-export abstract class LeaderboardService {
-  readonly #logger = new Logger("LeaderboardService");
+const logger = rootLogger.child({ context: "LeaderboardService" });
 
+export abstract class LeaderboardService {
   protected readonly redis: RedisClient;
 
   constructor(redis: RedisClient) {
@@ -170,7 +170,7 @@ export abstract class LeaderboardService {
     const missing = leaderboard.length - data.length;
 
     if (missing > 0) {
-      this.#logger.warn(
+      logger.warn(
         `${missing} of ${leaderboard.length} rows on ${constructor.name} ${field} page ${top / PAGE_SIZE} have no document`
       );
     }
