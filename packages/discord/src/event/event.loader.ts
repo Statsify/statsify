@@ -9,7 +9,6 @@
 import { AbstractEventListener } from "./abstract-event.listener.js";
 import { Container } from "typedi";
 import { GatewayDispatchEvents } from "discord-api-types/v10";
-
 import { WebsocketShard } from "tiny-discord";
 import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";

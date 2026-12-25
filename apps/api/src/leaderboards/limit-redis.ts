@@ -53,8 +53,8 @@ const limit = async () => {
     // oxlint-disable-next-line no-await-in-loop
     await limitLeaderboardPipeline.execAsPipeline();
 
-    logger.debug(`Limited ${leaderboards.length} ${name} leaderboards`);
-    logger.debug(
+    logger.info(`Limited ${leaderboards.length} ${name} leaderboards`);
+    logger.info(
       `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
     );
   }

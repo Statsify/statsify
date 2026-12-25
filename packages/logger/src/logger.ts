@@ -6,6 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import { config } from "@statsify/config";
 import pino from "pino";
 
@@ -18,15 +19,36 @@ export const STATUS_COLORS = {
   fatal: 0x81181a,
 } as const;
 
-const isProduction = (await config("environment")) === "prod";
+const isDevelopment = (await config("environment")) === "dev";
+
+const SPAN_STATUS_ERROR = 2;
 
 export function createLogger(name: string) {
   return pino({
     name,
     level: "debug",
-    ...(isProduction
-      ? {}
-      : {
+    hooks: {
+      logMethod(args, method, level) {
+        const [error] = args as unknown[];
+
+        if (error instanceof Error && level >= pino.levels.values.error) {
+          const span = Sentry.getActiveSpan();
+
+          if (span) {
+            Sentry.getRootSpan(span).setStatus({
+              code: SPAN_STATUS_ERROR,
+              message: "internal_error",
+            });
+          }
+
+          Sentry.captureException(error);
+        }
+
+        method.apply(this, args);
+      },
+    },
+    ...(isDevelopment
+      ? {
           transport: {
             target: "pino-pretty",
             options: {
@@ -34,7 +56,8 @@ export function createLogger(name: string) {
               translateTime: "SYS:mm/dd/yyyy hh:MM:ss TT",
             },
           },
-        }),
+        }
+      : {}),
   });
 }
 

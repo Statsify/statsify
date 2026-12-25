@@ -70,7 +70,7 @@ const host = "127.0.0.1";
 const port = await config("api.port");
 
 app.listen({ host, port }, () => {
-  rootLogger.debug(`Listening on http://${host}:${port}`);
+  rootLogger.info(`Listening on http://${host}:${port}`);
 });
 
 process.on("uncaughtException", (error) => rootLogger.error(error));

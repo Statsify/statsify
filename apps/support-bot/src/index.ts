@@ -16,7 +16,7 @@ import { config } from "@statsify/config";
 import { join } from "node:path";
 import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
-import { rootLogger } from "./logger.ts";
+import { rootLogger } from "./logger.js";
 
 const directory = import.meta.dirname;
 

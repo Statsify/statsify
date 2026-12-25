@@ -16,8 +16,6 @@
   "dependencies": {
     "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
-    "chalk": "catalog:",
-    "date-fns": "catalog:",
     "pino": "^10.4.0"
   },
   "devDependencies": {

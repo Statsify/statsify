@@ -11,7 +11,7 @@ import { CacheLevel } from "@statsify/api-client";
 import { GatewayDispatchEvents, GatewayMessageCreateDispatchData } from "discord-api-types/v10";
 import { Service } from "typedi";
 import { config } from "@statsify/config";
-import { rootLogger } from "../logger.ts";
+import { rootLogger } from "../logger.js";
 
 const GUILD_ID = await config("supportBot.guild");
 const MEMBER_ROLE = await config("supportBot.memberRole");

@@ -19,7 +19,7 @@ import { Service } from "typedi";
 import { User, UserTier } from "@statsify/schemas";
 import { UserService } from "#services";
 import { config } from "@statsify/config";
-import { rootLogger } from "../logger.ts";
+import { rootLogger } from "../logger.js";
 
 // Highest tier first, so findTier and findRoleTier pick the highest one a member has
 const PREMIUM_TIERS = [
@@ -251,7 +251,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   #log(message: string) {
-    logger.trace(message);
+    logger.debug(message);
 
     const embed = new EmbedBuilder()
       .color(message.includes("ADDING") ? STATUS_COLORS.success : STATUS_COLORS.error)

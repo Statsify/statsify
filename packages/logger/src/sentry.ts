@@ -7,14 +7,12 @@
  */
 
 import { config } from "@statsify/config";
-import { init, pinoIntegration, type NodeOptions } from "@sentry/node";
+import { pinoIntegration, type NodeOptions } from "@sentry/node";
 
 type SentryApp<
   Suffix extends string,
   Key = Parameters<typeof config>[0],
 > = Key extends `sentry.${infer App}${Suffix}` ? App : never;
-
-init();
 
 export const sentryOptions = async (app: SentryApp<"Dsn">): Promise<NodeOptions> => {
   const environment = await config("environment");
@@ -33,7 +31,7 @@ export const sentryOptions = async (app: SentryApp<"Dsn">): Promise<NodeOptions>
       urlQueryParams: false,
       databaseQueryData: false,
     },
-    tracesSampleRate: tracesSampleRate,
+    tracesSampleRate,
     tracePropagationTargets: [],
     environment,
     integrations: [pinoIntegration()],

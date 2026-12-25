@@ -92,11 +92,11 @@ export abstract class AbstractCommandListener {
 
   listen() {
     if (this.#port !== undefined) {
-      this.logger.debug(`Listening with InteractionServer on port ${this.#port}`);
+      this.logger.info(`Listening with InteractionServer on port ${this.#port}`);
       return (this.#client as InteractionServer).listen(this.#port as number);
     }
 
-    this.logger.debug("Connecting to gateway with WebsocketShard");
+    this.logger.info("Connecting to gateway with WebsocketShard");
     return (this.#client as WebsocketShard).connect();
   }
 
@@ -317,7 +317,7 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.debug(`Connected to gateway with WebsocketShard on ${user.username}`);
+      this.logger.info(`Connected to gateway with WebsocketShard on ${user.username}`);
     });
 
     client.on("event", async (event) => {

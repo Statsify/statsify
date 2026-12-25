@@ -78,7 +78,7 @@ await once(server, "listening");
 process.on("uncaughtException", (error) => logger.error(error));
 process.on("unhandledRejection", (reason) => logger.error(reason));
 
-logger.debug("Server Started");
+logger.info("Server Started");
 
 server.on("login", async (client) => {
   try {

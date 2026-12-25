@@ -59,7 +59,7 @@ export class CommandPoster {
     const commandsToPost = [...commands.values()];
 
     if (!(await this.#shouldPost(commands, guildId))) {
-      this.#logger.debug("No changes to commands, skipping");
+      this.#logger.info("No changes to commands, skipping");
       return null;
     }
 
@@ -88,7 +88,7 @@ export class CommandPoster {
       })
     );
 
-    this.#logger.debug(`Successfully posted ${commandsToPost.length} commands`);
+    this.#logger.info(`Successfully posted ${commandsToPost.length} commands`);
     return cmds;
   }
 
