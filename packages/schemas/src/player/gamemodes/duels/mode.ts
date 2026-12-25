@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatPreciseTime } from "@statsify/util";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { TitleRequirement, getTitleAndProgression } from "./util.js";
@@ -612,7 +612,7 @@ export class ParkourDuels extends SingleDuelsGameMode {
   @Field()
   checkpoints: number;
 
-  @Field({ leaderboard: { formatter: formatTime, sort: "ASC" } })
+  @Field({ leaderboard: { formatter: formatPreciseTime, sort: "ASC" } })
   bestTime: number;
 
   constructor(data: APIData) {
