@@ -97,7 +97,7 @@ const levelProgression = (exp: number, level: number) => {
 export const SkyWarsSchema = s
   .object({
     exp() {
-      return ExpSchema.format(formats.searchedAs(getLevel, getLevel)).leaderboard({
+      return ExpSchema.format({ format: getLevel }).leaderboard({
         fieldName: "Level",
         hidden: true,
         additionalFields: [this.overall.wins, this.overall.kills, this.overall.kdr],

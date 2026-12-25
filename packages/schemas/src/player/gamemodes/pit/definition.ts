@@ -61,7 +61,7 @@ const mysticsEnchanted = (name: string) =>
 export const PitSchema = s
   .object({
     exp() {
-      return ExpSchema.format(formats.searchedAs(getTrueLevel, formatLevel)).leaderboard({
+      return ExpSchema.format({ format: formatLevel }).leaderboard({
         fieldName: "Level",
         hidden: true,
         additionalFields: [this.kills, this.playtime],
