@@ -22,7 +22,7 @@ import {
 import { flatten, type Flatten } from "@statsify/util";
 import { fetchGuild, HypixelErrorKind, shouldCache } from "../hypixel.ts";
 import { getPlayer, PLAYER_CACHE_TIME } from "../players/service.ts";
-import { addLeaderboards } from "../leaderboards/leaderboard.service.ts";
+import { addLeaderboards } from "../leaderboards/service.ts";
 import { err, ok, safeTry, type Result } from "neverthrow";
 import { Logger } from "@statsify/logger";
 

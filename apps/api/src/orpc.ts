@@ -14,8 +14,10 @@ import { config } from "@statsify/config";
 import type { ReturnModelType } from "@typegoose/typegoose";
 import type { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
 import { limitKey } from "./auth/service.ts";
+import type { Connection as MongoConnection } from "mongoose";
 
 export interface AppContext {
+  mongo: MongoConnection;
   redis: RedisClient;
   commands: ReturnModelType<typeof Commands>;
   guilds: ReturnModelType<typeof Guild>;

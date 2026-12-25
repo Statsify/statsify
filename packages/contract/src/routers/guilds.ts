@@ -18,10 +18,11 @@ import {
   PlayerNotFoundError,
   PlayerNotInGuildError,
 } from "../errors.ts";
+import { rankings } from "./leaderboards.ts";
 
 export const guilds = {
   get: authed({ weight: 1, role: AuthRole.MEMBER })
-    .meta(openapi({ method: "GET", path: "/guild/{by}/{slug}" }))
+    .meta(openapi({ method: "GET", path: "/guilds/{by}/{slug}" }))
     .input(
       z.object({
         params: GuildInputSchema,
@@ -35,4 +36,6 @@ export const guilds = {
       [PlayerNotFoundError.code]: PlayerNotFoundError,
       [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
+
+  rankings: rankings(Guild, "/guilds/{by}/{slug}/rankings", GuildInputSchema),
 };

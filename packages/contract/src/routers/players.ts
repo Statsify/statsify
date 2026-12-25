@@ -11,7 +11,7 @@ import { CacheLevel, CacheLevelSchema, PlayerInputSchema } from "../inputs.ts";
 import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { Player, Status } from "@statsify/schemas";
+import { Player, type Status } from "@statsify/schemas";
 import { rankings } from "./leaderboards.ts";
 import {
   HypixelUnavailableError,
@@ -61,5 +61,5 @@ export const players = {
       [HypixelUnavailableError.code]: HypixelUnavailableError,
     }),
 
-  rankings: rankings(`/players/{slug}/rankings`),
+  rankings: rankings(Player, `/players/{slug}/rankings`, PlayerSlugParams),
 };

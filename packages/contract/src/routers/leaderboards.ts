@@ -9,10 +9,10 @@
 import { openapi } from "@orpc/openapi";
 import { authed, AuthRole } from "../auth.ts";
 import { z } from "zod";
-import { leaderboardField, leaderboardFields } from "../inputs.ts";
-import { Player } from "@statsify/schemas";
-import { type } from "@orpc/contract";
+import { leaderboardField, leaderboardFields, LeaderboardFilterSchema } from "../inputs.ts";
+import { type, type ErrorMap } from "@orpc/contract";
 import type { Constructor } from "@statsify/util";
+import { LeaderboardItemUnranked } from "../errors.ts";
 
 export type LeaderboardItem = {
   id: string;
@@ -22,38 +22,33 @@ export type LeaderboardItem = {
   highlight?: boolean;
 };
 
-export type PostLeaderboardResponse = {
-  fields: string[];
-  data: LeaderboardItem[];
-  page: number;
+export type Leaderboard = {
   name: string;
+  fields: string[];
+  page: number;
+  data: LeaderboardItem[];
 };
 
-export type LeaderboardResponse = Omit<PostLeaderboardResponse, "fields"> & {
-  fields: (string | undefined)[];
-};
-
-const LeaderboardFilters = z.union([
-  // TODO: make these validate based off the specific leaderboard field so it doesn't go past the field's leaderboard limit
-  z.object({ page: z.coerce.number().int().min(0).default(0) }),
-  z.object({ position: z.coerce.number().int().min(0) }),
-  // z.object({ player: PlayerInput.shape.player.nullish() }),
-]);
-
-export function leaderboards<T, Path extends `/${string}`>(
+export function leaderboards<T, Path extends `/${string}`, ItemInput, Errors extends ErrorMap>(
   constructor: Constructor<T>,
-  path: Path
+  path: Path,
+  filterSchema: ReturnType<typeof LeaderboardFilterSchema<ItemInput>>,
+  errors: Errors
 ) {
   return {
     get: authed({ weight: 3, role: AuthRole.MEMBER })
-      .meta(openapi({ method: "GET", path: `/leaderboards/${path}/{field}` }))
+      .meta(openapi({ method: "GET", path: `/leaderboards${path}/{field}` }))
       .input(
         z.object({
           params: z.object({ field: leaderboardField(constructor) }),
-          query: LeaderboardFilters,
+          query: filterSchema,
         })
       )
-      .output(type<LeaderboardResponse>()),
+      .output(type<Leaderboard>())
+      .errors({
+        [LeaderboardItemUnranked.code]: LeaderboardItemUnranked,
+        ...errors,
+      }),
   };
 }
 
@@ -64,14 +59,17 @@ export type Ranking = {
   rank: number;
 };
 
-// TODO: add support for taking custom input and passing constructor
-export function rankings<Path extends `/${string}`>(path: Path) {
+export function rankings<T, Path extends `/${string}`, ItemInput>(
+  constructor: Constructor<T>,
+  path: Path,
+  paramsSchema: z.ZodType<ItemInput>
+) {
   return authed({ weight: 5, role: AuthRole.MEMBER })
     .meta(openapi({ method: "QUERY", path }))
     .input(
       z.object({
-        body: z.object({ fields: leaderboardFields(Player) }),
-        query: LeaderboardFilters,
+        body: z.object({ fields: leaderboardFields(constructor) }),
+        params: paramsSchema,
       })
     )
     .output(type<Ranking[]>());

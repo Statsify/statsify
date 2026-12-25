@@ -20,9 +20,10 @@ import { searchRouter } from "./search/router.ts";
 import { sessionsRouter } from "./sessions/router.ts";
 import { skinsRouter } from "./skins/router.ts";
 import { usersRouter } from "./users/router.ts";
-import { homeRouter } from "./home/home.router.ts";
+import { homeRouter } from "./home/router.ts";
 import type { AppContext } from "./orpc.ts";
-import { leaderboardsRouter } from "./leaderboards/router.ts";
+import { playerLeaderboardsRouter } from "./players/leaderboards.ts";
+import { guildLeaderboardsRouter } from "./guilds/leaderboards.ts";
 
 const BODY_LIMIT = 5_000_000;
 const KEEP_ALIVE_TIMEOUT = 72_000;
@@ -33,8 +34,8 @@ const router = os.router({
   hypixelResources: hypixelResourcesRouter,
   players: playersRouter,
   leaderboards: {
-    guilds: leaderboardsRouter(),
-    players: leaderboardsRouter(),
+    guilds: guildLeaderboardsRouter,
+    players: playerLeaderboardsRouter,
   },
   search: searchRouter,
   sessions: sessionsRouter,
@@ -46,7 +47,7 @@ const router = os.router({
 const handler = new OpenAPIHandler(router, {
   plugins: [new RequestLimitHandlerPlugin({ maxBodySize: BODY_LIMIT })],
   interceptors: [sentryInterceptor],
-  errorResponseBodyEncoder: (error): ErrorResponse => {
+  errorResponseBodyEncoder: (error) => {
     const statusCode =
       (COMMON_ERROR_STATUSES as Record<string, number>)[error.code] ?? DEFAULT_ERROR_STATUS;
     const body = { statusCode, error: STATUS_CODES[statusCode] };

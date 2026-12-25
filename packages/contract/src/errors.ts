@@ -37,6 +37,8 @@ export const UserNotVerifiedError = error("UserNotVerified");
 export const VerifyCodeNotFoundError = error("VerifyCodeNotFound");
 export const BadgeNotFoundError = error("BadgeNotFound");
 
+export const LeaderboardItemUnranked = error("LeaderboardItemUnranked");
+
 export const HypixelUnavailableError = error("HypixelUnavailable");
 export const MojangUnavailableError = error("MojangUnavailable");
 
@@ -49,6 +51,6 @@ export type UserNotFoundError = InstanceType<typeof UserNotFoundError>;
 export type UserNotVerifiedError = InstanceType<typeof UserNotVerifiedError>;
 export type VerifyCodeNotFoundError = InstanceType<typeof VerifyCodeNotFoundError>;
 export type BadgeNotFoundError = InstanceType<typeof BadgeNotFoundError>;
-
+export type LeaderboardItemUnranked = InstanceType<typeof LeaderboardItemUnranked>;
 export type HypixelUnavailableError = InstanceType<typeof HypixelUnavailableError>;
 export type MojangUnavailableError = InstanceType<typeof MojangUnavailableError>;

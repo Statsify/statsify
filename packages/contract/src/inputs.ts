@@ -119,6 +119,34 @@ export type CacheLevel = (typeof CacheLevel)[keyof typeof CacheLevel];
 
 export const CacheLevelSchema = z.enum(CacheLevel).default(CacheLevel.Cache);
 
+export const LeaderboardFilterBy = {
+  Page: "Page",
+  Position: "Position",
+  Item: "Item",
+} as const;
+
+export type LeaderboardFilterBy = (typeof LeaderboardFilterBy)[keyof typeof LeaderboardFilterBy];
+
+export type LeaderboardFilter<ItemInput> =
+  | { kind: typeof LeaderboardFilterBy.Page; page: number }
+  | { kind: typeof LeaderboardFilterBy.Position; position: number }
+  | { kind: typeof LeaderboardFilterBy.Item; input: ItemInput };
+
+export function LeaderboardFilterSchema<ItemInput>(itemSearchSchema: z.ZodType<ItemInput>) {
+  return z.union([
+    z
+      .object({ page: z.coerce.number().int().min(0) })
+      .transform(({ page }) => ({ kind: LeaderboardFilterBy.Page, page })),
+    z
+      .object({ position: z.coerce.number().int().min(0) })
+      .transform(({ position }) => ({ kind: LeaderboardFilterBy.Position, position })),
+    z
+      .object({ input: itemSearchSchema })
+      .transform(({ input }) => ({ kind: LeaderboardFilterBy.Item, input })),
+    z.strictObject({}).transform(() => ({ kind: LeaderboardFilterBy.Page, page: 0 })),
+  ]) satisfies z.ZodType<LeaderboardFilter<ItemInput>>;
+}
+
 export const leaderboardField = <T>(constructor: Constructor<T>) =>
   z.enum(
     getLeaderboardFields(constructor).map(([key]) => key),

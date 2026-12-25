@@ -9,7 +9,14 @@
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 
-type HealthBody<S extends string> = {
+export const HealthStatus = {
+  Up: "up",
+  Down: "down",
+} as const;
+
+export type HealthStatus = (typeof HealthStatus)[keyof typeof HealthStatus];
+
+export type HealthCheck<S extends string> = {
   mongo: { status: S };
   redis: { status: S };
 };
@@ -23,7 +30,8 @@ export const home = {
     .meta(openapi({ method: "GET", path: "/healthz", outputStructure: "detailed" }))
     .output(
       type<
-        { status: 200; body: HealthBody<"up"> } | { status: 503; body: HealthBody<"up" | "down"> }
+        | { status: 200; body: HealthCheck<typeof HealthStatus.Up> }
+        | { status: 503; body: HealthCheck<HeatlhStatus> }
       >()
     ),
 };

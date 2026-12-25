@@ -28,7 +28,7 @@ import {
   HypixelErrorKind,
   shouldCache,
 } from "../hypixel.ts";
-import { addLeaderboards } from "../leaderboards/leaderboard.service.ts";
+import { addLeaderboards } from "../leaderboards/service.ts";
 import { TransportError } from "../fetch.ts";
 
 export const PLAYER_CACHE_TIME = 120_000;

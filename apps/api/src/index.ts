@@ -28,10 +28,11 @@ setGlobalOptions({
   schemaOptions: { _id: false },
 });
 
-await mongoose.connect(await config("database.mongoUri"));
+const { connection: mongo } = await mongoose.connect(await config("database.mongoUri"));
 const redis = await createRedisConnection(await config("database.redisUrl"));
 
 const app = createApp({
+  mongo,
   redis,
   commands: getModelForClass(Commands),
   guilds: getModelForClass(Guild),

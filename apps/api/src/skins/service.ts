@@ -133,6 +133,7 @@ export async function getSkin(
 
 const HTTP_REGEX = /^http:/;
 
+// TODO: add proper error handling
 async function fetchSkinTextures(url: string) {
   const response = await fetch(url.replace(HTTP_REGEX, "https:"), {
     dispatcher: keepAliveAgent,

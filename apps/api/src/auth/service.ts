@@ -16,7 +16,11 @@ import type { AppContext } from "../orpc.ts";
 const logger = new Logger("AuthGuard");
 const hash = (apiKey: string): string => createHash("sha256").update(apiKey).digest("hex");
 
-export async function limitKey(ctx: AppContext, apiKey: string, weight: number, role: AuthRole) {
+// auth functions only need redis from the context
+// makes it easier to call them within the api-key script
+type RedisContext = Pick<AppContext, "redis">;
+
+export async function limitKey(ctx: RedisContext, apiKey: string, weight: number, role: AuthRole) {
   const hashedKey = hash(apiKey);
 
   const [name, ...keyInfo] = await ctx.redis.hmGet(`key:${hashedKey}`, ["name", "role", "limit"]);
@@ -59,7 +63,7 @@ export async function limitKey(ctx: AppContext, apiKey: string, weight: number, 
 }
 
 export async function createKey(
-  ctx: AppContext,
+  ctx: RedisContext,
   {
     name,
     apiKey = randomUUID().replaceAll("-", ""),
@@ -85,7 +89,7 @@ export async function createKey(
   return apiKey;
 }
 
-export async function getKey(ctx: AppContext, apiKey: string): Promise<Key> {
+export async function getKey(ctx: RedisContext, apiKey: string): Promise<Key> {
   const hashedKey = hash(apiKey);
   const key = `ratelimit:${hashedKey}`;
 

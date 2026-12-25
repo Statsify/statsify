@@ -10,6 +10,8 @@ import { Player } from "@statsify/schemas";
 import { authed } from "../orpc.ts";
 import { deletePlayer, getPlayer, getStatus, updatePlayer } from "./service.ts";
 import { getOrThrow } from "../result.ts";
+import { rankingsHandler } from "../leaderboards/router.ts";
+import { playerIdResolver } from "./leaderboards.ts";
 
 export const playersRouter = authed.players.router({
   get: authed.players.get.handler(async ({ input: { params, query }, context }) => {
@@ -31,7 +33,10 @@ export const playersRouter = authed.players.router({
     return getOrThrow(status);
   }),
 
-  rankings: authed.players.rankings.handler(({ input: { fields, uuid }, context }) =>
-    context.playerLeaderboardService.getLeaderboardRankings(Player, fields, uuid)
+  rankings: authed.players.rankings.handler(
+    rankingsHandler({
+      constructor: Player,
+      itemInputIdResolver: (ctx, params) => playerIdResolver(ctx, params.slug),
+    })
   ),
 });

@@ -17,6 +17,13 @@ import { search } from "./routers/search.ts";
 import { sessions } from "./routers/sessions.ts";
 import { skins } from "./routers/skins.ts";
 import { users } from "./routers/users.ts";
+import { GuildInputSchema, LeaderboardFilterSchema, PlayerInputSchema } from "./inputs.ts";
+import {
+  GuildNotFoundError,
+  HypixelUnavailableError,
+  PlayerNotFoundError,
+  PlayerNotInGuildError,
+} from "./errors.ts";
 
 export const contract = {
   commands,
@@ -24,8 +31,16 @@ export const contract = {
   home,
   hypixelResources,
   leaderboards: {
-    players: leaderboards(Player, "/players"),
-    guilds: leaderboards(Guild, "/guilds"),
+    players: leaderboards(Player, "/players", LeaderboardFilterSchema(PlayerInputSchema), {
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
+    guilds: leaderboards(Guild, "/guilds", LeaderboardFilterSchema(GuildInputSchema), {
+      [GuildNotFoundError.code]: GuildNotFoundError,
+      [PlayerNotInGuildError.code]: PlayerNotInGuildError,
+      [PlayerNotFoundError.code]: PlayerNotFoundError,
+      [HypixelUnavailableError.code]: HypixelUnavailableError,
+    }),
   },
   players,
   search,
@@ -40,6 +55,7 @@ export {
   GuildSearchBy,
   PlayerSearchBy,
   VerifyBy,
+  LeaderboardFilterBy,
   HypixelUsernameSchema,
   CacheLevel,
   type UserInput,
@@ -47,5 +63,8 @@ export {
   type GuildInput,
   type HydratedGuildInput,
   type VerifyInput,
+  type LeaderboardFilter,
 } from "./inputs.ts";
 export * from "./errors.ts";
+export type { Leaderboard, LeaderboardItem, Ranking } from "./routers/leaderboards.ts";
+export { type HealthCheck, HealthStatus } from "./routers/home.ts";
