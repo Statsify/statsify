@@ -89,6 +89,7 @@ export const SkyBlockDungeonsProfile = ({
   const floorKey = mode === "master" ? "skyblock.masterFloor" : "skyblock.floor";
   const floorName = (floor: number) =>
     floor === 0 ? t("skyblock.entrance") : t(floorKey, { floor });
+  const noRuns = mode === "master" ? t("skyblock.noMasterModeRuns") : t("skyblock.noRuns");
   const highest = dungeons.highestFloor[mode];
 
   const sidebar: SidebarItem[] = [
@@ -133,7 +134,7 @@ export const SkyBlockDungeonsProfile = ({
           </GridRows>
         ) : (
           <Table.tr>
-            <Empty text={t("skyblock.noRuns")} />
+            <Empty text={noRuns} />
           </Table.tr>
         )}
       </Table.table>
