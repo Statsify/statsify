@@ -97,6 +97,16 @@ async function readPets() {
   };
 }
 
+async function readSkyBlockLevels() {
+  const { core_task } = await readJson("constants/sblevels.json");
+  return {
+    core_task: {
+      accessory_bag_xp: core_task.accessory_bag_xp,
+      pet_score_xp: core_task.pet_score_xp,
+    },
+  };
+}
+
 function readPetTextures(items: APIData[]) {
   const pets: Record<string, Record<string, string>> = {};
   const skins: Record<string, string> = {};
@@ -115,6 +125,13 @@ function readPetTextures(items: APIData[]) {
 
   return { pets, skins };
 }
+
+const readEssenceTextures = (items: APIData[]) =>
+  Object.fromEntries(
+    items
+      .filter(({ internalname }) => internalname.startsWith("ESSENCE_"))
+      .map(({ internalname, nbttag }) => [internalname, skullHash(nbttag)])
+  );
 
 function readAccessoryItems(items: APIData[]) {
   const accessories = new Map<string, { rank: number; apiId: string }>();
@@ -174,7 +191,10 @@ async function readAccessories(items: APIData[]) {
     (upgradesById[from.apiId] ??= new Set()).add(to.apiId);
   }
 
+  const ignored = misc.ignored_talisman.map((id: string) => accessories.get(id)?.apiId ?? id);
+
   return {
+    ignored: [...new Set(ignored)].toSorted(),
     upgrades: Object.fromEntries(
       Object.entries(upgradesById).map(([id, upgrades]) => [id, [...upgrades].toSorted()])
     ),
@@ -195,7 +215,9 @@ try {
   const generated: Record<string, unknown> = {
     "leveling.json": await readLeveling(skills),
     "pets.json": await readPets(),
+    "sblevels.json": await readSkyBlockLevels(),
     "pet-textures.json": readPetTextures(items),
+    "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
     "source.json": {
       repo: `https://github.com/${REPO}`,
