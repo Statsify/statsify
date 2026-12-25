@@ -7,14 +7,9 @@
  */
 
 import * as Sentry from "@sentry/node";
-import chalk from "chalk";
 import { config } from "@statsify/config";
-import { formatDate } from "date-fns";
+import pino from "pino";
 import { inspect } from "node:util";
-
-const LOG_LEVELS = ["log", "error", "warn", "debug", "verbose", "fatal"] as const;
-
-type LogLevel = (typeof LOG_LEVELS)[number];
 
 export const STATUS_COLORS = {
   debug: 0xc700e7,
@@ -25,126 +20,52 @@ export const STATUS_COLORS = {
   fatal: 0x81181a,
 } as const;
 
-const ColorByLogLevel: Record<LogLevel, number> = {
-  debug: STATUS_COLORS.debug,
-  warn: STATUS_COLORS.warn,
-  error: STATUS_COLORS.error,
-  verbose: STATUS_COLORS.info,
-  log: STATUS_COLORS.success,
-  fatal: STATUS_COLORS.fatal,
-};
-
-const SentryLogByLogLevel: Record<LogLevel, typeof Sentry.logger.info> = {
-  debug: Sentry.logger.debug,
-  warn: Sentry.logger.warn,
-  error: Sentry.logger.error,
-  verbose: Sentry.logger.trace,
-  log: Sentry.logger.info,
-  fatal: Sentry.logger.fatal,
-};
-
-const isProduction = (await config("environment")) === "prod";
+const isDevelopment = (await config("environment")) === "dev";
 
 const SPAN_STATUS_ERROR = 2;
 
-const isErrorLevel = (level: LogLevel) => level === "error" || level === "fatal";
+export function createLogger(name: string) {
+  return pino({
+    name,
+    level: "debug",
+    hooks: {
+      logMethod(args, method, level) {
+        const [error, ...rest] = args as unknown[];
 
-const format = (message: unknown) => {
-  if (typeof message === "string") return message;
-  if (message instanceof Error) return message.stack ?? String(message);
-  return inspect(message, { depth: 3, breakLength: Infinity, compact: true });
-};
+        if (level < pino.levels.values.error || typeof error === "string") {
+          return method.apply(this, args);
+        }
 
-export class Logger {
-  static #lastTimeStampAt?: number;
+        if (error instanceof Error) {
+          const span = Sentry.getActiveSpan();
 
-  readonly #context: string;
+          if (span) {
+            Sentry.getRootSpan(span).setStatus({
+              code: SPAN_STATUS_ERROR,
+              message: "internal_error",
+            });
+          }
 
-  constructor(context = "Default") {
-    this.#context = context;
-  }
+          Sentry.captureException(error);
+        } else if (rest.length === 0) {
+          return method.call(this, inspect(error, { depth: 3, breakLength: Infinity }));
+        }
 
-  log(message: unknown) {
-    this.#write("log", message);
-  }
-
-  error(message: unknown) {
-    this.#write("error", message);
-  }
-
-  warn(message: unknown) {
-    this.#write("warn", message);
-  }
-
-  debug(message: unknown) {
-    this.#write("debug", message);
-  }
-
-  verbose(message: unknown) {
-    this.#write("verbose", message);
-  }
-
-  fatal(message: unknown) {
-    this.#write("fatal", message);
-  }
-
-  #write(level: LogLevel, message: unknown) {
-    const text = format(message);
-
-    if (message instanceof Error && isErrorLevel(level)) {
-      const span = Sentry.getActiveSpan();
-      if (span) {
-        Sentry.getRootSpan(span).setStatus({ code: SPAN_STATUS_ERROR, message: "internal_error" });
-      }
-
-      Sentry.captureException(message);
-    }
-
-    this.#print(level, text);
-
-    SentryLogByLogLevel[level](message instanceof Error ? message.message : text, {
-      context: this.#context,
-      ...(message instanceof Error ? { "error.type": message.name } : {}),
-    });
-  }
-
-  #print(level: LogLevel, text: string) {
-    const icon = chalk.bold(isErrorLevel(level) ? "📉" : "📈");
-    const context = chalk.hex(ColorByLogLevel[level].toString(16))(this.#context);
-    const time = chalk.gray(`${Logger.#getTimeStamp()}${isProduction ? "" : "ms"}`);
-
-    process[isErrorLevel(level) ? "stderr" : "stdout"].write(
-      `${icon} ${context} ${time} ${text}\n`
-    );
-  }
-
-  static #getTimeStamp() {
-    if (isProduction) return formatDate(new Date(), "h:mma");
-
-    const now = Date.now();
-    const diff = now - (Logger.#lastTimeStampAt ?? now);
-    Logger.#lastTimeStampAt = now;
-
-    return diff;
-  }
+        method.apply(this, args);
+      },
+    },
+    ...(isDevelopment
+      ? {
+          transport: {
+            target: "pino-pretty",
+            options: {
+              colorize: true,
+              translateTime: "SYS:mm/dd/yyyy hh:MM:ss TT",
+            },
+          },
+        }
+      : {}),
+  });
 }
 
-if (import.meta.vitest) {
-  const { suite, it, expect, vi } = import.meta.vitest;
-
-  for (const logLevel of LOG_LEVELS) {
-    suite(`logging of ${logLevel}`, () => {
-      it(`should ${logLevel}`, () => {
-        const logger = new Logger(logLevel);
-        const mock = vi.fn();
-
-        process.stdout.write = mock;
-        process.stderr.write = mock;
-
-        logger[logLevel]("message");
-
-        expect(mock).toHaveBeenCalledOnce();
-      });
-    });
-  }
-}
+export type Logger = ReturnType<typeof createLogger>;

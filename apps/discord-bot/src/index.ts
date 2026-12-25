@@ -11,14 +11,14 @@ import { CommandPoster, I18nLoaderService, loadCommands } from "@statsify/discor
 import { Container } from "typedi";
 import { FontLoaderService } from "#services";
 import { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
-import { Logger } from "@statsify/logger";
+import { createLogger } from "@statsify/logger";
 import { VerifyCommand } from "#commands/verify.command";
 import { config } from "@statsify/config";
 import { join } from "node:path";
 
 const directory = import.meta.dirname;
 
-const logger = new Logger("discord-bot");
+const logger = createLogger("discord-bot");
 
 await Promise.all(
   [I18nLoaderService, FontLoaderService].map((service) => Container.get(service).init())

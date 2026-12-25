@@ -15,6 +15,7 @@ Sentry.init({
   ...(await profilingOptions("api")),
   integrations: (integrations) => [
     ...integrations.filter((integration) => integration.name !== "Redis"),
+    Sentry.pinoIntegration(),
     Sentry.httpIntegration({
       ignoreIncomingRequests: (urlPath) => urlPath.startsWith("/healthz"),
     }),

@@ -7,15 +7,19 @@
  */
 
 import { config } from "@statsify/config";
-import type { NodeOptions } from "@sentry/node";
+import { pinoIntegration, type NodeOptions } from "@sentry/node";
 
 type SentryApp<
   Suffix extends string,
   Key = Parameters<typeof config>[0],
 > = Key extends `sentry.${infer App}${Suffix}` ? App : never;
 
-export const sentryOptions = async (app: SentryApp<"Dsn">) => {
+export const sentryOptions = async (app: SentryApp<"Dsn">): Promise<NodeOptions> => {
+  const environment = await config("environment");
   const dsn = await config(`sentry.${app}Dsn`, { required: false });
+  const tracesSampleRate = dsn
+    ? await config(`sentry.${app}TracesSampleRate`, { default: 1 })
+    : undefined;
 
   return {
     dsn,
@@ -27,11 +31,10 @@ export const sentryOptions = async (app: SentryApp<"Dsn">) => {
       urlQueryParams: false,
       databaseQueryData: false,
     },
-    tracesSampleRate: dsn
-      ? await config(`sentry.${app}TracesSampleRate`, { default: 1 })
-      : undefined,
+    tracesSampleRate,
     tracePropagationTargets: [],
-    environment: await config("environment"),
+    environment,
+    integrations: [pinoIntegration()],
   } satisfies NodeOptions;
 };
 

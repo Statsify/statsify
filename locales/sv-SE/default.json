@@ -18,7 +18,7 @@
   "commands": {
     "available": "Kontrollera tillgängligheten av ett Minecraft användarnamn",
     "badge": "Change your badge for every profile",
-    "badge-reset": "Återställ din profilemblem",
+    "badge-reset": "Återställ ditt profilemblem",
     "badge-set": "Ladda upp ett nytt profilemblem",
     "badge-view": "Visa ditt nuvarande profilemblem",
     "cape": "Visa någons Minecraft och Optifine mantlar",
@@ -29,7 +29,7 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "Visa Hypixels aktuella spelnummer",
+    "game-counts": "Visa Hypixels aktuella spelarantal",
     "gtbhelper": "Generera en lista över möjliga Guess The Build svar baserat på den givna ledtråden",
     "guild": "View your guild's stats",
     "guild-list": "Visa medlemslistan för ditt guild",
@@ -38,7 +38,7 @@
     "guild-top": "Visa dina bästa GEXP bidragsgivare",
     "help": "En grundbeskrivning av vad Statsify gör för dig och din server",
     "session-command": "Visa din {{name}} sessions statistik",
-    "session-delete": "Delete your session stats",
+    "session-delete": "Radera din sessionsstatistik",
     "hypixel-command": "Visa statistik för {{name}}",
     "invite": "Bjud in Statsify",
     "language": "Ändra språket du ser svar på",
@@ -95,12 +95,12 @@
     }
   },
   "cooldown": {
-    "description": "Vänligen vänta `{{time}}` innan du återanvänder `{{command}}`.\n\nLär dig hur man minskar cooldowns [here](https://statsify.net/premium)",
+    "description": "Vänligen vänta `{{time}}` innan du återanvänder `{{command}}`.\n\nLär dig hur man minskar cooldowns [här](https://statsify.net/premium)",
     "title": "Aktiv Cooldown"
   },
   "embeds": {
     "available": {
-      "blocked": "Såvida inte namnet är tillfälligt eller permanent blockerad av Mojang.",
+      "blocked": "Såvida inte namnet är tillfälligt eller permanent blockerat av Mojang.",
       "invalidCharacters": "Ogiltiga Tecken",
       "tooLong": "För långt"
     },
@@ -112,7 +112,7 @@
       "obfuscated": "Obfuscerad",
       "reset": "Återställ",
       "shadowHex": "Skugg Hex",
-      "strikethrough": "Genomsträckat",
+      "strikethrough": "Genomstruken",
       "title": "Minecraft färgkoder",
       "underline": "Understryk"
     },
@@ -135,9 +135,9 @@
       "title": "Möjliga GTB Lösningar"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Behöver du hjälp? Gå med i vår $t(socials.discord) och skapa en ticket för att kontakta oss direkt.",
       "games": {
-        "description": "Statsify stöder de flesta spel som erbjuds på Hypixel. För att kolla din statistik i ett spel kör `/[game]`. Till exempel kan du köra `/bedwars` för att kolla dina BedWars statistik.",
+        "description": "Statsify stöder de flesta spel som erbjuds på Hypixel. För att kolla din statistik i ett spel kör `/[game]`. Till exempel kan du köra `/bedwars` för att kolla din BedWars statistik.",
         "title": "Spel"
       },
       "session": {
@@ -145,11 +145,11 @@
         "title": "Sessioner"
       },
       "leaderboards": {
-        "description": "Statsify erbjuder tusentals rankningslistor genom kommandot `/leaderboard`. Kör `/leaderboard`, välj sedan spelläge och välj en rankningslista att visa. Du kan trycka på sökknappen för att söka efter en viss spelare eller position. Du kan också trycka upp och ner knapparna för att se fler sidor.",
+        "description": "Statsify erbjuder tusentals rankningslistor genom kommandot `/leaderboard`. Kör `/leaderboard`, välj sedan spelläge och välj en rankningslista att visa. Du kan trycka på sökknappen för att söka efter en viss spelare eller position. Du kan också trycka på upp- och nerknapparna för att se fler sidor.",
         "title": "Rankningslistor"
       },
       "minecraft": {
-        "description": "Du kan se generell Minecraft-information som skinn, UUID, uddar genom `/skin`, `/uuid`, respektive `/cape`. Statsify har också kommandon för att generera Minecraft text genom `/text`. Visa Minecraft färger genom `/colors` och förhandsgranska Minecraft servrar genom `/server`.",
+        "description": "Du kan se generell Minecraft-information som skinn, UUID, mantlar genom `/skin`, `/uuid`, respektive `/cape`. Statsify har också kommandon för att generera Minecraft text genom `/text`. Visa Minecraft färger genom `/colors` och förhandsgranska Minecraft servrar genom `/server`.",
         "title": "Minecraft"
       },
       "title": "Statsify Hjälp"
@@ -165,7 +165,7 @@
       "translators": "Översättare"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Spelarens sociala medier"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Taggen `{{originalName}}` har bytt namn till `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -194,13 +194,13 @@
     "invalidGuild": {
       "description_id": "Ett guild med id av `{{tag}}` kunde inte hittas!",
       "description_name": "Ett guild med namnet `{{tag}}` kunde inte hittas!",
-      "description_player": "Det gick inte att hitta ett guild med spelaren `{{tag}}!",
+      "description_player": "Det gick inte att hitta ett guild med spelaren `{{tag}}`!",
       "title": "Ogiltig Guild"
     },
     "invalidPlayer": {
       "description_username": "En spelare med användarnamnet `{{tag}}` kunde inte hittas!",
       "description_uuid": "En spelare med UUID av `{{tag}}` kunde inte hittas!",
-      "description_discordId": "Det gick inte att hitta en spelare med discord-id för `{{tag}}!",
+      "description_discordId": "Det gick inte att hitta en spelare med discord-id för `{{tag}}`!",
       "title": "Ogiltig spelare"
     },
     "invalidSession": {
@@ -208,7 +208,7 @@
       "description": "**{{displayName}}** har inga aktiva sessioner. De kan skapa en session genom att köra `/session` när de är verifierade."
     },
     "invalidSearch": {
-      "description": "Vi kunde inte räkna ut exakt vad du letade efter!\nAnge ett användarnamn, uuid, eller omnämnande av discord.",
+      "description": "Vi kunde inte räkna ut exakt vad du letade efter!\nAnge ett användarnamn, uuid, eller Discord-omnämnande.",
       "title": "Ogiltig sökning"
     },
     "invalidServer": {
@@ -228,7 +228,7 @@
       "title": "Ingen topplista data på denna position"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Placeringen du angav på rankningslistan är ogiltig.",
       "title": "Ogiltig position"
     },
     "leaderboardNotFound": {
@@ -236,7 +236,7 @@
       "title": "Rankningslistan hittades inte"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> är inte **verifierad**. För att nämna dem måste de köra `/verify` för att verifiera deras konto.",
+      "description": "<@{{tag}}> är inte **verifierad**. För att nämna dem måste de köra `/verify` för att verifiera sitt konto.",
       "title": "Verifiering saknas"
     },
     "missingPlayerVerification": {
@@ -272,8 +272,8 @@
       "title": "Ogiltigt Guild"
     },
     "premiumRequired": {
-      "description": "Kolla in alla tillgängliga funktioner [here](https://statsify.net/premium).",
-      "preview": "Kolla in alla tillgängliga funktioner [here](https://statsify.net/premium). Nedan följer en liten förhandsvisning av vad kommandot gör/ändrar.",
+      "description": "Kolla in alla tillgängliga funktioner [här](https://statsify.net/premium).",
+      "preview": "Kolla in alla tillgängliga funktioner [här](https://statsify.net/premium). Nedan följer en liten förhandsvisning av vad kommandot gör/ändrar.",
       "title": "Statsify {{tier}} krävs för att köra detta kommando"
     },
     "staffOnly": {
@@ -282,8 +282,8 @@
       "title": "Endast staff"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Det finns redan en tagg eller ett kommando med det namnet!",
+      "title": "Taggnamnet är upptaget"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "Filtypen stöds inte"
     }
   },
-  "here": "Here",
+  "here": "Här",
   "historical": {
     "newSession": "**{{displayName}}**s sessions statistik har blivit checkad för första gången på Statsify.",
     "setSessionReset": "Lyckades med återställningen av din sessions statistik.",
-    "deleteSession": "Successfully deleted your session stats."
+    "deleteSession": "Din sessionsstatistik har raderats."
   },
   "leaderboard": {
     "guildInput": {
@@ -331,7 +331,7 @@
     "unavailable": "Inte tillgänglig",
     "username": "Användarnamn"
   },
-  "overall": "Overall",
+  "overall": "Totalt",
   "players": "Spelare",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,14 +342,14 @@
     "achievementPoints": "Prestation Poäng",
     "adrenaline": "Adrenalin",
     "assists": "Assister",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Alfa Vinster",
     "bblr": "BBLR",
     "bedsBroken": "Sängar brutna",
     "bedsLost": "Sängar förlorade",
     "bestRound": "Bästa runda",
     "bestTime": "Bästa tid",
     "bestWinstreak": "Bästa Winstreak",
-    "bigShot": "Stor Skott",
+    "bigShot": "Stort Skott",
     "blocksBroken": "Block Förstörda",
     "blocksPlaced": "Block placerade",
     "blocksRan": "Blocks Sprungna",
@@ -357,12 +357,12 @@
     "bombsPlanted": "Bomber planterade",
     "bounty": "Bounty",
     "bountyKills": "Bounty Kills",
-    "bowHits": "Bow Hits",
+    "bowHits": "Bågträffar",
     "bowKills": "Båg Kills",
-    "bowShots": "Bow Shots",
+    "bowShots": "Bågskott",
     "boxesPickedUp": "Lådor samlade",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Bridging-rekord",
     "bronzeTrophies": "Brons Troféer",
     "candyFound": "Godis hittade",
     "challenges": "Utmaningar",
@@ -374,11 +374,11 @@
     "damage": "Skada",
     "deaths": "Dödsfall",
     "detectiveWins": "Detektiv Vinster",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonal lång",
+    "diagonalMedium": "Diagonal medel",
+    "diagonalShort": "Diagonal kort",
     "diamonds": "Diamanter",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Dörrar öppnade",
     "doublesWins": "Dubbel vinster",
     "eggsFound": "Ägg hittade",
     "emeralds": "Smaragder",
@@ -391,10 +391,10 @@
     "exp": "EXP",
     "expGained": "EXP vunnet",
     "extraUltimates": "Extra ultimater",
-    "fastestDetectiveWin": "Snabbaste Detektiv Vinnst",
-    "fastestMurdererWin": "Snabbaste mördare Vinnst",
-    "fastestWin": "Snabbaste vinsten",
-    "fastestWoolCapture": "Snabbast Ullfångst",
+    "fastestDetectiveWin": "Snabbaste Detektiv Vinst",
+    "fastestMurdererWin": "Snabbaste mördare Vinst",
+    "fastestWin": "Snabbaste vinst",
+    "fastestWoolCapture": "Snabbaste Ullfångst",
     "finalAssists": "Final Assister",
     "finalDeaths": "Final Deaths",
     "finalKills": "Final Kills",
@@ -421,41 +421,41 @@
     "guild": {
       "averageMemberGexp": "Genomsnittlig medlems GEXP",
       "createdOn": "Skapad den",
-      "daily": "Dagligen",
+      "daily": "Daglig",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "För {{days}} dagar sedan",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP per spel",
       "guild": "Guild",
       "guildMaster": "Guild mästare",
       "joinedAt": "Gick med",
       "level": "Guild nivå",
       "members": "Guild Medlemmar",
-      "misc": "Miscellaneous",
+      "misc": "Övrigt",
       "monthly": "Månadsvis",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Quests",
       "rank": "Guild Rank",
       "scaledGexp": "Skalad GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Den här månaden",
+      "thisWeek": "Den här veckan",
+      "today": "Idag",
       "weekly": "Veckovis",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Igår"
     },
     "hat": "Hatt",
     "heads": "Huvuden",
     "headsEaten": "Huvuden Ätna",
     "headshotKills": "Headshot Kills",
     "headshots": "Headshots",
-    "headstart": "Huvudstart",
+    "headstart": "Försprång",
     "healing": "Healing",
-    "heroKills": "Hero Kills",
+    "heroKills": "Hjälte Kills",
     "heroWins": "Hjälte Vinster",
     "hidden": "Gömd",
-    "hiderWins": "Gömda vinner",
+    "hiderWins": "Gömmarvinster",
     "highestKillstreak": "Högsta Killstreak",
     "highestScoreFinals": "Finals Personligt Bästa",
     "highestScoreQualifications": "Kvalificering Personligt bästa",
@@ -464,7 +464,7 @@
     "humans-killed": "Människor dödade",
     "infectedWins": "Infekterade vinster",
     "iron": "Järn",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Föremål köpta",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Sparkar",
@@ -472,11 +472,11 @@
     "killsAsInfected": "Kills som en infekterad",
     "killsAsMurderer": "Kills Som En Mördare",
     "killsAsSurvivor": "Kills som Överlevare",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Kills som Alfa",
     "killstreaks": "Killstreaks",
     "kit": "Nuvarande Kit",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Kniv",
+    "knifeKills": "Kniv Kills",
     "kwr": "KWR",
     "lapsCompleted": "Varv",
     "lastAction": "Senaste åtgärd",
@@ -487,7 +487,7 @@
     "layers": "Lager",
     "level": "Nivå",
     "levelsGained": "Nivåer uppnådda",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Total Renown",
     "loginTime": "Inloggningstid",
     "logoutTime": "Utloggningstid",
     "longestGame": "Längsta Runda",
@@ -507,7 +507,7 @@
     "mysticsEnchanted": "Mystics Förtrollade",
     "mythic-favor": "Mytisk Favor",
     "networkLevel": "Nätverksnivå",
-    "notAvailable": "N/A",
+    "notAvailable": "Saknas",
     "objectives": "Mål",
     "offensive": "Offensiv",
     "offline": "Offline",
@@ -515,16 +515,16 @@
     "opals": "Opaler",
     "overallWins": "Totala vinster",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Perfekta Byggen",
     "pingRange": "Ping intervall",
     "playtime": "Speltid",
     "points": "Poäng",
     "poopCollected": "Bajs samlad",
-    "powerKicks": "Ström Sparkar",
+    "powerKicks": "Kraftsparkar",
     "powerupActivations": "Power-Up Aktiveringar",
     "powerups": "Power-Ups",
     "prefix": "Prefix",
-    "prevent": "Förhindra",
+    "prevent": "Förhindrat",
     "progression": {
       "exp": "EXP framsteg",
       "gexp": "GEXP framsteg",
@@ -534,7 +534,7 @@
       "win": "Vinst framsteg"
     },
     "quests": "Uppdrag",
-    "ranksGifted": "Ranker Giftade",
+    "ranksGifted": "Ranker skänkta",
     "rebelKills": "Attackerar Kills",
     "renown": "Renown",
     "rewardStreak": "Belöningsstreak",
@@ -549,29 +549,29 @@
     "slumberTickets": "Slummerbiljetter",
     "soloWins": "Solo Vinster",
     "souls": "Själar",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Konverteringar av mynt",
     "starsEarned": "Stjärnor tjänade",
     "started": "Började",
     "status": "Status",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Rak lång",
+    "straightMedium": "Rak medel",
+    "straightShort": "Rak kort",
+    "successRate": "Andel lyckade",
+    "successes": "Lyckade",
     "suicides": "Självmord",
     "superVotes": "Super röster",
     "superluck": "Superlycka",
     "support": "Stöd",
-    "survivals": "Survivals",
+    "survivals": "Överlevnader",
     "survivorWins": "Överlevar vinster",
     "tags": "Taggar",
-    "tauntsUsed": "Taunts som använts",
+    "tauntsUsed": "Taunts använda",
     "thrownKnifeKills": "Kastad Kniv Kills",
     "title": "Titel",
     "tokens": "Tokens",
     "total": "Total",
     "totalSlumberTickets": "Totala Slummerbiljetter",
-    "totalTrophies": "Totalla Troféer",
+    "totalTrophies": "Totala Troféer",
     "trail": "Spår",
     "transfusion": "Transfusion",
     "trapKills": "Fälla kills",
@@ -599,7 +599,7 @@
     "positions": "Positioner",
     "powerupsCollected": "Power-Ups Samlade",
     "roundsCompleted": "Rundor Slutförda",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "Totala rundor",
     "totalExp": "Total EXP",
     "gamesFinished": "Rundor Avslutade",
     "flawlessGames": "Felfria Rundor",
@@ -607,22 +607,22 @@
     "mapsCompleted": "Kartor Avklarade",
     "arcadeWins": "Arkadvinster",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
+    "capturePoints": "Punkter erövrade",
+    "defendPoints": "Punkter försvarade",
     "draws": "Oavgjorda",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "sheepThrown": "Får kastade",
+    "sheepKilled": "Får Dödade",
+    "magicWool": "Magisk Ull",
+    "flagCaptures": "Flaggor fångade",
+    "flagReturns": "Flaggor återhämtade",
+    "airTime": "Flygtid",
+    "potionsSplashed": "Brygder Stänkta",
+    "powerOrbs": "Kraftklot",
+    "grenadeKills": "Granatkills"
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Gå med i vår **$t(socials.discord)** och få **20% lägre cooldowns** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Klicka på **[here](<https://statsify.net/invite>)** för att bjuda in Statsify till din egen server!",
+    "invite": "$t(emojis:socials.discord) Klicka **[här](<https://statsify.net/invite>)** för att bjuda in Statsify till din egen server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** erbjuder ytterligare funktioner så som personliga profilmärken. Hitta hela listan över förmåner **[här](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Se dina topprankningspositioner med **[Statsify Premium](<https://statsify.net/premium>)** genom att använda `/rankings`",
     "verify": "$t(emojis:check) Kör `/verify` för att köra kommandon utan att mata in ditt användarnamn samt få **10% lägre cooldowns**",

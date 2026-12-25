@@ -9,14 +9,14 @@
 import { AbstractEventListener } from "./abstract-event.listener.js";
 import { Container } from "typedi";
 import { GatewayDispatchEvents } from "discord-api-types/v10";
-import { Logger } from "@statsify/logger";
 import { WebsocketShard } from "tiny-discord";
 import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
+import { rootLogger } from "../logger.js";
 
-const logger = new Logger("EventLoader");
+const logger = rootLogger.child({ context: "EventLoader" });
 
 export async function loadEvents(websocket: WebsocketShard, dir: string) {
   const files = await getEventFileUrls(dir);

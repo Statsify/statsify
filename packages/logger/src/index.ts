@@ -6,4 +6,4 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-export { Logger, STATUS_COLORS } from "./logger.ts";
+export { createLogger, type Logger, STATUS_COLORS } from "./logger.ts";

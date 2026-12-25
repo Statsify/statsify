@@ -38,7 +38,7 @@
     "guild-top": "Перегляньте ваших найкращих вкладників GEXP",
     "help": "Основний опис того, що Statsify робить для вас і вашого сервера",
     "session-command": "Перегляньте статистику ваших сеансів {{name}}",
-    "session-delete": "Delete your session stats",
+    "session-delete": "Видалити статистику своєї сесії",
     "hypixel-command": "Переглянути вашу статистику {{name}}",
     "invite": "Запросити Statsify",
     "language": "Змінити мову, якою ви бачите відповіді",
@@ -95,12 +95,12 @@
     }
   },
   "cooldown": {
-    "description": "Зачекайте, будь ласка, `{{time}}`, перш ніж знову використовувати `{{command}}`.\n\nДізнайтеся, як скоротити час [here](https://statsify.net/premium)",
+    "description": "Зачекайте, будь ласка, `{{time}}`, перш ніж знову використовувати `{{command}}`.\n\nДізнайтеся, як скоротити час, [тут](https://statsify.net/premium)",
     "title": "Активне перезаряджання"
   },
   "embeds": {
     "available": {
-      "blocked": "За виключенням того, що ім'я тимчасово або назавжди заблоковано Mojang.",
+      "blocked": "Якщо тільки ім'я не заблоковано Mojang тимчасово або назавжди.",
       "invalidCharacters": "Неприпустимі символи",
       "tooLong": "Занадто довге"
     },
@@ -135,7 +135,7 @@
       "title": "Можливі рішення GTB"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Потрібна допомога? Заходьте в наш $t(socials.discord) і створіть тікет, щоб зв'язатися з нами напряму.",
       "games": {
         "description": "Statsify підтримує більшість ігор, що пропонуються на Hypixel. Щоб перевірити статистику у грі, виконайте команду '/[game]'. Наприклад, ви можете запустити '/bedwars', щоб перевірити статистику BedWars.",
         "title": "Ігри"
@@ -165,7 +165,7 @@
       "translators": "Перекладачі"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Соцмережі гравця"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Тег `{{originalName}}` перейменовано на `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -205,14 +205,14 @@
     },
     "invalidSession": {
       "title": "Недійсна сесія",
-      "description": "**{{displayName}}** немає активних сесій. Вони можуть створити сесію, запустивши команду /session, будучи перевіреними."
+      "description": "У **{{displayName}}** немає активних сесій. Вони можуть створити сесію, запустивши команду `/session`, будучи перевіреними."
     },
     "invalidSearch": {
       "description": "Ми не змогли з'ясувати, що саме ви шукали!\nВведіть ім'я користувача, uuid або discord.",
       "title": "Невірний пошук"
     },
     "invalidServer": {
-      "description": "Сервера, який ви шукаєте, або немає або оффлайн!",
+      "description": "Сервер, який ви шукаєте, або не існує, або офлайн!",
       "title": "Неправильний сервер Minecraft"
     },
     "invalidTagName": {
@@ -228,7 +228,7 @@
       "title": "Немає даних таблиці лідерів на цій позиції"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Вказана позиція в таблиці лідерів недійсна.",
       "title": "Неприпустима позиція"
     },
     "leaderboardNotFound": {
@@ -272,8 +272,8 @@
       "title": "Недійсна гільдія"
     },
     "premiumRequired": {
-      "description": "Перегляньте всі доступні функції [here](https://statsify.net/premium).",
-      "preview": "Ознайомтеся з усіма доступними функціями [here](https://statsify.net/premium). Нижче наведено невеликий огляд того, що робить/змінює команда.",
+      "description": "Перегляньте всі доступні функції [тут](https://statsify.net/premium).",
+      "preview": "Ознайомтеся з усіма доступними функціями [тут](https://statsify.net/premium). Нижче наведено невеликий огляд того, що робить/змінює команда.",
       "title": "Для виконання цієї команди потрібен Statsify {{tier}}"
     },
     "staffOnly": {
@@ -282,8 +282,8 @@
       "title": "Тільки для персоналу"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Тег або команда з такою назвою вже існує!",
+      "title": "Назва тегу зайнята"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "Непідтримуваний тип файлу"
     }
   },
-  "here": "Here",
+  "here": "Тут",
   "historical": {
     "newSession": "**{{displayName}}** Статистика сесії була вперше перевірена за допомогою Statsify.",
     "setSessionReset": "Успішно скинуто статистику сеансу.",
-    "deleteSession": "Successfully deleted your session stats."
+    "deleteSession": "Статистику сесії успішно видалено."
   },
   "leaderboard": {
     "guildInput": {
@@ -331,7 +331,7 @@
     "unavailable": "Недоступний",
     "username": "Ім'я користувача"
   },
-  "overall": "Overall",
+  "overall": "Загалом",
   "players": "Гравці",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,7 +342,7 @@
     "achievementPoints": "Очки досягнень",
     "adrenaline": "Адреналін",
     "assists": "Сприянь",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Перемоги як Альфа",
     "bblr": "BBLR",
     "bedsBroken": "Ліжок зламано",
     "bedsLost": "Ліжок втрачено",
@@ -357,33 +357,33 @@
     "bombsPlanted": "Бомб закладено",
     "bounty": "Нагорода",
     "bountyKills": "Вбивств із нагородою",
-    "bowHits": "Bow Hits",
+    "bowHits": "Попадань з лука",
     "bowKills": "Вбивств з лука",
-    "bowShots": "Bow Shots",
+    "bowShots": "Пострілів з лука",
     "boxesPickedUp": "Ящиків зібрано",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Рекорди Bridging",
     "bronzeTrophies": "Бронзових Трофеїв",
     "candyFound": "Цукерок Знайдено",
     "challenges": "Випробувань",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Чекпоінтів",
     "class": "Клас",
     "coins": "Монет",
     "contracts": "Контрактів",
-    "correctGuesses": "Привильних припущень",
+    "correctGuesses": "Правильних припущень",
     "damage": "Шкода",
     "deaths": "Смертей",
     "detectiveWins": "Перемог за детектива",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Довга діагональ",
+    "diagonalMedium": "Середня діагональ",
+    "diagonalShort": "Коротка діагональ",
     "diamonds": "Діамантів",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Дверей відкрито",
     "doublesWins": "Перемог у Doubles",
     "eggsFound": "Яєць знайдено",
     "emeralds": "Смарагдів",
     "empireKills": "Вбивств за захисника",
-    "emblem": "Emblem",
+    "emblem": "Емблема",
     "ended": "Закінчено",
     "endurance": "Витривалість",
     "event-level": "Рівень події",
@@ -422,28 +422,28 @@
       "averageMemberGexp": "Середній GEXP учасника",
       "createdOn": "Створено",
       "daily": "За день",
-      "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
+      "daily-gexp": "$t(stats.guild.gexp) $t(stats.guild.daily)",
       "date": "Дата",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} дн. тому",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP за іграми",
       "guild": "Гільдія",
       "guildMaster": "Голова гільдії",
       "joinedAt": "Приєднався",
       "level": "Рівень гільдії",
       "members": "Члени гільдії",
-      "misc": "Miscellaneous",
+      "misc": "Різне",
       "monthly": "За місяць",
-      "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
+      "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Квести гільдії",
       "rank": "Ранг гільдії",
       "scaledGexp": "Масштабований GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Цього місяця",
+      "thisWeek": "Цього тижня",
+      "today": "Сьогодні",
       "weekly": "За тиждень",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "weekly-gexp": "$t(stats.guild.gexp) $t(stats.guild.weekly)",
+      "yesterday": "Вчора"
     },
     "hat": "Капелюх",
     "heads": "Голови",
@@ -452,7 +452,7 @@
     "headshots": "Пострілів у голову",
     "headstart": "Перевага",
     "healing": "Зцілено",
-    "heroKills": "Hero Kills",
+    "heroKills": "Вбивства як герой",
     "heroWins": "Перемог за героя",
     "hidden": "Прихований",
     "hiderWins": "Перемог за ховаючих",
@@ -464,19 +464,19 @@
     "humans-killed": "Убитих людей",
     "infectedWins": "Перемог за інфікованих",
     "iron": "Залізо",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Предметів куплено",
     "karma": "Карма",
     "kdr": "KDR",
-    "kicks": "Поштовхів",
+    "kicks": "Стусанів",
     "kills": "Вбивств",
     "killsAsInfected": "Вбивств за інфікованого",
     "killsAsMurderer": "Вбивств за вбивцю",
     "killsAsSurvivor": "Вбивств за невинного",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Вбивства як Альфа",
     "killstreaks": "Серій вбивств",
     "kit": "Поточний набір",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Ніж",
+    "knifeKills": "Вбивства ножем",
     "kwr": "KWR",
     "lapsCompleted": "Кругів",
     "lastAction": "Остання дія",
@@ -484,10 +484,10 @@
     "lastAliveGames": "Разів за останнього у живих",
     "lastGame": "Остання гра",
     "lastLogin": "Останній вхід",
-    "layers": "Слоїв",
+    "layers": "Шарів",
     "level": "Рівень",
     "levelsGained": "Рівнів отримано",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Слави за весь час",
     "loginTime": "Час входу",
     "logoutTime": "Час виходу",
     "longestGame": "Найдовша гра",
@@ -501,13 +501,13 @@
     "maxWave": "Максимальна Хвиля",
     "mlg": "MLG",
     "mode": "Режим",
-    "mostVampireKills": "Найбільше вбивств за вампіра",
+    "mostVampireKills": "Найбільше вбивств вампірів",
     "mounts": "Залізань",
     "murdererWins": "Перемог за вбивцю",
     "mysticsEnchanted": "Містиків зачаровано",
     "mythic-favor": "Міфічна милість",
     "networkLevel": "Рівень Hypixel",
-    "notAvailable": "N/A",
+    "notAvailable": "Н/Д",
     "objectives": "Цілі",
     "offensive": "Атака",
     "offline": "Офлайн",
@@ -515,7 +515,7 @@
     "opals": "Опалів",
     "overallWins": "Загальних перемог",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Ідеальні побудови",
     "pingRange": "Діапазон пінгу",
     "playtime": "Ігрового часу",
     "points": "Очок ",
@@ -524,13 +524,13 @@
     "powerupActivations": "Активацій посилень",
     "powerups": "Покращень",
     "prefix": "Префікс",
-    "prevent": "Запобігти",
+    "prevent": "Запобігнуто",
     "progression": {
       "exp": "Прогрес EXP",
       "gexp": "Прогрес GEXP",
       "goldTrophy": "Прогрес золотих трофеїв",
       "kill": "Прогрес вбивств",
-      "score": "Оцінка прогресу",
+      "score": "Прогрес рахунку",
       "win": "Прогрес перемог"
     },
     "quests": "Квести",
@@ -553,17 +553,17 @@
     "starsEarned": "Зірок зароблено",
     "started": "Розпочав",
     "status": "Статус",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Довга пряма",
+    "straightMedium": "Середня пряма",
+    "straightShort": "Коротка пряма",
+    "successRate": "Успішність",
+    "successes": "Вдалих спроб",
     "suicides": "Самогубств",
     "superVotes": "Супер голосів",
     "superluck": "Superluck",
     "support": "Підтримка",
-    "survivals": "Survivals",
-    "survivorWins": "Перемог за вцілилих",
+    "survivals": "Виживань",
+    "survivorWins": "Перемог за вцілілих",
     "tags": "Теги",
     "tauntsUsed": "Використано глузувань",
     "thrownKnifeKills": "Вбивств із кинутим ножем",
@@ -584,11 +584,11 @@
     "vampires-killed": "Вбито вампірів",
     "version": "Версія ",
     "votes": "Голосів",
-    "wallsFaced": "Облицьовані стіни",
+    "wallsFaced": "Стін зустрінуто",
     "wins": "Перемог",
     "winstreak": "Серія перемог ",
-    "witherDamage": "Пошкодження від візера",
-    "witherKills": "Вбивст візера",
+    "witherDamage": "Шкода візеру",
+    "witherKills": "Вбивств візера",
     "wlr": "WLR",
     "wool": "Вовна",
     "woolCaptured": "Захоплена вовна",
@@ -599,7 +599,7 @@
     "positions": "Позиції",
     "powerupsCollected": "Зібрано бонусів",
     "roundsCompleted": "Раунди завершено",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "Усього раундів",
     "totalExp": "Усього досвіду",
     "gamesFinished": "Закінчено ігор",
     "flawlessGames": "Бездоганні ігри",
@@ -618,13 +618,13 @@
     "airTime": "Час у повітрі",
     "potionsSplashed": "Використано вибухових зіллів",
     "powerOrbs": "Куль сили",
-    "grenadeKills": "Grenade Kills"
+    "grenadeKills": "Вбивства гранатою"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Приєднуйся до нас**$t(socials.discord)**, та отримуйте **перезаряджання на 20% нижче** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Натисніть **[here] (<https://statsify.net/invite>)**, щоб запросити Statsify на свій сервер!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** пропонує додаткові можливості, такі як персоналізовані піктограми профілю. Знайдіть повний перелік переваг **[here](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Перегляньте свої найвищі позиції в таблиці лідерів за допомогою**[Statsify Premium](<https://statsify.net/premium>)**, використовуючи `/rankings`",
+    "discord": "$t(emojis:socials.discord) Приєднуйтеся до нашого **$t(socials.discord)** та отримуйте **перезаряджання на 20% нижче** $t(emojis:heart)",
+    "invite": "$t(emojis:socials.discord) Натисніть **[тут](<https://statsify.net/invite>)**, щоб запросити Statsify на свій сервер!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** пропонує додаткові можливості, такі як персоналізовані піктограми профілю. Знайдіть повний перелік переваг **[тут](<https://statsify.net/premium>)**!",
+    "rankings": "$t(emojis:logos.iron) Перегляньте свої найвищі позиції в таблиці лідерів за допомогою **[Statsify Premium](<https://statsify.net/premium>)**, використовуючи `/rankings`",
     "verify": "$t(emojis:check) Запустіть `/verify` для виконання команд без вставки імені користувача та отримайте **перезаряджання на 10% нижче**",
     "resetSession": "$t(emojis:reset) Ви можете **скинути** вашу сесію за допомогою команди `/reset session`.",
     "sessions": "$t(emojis:reset) Відстежуйте свою статистику за допомогою сесій та `/session`."
@@ -653,7 +653,7 @@
       "title": "Не верифікований"
     },
     "requiredVerification": {
-      "description": "Щоб використовувати цю команду, ви маєте бути веріфіковані. Запустіть `/verify` для підтвердження облікового запису.",
+      "description": "Щоб використовувати цю команду, ви маєте бути верифіковані. Запустіть `/verify` для підтвердження облікового запису.",
       "title": "Потрібна верифікація"
     },
     "successfulUnverification": "Успішно скасована верифікація вашого облікового запису!",

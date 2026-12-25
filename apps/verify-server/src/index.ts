@@ -7,7 +7,7 @@
  */
 
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
-import { Logger } from "@statsify/logger";
+import { createLogger } from "@statsify/logger";
 import { UserLogo, type VerifyCode, VerifyCodeSchema } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
@@ -18,7 +18,7 @@ import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { toMongoose } from "@statsify/schemas/mongoose";
 
-const logger = new Logger("verify-server");
+const logger = createLogger("verify-server");
 
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
@@ -81,11 +81,11 @@ await once(server, "listening");
 process.on("uncaughtException", (error) => logger.error(error));
 process.on("unhandledRejection", (reason) => logger.error(reason));
 
-logger.log("Server Started");
+logger.info("Server Started");
 
 server.on("login", async (client) => {
   try {
-    logger.verbose(`${client.username} [${client.uuid}] has joined`);
+    logger.debug(`${client.username} [${client.uuid}] has joined`);
 
     const uuid = client.uuid.replaceAll("-", "");
 

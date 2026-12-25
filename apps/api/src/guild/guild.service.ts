@@ -22,14 +22,14 @@ import {
 } from "@statsify/schemas";
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.ts";
 import { HypixelService } from "#hypixel";
-import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModel } from "@statsify/schemas/mongoose";
+import { rootLogger } from "../logger.ts";
+
+const logger = rootLogger.child({ context: "GuildService" });
 
 export class GuildService {
-  readonly #logger = new Logger("GuildService");
-
   readonly #hypixelService: HypixelService;
   readonly #playerService: PlayerService;
   readonly #guildLeaderboardService: GuildLeaderboardService;
@@ -251,7 +251,7 @@ export class GuildService {
     }
 
     if (!member.username) {
-      this.#logger.error(`Could not get username data for: ${member.uuid}`);
+      logger.error(`Could not get username data for: ${member.uuid}`);
 
       member.username = `ERROR ${member.uuid}`;
       member.displayName = member.username;
