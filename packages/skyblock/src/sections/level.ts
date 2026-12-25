@@ -118,7 +118,10 @@ function getMarketPets(prices: PriceMap) {
 }
 
 // Bingo profiles start with the Bingo pet, and Montezuma stays in the Rift without a pet score.
-const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
+export const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
+
+// A Wisp is one pet whose type changes at each upgrade.
+export const getPetFamily = (type: string) => (type.endsWith("_WISP") ? "WISP" : type);
 
 function getHighestRarityPets() {
   const options: PetOption[] = [];
@@ -141,15 +144,16 @@ function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
   const score = getPetScore(pets);
   const highest = member.leveling?.highest_pet_score;
 
-  const owned = new Set(pets.map(({ type }) => type));
+  const owned = new Set(pets.map(({ type }) => getPetFamily(type)));
 
   const options = market ? getMarketPets(prices) : getHighestRarityPets();
-  const bestByType = new Map<string, Source>();
+  const bestByFamily = new Map<string, Source>();
 
   for (const { id, type, name, rarity, points, cost } of options) {
     const xp = getGainOverHighest(score, highest, points) * SKYBLOCK_XP.pet_score_xp;
+    const family = getPetFamily(type);
 
-    if (owned.has(type) || xp === 0) continue;
+    if (owned.has(family) || xp === 0) continue;
 
     const source: Source = {
       id,
@@ -161,12 +165,12 @@ function getPetSources(member: APIData, prices: PriceMap, market: boolean) {
       texture: getPetTexture(type, rarity),
     };
 
-    const best = bestByType.get(type);
+    const best = bestByFamily.get(family);
 
-    if (!best || compareSources(source, best) < 0) bestByType.set(type, source);
+    if (!best || compareSources(source, best) < 0) bestByFamily.set(family, source);
   }
 
-  return [...bestByType.values()];
+  return [...bestByFamily.values()];
 }
 
 export async function getSkyBlockLevel(
