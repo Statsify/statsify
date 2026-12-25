@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Agent, fetch } from "undici";
+import { Agent, type Response, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
 import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
 import type { APIData } from "@statsify/util";
@@ -20,6 +20,15 @@ const hypixelApiKey = await config("hypixelApi.key");
 const hypixelApiTimeout = await config("hypixelApi.timeout", { default: 5000 });
 
 const logger = rootLogger.child({ context: "HypixelService" });
+
+class HypixelRequestError extends Error {
+  readonly response: Response;
+
+  constructor(response: Response) {
+    super(`Request failed with status code ${response.status}`);
+    this.response = response;
+  }
+}
 
 export class HypixelService {
   #resources = new Map<string, APIData>();
@@ -48,7 +57,11 @@ export class HypixelService {
       })
       .catch((err) => {
         logger.error(err);
-        return null;
+
+        const status = err.cause?.response?.status;
+        if (status === 400 || status === 422) return null;
+
+        throw err;
       });
   }
 
@@ -121,7 +134,7 @@ export class HypixelService {
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
 
-      if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
+      if (!response.ok) throw new HypixelRequestError(response);
 
       const body = (await response.json()) as T;
       return body;
