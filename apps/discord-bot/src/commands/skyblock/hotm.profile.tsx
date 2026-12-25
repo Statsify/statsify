@@ -48,6 +48,8 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
   if (loadout.total > 1)
     sidebar.unshift([t("skyblock.loadout"), t("skyblock.loadoutOf", loadout), "§b"]);
 
+  sidebar.push([t("skyblock.lifetimeCommissions"), t(profile.player.commissions), "§2"]);
+
   const powderNames: Record<Powder, string> = {
     mithril: t("skyblock.powders.mithril"),
     gemstone: t("skyblock.powders.gemstone"),
@@ -64,12 +66,16 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
     />
   ));
 
-  const stats: [string, number, string][] = [
-    [t("skyblock.crystalsPlaced"), crystals.placed, "§d"],
-    [t("skyblock.nucleusRuns"), nucleusRuns, "§5"],
-    [t("skyblock.corpsesLooted"), glacite.corpses, "§b"],
-    [t("skyblock.fossilsDonated"), glacite.fossils, "§6"],
-    [t("skyblock.mineshafts"), glacite.mineshafts, "§3"],
+  const stats: [string, string, string][] = [
+    [t("skyblock.crystalsPlaced"), t(crystals.placed), "§d"],
+    [t("skyblock.nucleusRuns"), t(nucleusRuns), "§5"],
+    [t("skyblock.corpsesLooted"), t(glacite.corpses), "§b"],
+    [
+      t("skyblock.fossilsDonated"),
+      formatFraction(t, glacite.fossils, glacite.maxFossils, "§6"),
+      "§6",
+    ],
+    [t("skyblock.mineshafts"), t(glacite.mineshafts), "§3"],
   ];
 
   return (
@@ -94,7 +100,7 @@ export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProp
             {stats.map(([name, value, color]) => (
               <text
                 margin={{ top: 2, bottom: 2, left: 10, right: 10 }}
-              >{`§7${name}: ${color}${t(value)}`}</text>
+              >{`§7${name}: ${color}${value}`}</text>
             ))}
           </box>
         </div>

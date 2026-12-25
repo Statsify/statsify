@@ -45,11 +45,14 @@ interface FloorBoxProps {
 }
 
 const FloorBox = ({ name, floor, t }: FloorBoxProps) => {
-  const { completions, best, fastest, fastestS, fastestSPlus } = floor;
+  const { completions, best, fastest, fastestS, fastestSPlus, bestRunClass } = floor;
   const none = t("skyblock.none");
 
   const formatRunTime = (time?: number) => (time === undefined ? none : formatTime(time));
   const bestScore = best ? `${t(best.score)} ${GRADE_COLORS[best.grade]}${best.grade}` : none;
+  const bestRun = bestRunClass
+    ? `${CLASS_COLORS[bestRunClass]}${prettify(bestRunClass)}`
+    : `§6${none}`;
 
   const lines: [string, string][] = [
     [t("skyblock.completions"), `§a${t(completions)}`],
@@ -57,6 +60,7 @@ const FloorBox = ({ name, floor, t }: FloorBoxProps) => {
     [t("skyblock.fastest"), `§6${formatRunTime(fastest)}`],
     [t("skyblock.fastestS"), `§6${formatRunTime(fastestS)}`],
     [t("skyblock.fastestSPlus"), `§6${formatRunTime(fastestSPlus)}`],
+    [t("skyblock.bestRun"), bestRun],
   ];
 
   return (

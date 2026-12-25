@@ -12,7 +12,7 @@ import { Historical, type HistoricalTimeData } from "../Historical/index.js";
 import { Image } from "skia-canvas";
 import { Sidebar, SidebarItem } from "../Sidebar.js";
 import { Skin } from "../Skin.js";
-import { useChildren } from "@statsify/rendering";
+import { useChildren, useComponentHeight, useComponentWidth } from "@statsify/rendering";
 
 interface BaseHeaderProps {
   skin: Image;
@@ -29,6 +29,7 @@ interface BaseHeaderProps {
 
 interface SidebarlessHeaderProps extends BaseHeaderProps {
   description?: string;
+  subtitle?: string;
 }
 
 interface SidebarHeaderProps extends SidebarlessHeaderProps {
@@ -40,6 +41,25 @@ interface CustomHeaderBodyProps extends BaseHeaderProps {
 }
 
 export type HeaderProps = SidebarlessHeaderProps | SidebarHeaderProps | CustomHeaderBodyProps;
+
+function fitTitle(
+  title: string,
+  subtitle: string | undefined,
+  nameTag: JSX.Element,
+  sidebar: SidebarItem[]
+) {
+  if (subtitle === undefined) return title;
+
+  const oneLine = `${title} ${subtitle}`;
+  const titleWidth = useComponentWidth(<HeaderBody title={oneLine} />);
+
+  if (sidebar.length === 0 || titleWidth <= useComponentWidth(nameTag)) return oneLine;
+
+  const twoLines = `${title}\n${subtitle}`;
+  const height = useComponentHeight(nameTag) + useComponentHeight(<HeaderBody title={twoLines} />);
+
+  return height <= useComponentHeight(<Sidebar items={sidebar} />) ? twoLines : oneLine;
+}
 
 export const Header = (props: HeaderProps) => {
   const skin = <Skin skin={props.skin} />;
@@ -60,7 +80,13 @@ export const Header = (props: HeaderProps) => {
     const children = useChildren(props.children);
     body = <>{children}</>;
   } else {
-    body = <HeaderBody title={props.title} description={props.description} />;
+    const items = "sidebar" in props ? props.sidebar : [];
+    body = (
+      <HeaderBody
+        title={fitTitle(props.title, props.subtitle, nameTag, items)}
+        description={props.description}
+      />
+    );
   }
 
   if (props.time !== "LIVE")

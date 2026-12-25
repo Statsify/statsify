@@ -18,6 +18,7 @@ import { getItemTexture, getSkinHash } from "#textures";
 import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { setImmediate } from "node:timers/promises";
 
 const RARITY_NAMES = new Map<string, Rarity>([
   ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
@@ -51,6 +52,26 @@ export function toItemView(item: APIData): ItemView {
 
 export function decodeSlots(blob: APIData): Slots {
   return decodeInventory(blob).map((item) => item && toItemView(item));
+}
+
+export async function* decodeContainers({ inventory }: APIData) {
+  const blobs = [
+    inventory?.inv_contents,
+    inventory?.ender_chest_contents,
+    ...Object.values(inventory?.backpack_contents ?? {}),
+    inventory?.personal_vault_contents,
+  ];
+
+  for (const blob of blobs) {
+    if (!blob) continue;
+
+    // oxlint-disable-next-line no-await-in-loop -- decodes one blob per turn of the event loop
+    await setImmediate();
+
+    for (const item of decodeInventory(blob)) {
+      if (item) yield item;
+    }
+  }
 }
 
 const CHECKED_REQUIREMENTS = ["SLAYER", "HEART_OF_THE_MOUNTAIN"];
