@@ -4,7 +4,10 @@ pub mod native;
 #[cfg(target_arch = "wasm32")]
 pub mod wasm;
 
+use std::mem::size_of;
+
 use bytemuck::cast_slice;
+use cgmath::{Matrix4, Transform};
 use image::RgbaImage;
 use wgpu::util::DeviceExt;
 #[cfg(target_arch = "wasm32")]
@@ -13,8 +16,9 @@ use winit::dpi::PhysicalSize;
 use winit::event::{ElementState, MouseScrollDelta};
 
 pub use self::backend::Backend;
-use self::backend::OutputTexture;
-use crate::camera::{Camera, CameraUniform, OrbitalCamera};
+#[cfg(target_arch = "wasm32")]
+use crate::camera::OrbitalCamera;
+use crate::camera::{Camera, CameraUniform};
 use crate::error::Result;
 use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
@@ -24,20 +28,49 @@ use crate::mesh::{DrawMesh, Mesh};
 use crate::texture::Texture;
 
 pub enum Pipeline<'a> {
-  Main,
-  Attachment,
-  Enchanted(&'a Material),
+  // Opaque texels, then a blending material's partly transparent ones sorted back to front
+  Model,
+  // Model for a player's skin, which sorts as one draw with what they wear
+  Skin,
+  // Skin for what a player wears, with both sides of each face and an enchanted piece's glint
+  Worn(Option<&'a Material>),
 }
 
 pub struct DrawItem<'a> {
   pub mesh: &'a Mesh,
   pub material: &'a Material,
   pub pipeline: Pipeline<'a>,
+  pub transform: Matrix4<f32>,
+}
+
+struct Pipelines {
+  cutout: wgpu::RenderPipeline,
+  blended: wgpu::RenderPipeline,
+  worn_cutout: wgpu::RenderPipeline,
+  worn_blended: wgpu::RenderPipeline,
+  enchanted_cutout: wgpu::RenderPipeline,
+  enchanted_blended: wgpu::RenderPipeline,
+}
+
+impl Pipelines {
+  fn select<'a>(
+    &self,
+    pipeline: &Pipeline<'a>,
+    blended: bool,
+  ) -> (&wgpu::RenderPipeline, Option<&'a Material>) {
+    match (pipeline, blended) {
+      (Pipeline::Worn(Some(glint)), false) => (&self.enchanted_cutout, Some(*glint)),
+      (Pipeline::Worn(Some(glint)), true) => (&self.enchanted_blended, Some(*glint)),
+      (Pipeline::Worn(None), false) => (&self.worn_cutout, None),
+      (Pipeline::Worn(None), true) => (&self.worn_blended, None),
+      (_, false) => (&self.cutout, None),
+      (_, true) => (&self.blended, None),
+    }
+  }
 }
 
 pub struct Renderer<T: Backend> {
   backend: T,
-  config: wgpu::SurfaceConfiguration,
 
   texture_bind_group_layout: wgpu::BindGroupLayout,
   sampler: wgpu::Sampler,
@@ -50,18 +83,12 @@ pub struct Renderer<T: Backend> {
   camera_bind_group_layout: wgpu::BindGroupLayout,
   #[cfg(not(target_arch = "wasm32"))]
   light_bind_group_layout: wgpu::BindGroupLayout,
-  render_pipeline: wgpu::RenderPipeline,
-  attachment_pipeline: wgpu::RenderPipeline,
-  enchanted_pipeline: wgpu::RenderPipeline,
-  instance_buffer: wgpu::Buffer,
-
-  depth_texture: Texture,
+  pipelines: Pipelines,
 }
 
 impl<T: Backend> Renderer<T> {
-  async fn create(backend: T) -> Result<Self> {
+  fn create(backend: T) -> Self {
     let device = backend.device();
-    let config = backend.create_config();
 
     let texture_bind_group_layout =
       device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -85,12 +112,6 @@ impl<T: Backend> Renderer<T> {
         ],
         label: Some("texture_bind_group_layout"),
       });
-
-    let instance_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-      label: Some("Instance Buffer"),
-      contents: cast_slice(&[InstanceRaw::identity()]),
-      usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-    });
 
     let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
       address_mode_u: wgpu::AddressMode::ClampToEdge,
@@ -116,10 +137,15 @@ impl<T: Backend> Renderer<T> {
     #[cfg(target_arch = "wasm32")]
     let viewer = Viewer::new(
       device,
-      &config,
+      backend.config(),
       &camera_bind_group_layout,
       &light_bind_group_layout,
     );
+
+    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+      label: Some("shader.wgsl"),
+      source: wgpu::ShaderSource::Wgsl(include_str!("shader.wgsl").into()),
+    });
 
     let bind_group_layouts = [
       Some(&texture_bind_group_layout),
@@ -127,36 +153,38 @@ impl<T: Backend> Renderer<T> {
       Some(&light_bind_group_layout),
     ];
 
-    let render_pipeline = Self::create_render_pipeline(
-      device,
-      &bind_group_layouts,
-      &config,
-      "fs_main",
-      Some(wgpu::Face::Back),
-    );
+    let enchanted_bind_group_layouts = [
+      Some(&texture_bind_group_layout),
+      Some(&camera_bind_group_layout),
+      Some(&light_bind_group_layout),
+      Some(&texture_bind_group_layout),
+    ];
+
+    let create = |layouts: &[Option<&wgpu::BindGroupLayout>], fragment_entry_point, cull_mode| {
+      Self::create_render_pipeline(
+        device,
+        &shader,
+        layouts,
+        backend.format(),
+        fragment_entry_point,
+        cull_mode,
+      )
+    };
+
+    let back = Some(wgpu::Face::Back);
 
     // 1.8 draws both sides of every face of what a player wears
-    let attachment_pipeline =
-      Self::create_render_pipeline(device, &bind_group_layouts, &config, "fs_attachment", None);
+    let pipelines = Pipelines {
+      cutout: create(&bind_group_layouts, "fs_cutout", back),
+      blended: create(&bind_group_layouts, "fs_blended", back),
+      worn_cutout: create(&bind_group_layouts, "fs_cutout", None),
+      worn_blended: create(&bind_group_layouts, "fs_blended", None),
+      enchanted_cutout: create(&enchanted_bind_group_layouts, "fs_enchanted_cutout", None),
+      enchanted_blended: create(&enchanted_bind_group_layouts, "fs_enchanted_blended", None),
+    };
 
-    let enchanted_pipeline = Self::create_render_pipeline(
-      device,
-      &[
-        Some(&texture_bind_group_layout),
-        Some(&camera_bind_group_layout),
-        Some(&light_bind_group_layout),
-        Some(&texture_bind_group_layout),
-      ],
-      &config,
-      "fs_enchanted",
-      None,
-    );
-
-    let depth_texture = Texture::create_depth_texture(device, &config, "depth_texture");
-
-    Ok(Self {
+    Self {
       backend,
-      config,
 
       texture_bind_group_layout,
       sampler,
@@ -169,27 +197,18 @@ impl<T: Backend> Renderer<T> {
       camera_bind_group_layout,
       #[cfg(not(target_arch = "wasm32"))]
       light_bind_group_layout,
-      render_pipeline,
-      attachment_pipeline,
-      enchanted_pipeline,
-      instance_buffer,
-
-      depth_texture,
-    })
+      pipelines,
+    }
   }
 
   fn create_render_pipeline(
     device: &wgpu::Device,
+    shader: &wgpu::ShaderModule,
     bind_group_layouts: &[Option<&wgpu::BindGroupLayout>],
-    config: &wgpu::SurfaceConfiguration,
+    format: wgpu::TextureFormat,
     fragment_entry_point: &str,
     cull_mode: Option<wgpu::Face>,
   ) -> wgpu::RenderPipeline {
-    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-      label: Some("shader.wgsl"),
-      source: wgpu::ShaderSource::Wgsl(include_str!("shader.wgsl").into()),
-    });
-
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
       label: Some("Render Pipeline Layout"),
       bind_group_layouts,
@@ -200,16 +219,16 @@ impl<T: Backend> Renderer<T> {
       label: Some("Render Pipeline"),
       layout: Some(&layout),
       vertex: wgpu::VertexState {
-        module: &shader,
+        module: shader,
         entry_point: Some("vs_main"),
         buffers: &[Some(Vertex::descriptor()), Some(InstanceRaw::descriptor())],
         compilation_options: wgpu::PipelineCompilationOptions::default(),
       },
       fragment: Some(wgpu::FragmentState {
-        module: &shader,
+        module: shader,
         entry_point: Some(fragment_entry_point),
         targets: &[Some(wgpu::ColorTargetState {
-          format: config.format,
+          format,
           blend: Some(wgpu::BlendState::ALPHA_BLENDING),
           write_mask: wgpu::ColorWrites::ALL,
         })],
@@ -244,22 +263,79 @@ impl<T: Backend> Renderer<T> {
   fn render_sync(
     &self,
     items: &[DrawItem<'_>],
+    camera: &Camera,
     camera_bind_group: &wgpu::BindGroup,
     light_bind_group: &wgpu::BindGroup,
-  ) -> (wgpu::CommandEncoder, OutputTexture<'_>) {
+    view: &wgpu::TextureView,
+    depth_view: &wgpu::TextureView,
+  ) -> wgpu::CommandEncoder {
     let device = self.backend.device();
-    let output_texture = self.backend.get_output_texture();
-    let view = T::create_view(&output_texture);
 
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
       label: Some("Render Encoder"),
     });
 
+    let instances: Vec<InstanceRaw> = items
+      .iter()
+      .map(|item| InstanceRaw::new(item.transform))
+      .collect();
+
+    let instance_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+      label: Some("Instance Buffer"),
+      contents: cast_slice(&instances),
+      usage: wgpu::BufferUsages::VERTEX,
+    });
+
+    let instance_size = size_of::<InstanceRaw>() as wgpu::BufferAddress;
+
+    let mut groups = Vec::new();
+    let mut worn = Vec::new();
+
+    for (index, item) in items.iter().enumerate() {
+      match item.pipeline {
+        Pipeline::Model if item.material.blends => groups.push(vec![index]),
+        Pipeline::Skin | Pipeline::Worn(_) if item.material.blends => worn.push(index),
+        _ => {}
+      }
+    }
+
+    if !worn.is_empty() {
+      groups.push(worn);
+    }
+
+    let view_projection = camera.view_projection_matrix();
+
+    let depth = |group: &[usize]| {
+      let sum: f32 = group
+        .iter()
+        .map(|&index| {
+          let item = &items[index];
+          let center = item.transform.transform_point(item.mesh.center);
+          (view_projection * center.to_homogeneous()).w
+        })
+        .sum();
+
+      sum / group.len() as f32
+    };
+
+    let mut by_depth: Vec<(f32, Vec<usize>)> = groups
+      .into_iter()
+      .map(|group| (depth(&group), group))
+      .collect();
+    by_depth.sort_by(|(a, _), (b, _)| b.total_cmp(a));
+
+    let draws = (0..items.len()).map(|index| (index, false)).chain(
+      by_depth
+        .iter()
+        .flat_map(|(_, group)| group)
+        .map(|&index| (index, true)),
+    );
+
     {
       let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("Render Pass"),
         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-          view: &view,
+          view,
           resolve_target: None,
           depth_slice: None,
           ops: wgpu::Operations {
@@ -268,7 +344,7 @@ impl<T: Backend> Renderer<T> {
           },
         })],
         depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-          view: &self.depth_texture.view,
+          view: depth_view,
           depth_ops: Some(wgpu::Operations {
             load: wgpu::LoadOp::Clear(1.0),
             store: wgpu::StoreOp::Store,
@@ -280,17 +356,17 @@ impl<T: Backend> Renderer<T> {
         multiview_mask: None,
       });
 
-      render_pass.set_vertex_buffer(1, self.instance_buffer.slice(..));
+      for (index, blended) in draws {
+        let item = &items[index];
+        let (pipeline, glint) = self.pipelines.select(&item.pipeline, blended);
+        render_pass.set_pipeline(pipeline);
 
-      for item in items {
-        match item.pipeline {
-          Pipeline::Main => render_pass.set_pipeline(&self.render_pipeline),
-          Pipeline::Attachment => render_pass.set_pipeline(&self.attachment_pipeline),
-          Pipeline::Enchanted(glint) => {
-            render_pass.set_pipeline(&self.enchanted_pipeline);
-            render_pass.set_bind_group(3, &glint.bind_group, &[]);
-          }
+        if let Some(glint) = glint {
+          render_pass.set_bind_group(3, &glint.bind_group, &[]);
         }
+
+        let offset = index as wgpu::BufferAddress * instance_size;
+        render_pass.set_vertex_buffer(1, instance_buffer.slice(offset..offset + instance_size));
 
         render_pass.draw_mesh(
           item.mesh,
@@ -301,7 +377,7 @@ impl<T: Backend> Renderer<T> {
       }
     };
 
-    (encoder, output_texture)
+    encoder
   }
 
   pub fn device(&self) -> &wgpu::Device {
@@ -353,7 +429,6 @@ fn uniform_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
 #[cfg(target_arch = "wasm32")]
 use winit::window::Window;
 
-#[cfg(target_arch = "wasm32")]
 use crate::camera::CameraBehavior;
 
 #[cfg(target_arch = "wasm32")]
@@ -366,6 +441,8 @@ struct Viewer {
   light_uniform: LightUniform,
   light_buffer: wgpu::Buffer,
   light_bind_group: wgpu::BindGroup,
+
+  depth_texture: Texture,
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -425,6 +502,8 @@ impl Viewer {
       light_uniform,
       light_buffer,
       light_bind_group,
+
+      depth_texture: Texture::create_depth_texture(device, config.width, config.height),
     }
   }
 }
@@ -432,20 +511,24 @@ impl Viewer {
 #[cfg(target_arch = "wasm32")]
 impl Renderer<wasm::WasmBackend> {
   pub async fn new(window: Window) -> Result<Self> {
-    let backend = wasm::WasmBackend::new(window).await?;
-    Self::create(backend).await
+    Ok(Self::create(wasm::WasmBackend::new(window).await?))
   }
 
   pub fn render(&self, items: &[DrawItem<'_>]) {
-    let (encoder, output_texture) = self.render_sync(
+    let output_texture = self.backend.output_texture();
+
+    let encoder = self.render_sync(
       items,
+      &self.viewer.camera,
       &self.viewer.camera_bind_group,
       &self.viewer.light_bind_group,
+      &output_texture
+        .texture
+        .create_view(&wgpu::TextureViewDescriptor::default()),
+      &self.viewer.depth_texture.view,
     );
 
-    self
-      .backend
-      .handle_encoder_after_render(encoder, output_texture)
+    self.backend.present(encoder, output_texture)
   }
 
   pub fn window(&self) -> &Window {
@@ -496,35 +579,29 @@ impl Renderer<wasm::WasmBackend> {
 
   pub fn resize(&mut self, new_size: PhysicalSize<u32>) {
     if new_size.width > 0 && new_size.height > 0 {
-      self.backend.size = new_size;
-      self.config.width = new_size.width;
-      self.config.height = new_size.height;
-
-      let device = self.backend.device();
-      let surface = &self.backend.surface;
-
-      surface.configure(device, &self.config);
-      self.depth_texture = Texture::create_depth_texture(device, &self.config, "depth_texture");
+      self.backend.resize(new_size);
+      self.viewer.depth_texture =
+        Texture::create_depth_texture(self.backend.device(), new_size.width, new_size.height);
     }
   }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 impl Renderer<native::NativeBackend> {
-  pub async fn new(width: u32, height: u32) -> Result<Self> {
-    let backend = native::NativeBackend::new(width, height).await?;
-    Self::create(backend).await
+  pub async fn new() -> Result<Self> {
+    Ok(Self::create(native::NativeBackend::new().await?))
   }
 
-  pub fn camera(&self) -> OrbitalCamera {
-    OrbitalCamera::new(
-      (0.0, 0.0, 0.0).into(),
-      self.config.width as f32,
-      self.config.height as f32,
-    )
-  }
+  pub fn render(
+    &self,
+    items: &[DrawItem<'_>],
+    camera: &Camera,
+    width: u32,
+    height: u32,
+  ) -> Result<Vec<u8>> {
+    let output_texture = self.backend.create_texture(width, height);
+    let depth_texture = Texture::create_depth_texture(self.backend.device(), width, height);
 
-  pub fn render(&self, items: &[DrawItem<'_>], camera: &Camera) -> Result<Vec<u8>> {
     let camera_bind_group = self.uniform_bind_group(
       &self.camera_bind_group_layout,
       cast_slice(&[CameraUniform::new(camera)]),
@@ -534,8 +611,16 @@ impl Renderer<native::NativeBackend> {
       cast_slice(&[LightUniform::from(camera)]),
     );
 
-    let (encoder, _) = self.render_sync(items, &camera_bind_group, &light_bind_group);
-    self.backend.handle_encoder_after_render(encoder)
+    let encoder = self.render_sync(
+      items,
+      camera,
+      &camera_bind_group,
+      &light_bind_group,
+      &output_texture.create_view(&wgpu::TextureViewDescriptor::default()),
+      &depth_texture.view,
+    );
+
+    self.backend.read_png(encoder, &output_texture)
   }
 
   fn uniform_bind_group(&self, layout: &wgpu::BindGroupLayout, contents: &[u8]) -> wgpu::BindGroup {

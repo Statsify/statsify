@@ -20,3 +20,6 @@ pub mod texture;
 
 #[cfg(feature = "gpu")]
 pub use error::*;
+
+/// The highest alpha 1.8's item alpha test at 0.1 hides.
+pub const ALPHA_CUTOFF: u8 = 25;

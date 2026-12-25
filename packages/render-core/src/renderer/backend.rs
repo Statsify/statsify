@@ -1,11 +1,5 @@
 use crate::error::{Error, Result as RenderResult};
 
-#[cfg(target_arch = "wasm32")]
-pub type OutputTexture<'a> = wgpu::SurfaceTexture;
-
-#[cfg(not(target_arch = "wasm32"))]
-pub type OutputTexture<'a> = &'a wgpu::Texture;
-
 #[expect(
   async_fn_in_trait,
   reason = "the compiler checks Send on each concrete backend's futures where they're awaited"
@@ -13,6 +7,10 @@ pub type OutputTexture<'a> = &'a wgpu::Texture;
 pub trait Backend {
   fn device(&self) -> &wgpu::Device;
   fn queue(&self) -> &wgpu::Queue;
+  fn format(&self) -> wgpu::TextureFormat;
+
+  #[cfg(target_arch = "wasm32")]
+  fn config(&self) -> &wgpu::SurfaceConfiguration;
 
   fn create_instance() -> wgpu::Instance {
     wgpu::Instance::new(wgpu::InstanceDescriptor {
@@ -42,23 +40,4 @@ pub trait Backend {
       })
       .await
   }
-
-  fn create_config(&self) -> wgpu::SurfaceConfiguration;
-
-  fn get_output_texture(&self) -> OutputTexture<'_>;
-
-  fn create_view(output_texture: &OutputTexture) -> wgpu::TextureView;
-
-  #[cfg(not(target_arch = "wasm32"))]
-  fn handle_encoder_after_render(&self, encoder: wgpu::CommandEncoder) -> RenderResult<Vec<u8>>;
-
-  #[cfg(target_arch = "wasm32")]
-  fn handle_encoder_after_render(
-    &self,
-    encoder: wgpu::CommandEncoder,
-    output_texture: OutputTexture,
-  );
-
-  #[cfg(target_arch = "wasm32")]
-  fn window(&self) -> &winit::window::Window;
 }
