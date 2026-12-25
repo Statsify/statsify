@@ -253,11 +253,7 @@ export const BedWarsSchema = s
     prestige: PrestigeSchema,
     exp() {
       return ExpSchema.color("§b")
-        .format(
-          formats.searchedAs(getLevel, (exp) =>
-            getIntendedFormattedLevel(Math.floor(getLevel(exp)))
-          )
-        )
+        .format({ format: (exp) => getIntendedFormattedLevel(Math.floor(getLevel(exp))) })
         .leaderboard({
           fieldName: "Level",
           hidden: true,
