@@ -8,8 +8,15 @@
 
 import { Agent, fetch } from "undici";
 import { CacheLevel } from "@statsify/api-client";
-import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsify/schemas";
-import type { APIData } from "@statsify/util";
+import {
+  type APIData,
+  GameCounts,
+  Guild,
+  Player,
+  RecentGame,
+  Status,
+  Watchdog,
+} from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { rootLogger } from "../logger.ts";
 

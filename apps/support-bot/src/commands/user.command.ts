@@ -16,7 +16,7 @@ import {
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 import { User, UserLogo, UserTier } from "@statsify/schemas";
-import { prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 
 @Command({
   description: (t) => t("commands.user"),

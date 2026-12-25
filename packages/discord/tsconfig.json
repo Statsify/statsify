@@ -6,8 +6,8 @@
     { "path": "../api-client" },
     { "path": "../assets" },
     { "path": "../config" },
+    { "path": "../format" },
     { "path": "../logger" },
-    { "path": "../schemas" },
-    { "path": "../util" }
+    { "path": "../schemas" }
   ]
 }
