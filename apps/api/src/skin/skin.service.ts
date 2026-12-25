@@ -10,29 +10,52 @@ import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
+import { RESP_TYPES } from "redis";
 import { Skin } from "@statsify/schemas";
 import { IMAGE_DOWNLOAD_TIMEOUT, createCanvas, loadImage } from "@statsify/rendering";
 import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
-import { renderSkin } from "@statsify/skin-renderer";
+import { type Armor, type ArmorPiece, renderSkin } from "@statsify/skin-renderer";
+import type { ArmorInput, ArmorPieceInput, Skull, SkinRenderOptions } from "@statsify/contract";
+import type { RedisClient } from "#redis";
+import { readFile } from "node:fs/promises";
+import { secondsInDay } from "date-fns/constants";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
-export async function requestTexture(url: string) {
-  const response = await fetch(url.replace(/^http:/, "https:"), {
-    dispatcher: keepAliveAgent,
-    signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
-  });
+const HEAD_TTL_SECONDS = secondsInDay * 30;
 
-  if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+const PRONE_POSE_YAW = -0.9;
 
-  return Buffer.from(await response.arrayBuffer());
-}
+const UNDYED_LEATHER = 0xa0_65_40;
+const MODERN_ARMOR: ArmorPieceInput["material"][] = ["copper", "netherite"];
+
+const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
+
+const [GLINT, skeleton, witherSkeleton, zombie, creeper] = await Promise.all([
+  readTexture("misc/enchanted_item_glint"),
+  readTexture("entity/skeleton/skeleton"),
+  readTexture("entity/skeleton/wither_skeleton"),
+  readTexture("entity/zombie/zombie"),
+  readTexture("entity/creeper/creeper"),
+]);
+
+const SKULL_TEXTURES: Record<Skull, Buffer> = {
+  skeleton,
+  wither_skeleton: witherSkeleton,
+  zombie,
+  creeper,
+};
 
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
+  readonly #redis;
+
+  constructor(redis: RedisClient) {
+    this.#redis = redis.withTypeMapping({ [RESP_TYPES.BLOB_STRING]: Buffer });
+  }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
@@ -52,12 +75,31 @@ export class SkinService {
     return canvas.toBuffer("png");
   }
 
-  async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.#resolveSkin(skin.skinUrl, skin.slim);
+  async getRender(
+    uuid: string,
+    extruded: boolean,
+    { yaw, pose, cape, armor = {} }: SkinRenderOptions
+  ): Promise<Buffer> {
+    const [skin, resolvedArmor] = await Promise.all([
+      this.getSkin(uuid),
+      this.#resolveArmor(armor),
+    ]);
+
+    const [{ skin: image }, capeTexture] = await Promise.all([
+      this.#resolveSkin(skin.skinUrl, skin.slim),
+      cape && skin.capeUrl ? this.#requestTexture(skin.capeUrl) : undefined,
+    ]);
+
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, skin.slim ?? false, extruded);
+
+    return renderSkin(buffer, skin.slim ?? false, extruded, {
+      yaw: yaw ?? (pose === "swim" || pose === "fly" ? PRONE_POSE_YAW : undefined),
+      pose,
+      armor: resolvedArmor,
+      glint: GLINT,
+      cape: capeTexture,
+    });
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -98,12 +140,68 @@ export class SkinService {
       };
     }
 
-    const skin = await loadImage(await requestTexture(skinUrl));
+    const skin = await loadImage(await this.#requestTexture(skinUrl));
 
     return {
       skin,
       slim: slim ?? false,
     };
+  }
+
+  async #resolveArmor(armor: ArmorInput): Promise<Armor> {
+    const [helmet, chestplate, leggings, boots] = await Promise.all([
+      this.#resolveHelmet(armor.helmet),
+      armor.chestplate && resolveArmorPiece(armor.chestplate, 1),
+      armor.leggings && resolveArmorPiece(armor.leggings, 2),
+      armor.boots && resolveArmorPiece(armor.boots, 1),
+    ]);
+
+    return { helmet, chestplate, leggings, boots };
+  }
+
+  async #resolveHelmet(helmet: ArmorInput["helmet"]): Promise<ArmorPiece | undefined> {
+    if (!helmet) return;
+
+    if ("head" in helmet) {
+      const texture = await this.getHeadTexture(helmet.head).catch((error) => {
+        if (error instanceof ORPCError && error.code === "NOT_FOUND") return undefined;
+        throw error;
+      });
+
+      if (!texture) return;
+      return { texture, enchanted: false, skull: true };
+    }
+
+    if ("skull" in helmet) {
+      return { texture: SKULL_TEXTURES[helmet.skull], enchanted: false, skull: true };
+    }
+
+    return resolveArmorPiece(helmet, 1);
+  }
+
+  async getHeadTexture(hash: string): Promise<Buffer> {
+    const key = `head:${hash}`;
+    let head = await this.#redis.get(key);
+
+    if (!head) {
+      head = await this.#requestTexture(`https://textures.minecraft.net/texture/${hash}`);
+      await loadImage(head);
+      await this.#redis.set(key, head, { expiration: { type: "EX", value: HEAD_TTL_SECONDS } });
+    }
+
+    return head;
+  }
+
+  async #requestTexture(url: string) {
+    const response = await fetch(url.replace(/^http:/, "https:"), {
+      dispatcher: keepAliveAgent,
+      signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
+    });
+
+    if (response.status === 404) throw new ORPCError("NOT_FOUND", { message: "texture" });
+    if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+    return Buffer.from(await response.arrayBuffer());
   }
 
   async #getUuid(username: string): Promise<string> {
@@ -135,6 +233,31 @@ export class SkinService {
 
     return new Skin(body);
   }
+}
+
+const getArmorTexturePath = (material: ArmorPieceInput["material"], layer: 1 | 2) => {
+  if (!MODERN_ARMOR.includes(material)) {
+    return getMinecraftTexturePath(`textures/models/armor/${material}_layer_${layer}`);
+  }
+
+  const model = layer === 1 ? "humanoid" : "humanoid_leggings";
+  return getMinecraftTexturePath(`textures/entity/equipment/${model}/${material}`, "latest");
+};
+
+async function resolveArmorPiece(
+  { material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceInput,
+  layer: 1 | 2
+): Promise<ArmorPiece> {
+  const path = getArmorTexturePath(material, layer);
+
+  if (material !== "leather") return { texture: await readFile(`${path}.png`), enchanted };
+
+  const [texture, overlay] = await Promise.all([
+    readFile(`${path}.png`),
+    readFile(`${path}_overlay.png`),
+  ]);
+
+  return { texture, enchanted, color, overlay };
 }
 
 interface MojangProfile {
