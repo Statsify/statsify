@@ -61,12 +61,20 @@ function fillPetPrices(prices: Record<string, number>) {
   }
 }
 
+const STARRED = "STARRED_";
+
+// skyhelper-networth prices a starred item as its plain one only when the starred id has no price.
+const isStarredNpcPrice = (key: string, { entries }: PriceMap) =>
+  entries[key].source === "npc" && key.startsWith(STARRED) && key.slice(STARRED.length) in entries;
+
 let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
 
 function toNetworthPrices(map: PriceMap): Record<string, number> {
   if (networthPrices?.asOf !== map.asOf) {
     const prices = Object.fromEntries(
-      Object.entries(map.entries).map(([key, { coins }]) => [key, coins])
+      Object.entries(map.entries)
+        .filter(([key]) => !isStarredNpcPrice(key, map))
+        .map(([key, { coins }]) => [key, coins])
     );
     fillPetPrices(prices);
     networthPrices = { asOf: map.asOf, prices };
@@ -118,13 +126,19 @@ function getTopItems(networth: NetworthResult, items: ItemsResource) {
 }
 
 // The library skips empty museum slots, and sacks and essence with an amount of 0.
-function countUnpricedItems(parsed: Items, unstacked: NetworthResult) {
+function countUnpricedItems(parsed: Items, unstacked: NetworthResult, items: ItemsResource) {
+  const isSellable = (id: string) => id !== "SKYBLOCK_MENU" && !items.items[id]?.soulbound;
+
   const priceable = Object.values(parsed)
     .flat()
     .filter((item: APIData) => Object.keys(item).length > 0)
     .filter((item: APIData) => !("amount" in item) || item.amount > 0);
+  const sellable = priceable.filter((item: APIData) =>
+    isSellable(item.tag?.ExtraAttributes?.id ?? item.id)
+  );
+  const priced = getPricedItems(unstacked).filter(({ id }) => isSellable(id));
 
-  return priceable.length - getPricedItems(unstacked).length;
+  return sellable.length - priced.length;
 }
 
 function getCategoryTotals({ types }: NetworthResult) {
@@ -173,7 +187,7 @@ export const NETWORTH: Section<"networth"> = {
       pricesAsOf: prices!.asOf,
       categories: getCategoryTotals(total),
       topItems: getTopItems(total, items!),
-      unpricedCount: countUnpricedItems(parsed, unstacked),
+      unpricedCount: countUnpricedItems(parsed, unstacked, items!),
     };
   },
 };

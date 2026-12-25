@@ -103,6 +103,7 @@ export interface ItemsResource {
       category?: string;
       requirements?: ItemRequirement[];
       riftOnly?: boolean;
+      soulbound?: boolean;
       npcPrice?: number;
     }
   >;
