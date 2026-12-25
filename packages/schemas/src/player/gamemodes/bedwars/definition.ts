@@ -255,7 +255,7 @@ export const BedWarsSchema = s
       return ExpSchema.color("§b")
         .format({
           format: (exp) => getIntendedFormattedLevel(Math.floor(getLevel(exp))),
-          parse: createLevelParser(getLevel),
+          parse: createLevelParser((exp) => Math.floor(getLevel(exp))),
         })
         .leaderboard({
           fieldName: "Level",

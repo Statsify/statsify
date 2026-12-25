@@ -39,7 +39,7 @@ if (import.meta.vitest) {
     expect(parseLeaderboardValue(PlayerSchema, "stats.pit.playtime", "5d, 3h")).toBe(442_800_000);
     expect(parseLeaderboardValue(PlayerSchema, "stats.pit.playtime", "1h30")).toBeNaN();
     expect(parseLeaderboardValue(PlayerSchema, "stats.pit.playtime", " ")).toBeNaN();
-    expect(parseLeaderboardValue(PlayerSchema, "stats.bedwars.exp", "500✫")).toBe(2_435_000);
+    expect(parseLeaderboardValue(PlayerSchema, "stats.bedwars.exp", "500✫")).toBe(2_435_499);
     expect(parseLeaderboardValue(PlayerSchema, "stats.skywars.exp", "20000")).toBeNaN();
   });
 

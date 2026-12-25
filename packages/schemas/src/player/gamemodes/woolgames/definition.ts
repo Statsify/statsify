@@ -176,7 +176,7 @@ export const WoolGamesSchema = s
     exp() {
       return ExpSchema.format({
         format: (exp) => getFormattedLevel(Math.floor(getLevel(exp))),
-        parse: createLevelParser(getLevel),
+        parse: createLevelParser((exp) => Math.floor(getLevel(exp))),
       }).leaderboard({
         fieldName: "Level",
         hidden: true,

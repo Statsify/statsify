@@ -221,7 +221,7 @@ const LEVEL_DECORATION_REGEX = /[[\]\p{S}]/gu;
 
 /**
  * @param getLevel Must never drop as the exp rises
- * @returns A parser that reads a level like `[500✫]` into the lowest exp at that level
+ * @returns A parser that reads a level like `[500✫]` into the highest exp at that level
  */
 export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
   const level = parseNumber(input.replaceAll(LEVEL_DECORATION_REGEX, ""));
@@ -233,11 +233,11 @@ export const createLevelParser = (getLevel: (exp: number) => number) => (input: 
   while (low < high) {
     const mid = low + Math.floor((high - low) / 2);
 
-    if (getLevel(mid) < level) low = mid + 1;
+    if (getLevel(mid) <= level) low = mid + 1;
     else high = mid;
   }
 
-  return low;
+  return low - 1;
 };
 
 export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
@@ -409,13 +409,14 @@ if (import.meta.vitest) {
   });
 
   suite("createLevelParser", () => {
-    const parseLevel = createLevelParser((exp) => Math.min(exp / 100, 50));
+    const parseLevel = createLevelParser((exp) => Math.min(Math.floor(exp / 50) / 2, 50));
 
-    it("should return the lowest exp at a level", () => {
-      expect(parseLevel("5")).toBe(500);
-      expect(parseLevel("2.5")).toBe(250);
-      expect(parseLevel("50✫")).toBe(5000);
-      expect(parseLevel("[50✫]")).toBe(5000);
+    it("should return the highest exp at a level", () => {
+      expect(parseLevel("5")).toBe(549);
+      expect(parseLevel("2.5")).toBe(299);
+      expect(parseLevel("49✫")).toBe(4949);
+      expect(parseLevel("[49✫]")).toBe(4949);
+      expect(parseLevel("50")).toBeGreaterThan(5000);
     });
 
     it("should return NaN past the max level or for unreadable input", () => {
