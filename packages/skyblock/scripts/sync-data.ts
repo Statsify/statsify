@@ -9,6 +9,7 @@
 import { MINECRAFT_DATA, MINECRAFT_DATA_SHA, readTextures } from "./sync/textures.ts";
 import {
   readEssenceShops,
+  readGarden,
   readHoppity,
   readKuudraKeys,
   readPowers,
@@ -254,6 +255,7 @@ try {
     "hoppity.json": readHoppity(await readJson("constants/hoppity.json")),
     "sea-creatures.json": readSeaCreatures(await readJson("constants/bestiary.json")),
     "essenceshops.json": readEssenceShops(await readJson("constants/essenceshops.json")),
+    "garden.json": readGarden(await readJson("constants/garden.json")),
     "powers.json": readPowers(items),
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),

@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { prettify, type APIData } from "@statsify/util";
-import { getResourceTexture } from "#textures";
+import { describeItem } from "#textures";
 import type { ItemTexture, ItemsResource } from "#types";
+import type { APIData } from "@statsify/util";
 
 const JACOB_BRACKETS = ["bronze", "silver", "gold", "platinum", "diamond"] as const;
 
@@ -43,17 +43,12 @@ export function getJacob(member: APIData, items: ItemsResource): JacobSection | 
   // Hypixel sends an empty record before the member's first contest.
   if (!jacob || (contests === 0 && cropIds.size === 0)) return null;
 
-  const crops = Array.from(cropIds, (id) => {
-    const item = items.items[id];
-
-    return {
-      id,
-      name: item?.name ?? prettify(id),
-      texture: item && getResourceTexture(item),
-      bracket: JACOB_BRACKETS.findLast((bracket) => brackets[bracket]?.includes(id)),
-      personalBest: bests[id],
-    };
-  });
+  const crops = Array.from(cropIds, (id) => ({
+    id,
+    ...describeItem(items, id),
+    bracket: JACOB_BRACKETS.findLast((bracket) => brackets[bracket]?.includes(id)),
+    personalBest: bests[id],
+  }));
 
   return {
     medals: {
