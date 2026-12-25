@@ -72,6 +72,7 @@
     "skyblock-rift": "View your Rift progress",
     "skyblock-skills": "View your SkyBlock skill levels",
     "skyblock-slayers": "View your slayer levels and boss kills",
+    "skyblock-stats": "View your total stats",
     "socials": "View someone's Hypixel linked socials",
     "status": "View someone's Hypixel status",
     "tags": "Manage support tags",
@@ -481,6 +482,9 @@
     "floor": "F{{floor}}",
     "fossilsDonated": "Fossils Donated",
     "gardenLevel": "Garden Level",
+    "gearAndSkillsHidden": "The Inventory and Skills APIs are off, so gear, accessories and skill levels aren't counted.",
+    "gearHidden": "The Inventory API is off for this profile, so gear and accessories aren't counted.",
+    "gearInDungeon": "The gear was last saved in a dungeon, so its stats are higher than usual.",
     "giftsGiven": "Gifts Given",
     "greenhouseCrops": "Greenhouse Crops",
     "highestDamage": "Highest Crit",
@@ -588,9 +592,24 @@
     "serumsDrunk": "Metaphysical Serums",
     "sincePrestige": "Since Prestige",
     "skillAverage": "Skill Average",
+    "skillsHidden": "The Skills API is off for this profile, so skill levels aren't counted.",
     "slayerXp": "Slayer XP",
     "specialItems": "Special Items",
     "spent": "Spent",
+    "statGroups": {
+      "combat": "Combat",
+      "farming": "Farming",
+      "fishing": "Fishing",
+      "foraging": "Foraging",
+      "mining": "Mining",
+      "misc": "Misc",
+      "wisdoms": "Wisdom"
+    },
+    "statPages": {
+      "combat": "Combat",
+      "gathering": "Gathering",
+      "misc": "Misc"
+    },
     "timeTower": "Time Tower",
     "timecharms": "Timecharms",
     "titles": {
@@ -613,7 +632,8 @@
       "profile": "Profile",
       "rift": "Rift",
       "skills": "Skills",
-      "slayers": "Slayers"
+      "slayers": "Slayers",
+      "stats": "Stats"
     },
     "tokensSpent": "Tokens Spent",
     "topDeaths": "Most Deaths",
@@ -629,6 +649,7 @@
     "visits": "Visits",
     "wardrobeSets": "Wardrobe Sets",
     "watcherKills": "Watcher Kills",
+    "weapon": "Weapon",
     "weapons": "Weapons",
     "weeklyBuys": "Bought This Week",
     "weeklySells": "Sold This Week",

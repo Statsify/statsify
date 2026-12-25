@@ -25,6 +25,7 @@ export interface PetView {
   name: string;
   rarity: Rarity;
   level: Level;
+  heldItem?: string;
   heldItemTexture?: ItemTexture;
   candyUsed: number;
   active: boolean;
@@ -41,6 +42,7 @@ function toPetView(pet: APIData, items: ItemsResource): PetView {
     name: getPetName(pet.type),
     rarity,
     level,
+    heldItem: pet.heldItem ?? undefined,
     heldItemTexture: heldItem && getResourceTexture(heldItem),
     candyUsed: pet.candyUsed ?? 0,
     active: pet.active,
