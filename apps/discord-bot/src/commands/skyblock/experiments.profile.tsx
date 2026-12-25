@@ -25,17 +25,11 @@ export const SkyBlockExperimentsProfile = ({ profile, t, ...card }: SkyBlockProf
     simon: t("skyblock.experiments.simon"),
   };
 
-  const games = experiments.games.map(({ game, bonusClicks, claims, bestScore }) => (
+  const games = experiments.games.map(({ game, claims, bestScore }) => (
     <Table.ts title={`§b${gameNames[game]}`}>
       <Table.tr>
         <Table.td title={t("skyblock.claims")} value={t(claims)} color="§a" size="small" />
         <Table.td title={t("skyblock.bestScore")} value={t(bestScore)} color="§e" size="small" />
-        <Table.td
-          title={t("skyblock.bonusClicks")}
-          value={t(bonusClicks)}
-          color="§d"
-          size="small"
-        />
       </Table.tr>
     </Table.ts>
   ));
