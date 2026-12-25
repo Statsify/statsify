@@ -13,6 +13,7 @@ import { Player, deserialize, serialize } from "@statsify/schemas";
 import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard.service.ts";
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
 import { getModelForClass } from "@typegoose/typegoose";
+import { setRequestAttributes } from "@statsify/logger";
 
 export class PlayerService {
   readonly #hypixelService: HypixelService;
@@ -53,12 +54,14 @@ export class PlayerService {
     const mongoPlayer = await this.#findMongoDocument(tag, selector);
 
     if (mongoPlayer && this.#hypixelService.shouldCache(mongoPlayer.expiresAt, cacheLevel)) {
+      setRequestAttributes({ "statsify.player.cache": "hit" });
       return deserialize(Player, mongoPlayer);
     }
 
     const player = await this.#hypixelService.getPlayer(mongoPlayer?.uuid ?? tag);
 
     if (player) {
+      setRequestAttributes({ "statsify.player.cache": "live" });
       player.expiresAt = Date.now() + 120_000;
       player.sessionReset = mongoPlayer?.sessionReset;
       player.guildId = mongoPlayer?.guildId;
@@ -72,6 +75,11 @@ export class PlayerService {
 
       return deserialize(Player, flatPlayer);
     } else if (mongoPlayer) {
+      setRequestAttributes({
+        "statsify.player.cache": "fallback",
+        "statsify.player.stale_ms": Math.max(0, Date.now() - mongoPlayer.expiresAt),
+      });
+
       return deserialize(Player, mongoPlayer);
     }
 

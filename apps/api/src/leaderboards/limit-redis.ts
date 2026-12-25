@@ -6,15 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { createRedisConnection } from "#redis";
+import * as Sentry from "@sentry/node";
+import { type RedisClient, createRedisConnection } from "#redis";
 import { Guild, scanMetadata, Player } from "@statsify/schemas";
 import { config } from "@statsify/config";
-import { rootLogger } from "../logger.ts";
+import { incrementRequestAttributes, withRequestEvent } from "@statsify/logger";
 
-const logger = rootLogger.child({ context: "Redis Limiter" });
-const redis = await createRedisConnection(await config("database.redisUrl"));
-
-const limit = async () => {
+const limit = async (redis: RedisClient) => {
   for (const constructor of [Player, Guild]) {
     const oldLeaderboardPipeline = redis.multi();
     const limitLeaderboardPipeline = redis.multi();
@@ -53,12 +51,25 @@ const limit = async () => {
     // oxlint-disable-next-line no-await-in-loop
     await limitLeaderboardPipeline.execAsPipeline();
 
-    logger.info(`Limited ${leaderboards.length} ${name} leaderboards`);
-    logger.info(
-      `There are ${memberCount.toLocaleString()} possible members in the ${name} leaderboards`
-    );
+    incrementRequestAttributes({
+      "statsify.leaderboard.count": leaderboards.length,
+      "statsify.leaderboard.member_limit": memberCount,
+    });
   }
 };
 
-await limit();
-await redis.close();
+const outcome = await withRequestEvent(
+  () =>
+    Sentry.startSpan({ op: "cron", name: "limit-redis" }, async () => {
+      const redis = await createRedisConnection(await config("database.redisUrl"));
+
+      try {
+        await limit(redis);
+      } finally {
+        await redis.close();
+      }
+    }),
+  () => "cron limit-redis"
+);
+
+if (outcome === "error") process.exitCode = 1;

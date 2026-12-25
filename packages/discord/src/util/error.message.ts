@@ -13,11 +13,16 @@ import {
   IMessage,
   LocalizationString,
   Message,
+  getLocalizeFunction,
+  translateField,
 } from "#messages";
 import { STATUS_COLORS } from "@statsify/logger";
 import { getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { InteractionAttachment } from "#interaction";
+
+// "cimode" isn't a missing language: i18next returns each key untranslated in it
+const LOCALE_KEYS = getLocalizeFunction("cimode");
 
 interface ErrorMessageOptions {
   color?: number;
@@ -38,17 +43,16 @@ export class ErrorMessage extends Message {
     description?: LocalizationString,
     { image, thumbnail, buttons = [], color = STATUS_COLORS.error }: ErrorMessageOptions = {}
   ) {
-    const embed = new EmbedBuilder().color(color);
+    const title: LocalizationString = description ? titleOrKey : (t) => t(`${titleOrKey}.title`);
+    const embed = new EmbedBuilder().color(color).title(title);
 
     if (description) {
-      embed.title(titleOrKey).description(description);
+      embed.description(description);
     } else {
-      embed
-        .title((t) => t(`${titleOrKey}.title`))
-        .description((t) => t(`${titleOrKey}.description`));
+      embed.description((t) => t(`${titleOrKey}.description`));
     }
 
-    const data: IMessage = { embeds: [embed] };
+    const data: IMessage = { embeds: [embed], reason: translateField(LOCALE_KEYS, title) };
 
     if (buttons.length > 0) data.components = [new ActionRowBuilder(buttons)];
 

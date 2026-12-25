@@ -24,6 +24,14 @@ const isDevelopment = (await config("environment")) === "dev";
 
 const SPAN_STATUS_ERROR = 2;
 
+export function failRootSpan() {
+  const span = Sentry.getActiveSpan();
+
+  if (span) {
+    Sentry.getRootSpan(span).setStatus({ code: SPAN_STATUS_ERROR, message: "internal_error" });
+  }
+}
+
 export function createLogger(name: string) {
   return pino({
     name,
@@ -37,15 +45,7 @@ export function createLogger(name: string) {
         }
 
         if (error instanceof Error) {
-          const span = Sentry.getActiveSpan();
-
-          if (span) {
-            Sentry.getRootSpan(span).setStatus({
-              code: SPAN_STATUS_ERROR,
-              message: "internal_error",
-            });
-          }
-
+          failRootSpan();
           Sentry.captureException(error);
         } else if (rest.length === 0) {
           return method.call(this, inspect(error, { depth: 3, breakLength: Infinity }));

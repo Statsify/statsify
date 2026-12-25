@@ -8,29 +8,30 @@
 
 import * as Sentry from "@sentry/node";
 import { ORPCError } from "@orpc/server";
-import { URL } from "node:url";
+import { getOpenAPIMeta } from "@orpc/openapi";
+import { recordError, setRequestAttributes } from "@statsify/logger";
 import type { Context } from "../orpc.ts";
 import type { StandardHandlerInterceptor } from "@orpc/server/standard";
-import { rootLogger } from "../logger.ts";
 
-const logger = rootLogger.child({ context: "SentryInterceptor" });
+export const sentryInterceptor: StandardHandlerInterceptor<Context> = async (options) => {
+  const { request } = options.context;
+  const meta = getOpenAPIMeta(options.procedure);
+  const route = meta?.path === undefined ? undefined : `${meta.prefix ?? ""}${meta.path}`;
 
-export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
-  context: { request },
-  next,
-}) => {
-  const url = new URL(`https://statsify.net${request.url}`);
+  setRequestAttributes({ "http.route": route });
+
   const span = Sentry.getActiveSpan();
 
-  if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), `${request.method} ${url.pathname}`);
+  if (span && route !== undefined) {
+    Sentry.updateSpanName(Sentry.getRootSpan(span), `${request.method} ${route}`);
+  }
 
   try {
-    return await next();
+    return await options.next();
   } catch (err) {
     if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") throw err;
 
-    logger.error(err);
-
+    recordError(err);
     throw err;
   }
 };

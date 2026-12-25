@@ -23,6 +23,7 @@ export class Message {
   ephemeral?: boolean;
   files?: InteractionAttachment[];
   mentions?: APIAllowedMentions;
+  reason?: string;
   tts?: boolean;
 
   constructor(data: IMessage) {
