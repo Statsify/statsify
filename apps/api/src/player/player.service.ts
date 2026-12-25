@@ -14,6 +14,11 @@ import type { PlayerLeaderboardService } from "./leaderboards/player-leaderboard
 import type { PlayerSearchService, RedisPlayer } from "./search/player-search.service.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 
+interface SaveOneOptions {
+  registerAutocomplete: boolean;
+  previous?: Flatten<Player> | null;
+}
+
 export class PlayerService {
   readonly #hypixelService: HypixelService;
   readonly #playerLeaderboardService: PlayerLeaderboardService;
@@ -66,7 +71,11 @@ export class PlayerService {
       if (mongoPlayer && mongoPlayer.username !== player.username)
         await this.#playerSearchService.delete(mongoPlayer.username);
 
-      const flatPlayer = await this.saveOne(player, true);
+      // A selector only loads part of the stored document
+      const flatPlayer = await this.saveOne(player, {
+        registerAutocomplete: true,
+        previous: selector ? undefined : mongoPlayer,
+      });
 
       flatPlayer.isNew = !mongoPlayer;
 
@@ -92,7 +101,7 @@ export class PlayerService {
     player.guildId = mongoPlayer?.guildId;
     player.expiresAt = Date.now() + 120_000;
 
-    return this.saveOne(player, false);
+    return this.saveOne(player, { registerAutocomplete: false });
   }
 
   getPlayers(start: number, end: number) {
@@ -143,13 +152,13 @@ export class PlayerService {
     await Promise.all([
       this.#playerModel.deleteOne({ uuid: player.uuid }).exec(),
       this.#playerSearchService.delete(player.username),
-      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", true),
+      this.#playerLeaderboardService.addLeaderboards(Player, player, "uuid", { remove: true }),
     ]);
 
     return true;
   }
 
-  async saveOne(player: Player, registerAutocomplete: boolean) {
+  async saveOne(player: Player, { registerAutocomplete, previous }: SaveOneOptions) {
     // Serialize and flatten the player
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
@@ -158,7 +167,7 @@ export class PlayerService {
       this.#playerModel
         .replaceOne({ uuid: player.uuid }, serializedPlayer, { upsert: true })
         .exec(),
-      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
+      this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", { previous }),
     ];
 
     if (registerAutocomplete)
