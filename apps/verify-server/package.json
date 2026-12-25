@@ -5,8 +5,8 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "start": "node .",
-    "typecheck": "tsc --noEmit",
+    "start": "node --import ./src/instrument.ts .",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
@@ -19,7 +19,6 @@
     "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@typegoose/typegoose": "catalog:",
     "minecraft-protocol": "1.68.0",
     "mongoose": "catalog:"
   }

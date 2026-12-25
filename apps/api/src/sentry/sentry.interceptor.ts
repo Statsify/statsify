@@ -20,37 +20,16 @@ export const sentryInterceptor: StandardHandlerInterceptor<Context> = async ({
   next,
 }) => {
   const url = new URL(`https://statsify.net${request.url}`);
+  const span = Sentry.getActiveSpan();
 
-  Sentry.setContext("request", {
-    url: url.pathname,
-    method: request.method,
-    headers: request.headers,
-  });
-
-  let transaction: ReturnType<Sentry.Hub["startTransaction"]> | undefined;
-
-  if (!url.pathname.includes("/skin")) {
-    transaction = Sentry.startTransaction({
-      op: "request",
-      name: `${request.method} ${url.pathname}`,
-    });
-
-    Sentry.configureScope((scope) => scope.setSpan(transaction));
-  }
+  if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), `${request.method} ${url.pathname}`);
 
   try {
-    const response = await next();
-    transaction?.finish();
-    return response;
+    return await next();
   } catch (err) {
-    if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") {
-      transaction?.finish();
-      throw err;
-    }
+    if (err instanceof ORPCError && err.code !== "INTERNAL_SERVER_ERROR") throw err;
 
     logger.error(err);
-    transaction?.setHttpStatus(500);
-    transaction?.finish();
 
     throw err;
   }

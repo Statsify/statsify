@@ -1,9 +1,9 @@
 # renovate: datasource=docker depName=ghcr.io/pnpm/pnpm
 ARG PNPM_VERSION=12.26.0
 # renovate: datasource=docker depName=node
-ARG NODE_VERSION=26.14.0
+ARG NODE_VERSION=26.15.0
 # renovate: datasource=npm depName=turbo
-ARG TURBO_VERSION=2.11.13
+ARG TURBO_VERSION=2.11.14
 # renovate: datasource=docker depName=rust
 ARG RUST_VERSION=1.99
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
@@ -113,27 +113,27 @@ RUN mkdir -p /media && chown statsify:statsify /media
 COPY --from=builder /app/apps/api apps/api
 WORKDIR /app/apps/api
 USER statsify
-CMD ["node", "."]
+CMD ["node", "--run", "start"]
 
 FROM runtime AS discord-bot
 COPY --from=builder /app/apps/discord-bot apps/discord-bot
 WORKDIR /app/apps/discord-bot
 RUN chown statsify:statsify .
 USER statsify
-CMD ["node", "--enable-source-maps", "."]
+CMD ["node", "--run", "start"]
 
 FROM runtime AS support-bot
 COPY --from=builder /app/apps/support-bot apps/support-bot
 WORKDIR /app/apps/support-bot
 RUN chown statsify:statsify .
 USER statsify
-CMD ["node", "--enable-source-maps", "."]
+CMD ["node", "--run", "start"]
 
 FROM runtime AS verify-server
 COPY --from=builder /app/apps/verify-server apps/verify-server
 WORKDIR /app/apps/verify-server
 USER statsify
-CMD ["node", "."]
+CMD ["node", "--run", "start"]
 
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic

@@ -2,8 +2,6 @@
   "name": "@statsify/discord",
   "version": "0.0.0",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
   "imports": {
     "#arguments": {
       "types": "./src/arguments/index.ts",
@@ -34,9 +32,19 @@
       "default": "./dist/util/*.js"
     }
   },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./sentry": {
+      "types": "./src/sentry.ts",
+      "default": "./dist/sentry.js"
+    }
+  },
   "scripts": {
     "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",

@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import { type CacheLevel, type GuildQuery, LeaderboardQuery } from "./constants.ts";
 import {
   DeletePlayerResponse,
@@ -26,7 +25,7 @@ import {
   PutUserBadgeResponse,
   SuccessResponse,
 } from "#responses";
-import { User, UserFooter, UserTheme } from "@statsify/schemas";
+import { type User, type UserFooter, type UserTheme, hasExtrudedSkins } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
 import { loadImage } from "@statsify/rendering";
@@ -173,7 +172,7 @@ export class ApiService {
   }
 
   getPlayerSkin(uuid: string, user: User | null) {
-    const route = User.hasExtrudedSkins(user) ? "skin/extruded" : "skin";
+    const route = hasExtrudedSkins(user) ? "skin/extruded" : "skin";
     return this.#requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
       uuid,
     });
@@ -290,13 +289,6 @@ export class ApiService {
     method: Method = "GET",
     { body, headers, responseType = "json" }: ExtraData = {}
   ): Promise<T> {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
-    const child = transaction?.startChild({
-      op: "http.client",
-      description: `${method} ${url}`,
-    });
-
     const baseUrl = this.#apiRoute.endsWith("/") ? this.#apiRoute : `${this.#apiRoute}/`;
     const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
 
@@ -326,9 +318,6 @@ export class ApiService {
     }).catch((error) => {
       throw toRequestError(error);
     });
-
-    child?.setHttpStatus(response.status);
-    child?.finish();
 
     if (!response.ok) {
       const data = await response.json().catch(() => undefined);

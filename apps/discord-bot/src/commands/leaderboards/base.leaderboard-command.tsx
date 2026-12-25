@@ -24,7 +24,7 @@ import {
   LeaderboardType,
 } from "./leaderboard.profile.js";
 import { LeaderboardQuery, PostLeaderboardResponse } from "@statsify/api-client";
-import { Guild, Player, type User, parseLeaderboardValue } from "@statsify/schemas";
+import { GuildSchema, PlayerSchema, type User, parseLeaderboardValue } from "@statsify/schemas";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
@@ -243,7 +243,8 @@ export class BaseLeaderboardCommand {
       const data = interaction.getData();
       const valueInput = data.components[0].components[0].value;
 
-      const value = parseLeaderboardValue(type === "player" ? Player : Guild, field, valueInput);
+      const schema = type === "player" ? PlayerSchema : GuildSchema;
+      const value = parseLeaderboardValue(schema, field, valueInput);
 
       if (user?.locale) interaction.setLocale(user.locale);
 

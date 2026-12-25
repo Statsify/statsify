@@ -19,8 +19,8 @@
     "#redis": "./src/redis/index.ts"
   },
   "scripts": {
-    "start": "node .",
-    "typecheck": "tsc --noEmit",
+    "start": "node --import ./src/instrument.ts .",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
@@ -32,6 +32,7 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@sentry/node": "catalog:",
+    "@sentry/profiling-node": "catalog:",
     "@statsify/api-client": "workspace:^",
     "@statsify/assets": "workspace:^",
     "@statsify/config": "workspace:^",
@@ -41,7 +42,6 @@
     "@statsify/schemas": "workspace:^",
     "@statsify/skin-renderer": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@typegoose/typegoose": "catalog:",
     "chalk": "catalog:",
     "date-fns": "catalog:",
     "inquirer": "^14.3.0",

@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import mongoose from "mongoose";
 import { AuthService } from "#auth";
 import { CommandsService } from "#commands";
@@ -15,7 +14,6 @@ import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SessionService } from "#session";
-import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
 import { UserService } from "#user";
 import { config } from "@statsify/config";
@@ -25,32 +23,10 @@ import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
 
 const logger = new Logger("api");
-const handleError = logger.error.bind(logger);
-
-const sentryDsn = await config("sentry.apiDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: false, breadcrumbs: true }),
-      new Sentry.Integrations.Mongo({ useMongoose: true }),
-    ],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
 
 const mediaRoot = await config("api.mediaRoot");
 
 await mkdir(join(mediaRoot, "badges"), { recursive: true });
-
-// Removes the _id fields created from sub classes of documents
-setGlobalOptions({
-  options: { allowMixed: Severity.ALLOW },
-  schemaOptions: { _id: false },
-});
 
 const { connection: mongo } = await mongoose.connect(await config("database.mongoUri"), {
   maxPoolSize: 200,
@@ -92,5 +68,5 @@ app.listen({ host, port }, () => {
   logger.log(`Listening on http://${host}:${port}`);
 });
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));

@@ -18,7 +18,7 @@ import {
 } from "@statsify/discord";
 import { Container } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
-import { User, UserTier } from "@statsify/schemas";
+import { type User, UserTier, hasTier } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
@@ -52,50 +52,49 @@ export class CommandListener extends AbstractCommandListener {
 
     if (!parentCommand) return;
 
-    const { id, username, discriminator } = interaction.getUser();
+    const id = interaction.getUserId();
     const locale = interaction.getLocale();
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
-    const transaction = Sentry.startTransaction({ name: commandName, op: "command" });
+    return Sentry.withIsolationScope(() =>
+      Sentry.startSpan({ name: commandName, op: "command" }, async () => {
+        Sentry.setContext("command", {
+          command: commandName,
+          options: data.options,
+          guild: interaction.getGuildId() ?? null,
+        });
 
-    Sentry.configureScope((scope) => scope.setSpan(transaction));
+        const user = await this.#apiService.getUser(id).catch(() => null);
 
-    Sentry.setContext("command", {
-      command: commandName,
-      options: data.options,
-      guild: interaction.getGuildId() ?? null,
-    });
+        Sentry.setUser({
+          id,
+          locale,
+          uuid: user?.uuid ?? null,
+          tier: user?.tier ?? UserTier.NONE,
+          serverMember: user?.serverMember ?? false,
+          theme: user?.theme ?? null,
+        });
 
-    const user = await this.#apiService.getUser(id).catch(() => null);
+        const context = new CommandContext(this, interaction, data);
+        context.setUser(user);
 
-    Sentry.setUser({
-      id,
-      username: `${username}#${discriminator}`,
-      locale,
-      uuid: user?.uuid ?? null,
-      tier: user?.tier ?? UserTier.NONE,
-      serverMember: user?.serverMember ?? false,
-      theme: user?.theme ?? null,
-    });
+        const preconditions = [
+          this.tierPrecondition.bind(this, command, user),
+          this.#cooldownPrecondition.bind(this, parentCommand, user, id),
+        ];
 
-    const context = new CommandContext(this, interaction, data);
-    context.setUser(user);
+        this.#apiService.incrementCommand(commandName);
 
-    const preconditions = [
-      this.tierPrecondition.bind(this, command, user),
-      this.#cooldownPrecondition.bind(this, parentCommand, user, id),
-    ];
-
-    this.#apiService.incrementCommand(commandName);
-
-    return this.executeCommand({
-      commandName,
-      command,
-      context,
-      preconditions,
-      message: this.#getTipResponse(commandName, user),
-    });
+        return this.executeCommand({
+          commandName,
+          command,
+          context,
+          preconditions,
+          message: this.#getTipResponse(commandName, user),
+        });
+      })
+    );
   }
 
   #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {
@@ -105,9 +104,9 @@ export class CommandListener extends AbstractCommandListener {
 
     let reduction = 1;
 
-    if (User.isDiamond(user)) reduction = 0;
-    else if (User.isGold(user)) reduction = 0.25;
-    else if (User.isIron(user)) reduction = 0.5;
+    if (hasTier(user, UserTier.DIAMOND)) reduction = 0;
+    else if (hasTier(user, UserTier.GOLD)) reduction = 0.25;
+    else if (hasTier(user, UserTier.IRON)) reduction = 0.5;
     else if (user?.serverMember) reduction = 0.8;
     else if (user?.uuid) reduction = 0.9;
 
@@ -149,7 +148,7 @@ export class CommandListener extends AbstractCommandListener {
   #getTipResponse(commandName: string, user: User | null): IMessage | undefined {
     const TIP_CHANCE = 0.2;
 
-    if (User.isIron(user) || Math.random() > TIP_CHANCE) return undefined;
+    if (hasTier(user, UserTier.IRON) || Math.random() > TIP_CHANCE) return undefined;
 
     // commandName is the full path, e.g. "session bedwars"
     const [rootName] = commandName.split(" ");

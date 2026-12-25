@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import {
   type APIUser,
   ApplicationCommandOptionType,
@@ -18,7 +17,7 @@ import { ErrorMessage } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
 import { Logger } from "@statsify/logger";
-import { User, UserTier } from "@statsify/schemas";
+import { type User, UserTier, getTierLogo, getTierName } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
@@ -136,8 +135,6 @@ export abstract class AbstractCommandListener {
     preconditions = [],
     message,
   }: ExecuteCommandOptions) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
     try {
       for (const precondition of preconditions) {
         precondition();
@@ -146,7 +143,6 @@ export abstract class AbstractCommandListener {
       const response = await command.execute(context);
 
       if (typeof response !== "object") return;
-      transaction?.finish();
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
@@ -156,14 +152,10 @@ export abstract class AbstractCommandListener {
         content: response?.content ?? tip?.content,
       });
     } catch (err) {
-      if (err instanceof Message) {
-        transaction?.finish();
-        return context.reply(err);
-      }
+      if (err instanceof Message) return context.reply(err);
 
       this.logger.error(`An error occurred when running "${commandName}"`);
       this.logger.error(err);
-      transaction?.finish();
     }
   }
 
@@ -172,12 +164,12 @@ export abstract class AbstractCommandListener {
     if (!user) throw new ErrorMessage("errors.missingSelfVerification");
 
     if ((user.tier ?? UserTier.NONE) < command.tier) {
-      const tierName = User.getTierName(command.tier).toLowerCase();
+      const tierName = getTierName(command.tier).toLowerCase();
       let color = 0xb5b5b5;
 
       const thumbnail: InteractionAttachment = {
         name: "logo.png",
-        data: readFileSync(getLogoPath(User.tierToLogo(command.tier), 52)),
+        data: readFileSync(getLogoPath(getTierLogo(command.tier), 52)),
         type: "image/png",
       };
 

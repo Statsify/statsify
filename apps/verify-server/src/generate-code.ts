@@ -6,13 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { ReturnModelType } from "@typegoose/typegoose";
+import type { Model } from "mongoose";
 import type { VerifyCode } from "@statsify/schemas";
 import { randomInt } from "node:crypto";
 
 const createCode = () => randomInt(1000, 10_000).toString();
 
-export const generateCode = async (verifyCodesModel: ReturnModelType<typeof VerifyCode>) => {
+export const generateCode = async (verifyCodesModel: Model<VerifyCode>) => {
   let code = createCode();
 
   // Make sure the code is unique by serially checking if each generated code already exists

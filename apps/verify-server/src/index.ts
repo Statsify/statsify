@@ -6,22 +6,19 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { Logger } from "@statsify/logger";
-import { UserLogo, VerifyCode } from "@statsify/schemas";
+import { UserLogo, type VerifyCode, VerifyCodeSchema } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
-import { connect } from "mongoose";
+import { connect, model } from "mongoose";
 import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";
-import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import { toMongoose } from "@statsify/schemas/mongoose";
 
 const logger = new Logger("verify-server");
-
-const handleError = logger.error.bind(logger);
 
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
@@ -34,21 +31,12 @@ const codeCreatedMessage = (code: string, time: Date) => {
   )}§r§7.`;
 };
 
-const sentryDsn = await config("sentry.verifyServerDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [new Sentry.Integrations.Mongo({ useMongoose: true })],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
-
 await connect(await config("database.mongoUri"));
 
-const verifyCodesModel = getModelForClass(VerifyCode);
+const verifyCodesModel = model<VerifyCode>(
+  VerifyCodeSchema.name,
+  toMongoose(VerifyCodeSchema, { id: true })
+);
 
 const serverLogo = readFileSync(getLogoPath(UserLogo.DEFAULT, 64), {
   encoding: "base64",
@@ -90,8 +78,8 @@ const server = createServer({
 
 await once(server, "listening");
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => logger.error(error));
+process.on("unhandledRejection", (reason) => logger.error(reason));
 
 logger.log("Server Started");
 
@@ -107,10 +95,9 @@ server.on("login", async (client) => {
       return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
 
     const code = await generateCode(verifyCodesModel);
-    const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
+    const verifyCode = await verifyCodesModel.create({ uuid, code });
 
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
-    logger.verbose(`${client.username} has been assigned to the code ${verifyCode.code}`);
   } catch (error) {
     logger.error(error);
   }

@@ -12,13 +12,20 @@ import {
   GuildQuery,
   PlayerNotFoundException,
 } from "@statsify/api-client";
-import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
+import {
+  type Guild,
+  type GuildMember,
+  GuildSchema,
+  PlayerSchema,
+  deserialize,
+  serialize,
+} from "@statsify/schemas";
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.ts";
 import { HypixelService } from "#hypixel";
 import { Logger } from "@statsify/logger";
 import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
-import { getModelForClass } from "@typegoose/typegoose";
+import { getModel } from "@statsify/schemas/mongoose";
 
 export class GuildService {
   readonly #logger = new Logger("GuildService");
@@ -26,8 +33,8 @@ export class GuildService {
   readonly #hypixelService: HypixelService;
   readonly #playerService: PlayerService;
   readonly #guildLeaderboardService: GuildLeaderboardService;
-  readonly #guildModel = getModelForClass(Guild);
-  readonly #playerModel = getModelForClass(Player);
+  readonly #guildModel = getModel(GuildSchema);
+  readonly #playerModel = getModel(PlayerSchema);
 
   constructor(
     hypixelService: HypixelService,
@@ -44,7 +51,7 @@ export class GuildService {
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
       return {
-        ...deserialize(Guild, flatten(cachedGuild)),
+        ...deserialize(GuildSchema, flatten(cachedGuild)),
         cached: true,
       };
     }
@@ -150,16 +157,16 @@ export class GuildService {
     guild.expiresAt = Date.now() + 600_000;
 
     const flatGuild = flatten(guild);
-    const serializedGuild = serialize(Guild, flatGuild);
+    const serializedGuild = serialize(GuildSchema, flatGuild);
 
     await this.#guildModel
       .replaceOne({ id: guild.id }, serializedGuild, { upsert: true })
       .lean()
       .exec();
 
-    await this.#guildLeaderboardService.addLeaderboards(Guild, serializedGuild, "id");
+    await this.#guildLeaderboardService.addLeaderboards(GuildSchema, serializedGuild, "id");
 
-    return deserialize(Guild, flatGuild);
+    return deserialize(GuildSchema, flatGuild);
   }
 
   async #getCachedGuild(
@@ -236,7 +243,7 @@ export class GuildService {
     if (player) {
       member.username = player.username;
       member.displayName = player.displayName;
-      member.guildId = player.guildId;
+      if (player.guildId) member.guildId = player.guildId;
 
       // Cache names for a day
       member.expiresAt = Date.now() + 86_400_000;
