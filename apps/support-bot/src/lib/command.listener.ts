@@ -10,9 +10,11 @@ import {
   AbstractCommandListener,
   CommandContext,
   CommandResolvable,
+  ErrorMessage,
   Interaction,
 } from "@statsify/discord";
 import { ApiService } from "@statsify/api-client";
+import { type User, UserTier } from "@statsify/schemas";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 
@@ -58,10 +60,17 @@ export class CommandListener extends AbstractCommandListener {
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
-    const user = await this.#apiService.getUser(id).catch(() => null);
-
     const context = new CommandContext(this, interaction, data);
-    context.setUser(user);
+
+    let user: User | null = null;
+
+    try {
+      user = await this.#apiService.getUser(id);
+      context.setUser(user);
+    } catch (error) {
+      this.logger.error(error);
+      if (command.tier !== UserTier.NONE) return context.reply(new ErrorMessage("errors.unknown"));
+    }
 
     const preconditions = [this.tierPrecondition.bind(this, command, user)];
 

@@ -11,9 +11,9 @@ import {
   Command,
   CommandContext,
   EmbedBuilder,
-  ErrorMessage,
   IMessage,
   SubCommand,
+  UnverifiedError,
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 
@@ -28,7 +28,7 @@ export class ResetCommand {
   @SubCommand({ description: (t) => t("commands.reset-session") })
   async session(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
-    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new UnverifiedError("verification.requiredVerification");
 
     await this.#apiService.resetPlayerSession(user.uuid!);
 
