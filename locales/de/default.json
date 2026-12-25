@@ -4,7 +4,7 @@
     "file": "Lade eine Datei hoch",
     "gtbhelper": "Der aktuelle Hinweis",
     "guild-query": "Ein Gildenname oder Gildenmitglied",
-    "guild-type": "Die Art der zu auszuführenden Gildensuche",
+    "guild-type": "Die Art der auszuführenden Gildensuche",
     "mojang-player": "Ein Minecraft Benutzername oder UUID",
     "number": "Eine Nummer",
     "player-leaderboard": "Wähle eine Bestenliste",
@@ -29,7 +29,7 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "Zeigt die aktuelle Hypixel Spielanzahl an",
+    "game-counts": "Zeigt die aktuellen Hypixel Spielerzahlen an",
     "gtbhelper": "Generiere eine Liste möglicher Guess The Build Treffer basierend auf dem angegebenen Hinweis",
     "guild": "View your guild's stats",
     "guild-list": "Zeigt die Mitgliederliste deiner Gilde an",
@@ -37,8 +37,8 @@
     "guild-overall": "Zeigt eine Zusammenfassung deiner Gildenstatistiken an",
     "guild-top": "Zeigt deine besten GEXP-Beiträger an",
     "help": "Eine grundlegende Beschreibung dessen, was Statsify für dich und deinen Server macht",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
+    "session-command": "Zeigt deine {{name}} Sitzungsstatistiken an",
+    "session-delete": "Löscht deine Sitzungsstatistiken",
     "hypixel-command": "Zeigt deine {{name}} Statistiken an",
     "invite": "Statsify einladen",
     "language": "Ändere die Sprache, in der du Antworten siehst",
@@ -71,7 +71,7 @@
     "uuid": "Holt die Minecraft UUID von jemandem",
     "verify": "Verknüpft deine Discord und Minecraft Konten",
     "watchdog": "Zeigt Hypixel Watchdog Bannanzahl an",
-    "reset-session": "Reset your session stats"
+    "reset-session": "Setze deine Sitzungsstatistiken zurück"
   },
   "config": {
     "badge": {
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Bitte warte `{{time}}` bevor du `{{command}}` wieder verwendest.\n\nLerne wie du Abklingzeiten reduzierst [here](https://statsify.net/premium)",
+    "description": "Bitte warte `{{time}}`, bevor du `{{command}}` wieder verwendest.\n\nLerne [hier](https://statsify.net/premium), wie du Abklingzeiten reduzierst",
     "title": "Aktive Abklingzeit"
   },
   "embeds": {
@@ -129,20 +129,20 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel Spielanzahl"
+      "title": "Hypixel Spielerzahlen"
     },
     "gtbhelper": {
       "title": "Mögliche GTB Lösungen"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Brauchst du Hilfe? Tritt unserem $t(socials.discord) bei und erstelle ein Ticket, um uns direkt zu kontaktieren.",
       "games": {
-        "description": "Statsify unterstützt die Mehrzahl der auf Hypixel angebotenen Spiele. Um deine Statistiken in einem Spiel zu sehen, führe `/[game]`. Zum Beispiel kannst du `/bedwars` ausführen, um deine BedWars Statistiken zu sehen.",
+        "description": "Statsify unterstützt die Mehrzahl der auf Hypixel angebotenen Spiele. Um deine Statistiken in einem Spiel zu sehen, führe `/[game]` aus. Zum Beispiel kannst du `/bedwars` ausführen, um deine BedWars Statistiken zu sehen.",
         "title": "Spiele"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Mit `/session` kannst du deine Statistiken so ansehen, als hättest du heute angefangen zu spielen. Mit `/reset session` kannst du deine Sitzungsstatistiken zurücksetzen und eine neue Sitzung starten.",
+        "title": "Sitzungen"
       },
       "leaderboards": {
         "description": "Statsify bietet Tausende von Bestenlisten durch den `/leaderboard`-Befehl an. Führe `/leaderboard` aus, wähle dann den Spielmodus aus und wähle eine Bestenliste. Du kannst den Suchknopf drücken um nach einem bestimmten Spieler oder einer bestimmten Position zu suchen. Du kannst auch die oberen und unteren Schaltflächen drücken, um weitere Seiten anzuzeigen.",
@@ -165,7 +165,7 @@
       "translators": "Übersetzer"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Socials des Spielers"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Der Tag `{{originalName}}` wurde in `{{newName}}` umbenannt!",
         "title": "Successfully Renamed"
       }
     }
@@ -204,8 +204,8 @@
       "title": "Ungültiger Spieler"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "Ungültige Sitzung",
+      "description": "**{{displayName}}** hat keine aktiven Sitzungen. Die Person kann eine Sitzung erstellen, indem sie `/session` ausführt, während sie verifiziert ist."
     },
     "invalidSearch": {
       "description": "Wir konnten nicht herausfinden, wonach du genau gesucht hast!\nGib einen Benutzernamen, UUID oder Discord-Erwähnung an.",
@@ -228,7 +228,7 @@
       "title": "Keine Bestenlistendaten an dieser Position"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Die eingegebene Position in der Bestenliste ist ungültig.",
       "title": "Ungültige Position"
     },
     "leaderboardNotFound": {
@@ -240,7 +240,7 @@
       "title": "Fehlende Verifizierung"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "**{{displayName}}** ist nicht **verifiziert**. Die Person muss `/verify` ausführen, um ihren Account zu verifizieren.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -272,8 +272,8 @@
       "title": "Ungültige Gilde"
     },
     "premiumRequired": {
-      "description": "Schau dir alle verfügbaren Funktionen an [here](https://statsify.net/premium).",
-      "preview": "Schau dir alle verfügbaren Funktionen an [here](https://statsify.net/premium). Unten ist eine kleine Vorschau darüber, was Befehle tun/ändern.",
+      "description": "Schau dir [hier](https://statsify.net/premium) alle verfügbaren Funktionen an.",
+      "preview": "Schau dir [hier](https://statsify.net/premium) alle verfügbaren Funktionen an. Unten ist eine kleine Vorschau darüber, was der Befehl tut/ändert.",
       "title": "Statsify {{tier}} ist erforderlich, um diesen Befehl auszuführen"
     },
     "staffOnly": {
@@ -282,8 +282,8 @@
       "title": "Nur für Mitarbeiter"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Ein Tag oder Befehl mit diesem Namen existiert bereits!",
+      "title": "Tag-Name bereits vergeben"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "Dateityp nicht unterstützt"
     }
   },
-  "here": "Here",
+  "here": "Hier",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "**{{displayName}}**s Sitzungsstatistiken wurden das erste Mal auf Statsify geprüft.",
+    "setSessionReset": "Sitzungsstatistiken erfolgreich zurückgesetzt.",
+    "deleteSession": "Deine Sitzungsstatistiken wurden erfolgreich gelöscht."
   },
   "leaderboard": {
     "guildInput": {
@@ -322,7 +322,7 @@
     },
     "positionInput": {
       "label": "Suche durch eine Position",
-      "placeholder": "Gebe eine Position ein, z. B.: 5000"
+      "placeholder": "Gib eine Position ein, z. B.: 5000"
     }
   },
   "minecraft": {
@@ -331,7 +331,7 @@
     "unavailable": "Nicht verfügbar",
     "username": "Benutzername"
   },
-  "overall": "Overall",
+  "overall": "Gesamt",
   "players": "Spieler",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,10 +342,10 @@
     "achievementPoints": "Erfolgspunkte",
     "adrenaline": "Adrenalin",
     "assists": "Unterstützungen",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Siege als Alpha",
     "bblr": "BBLR",
-    "bedsBroken": "Bette Zerstört",
-    "bedsLost": "Bette Verloren",
+    "bedsBroken": "Betten Zerstört",
+    "bedsLost": "Betten Verloren",
     "bestRound": "Beste Runde",
     "bestTime": "Beste Zeit",
     "bestWinstreak": "Bester Winstreak",
@@ -357,12 +357,12 @@
     "bombsPlanted": "Bomben Platziert",
     "bounty": "Kopfgeld",
     "bountyKills": "Kopfgeld Kills",
-    "bowHits": "Bow Hits",
+    "bowHits": "Bogentreffer",
     "bowKills": "Bogen Kills",
-    "bowShots": "Bow Shots",
+    "bowShots": "Bogenschüsse",
     "boxesPickedUp": "Boxen Gesammelt",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Bridging-Rekorde",
     "bronzeTrophies": "Bronzetrophäen",
     "candyFound": "Süßigkeiten Gefunden",
     "challenges": "Herausforderungen",
@@ -374,11 +374,11 @@
     "damage": "Schaden",
     "deaths": "Tode",
     "detectiveWins": "Detektiv Siege",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonal Lang",
+    "diagonalMedium": "Diagonal Mittel",
+    "diagonalShort": "Diagonal Kurz",
     "diamonds": "Diamanten",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Türen Geöffnet",
     "doublesWins": "Duos Siege",
     "eggsFound": "Eier Gefunden",
     "emeralds": "Smaragde",
@@ -394,7 +394,7 @@
     "fastestDetectiveWin": "Schnellster Detektiv Sieg",
     "fastestMurdererWin": "Schnellster Mörder Sieg",
     "fastestWin": "Schnellster Sieg",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "Schnellste Wolleroberung",
     "finalAssists": "Finale Unterstützungen",
     "finalDeaths": "Finale Tode",
     "finalKills": "Finale Kills",
@@ -412,10 +412,10 @@
     "godfather": "Pate",
     "godlikes": "Godlikes",
     "gold": "Gold",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "Gold verdient",
     "goldPickedUp": "Gold Aufgehoben",
     "goldRate": "Goldrate",
-    "goldSpent": "Gold Spent",
+    "goldSpent": "Gold ausgegeben",
     "goldTrophies": "Goldtrophäen",
     "grandPrixTokens": "GP Marken",
     "guild": {
@@ -424,26 +424,26 @@
       "daily": "Täglich",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Datum",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "Vor {{days}} Tagen",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP nach Spiel",
       "guild": "Gilde",
       "guildMaster": "Gildenmeister",
       "joinedAt": "Beigetreten Am",
       "level": "Gildenlevel",
       "members": "Gildenmitglieder",
-      "misc": "Miscellaneous",
+      "misc": "Sonstiges",
       "monthly": "Monatlich",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Gildenaufgaben",
       "rank": "Gildenrang",
       "scaledGexp": "Skalierte GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Dieser Monat",
+      "thisWeek": "Diese Woche",
+      "today": "Heute",
       "weekly": "Wöchentlich",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Gestern"
     },
     "hat": "Hut",
     "heads": "Köpfe",
@@ -452,19 +452,19 @@
     "headshots": "Kopfschüsse",
     "headstart": "Vorsprung",
     "healing": "Heilung",
-    "heroKills": "Hero Kills",
+    "heroKills": "Helden-Kills",
     "heroWins": "Helden Siege",
     "hidden": "Versteckt",
     "hiderWins": "Verstecker Siege",
     "highestKillstreak": "Höchster Killstreak",
-    "highestScoreFinals": "Persönlich bestes Endergebnis",
-    "highestScoreQualifications": "Persönlich Bestes Endergebnis in Qualifikationen",
+    "highestScoreFinals": "Finalrekord",
+    "highestScoreQualifications": "Qualifikationsrekord",
     "highestStreak": "Höchster Streak",
     "hits": "Treffer",
     "humans-killed": "Menschen Getötet",
     "infectedWins": "Infizierter Siege",
     "iron": "Eisen",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Gekaufte Items",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Schüsse",
@@ -472,25 +472,25 @@
     "killsAsInfected": "Kills als Infizierter",
     "killsAsMurderer": "Kills als Mörder",
     "killsAsSurvivor": "Kills als Überlebender",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Kills als Alpha",
     "killstreaks": "Killstreaks",
     "kit": "Aktuelles Kit",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Messer",
+    "knifeKills": "Messer-Kills",
     "kwr": "KWR",
     "lapsCompleted": "Runden",
     "lastAction": "Letzte Aktion",
     "lastActionTime": "Letzte Aktionszeit",
-    "lastAliveGames": "Zeiten Letzter Überlebender",
+    "lastAliveGames": "Als Letzter Überlebt",
     "lastGame": "Letztes Spiel",
     "lastLogin": "Letzte Anmeldung",
     "layers": "Schichten",
     "level": "Level",
     "levelsGained": "Erhaltene Level",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Ruhm Insgesamt",
     "loginTime": "Anmeldezeit",
     "logoutTime": "Abmeldezeit",
-    "longestGame": "Longest Game",
+    "longestGame": "Längstes Spiel",
     "lootChests": "Beutetruhen",
     "losses": "Niederlagen",
     "magicalChests": "Magische Truhen",
@@ -507,7 +507,7 @@
     "mysticsEnchanted": "Mystics Verzaubert",
     "mythic-favor": "Mystische Gunst",
     "networkLevel": "Netzwerk Level",
-    "notAvailable": "N/A",
+    "notAvailable": "k. A.",
     "objectives": "Ziele",
     "offensive": "Offensiv",
     "offline": "Offline",
@@ -515,7 +515,7 @@
     "opals": "Opale",
     "overallWins": "Siege Insgesamt",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Perfekte Bauwerke",
     "pingRange": "Ping Bereich",
     "playtime": "Spielzeit",
     "points": "Punkte",
@@ -524,7 +524,7 @@
     "powerupActivations": "Power-Up Aktivierungen",
     "powerups": "Power-Ups",
     "prefix": "Präfix",
-    "prevent": "Verhindern",
+    "prevent": "Verhindert",
     "progression": {
       "exp": "EXP Fortschritt",
       "gexp": "GEXP Fortschritt",
@@ -537,40 +537,40 @@
     "ranksGifted": "Ränge Geschenkt",
     "rebelKills": "Angreifer Kills",
     "renown": "Ruhm",
-    "rewardStreak": "Reward Streak",
+    "rewardStreak": "Belohnungssträhne",
     "roundWins": "Runden Siege",
     "rune": "Rune",
     "score": "Punktzahl",
     "seekerWins": "Sucher Siege",
     "shotAccuracy": "Schussgenauigkeit",
-    "shotsFired": "Schüsse Abgefeuert",
+    "shotsFired": "Schüsse",
     "silver": "Silber",
     "silverTrophies": "Silbertrophäen",
-    "slumberTickets": "Slumber Tickets",
+    "slumberTickets": "Schlummertickets",
     "soloWins": "Solo Siege",
     "souls": "Seelen",
     "coinConversions": "Münzumwandlungen",
     "starsEarned": "Erhaltene Sterne",
     "started": "Begonnen",
     "status": "Status",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Gerade Lang",
+    "straightMedium": "Gerade Mittel",
+    "straightShort": "Gerade Kurz",
+    "successRate": "Erfolgsquote",
+    "successes": "Erfolge",
     "suicides": "Suizide",
     "superVotes": "Super Stimmen",
     "superluck": "Super Glück",
     "support": "Unterstützung",
-    "survivals": "Survivals",
+    "survivals": "Überlebt",
     "survivorWins": "Überlebender Siege",
     "tags": "Tags",
-    "tauntsUsed": "Verbrauchte Verspottungen",
+    "tauntsUsed": "Verspottungen",
     "thrownKnifeKills": "Wurfmesser Kills",
     "title": "Titel",
     "tokens": "Wertmarken",
     "total": "Gesamt",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "Schlummertickets Insgesamt",
     "totalTrophies": "Trophäen Insgesamt",
     "trail": "Spur",
     "transfusion": "Transfusion",
@@ -591,62 +591,62 @@
     "witherKills": "Wither Kills",
     "wlr": "WLR",
     "wool": "Wolle",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "Wolle erobert",
+    "woolPickedUp": "Wolle aufgesammelt",
     "woolPlaced": "Wolle Platziert",
     "zombieKills": "Zombie Kills",
     "potionsBrewed": "Tränke gebraut",
-    "positions": "Positions",
+    "positions": "Platzierungen",
     "powerupsCollected": "Power-Ups gesammelt",
     "roundsCompleted": "Runden abgeschlossen",
-    "totalRounds": "Total Rounds",
-    "totalExp": "Total EXP",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
+    "totalRounds": "Gesamtrunden",
+    "totalExp": "Gesamte EXP",
+    "gamesFinished": "Spiele abgeschlossen",
+    "flawlessGames": "Fehlerfreie Spiele",
+    "fails": "Fehler",
+    "mapsCompleted": "Karten abgeschlossen",
+    "arcadeWins": "Arcade Siege",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "capturePoints": "Punkte Erobert",
+    "defendPoints": "Punkte Verteidigt",
+    "draws": "Unentschieden",
+    "sheepThrown": "Schafe geworfen",
+    "sheepKilled": "Schafe getötet",
+    "magicWool": "Magische Wolle",
+    "flagCaptures": "Flaggeneroberungen",
+    "flagReturns": "Flaggenrückgaben",
+    "airTime": "Luftzeit",
+    "potionsSplashed": "Geworfene Tränke",
+    "powerOrbs": "Energiekugeln",
+    "grenadeKills": "Granaten-Kills"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Trete unserem **$t(socials.discord)** bei und erhalte **20% niedrigere Abklingzeit** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Klicke **[here](<https://statsify.net/invite>)** um Statsify zu deinem eigenen Server einzuladen!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** bietet zusätzliche Funktionen wie personalisierte Profilabzeichen. Finde die vollständige Liste der Vorteile **[here](<https://statsify.net/premium>)**!",
+    "discord": "$t(emojis:socials.discord) Tritt unserem **$t(socials.discord)** bei und erhalte **20% niedrigere Abklingzeit** $t(emojis:heart)",
+    "invite": "$t(emojis:socials.discord) Klicke **[hier](<https://statsify.net/invite>)**, um Statsify zu deinem eigenen Server einzuladen!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** bietet zusätzliche Funktionen wie personalisierte Profilabzeichen. Finde die vollständige Liste der Vorteile **[hier](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Zeige deine Top Bestenlisten Positionen mit **[Statsify Premium](<https://statsify.net/premium>)** bei Verwendung von `/rankings` an",
     "verify": "$t(emojis:check) Führe `/verify` aus, um Befehle auszuführen ohne deinen Benutzernamen einzugeben und du erhältst **10% niedrigere Abklingzeit**",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "resetSession": "$t(emojis:reset) Du kannst deine Sitzungsstatistik **zurücksetzen** mit `/reset session`.",
+    "sessions": "$t(emojis:reset) Verfolge deinen Statistikfortschritt mit Sitzungen und `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Ungültiger Verifizierungscode",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "Überprüfe deinen Bestätigungscode oder folge diesen Schritten: ",
+      "button": "Tutorial ansehen"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Verbinde dein Minecraft-Konto mit Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "Öffne **Minecraft** (`1.7.10` - `1.19.4`) und gehe zur Serverliste",
+        "two": "Verbinde dich mit **`verify.statsify.net`** und kopiere den angezeigten Code",
+        "three": "Gehe zurück zu **Discord** und klicke unten auf den Button und gib dann deinen Code ein"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "Gib deinen Bestätigungscode ein",
+        "input": "Bestätigungscode"
       },
-      "button": "Enter Verification Code"
+      "button": "Bestätigungscode eingeben"
     },
     "notVerified": {
       "description": "Du musst erst verifiziert sein, bevor du in der Lage bist dich zu entverifizieren!",
