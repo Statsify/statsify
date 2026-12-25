@@ -6,8 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PLAYER_STATS, type PlayerStat, type StatValue } from "#types";
+import { PLAYER_STATS, type PlayerStat, type StatValue, type Stats } from "#types";
 import { prettify, removeFormatting } from "@statsify/util";
+import { add } from "@statsify/math";
 
 // The 1.8 font lacks the stat glyphs from Hypixel's pack.
 const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
@@ -28,7 +29,7 @@ const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
   health: ["\uE010", "❤"],
   healthRegen: ["\uE011", "❣"],
   heatResistance: ["\uE012", "♨"],
-  petLuck: ["\uE013", "♣"],
+  petGrowth: ["\uE013", "♣"],
   mending: ["\uE014", "☄"],
   miningSpeed: ["\uE015", "⸕"],
   miningSpread: ["\uE016", "▚"],
@@ -93,6 +94,21 @@ for (const stat of PLAYER_STATS) {
 }
 
 export const parseStatName = (name: string) => STAT_NAMES.get(name);
+
+export function sumStats(all: Iterable<Stats>): Stats {
+  const sum: Stats = {};
+
+  for (const stats of all) {
+    for (const [stat, value] of Object.entries(stats) as [PlayerStat, number][]) {
+      sum[stat] = add(sum[stat] ?? 0, value);
+    }
+  }
+
+  return sum;
+}
+
+export const scaleStats = (stats: Stats, factor: number): Stats =>
+  Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
 const parseAmount = (text: string) => Number(text.replaceAll(",", ""));
 

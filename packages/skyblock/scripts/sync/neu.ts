@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { KUUDRA_TIERS, type PowerStat, type StatValue } from "#types";
+import { KUUDRA_TIERS, type StatValue, type Stats } from "#types";
 import { normalizeItemText, parseStatName, parseStatRewards, readAttributeGrants } from "#lore";
 import { readNeuStats, sumStatValues } from "./stats.ts";
 import { removeFormatting, type APIData } from "@statsify/util";
@@ -182,7 +182,7 @@ function readPetItem(lore: string[]) {
 
   for (const sentence of sentences) {
     if (!sentence.startsWith("Grants ")) continue;
-    if (/\b(?:when|while|for each|for every|per)\b/.test(sentence)) continue;
+    if (/\b(?:when|while|for each|for every|per|against|from|mobs)\b/.test(sentence)) continue;
 
     flat.push(
       ...parseStatRewards(sentence),
@@ -234,6 +234,12 @@ export function readPetItems(items: APIData[]) {
   return effects;
 }
 
+// No pet has base Magic Find since 0.27.3, though NEU still lists two.
+const readPetBaseStats = (statNums: Record<string, number>) =>
+  Object.fromEntries(
+    Object.entries(readNeuStats(statNums)).filter(([stat]) => stat !== "magic_find")
+  );
+
 // The 200-level dragons' stats run from level 101 to 200.
 export function readPetnums(petnums: APIData) {
   const pets: APIData = {};
@@ -243,8 +249,8 @@ export function readPetnums(petnums: APIData) {
 
     for (const [rarity, stats] of Object.entries<APIData>(rarities)) {
       pets[type][rarity] = {
-        first: readNeuStats(stats[1].statNums),
-        last: readNeuStats(stats[100].statNums),
+        first: readPetBaseStats(stats[1].statNums),
+        last: readPetBaseStats(stats[100].statNums),
         levels: stats.stats_levelling_curve?.split(":").slice(0, 2).map(Number),
       };
     }
@@ -259,40 +265,17 @@ export function readHoppity({ hoppity }: APIData) {
   );
 }
 
-// The wiki gives these families a bracket and cap of their own.
-const WIKI_FAMILIES: Record<string, { bracket: string; cap: number }> = {
-  Beeheemoth: { bracket: "CRITTERS_4", cap: 50 },
-  Bogged: { bracket: "4", cap: 1000 },
-  "Cretan Bull": { bracket: "5", cap: 1000 },
-  Flipflopper: { bracket: "CRITTERS_2", cap: 100 },
-  "Grizzly Bear": { bracket: "CRITTERS_5", cap: 25 },
-  Honeyhog: { bracket: "CRITTERS_2", cap: 100 },
-  Lotum: { bracket: "CRITTERS_2", cap: 100 },
-  "Mithril Grubber": { bracket: "3", cap: 300 },
-  "Oasis Rabbit": { bracket: "3", cap: 300 },
-  "Oasis Sheep": { bracket: "3", cap: 300 },
-  "Queen Ant": { bracket: "2", cap: 50 },
-  "Stranded Nymph": { bracket: "5", cap: 1000 },
-  Tidetot: { bracket: "CRITTERS_4", cap: 50 },
-};
-
 // NEU's families leave out these kill ids, which the saves have.
 const MISSING_KILL_IDS: Record<string, string[]> = {
-  "Cretan Bull": ["cretan_bull_40", "cretan_bull_70", "cretan_bull_95"],
+  "Cretan Bull": ["cretan_bull_95"],
   "Emerald Slime": ["emerald_slime_15"],
-  "Minos Hunter": ["minos_hunter_25", "minos_hunter_80"],
-  "Rain Slime": ["slimey_slime_50"],
-  "Siamese Lynx": ["siamese_lynx_55"],
-  "Stranded Nymph": ["stranded_nymph_40", "stranded_nymph_70", "stranded_nymph_95"],
-  Zealot: ["zealot_special_enderman_55"],
+  "Minos Hunter": ["minos_hunter_80"],
+  Poochtergeist: ["poochtergeist_120"],
+  "Stranded Nymph": ["stranded_nymph_95"],
 };
 
 function getBestiaryBrackets({ brackets, bracketSets }: APIData) {
-  const all: Record<string, number[]> = {
-    ...brackets,
-    // The wiki has 12, 16 and 20 kills for bracket 6's tiers 7 to 9.
-    6: [...brackets[6].slice(0, 6), 12, 16, 20, ...brackets[6].slice(9)],
-  };
+  const all: Record<string, number[]> = { ...brackets };
 
   for (const [set, tiers] of Object.entries<APIData>(bracketSets)) {
     for (const [n, kills] of Object.entries<number[]>(tiers)) all[`${set}_${n}`] = kills;
@@ -324,14 +307,13 @@ function getFamilyBracket(
 function getBestiaryFamilies(brackets: Record<string, number[]>, mobs: APIData[] = []) {
   return mobs.map(({ name: formatted, mobs: ids, cap, bracket, bracketType }) => {
     const name = removeFormatting(formatted);
-    const wiki = WIKI_FAMILIES[name];
     const given = bracketType ? `${bracketType}_${bracket}` : String(bracket);
 
     return {
       name,
       ids: [...ids, ...(MISSING_KILL_IDS[name] ?? [])],
-      cap: wiki?.cap ?? cap,
-      bracket: wiki?.bracket ?? getFamilyBracket(brackets, { name, cap }, given),
+      cap,
+      bracket: getFamilyBracket(brackets, { name, cap }, given),
     };
   });
 }
@@ -468,15 +450,19 @@ export function readGarden(garden: APIData) {
 }
 
 // A heading's stats run until the next empty line.
-function readPowerStats(lore: string[], headingAt: number): PowerStat[] {
-  return lore.slice(headingAt + 1, lore.indexOf("", headingAt)).map((line) => {
-    const [, color, value, name] = /^(§.)([+-][\d.]+)\S* (.+)$/.exec(line)!;
-    const id = parseStatName(name);
+function readPowerStats(lore: string[], headingAt: number) {
+  const stats: Stats = {};
 
-    if (!id) throw new Error(`unknown power stone stat ${name}`);
+  for (const line of lore.slice(headingAt + 1, lore.indexOf("", headingAt))) {
+    const [, value, name] = /^§.([+-][\d.]+)\S* (.+)$/.exec(line)!;
+    const stat = parseStatName(name);
 
-    return { id, name, color, value: Number(value) };
-  });
+    if (!stat) throw new Error(`unknown power stone stat ${name}`);
+
+    stats[stat] = Number(value);
+  }
+
+  return stats;
 }
 
 function readPowerStone(lore: string[]) {
@@ -491,7 +477,7 @@ function readPowerStone(lore: string[]) {
   const power = {
     accessoryPower: Number(/\d+/.exec(text[statsAt])![0]),
     stats: readPowerStats(lore, statsAt),
-    bonus: bonusAt === -1 ? [] : readPowerStats(lore, bonusAt),
+    bonus: bonusAt === -1 ? {} : readPowerStats(lore, bonusAt),
   };
 
   return [name.toLowerCase().replaceAll(" ", "_"), power] as const;

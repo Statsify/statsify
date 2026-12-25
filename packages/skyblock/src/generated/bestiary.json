@@ -608,7 +608,7 @@
           "bracket": "1",
           "cap": 200,
           "ids": ["redstone_pigman_10"],
-          "name": "Redstone Pigman"
+          "name": "Redstone Piglin"
         },
         {
           "bracket": "2",
@@ -802,14 +802,8 @@
         {
           "bracket": "3",
           "cap": 4000,
-          "ids": ["howling_spirit_35"],
-          "name": "Howling Spirit"
-        },
-        {
-          "bracket": "3",
-          "cap": 4000,
-          "ids": ["pack_spirit_30"],
-          "name": "Pack Spirit"
+          "ids": ["howling_spirit_35", "pack_spirit_30", "wild_spirit_40"],
+          "name": "Park Spirits"
         },
         {
           "bracket": "4",
@@ -955,6 +949,18 @@
           "name": "Phanpyre"
         },
         {
+          "bracket": "4",
+          "cap": 1000,
+          "ids": ["poochtergeist_160", "poochtergeist_120"],
+          "name": "Poochtergeist"
+        },
+        {
+          "bracket": "3",
+          "cap": 4000,
+          "ids": ["restless_spirit_120"],
+          "name": "Restless Spirit"
+        },
+        {
           "bracket": "CRITTERS_2",
           "cap": 100,
           "ids": ["salmon_2"],
@@ -1094,10 +1100,10 @@
           "cap": 1000,
           "ids": [
             "minos_hunter_15",
+            "minos_hunter_25",
             "minos_hunter_60",
             "minos_hunter_125",
             "minos_hunter_200",
-            "minos_hunter_25",
             "minos_hunter_80"
           ],
           "name": "Minos Hunter"
@@ -1120,10 +1126,10 @@
           "ids": [
             "siamese_lynx_15",
             "siamese_lynx_25",
+            "siamese_lynx_55",
             "siamese_lynx_85",
             "siamese_lynx_155",
-            "siamese_lynx_200",
-            "siamese_lynx_55"
+            "siamese_lynx_200"
           ],
           "name": "Siamese Lynx"
         },
@@ -1131,10 +1137,10 @@
           "bracket": "5",
           "cap": 1000,
           "ids": [
-            "cretan_bull_150",
-            "cretan_bull_250",
             "cretan_bull_40",
             "cretan_bull_70",
+            "cretan_bull_150",
+            "cretan_bull_250",
             "cretan_bull_95"
           ],
           "name": "Cretan Bull"
@@ -1167,10 +1173,10 @@
           "bracket": "5",
           "cap": 1000,
           "ids": [
-            "stranded_nymph_150",
-            "stranded_nymph_250",
             "stranded_nymph_40",
             "stranded_nymph_70",
+            "stranded_nymph_150",
+            "stranded_nymph_250",
             "stranded_nymph_95"
           ],
           "name": "Stranded Nymph"

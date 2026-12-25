@@ -44,10 +44,10 @@ const readLevelStats = ({ unlocks = [] }: APIData) =>
 const WIKI_PET_SCORE_STEPS = { 375: 11, 450: 12, 500: 13 };
 
 export function readStats({
-  misc,
+  baseStats,
   bonuses,
   skills,
-}: Record<"misc" | "bonuses" | "skills", APIData>) {
+}: Record<"baseStats" | "bonuses" | "skills", APIData>) {
   const skillStats: APIData = {};
 
   for (const [id, { levels }] of Object.entries<APIData>(skills)) {
@@ -61,7 +61,7 @@ export function readStats({
   }
 
   return {
-    base: readNeuStats(misc.base_stats),
+    base: readNeuStats(baseStats),
     skills: skillStats,
     pet_score: { ...petScore, ...WIKI_PET_SCORE_STEPS },
   };

@@ -149,6 +149,16 @@
     }
   },
   "BAL": {
+    "COMMON": {
+      "first": {
+        "heat_resistance": 1.5,
+        "mining_fortune": 1
+      },
+      "last": {
+        "heat_resistance": 150,
+        "mining_fortune": 100
+      }
+    },
     "EPIC": {
       "first": {
         "heat_resistance": 1.5,
@@ -160,6 +170,26 @@
       }
     },
     "LEGENDARY": {
+      "first": {
+        "heat_resistance": 1.5,
+        "mining_fortune": 1
+      },
+      "last": {
+        "heat_resistance": 150,
+        "mining_fortune": 100
+      }
+    },
+    "RARE": {
+      "first": {
+        "heat_resistance": 1.5,
+        "mining_fortune": 1
+      },
+      "last": {
+        "heat_resistance": 150,
+        "mining_fortune": 100
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "heat_resistance": 1.5,
         "mining_fortune": 1
@@ -173,64 +203,74 @@
   "BAT": {
     "COMMON": {
       "first": {
-        "intelligence": 1,
-        "speed": 0.05
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.05,
+        "speed": 0.4
       },
       "last": {
-        "intelligence": 100,
-        "speed": 5
+        "fishing_speed": 40,
+        "sea_creature_chance": 5,
+        "speed": 40
       }
     },
     "EPIC": {
       "first": {
-        "intelligence": 1,
-        "speed": 0.05
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.05,
+        "speed": 0.4
       },
       "last": {
-        "intelligence": 100,
-        "speed": 5
+        "fishing_speed": 40,
+        "sea_creature_chance": 5,
+        "speed": 40
       }
     },
     "LEGENDARY": {
       "first": {
-        "intelligence": 1,
-        "speed": 0.05
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.05,
+        "speed": 0.4
       },
       "last": {
-        "intelligence": 100,
-        "speed": 5
+        "fishing_speed": 40,
+        "sea_creature_chance": 5,
+        "speed": 40
       }
     },
     "MYTHIC": {
       "first": {
-        "intelligence": 1,
+        "fishing_speed": 0.4,
         "sea_creature_chance": 0.05,
-        "speed": 0.05
+        "speed": 0.4
       },
       "last": {
-        "intelligence": 100,
+        "fishing_speed": 40,
         "sea_creature_chance": 5,
-        "speed": 5
+        "speed": 40
       }
     },
     "RARE": {
       "first": {
-        "intelligence": 1,
-        "speed": 0.05
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.05,
+        "speed": 0.4
       },
       "last": {
-        "intelligence": 100,
-        "speed": 5
+        "fishing_speed": 40,
+        "sea_creature_chance": 5,
+        "speed": 40
       }
     },
     "UNCOMMON": {
       "first": {
-        "intelligence": 1,
-        "speed": 0.05
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.05,
+        "speed": 0.4
       },
       "last": {
-        "intelligence": 100,
-        "speed": 5
+        "fishing_speed": 40,
+        "sea_creature_chance": 5,
+        "speed": 40
       }
     }
   },
@@ -409,30 +449,22 @@
   "BLACK_CAT": {
     "LEGENDARY": {
       "first": {
-        "intelligence": 1,
-        "magic_find": 0.15,
-        "pet_luck": 0.15,
-        "speed": 1.25
+        "attack_speed": 0.4,
+        "speed": 0.75
       },
       "last": {
-        "intelligence": 100,
-        "magic_find": 15,
-        "pet_luck": 15,
-        "speed": 125
+        "attack_speed": 40,
+        "speed": 75
       }
     },
     "MYTHIC": {
       "first": {
-        "intelligence": 1,
-        "magic_find": 0.15,
-        "pet_luck": 0.15,
-        "speed": 1.25
+        "attack_speed": 0.4,
+        "speed": 0.75
       },
       "last": {
-        "intelligence": 100,
-        "magic_find": 15,
-        "pet_luck": 15,
-        "speed": 125
+        "attack_speed": 40,
+        "speed": 75
       }
     }
   },
@@ -582,6 +614,48 @@
       }
     }
   },
+  "COPPER_GOLEM": {
+    "COMMON": {
+      "first": {
+        "mining_speed": 1.5
+      },
+      "last": {
+        "mining_speed": 150
+      }
+    },
+    "EPIC": {
+      "first": {
+        "mining_speed": 1.5
+      },
+      "last": {
+        "mining_speed": 150
+      }
+    },
+    "LEGENDARY": {
+      "first": {
+        "mining_speed": 1.5
+      },
+      "last": {
+        "mining_speed": 150
+      }
+    },
+    "RARE": {
+      "first": {
+        "mining_speed": 1.5
+      },
+      "last": {
+        "mining_speed": 150
+      }
+    },
+    "UNCOMMON": {
+      "first": {
+        "mining_speed": 1.5
+      },
+      "last": {
+        "mining_speed": 150
+      }
+    }
+  },
   "CROW": {
     "COMMON": {
       "first": {
@@ -637,52 +711,74 @@
   "DOLPHIN": {
     "COMMON": {
       "first": {
-        "intelligence": 1,
-        "sea_creature_chance": 0.05
+        "fishing_speed": 0.2,
+        "pet_growth": 2.5,
+        "sea_creature_chance": 0.03
       },
       "last": {
-        "intelligence": 100,
-        "sea_creature_chance": 5
+        "fishing_speed": 20,
+        "pet_growth": 25,
+        "sea_creature_chance": 2.5
       }
     },
     "EPIC": {
       "first": {
-        "intelligence": 1,
-        "sea_creature_chance": 0.05
+        "fishing_speed": 0.2,
+        "pet_growth": 2.5,
+        "sea_creature_chance": 0.03
       },
       "last": {
-        "intelligence": 100,
-        "sea_creature_chance": 5
+        "fishing_speed": 20,
+        "pet_growth": 25,
+        "sea_creature_chance": 2.5
       }
     },
     "LEGENDARY": {
       "first": {
-        "intelligence": 1,
-        "sea_creature_chance": 0.05
+        "fishing_speed": 0.2,
+        "pet_growth": 2.5,
+        "sea_creature_chance": 0.03
       },
       "last": {
-        "intelligence": 100,
-        "sea_creature_chance": 5
+        "fishing_speed": 20,
+        "pet_growth": 25,
+        "sea_creature_chance": 2.5
+      }
+    },
+    "MYTHIC": {
+      "first": {
+        "fishing_speed": 0.2,
+        "pet_growth": 2.5,
+        "sea_creature_chance": 0.03
+      },
+      "last": {
+        "fishing_speed": 20,
+        "pet_growth": 25,
+        "sea_creature_chance": 2.5
       }
     },
     "RARE": {
       "first": {
-        "intelligence": 1,
-        "sea_creature_chance": 0.05
+        "fishing_speed": 0.2,
+        "pet_growth": 2.5,
+        "sea_creature_chance": 0.03
       },
       "last": {
-        "intelligence": 100,
-        "sea_creature_chance": 5
+        "fishing_speed": 20,
+        "pet_growth": 25,
+        "sea_creature_chance": 2.5
       }
     },
     "UNCOMMON": {
       "first": {
-        "intelligence": 1,
-        "sea_creature_chance": 0.05
+        "fishing_speed": 0.2,
+        "pet_growth": 2.5,
+        "sea_creature_chance": 0.03
       },
       "last": {
-        "intelligence": 100,
-        "sea_creature_chance": 5
+        "fishing_speed": 20,
+        "pet_growth": 25,
+        "sea_creature_chance": 2.5
       }
     }
   },
@@ -872,65 +968,75 @@
     "COMMON": {
       "first": {
         "intelligence": 1.5,
-        "pet_luck": 0.1
+        "mining_fortune": 0.25
       },
       "last": {
-        "intelligence": 100,
-        "pet_luck": 10
+        "intelligence": 150,
+        "mining_fortune": 25
       }
     },
     "EPIC": {
       "first": {
         "intelligence": 1.5,
-        "pet_luck": 0.1
+        "mining_fortune": 0.25
       },
       "last": {
         "intelligence": 150,
-        "pet_luck": 10
+        "mining_fortune": 25
       }
     },
     "LEGENDARY": {
       "first": {
         "intelligence": 1.5,
-        "pet_luck": 0.1
+        "mining_fortune": 0.25
       },
       "last": {
         "intelligence": 150,
-        "pet_luck": 10
+        "mining_fortune": 25
       }
     },
     "MYTHIC": {
       "first": {
         "intelligence": 1.5,
-        "pet_luck": 0.1
+        "mining_fortune": 0.25
       },
       "last": {
         "intelligence": 150,
-        "pet_luck": 10
+        "mining_fortune": 25
       }
     },
     "RARE": {
       "first": {
         "intelligence": 1.5,
-        "pet_luck": 0.1
+        "mining_fortune": 0.25
       },
       "last": {
         "intelligence": 150,
-        "pet_luck": 10
+        "mining_fortune": 25
       }
     },
     "UNCOMMON": {
       "first": {
         "intelligence": 1.5,
-        "pet_luck": 0.1
+        "mining_fortune": 0.25
       },
       "last": {
         "intelligence": 150,
-        "pet_luck": 10
+        "mining_fortune": 25
       }
     }
   },
   "FLYING_FISH": {
+    "COMMON": {
+      "first": {
+        "defense": 0.5,
+        "strength": 0.5
+      },
+      "last": {
+        "defense": 50,
+        "strength": 50
+      }
+    },
     "EPIC": {
       "first": {
         "defense": 0.5,
@@ -962,6 +1068,16 @@
       }
     },
     "RARE": {
+      "first": {
+        "defense": 0.5,
+        "strength": 0.5
+      },
+      "last": {
+        "defense": 50,
+        "strength": 50
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "defense": 0.5,
         "strength": 0.5
@@ -1075,6 +1191,22 @@
     }
   },
   "GHOUL": {
+    "COMMON": {
+      "first": {
+        "ferocity": 0.05,
+        "health": 1,
+        "intelligence": 0.75,
+        "mending": 0.25,
+        "vitality": 0.15
+      },
+      "last": {
+        "ferocity": 5,
+        "health": 100,
+        "intelligence": 75,
+        "mending": 25,
+        "vitality": 15
+      }
+    },
     "EPIC": {
       "first": {
         "ferocity": 0.05,
@@ -1092,6 +1224,38 @@
       }
     },
     "LEGENDARY": {
+      "first": {
+        "ferocity": 0.05,
+        "health": 1,
+        "intelligence": 0.75,
+        "mending": 0.25,
+        "vitality": 0.15
+      },
+      "last": {
+        "ferocity": 5,
+        "health": 100,
+        "intelligence": 75,
+        "mending": 25,
+        "vitality": 15
+      }
+    },
+    "RARE": {
+      "first": {
+        "ferocity": 0.05,
+        "health": 1,
+        "intelligence": 0.75,
+        "mending": 0.25,
+        "vitality": 0.15
+      },
+      "last": {
+        "ferocity": 5,
+        "health": 100,
+        "intelligence": 75,
+        "mending": 25,
+        "vitality": 15
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "ferocity": 0.05,
         "health": 1,
@@ -1239,12 +1403,30 @@
   "GOBLIN": {
     "LEGENDARY": {
       "first": {
-        "magic_find": 0.07,
         "ore_fortune": 1
       },
       "last": {
-        "magic_find": 7,
         "ore_fortune": 100
+      }
+    }
+  },
+  "GOLD_GOLEM": {
+    "SPECIAL": {
+      "first": {
+        "farming_fortune": 0.01,
+        "foraging_fortune": 0.01,
+        "mining_fortune": 0.01,
+        "mining_speed": 0.01,
+        "treasure_chance": 0.01,
+        "trophy_chance": 0.01
+      },
+      "last": {
+        "farming_fortune": 1,
+        "foraging_fortune": 1,
+        "mining_fortune": 1,
+        "mining_speed": 1,
+        "treasure_chance": 1,
+        "trophy_chance": 1
       }
     }
   },
@@ -1252,40 +1434,64 @@
     "LEGENDARY": {
       "first": {
         "attack_speed": 25,
-        "magic_find": 5,
         "strength": 25
       },
       "last": {
         "attack_speed": 50,
-        "magic_find": 10,
         "strength": 50
       },
       "levels": [101, 200]
     }
   },
   "GOLEM": {
-    "EPIC": {
+    "COMMON": {
       "first": {
-        "health": 1,
-        "strength": 0.05,
-        "swing_range": 0.01
+        "defense": 1,
+        "strength": 0.5
       },
       "last": {
-        "health": 150,
-        "strength": 50,
-        "swing_range": 1
+        "defense": 100,
+        "strength": 50
+      }
+    },
+    "EPIC": {
+      "first": {
+        "defense": 1,
+        "strength": 0.5
+      },
+      "last": {
+        "defense": 100,
+        "strength": 50
       }
     },
     "LEGENDARY": {
       "first": {
-        "health": 1,
-        "strength": 0.05,
-        "swing_range": 0.01
+        "defense": 1,
+        "strength": 0.5
       },
       "last": {
-        "health": 150,
-        "strength": 50,
-        "swing_range": 1
+        "defense": 100,
+        "strength": 50
+      }
+    },
+    "RARE": {
+      "first": {
+        "defense": 1,
+        "strength": 0.5
+      },
+      "last": {
+        "defense": 100,
+        "strength": 50
+      }
+    },
+    "UNCOMMON": {
+      "first": {
+        "defense": 1,
+        "strength": 0.5
+      },
+      "last": {
+        "defense": 100,
+        "strength": 50
       }
     }
   },
@@ -1626,6 +1832,20 @@
     }
   },
   "HOUND": {
+    "COMMON": {
+      "first": {
+        "attack_speed": 0.25,
+        "ferocity": 0.05,
+        "speed": 0.1,
+        "strength": 0.4
+      },
+      "last": {
+        "attack_speed": 25,
+        "ferocity": 5,
+        "speed": 10,
+        "strength": 40
+      }
+    },
     "EPIC": {
       "first": {
         "attack_speed": 0.25,
@@ -1653,19 +1873,46 @@
         "speed": 10,
         "strength": 40
       }
+    },
+    "RARE": {
+      "first": {
+        "attack_speed": 0.25,
+        "ferocity": 0.05,
+        "speed": 0.1,
+        "strength": 0.4
+      },
+      "last": {
+        "attack_speed": 25,
+        "ferocity": 5,
+        "speed": 10,
+        "strength": 40
+      }
+    },
+    "UNCOMMON": {
+      "first": {
+        "attack_speed": 0.25,
+        "ferocity": 0.05,
+        "speed": 0.1,
+        "strength": 0.4
+      },
+      "last": {
+        "attack_speed": 25,
+        "ferocity": 5,
+        "speed": 10,
+        "strength": 40
+      }
     }
   },
   "JADE_DRAGON": {
     "LEGENDARY": {
       "first": {
         "foraging_fortune": 25,
-        "magic_find": 5,
         "strength": 25
       },
       "last": {
         "foraging_fortune": 50,
-        "magic_find": 10,
-        "strength": 50
+        "strength": 100,
+        "timber": 1
       },
       "levels": [101, 200]
     }
@@ -1933,34 +2180,30 @@
   "MEGALODON": {
     "EPIC": {
       "first": {
-        "ferocity": 5.05,
-        "fishing_speed": 10.3,
-        "magic_find": 0.1,
-        "sea_creature_chance": 5.05,
-        "strength": 0.5
+        "ferocity": 0.1,
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.1,
+        "strength": 0.75
       },
       "last": {
         "ferocity": 10,
         "fishing_speed": 40,
-        "magic_find": 10,
         "sea_creature_chance": 10,
-        "strength": 50
+        "strength": 75
       }
     },
     "LEGENDARY": {
       "first": {
-        "ferocity": 5.05,
-        "fishing_speed": 10.3,
-        "magic_find": 0.1,
-        "sea_creature_chance": 5.05,
-        "strength": 0.5
+        "ferocity": 0.1,
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.1,
+        "strength": 0.75
       },
       "last": {
         "ferocity": 10,
         "fishing_speed": 40,
-        "magic_find": 10,
         "sea_creature_chance": 10,
-        "strength": 50
+        "strength": 75
       }
     }
   },
@@ -2030,12 +2273,10 @@
     "LEGENDARY": {
       "first": {
         "intelligence": 1,
-        "magic_find": 0.05,
         "mining_speed": 1.5
       },
       "last": {
         "intelligence": 100,
-        "magic_find": 5,
         "mining_speed": 150
       }
     }
@@ -2579,11 +2820,13 @@
       "first": {
         "fishing_speed": 0.25,
         "health": 1,
+        "pet_growth": 1,
         "sea_creature_chance": 0.05
       },
       "last": {
         "fishing_speed": 25,
         "health": 100,
+        "pet_growth": 100,
         "sea_creature_chance": 5
       }
     }
@@ -2666,6 +2909,16 @@
     }
   },
   "SCATHA": {
+    "COMMON": {
+      "first": {
+        "mining_fortune": 1.25,
+        "mining_speed": 1
+      },
+      "last": {
+        "mining_fortune": 125,
+        "mining_speed": 100
+      }
+    },
     "EPIC": {
       "first": {
         "mining_fortune": 1.25,
@@ -2687,6 +2940,16 @@
       }
     },
     "RARE": {
+      "first": {
+        "mining_fortune": 1.25,
+        "mining_speed": 1
+      },
+      "last": {
+        "mining_fortune": 125,
+        "mining_speed": 100
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "mining_fortune": 1.25,
         "mining_speed": 1
@@ -2980,6 +3243,16 @@
     }
   },
   "SLUG": {
+    "COMMON": {
+      "first": {
+        "defense": 0.2,
+        "intelligence": 0.25
+      },
+      "last": {
+        "defense": 20,
+        "intelligence": 25
+      }
+    },
     "EPIC": {
       "first": {
         "defense": 0.2,
@@ -2991,6 +3264,26 @@
       }
     },
     "LEGENDARY": {
+      "first": {
+        "defense": 0.2,
+        "intelligence": 0.25
+      },
+      "last": {
+        "defense": 20,
+        "intelligence": 25
+      }
+    },
+    "RARE": {
+      "first": {
+        "defense": 0.2,
+        "intelligence": 0.25
+      },
+      "last": {
+        "defense": 20,
+        "intelligence": 25
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "defense": 0.2,
         "intelligence": 0.25
@@ -3078,8 +3371,8 @@
   "SPIDER": {
     "COMMON": {
       "first": {
-        "crit_chance": 0.5,
-        "strength": 0.1
+        "crit_chance": 0.1,
+        "strength": 0.5
       },
       "last": {
         "crit_chance": 10,
@@ -3088,8 +3381,8 @@
     },
     "EPIC": {
       "first": {
-        "crit_chance": 0.5,
-        "strength": 0.1
+        "crit_chance": 0.1,
+        "strength": 0.5
       },
       "last": {
         "crit_chance": 10,
@@ -3098,8 +3391,8 @@
     },
     "LEGENDARY": {
       "first": {
-        "crit_chance": 0.5,
-        "strength": 0.1
+        "crit_chance": 0.1,
+        "strength": 0.5
       },
       "last": {
         "crit_chance": 10,
@@ -3108,8 +3401,8 @@
     },
     "MYTHIC": {
       "first": {
-        "crit_chance": 0.5,
-        "strength": 0.1
+        "crit_chance": 0.1,
+        "strength": 0.5
       },
       "last": {
         "crit_chance": 10,
@@ -3118,8 +3411,8 @@
     },
     "RARE": {
       "first": {
-        "crit_chance": 0.5,
-        "strength": 0.1
+        "crit_chance": 0.1,
+        "strength": 0.5
       },
       "last": {
         "crit_chance": 10,
@@ -3128,8 +3421,8 @@
     },
     "UNCOMMON": {
       "first": {
-        "crit_chance": 0.5,
-        "strength": 0.1
+        "crit_chance": 0.1,
+        "strength": 0.5
       },
       "last": {
         "crit_chance": 10,
@@ -3240,6 +3533,18 @@
     }
   },
   "TARANTULA": {
+    "COMMON": {
+      "first": {
+        "crit_chance": 0.1,
+        "crit_damage": 0.3,
+        "strength": 0.1
+      },
+      "last": {
+        "crit_chance": 10,
+        "crit_damage": 30,
+        "strength": 10
+      }
+    },
     "EPIC": {
       "first": {
         "crit_chance": 0.1,
@@ -3265,6 +3570,30 @@
       }
     },
     "MYTHIC": {
+      "first": {
+        "crit_chance": 0.1,
+        "crit_damage": 0.3,
+        "strength": 0.1
+      },
+      "last": {
+        "crit_chance": 10,
+        "crit_damage": 30,
+        "strength": 10
+      }
+    },
+    "RARE": {
+      "first": {
+        "crit_chance": 0.1,
+        "crit_damage": 0.3,
+        "strength": 0.1
+      },
+      "last": {
+        "crit_chance": 10,
+        "crit_damage": 30,
+        "strength": 10
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "crit_chance": 0.1,
         "crit_damage": 0.3,

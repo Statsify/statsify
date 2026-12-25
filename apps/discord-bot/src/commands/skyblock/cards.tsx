@@ -120,7 +120,8 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.accessories"),
         profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
-        icons: ({ accessories }) => accessories?.missing,
+        icons: ({ accessories }) =>
+          accessories ? [...accessories.nextTiers, ...accessories.missing] : [],
       },
       {
         label: (t) => t("skyblock.inactive"),
@@ -148,6 +149,10 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.trophyFish"),
         profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
+      },
+      {
+        label: (t) => t("skyblock.trophyFrogs"),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFrogs" />,
       },
       {
         label: (t) => t("skyblock.seaCreatures"),

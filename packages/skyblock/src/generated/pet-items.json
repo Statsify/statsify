@@ -1,4 +1,9 @@
 {
+  "ALL_SKILLS_SUPER_BOOST": {
+    "stats": {
+      "pet_growth": 20
+    }
+  },
   "ANTIQUE_REMEDIES": {
     "petStats": {
       "strength": 80
@@ -23,7 +28,7 @@
   },
   "CRETAN_URN": {
     "stats": {
-      "pet_luck": 5
+      "pet_growth": 30
     }
   },
   "CROCHET_TIGER_PLUSHIE": {
@@ -39,12 +44,6 @@
   "EDIBLE_SEAWEED": {
     "stats": {
       "fishing_speed": 10
-    }
-  },
-  "FOUR_EYED_FISH": {
-    "stats": {
-      "defense": 55,
-      "magic_find": 13
     }
   },
   "GOLD_CLAWS": {
@@ -78,11 +77,16 @@
   },
   "HEPHAESTUS_URN": {
     "stats": {
-      "pet_luck": 10
+      "pet_growth": 60
     }
   },
   "MINOS_RELIC": {
     "allPetStats": 33.3
+  },
+  "PET_ITEM_ALL_SKILLS_BOOST_COMMON": {
+    "stats": {
+      "pet_growth": 10
+    }
   },
   "PET_ITEM_BIG_TEETH_COMMON": {
     "stats": {
@@ -108,7 +112,6 @@
   },
   "PET_ITEM_LUCKY_CLOVER": {
     "stats": {
-      "magic_find": 7,
       "overbloom": 7
     }
   },
@@ -135,7 +138,6 @@
   },
   "POIGNANT_LUCKY_CLOVER": {
     "stats": {
-      "magic_find": 13,
       "overbloom": 13
     }
   },

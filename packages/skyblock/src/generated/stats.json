@@ -329,184 +329,244 @@
     ],
     "combat": [
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.1
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.2
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.3
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.4
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       },
       {
-        "crit_chance": 0.5
+        "crit_chance": 0.5,
+        "magic_find": 0.5
       }
     ],
     "enchanting": [
@@ -995,204 +1055,204 @@
     ],
     "fishing": [
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 2,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 2
       },
       {
-        "health": 3,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 3
       },
       {
-        "health": 3,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 3
       },
       {
-        "health": 3,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 3
       },
       {
-        "health": 3,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 3
       },
       {
-        "health": 3,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 3
       },
       {
-        "health": 4,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 4
       },
       {
-        "health": 4,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 4
       },
       {
-        "health": 4,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 4
       },
       {
-        "health": 4,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 4
       },
       {
-        "health": 4,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 4
       },
       {
-        "health": 4,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 4
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       },
       {
-        "health": 5,
-        "treasure_chance": 0.1
+        "fishing_speed": 1,
+        "health": 5
       }
     ],
     "foraging": [
@@ -1925,184 +1985,184 @@
     ],
     "taming": [
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       },
       {
-        "pet_luck": 1
+        "pet_growth": 1
       }
     ]
   }
