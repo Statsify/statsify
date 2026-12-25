@@ -23,8 +23,6 @@ import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
-const LOCALE = "en-US";
-
 const getLeaderboardField = (schema: ModelSchema, path: string) => {
   const field = getField(schema, path);
   if (!field) throw new Error(`${path} is not a field for ${schema.name}`);
@@ -143,13 +141,13 @@ export abstract class LeaderboardService {
         stats.name = extraDisplayValue ? `${extraDisplayValue}§r ${stats.name}` : stats.name;
       }
 
-      const field = format ? format.format(doc.score, LOCALE) : doc.score;
+      const field = format ? format.format(doc.score) : doc.score;
 
       const additionalValues = additionalFields.map((key, index) => {
         const { leaderboard, store } = additionalFieldMetadata[index];
         const value = stats[key] ?? store.default;
 
-        if (leaderboard.format) return leaderboard.format.format(value, LOCALE);
+        if (leaderboard.format) return leaderboard.format.format(value);
 
         return value;
       });
@@ -231,9 +229,7 @@ export abstract class LeaderboardService {
 
       const numberValue = Number(value);
 
-      const formattedValue = metadata.format
-        ? metadata.format.format(numberValue, LOCALE)
-        : numberValue;
+      const formattedValue = metadata.format ? metadata.format.format(numberValue) : numberValue;
 
       rankings.push({
         field: fields[index],

@@ -174,9 +174,9 @@ export const WoolGamesSchema = s
     coins: CoinsSchema.color("§6"),
     layers: s.number().color("§a").leaderboard(false),
     exp() {
-      return ExpSchema.format(
-        formats.searchedAs(getLevel, (exp) => getFormattedLevel(Math.floor(getLevel(exp))))
-      ).leaderboard({
+      return ExpSchema.format({
+        format: (exp) => getFormattedLevel(Math.floor(getLevel(exp))),
+      }).leaderboard({
         fieldName: "Level",
         hidden: true,
         additionalFields: [this.wins, this.playtime],
