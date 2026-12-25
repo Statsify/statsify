@@ -7,6 +7,7 @@ use statsify_render_core::renderer::Renderer;
 use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
+use crate::error::Error;
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
 
@@ -15,6 +16,21 @@ const SKIN_WIDTH: u32 = 460;
 const SKIN_HEIGHT: u32 = 800;
 
 static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
+
+pub(crate) async fn draw_blocking(
+  draw: impl FnOnce(&Renderer<NativeBackend>) -> crate::error::Result<Vec<u8>> + Send + 'static,
+) -> Result<Buffer> {
+  let renderer = SKIN_RENDERER
+    .get_or_try_init(Renderer::new)
+    .await
+    .map_err(Error::from)?;
+
+  let png = spawn_blocking(move || draw(renderer))
+    .await
+    .map_err(|error| Error::RenderPanicked(error.to_string()))??;
+
+  Ok(png.into())
+}
 
 #[napi(object)]
 #[derive(Default)]
@@ -37,17 +53,8 @@ pub async fn render_skin(
   extruded: bool,
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER
-    .get_or_try_init(Renderer::new)
-    .await
-    .map_err(crate::error::Error::Render)?;
   let options = options.unwrap_or_default();
-
-  let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
-    .await
-    .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
-
-  Ok(buffer.into())
+  draw_blocking(move |renderer| draw_skin(renderer, &skin, slim, extruded, options)).await
 }
 
 fn draw_skin(
@@ -57,28 +64,17 @@ fn draw_skin(
   extruded: bool,
   options: RenderOptions,
 ) -> crate::error::Result<Vec<u8>> {
-  let model_kind = if slim {
-    ModelKind::Slim
-  } else {
-    ModelKind::Classic
-  };
-
-  let model_outer_layer = if extruded {
-    ModelOuterLayer::D3
-  } else {
-    ModelOuterLayer::D2
-  };
-
   let model = Model::load(
     renderer,
     skin,
-    model_kind,
-    model_outer_layer,
+    ModelKind::new(slim),
+    ModelOuterLayer::new(extruded),
     &ModelOptions {
       armor: options.armor.unwrap_or_default(),
       glint: options.glint.as_deref(),
       cape: options.cape.as_deref(),
       pose: options.pose.unwrap_or_default(),
+      ..ModelOptions::default()
     },
   )?;
 

@@ -2324,6 +2324,7 @@ name = "statsify-minecraft-models"
 version = "0.1.0"
 dependencies = [
  "cgmath",
+ "image",
  "serde",
  "serde_json",
  "statsify-render-core",
@@ -2353,6 +2354,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
+ "statsify-minecraft-models",
  "statsify-render-core",
  "strum",
  "thiserror 2.0.21",
