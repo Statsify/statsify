@@ -14,8 +14,7 @@ import {
   NumberArgument,
   TextArgument,
 } from "@statsify/discord";
-import { Container } from "typedi";
-import { FontRenderer, StyleLocation, render } from "@statsify/rendering";
+import { type StyleLocation, render } from "@statsify/rendering";
 import { Multiline } from "#components";
 import { convertColorCodes } from "#lib/convert-color-codes";
 import { getTheme } from "#themes";
@@ -41,14 +40,6 @@ export class TextCommand {
     const alignment = context.option<StyleLocation>("alignment", "left");
 
     const text = convertColorCodes(content).replaceAll(String.raw`\n`, "\n");
-    let theme = getTheme(user);
-
-    if (theme === undefined) {
-      theme = {
-        context: { renderer: Container.get(FontRenderer) },
-        elements: {},
-      };
-    }
 
     const canvas = render(
       <div direction="column" padding={2}>
@@ -56,7 +47,7 @@ export class TextCommand {
           {text}
         </Multiline>
       </div>,
-      theme
+      getTheme(user)
     );
 
     const buffer = await canvas.toBuffer("png");

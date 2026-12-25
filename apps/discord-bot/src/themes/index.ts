@@ -11,7 +11,7 @@ import { Image, Theme } from "@statsify/rendering";
 import { User, UserBoxes, UserFont, UserPalette } from "@statsify/schemas";
 import { getBoxRenderer } from "./boxes/index.js";
 import { getColorPalette } from "./palette.js";
-import { getFontRenderer } from "./renderer.js";
+import { getFont } from "./font.js";
 
 export const getTheme = (user: User | null): Theme | undefined => {
   if (!user) return undefined;
@@ -24,12 +24,11 @@ export const getTheme = (user: User | null): Theme | undefined => {
     palette = UserPalette.DEFAULT,
   } = user.theme;
 
-  const renderer = getFontRenderer(font);
   const box = getBoxRenderer(boxes);
   const colorPalette = User.isDiamond(user) ? getColorPalette(palette) : undefined;
 
   return {
-    context: { renderer },
+    context: { font: getFont(font) },
     elements: {
       box(ctx, props, location, theme) {
         if (colorPalette?.boxes?.color) props.color ??= colorPalette.boxes.color;
