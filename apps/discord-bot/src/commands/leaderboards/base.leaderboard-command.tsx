@@ -14,7 +14,9 @@ import {
   IMessage,
   Interaction,
   MediaGalleryBuilder,
+  MenuActionItemBuilder,
   ModalBuilder,
+  OverflowMenuBuilder,
   TextInputBuilder,
   withControls,
   withoutControls,
@@ -38,6 +40,7 @@ type BaseLeaderboardProps = Omit<LeaderboardProfileProps, "fields" | "name" | "d
 interface LeaderboardParams {
   input: string | number;
   type: LeaderboardQuery;
+  notFoundError?: ErrorMessage;
 }
 
 type GetLeaderboard = (
@@ -48,6 +51,8 @@ type GetLeaderboard = (
 
 type GetLeaderboardDataIcon = (id: string) => Promise<Image>;
 
+type GetUser = (id: string) => Promise<User | null>;
+
 export interface CreateLeaderboardOptions {
   context: CommandContext;
   background: Image;
@@ -55,6 +60,7 @@ export interface CreateLeaderboardOptions {
   getLeaderboard: GetLeaderboard;
   field: string;
   getLeaderboardDataIcon?: GetLeaderboardDataIcon;
+  getUser?: GetUser;
 }
 
 export class BaseLeaderboardCommand {
@@ -65,6 +71,7 @@ export class BaseLeaderboardCommand {
     getLeaderboard,
     type,
     getLeaderboardDataIcon,
+    getUser,
   }: CreateLeaderboardOptions) {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
@@ -85,13 +92,14 @@ export class BaseLeaderboardCommand {
 
     const down = new ButtonBuilder().emoji(t("emojis:down")).style(ButtonStyle.Danger);
 
-    const searchDocument = new ButtonBuilder()
-      .emoji(t(`emojis:search.${type}`))
-      .style(ButtonStyle.Primary);
+    const searchDocument = new MenuActionItemBuilder((t) => t(`leaderboard.${type}Input.label`));
+    const searchPosition = new MenuActionItemBuilder((t) => t("leaderboard.positionInput.label"));
 
-    const searchPosition = new ButtonBuilder()
-      .emoji(t("emojis:search.position"))
-      .style(ButtonStyle.Primary);
+    const jumpToUser = new MenuActionItemBuilder((t) => t("leaderboard.jumpToMe"));
+
+    const menu = new OverflowMenuBuilder(
+      getUser ? [searchDocument, searchPosition, jumpToUser] : [searchDocument, searchPosition]
+    );
 
     let currentPage = 0;
     let currentMessage: IMessage;
@@ -116,7 +124,7 @@ export class BaseLeaderboardCommand {
         up.disable(page === 0);
         currentPage = page ?? currentPage;
         currentMessage = message;
-        const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
+        const row = new ActionRowBuilder([up, down, menu]);
 
         context.reply(withControls(message, [row]));
       } else {
@@ -217,13 +225,31 @@ export class BaseLeaderboardCommand {
       changePage(() => ({ input: position, type: LeaderboardQuery.POSITION }))(interaction);
     });
 
-    const row = new ActionRowBuilder([up, down, searchDocument, searchPosition]);
+    if (getUser)
+      listener.addHook(jumpToUser.getCustomId(), async (interaction) => {
+        const clickerId = interaction.getUserId();
+        const uuid = clickerId === userId ? user?.uuid : (await getUser(clickerId))?.uuid;
+
+        if (!uuid) {
+          const error = new ErrorMessage("errors.missingSelfVerification");
+          return interaction.sendFollowup({ ...error, ephemeral: true });
+        }
+
+        changePage(() => ({
+          input: uuid,
+          type: LeaderboardQuery.INPUT,
+          notFoundError: new ErrorMessage("errors.notOnLeaderboard"),
+        }))(interaction);
+      });
+
+    const row = new ActionRowBuilder([up, down, menu]);
 
     setTimeout(() => {
       listener.removeHook(up.getCustomId());
       listener.removeHook(down.getCustomId());
       listener.removeHook(searchDocument.getCustomId());
       listener.removeHook(searchPosition.getCustomId());
+      listener.removeHook(jumpToUser.getCustomId());
       listener.removeHook(documentModal.getCustomId());
       listener.removeHook(positionModal.getCustomId());
 
@@ -280,7 +306,7 @@ export class BaseLeaderboardCommand {
 
     if (!leaderboard) {
       const message = {
-        ...new ErrorMessage(`errors.${type}LeaderboardNotFound`),
+        ...(params.notFoundError ?? new ErrorMessage(`errors.${type}LeaderboardNotFound`)),
         ephemeral: true,
       };
 
