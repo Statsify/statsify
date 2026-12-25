@@ -472,3 +472,9 @@ export const mapGame = (game: GameId, mode: string) => {
 
   return prettify(mode.replace(`${GameCodeMapping[game]}_`, "").replace(game, ""));
 };
+
+export const FUSE_OPTIONS = {
+  keys: [{ name: "name", weight: 5 }, "value"],
+  threshold: 0.3,
+  ignoreLocation: true,
+};
