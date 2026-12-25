@@ -27,6 +27,7 @@ pub struct ItemStack {
   /// Hypixel's 1.8.9 items carry this as `ExtraAttributes`.
   #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "Record<string, unknown>"))]
   pub custom_data: Option<Map<String, Value>>,
+  pub count: Option<u32>,
   pub damage: Option<i32>,
   pub color: Option<u32>,
   pub effects: Option<Vec<PotionEffect>>,
@@ -38,5 +39,12 @@ pub struct ItemStack {
   /// Banners take their base color from their id.
   #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "DyeColor"))]
   pub base_color: Option<String>,
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "TextComponent"))]
+  pub name: Option<Value>,
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "TextComponent[]"))]
+  pub lore: Option<Vec<Value>>,
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "TextComponent[]"))]
+  pub tooltip: Option<Vec<Value>>,
   pub unbreakable: Option<bool>,
+  pub hide_flags: Option<u32>,
 }
