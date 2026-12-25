@@ -15,7 +15,7 @@ const EXPERIMENTS = ["pairings", "simon", "numbers"] as const;
 type Experiment = (typeof EXPERIMENTS)[number];
 
 export interface ExperimentsSection {
-  games: { game: Experiment; bonusClicks: number; claims: number; bestScore: number }[];
+  games: { game: Experiment; claims: number; bestScore: number }[];
   serums: number;
 }
 
@@ -30,17 +30,12 @@ export function getExperiments(member: APIData): ExperimentsSection | null {
     const data = raw[game] ?? {};
     return {
       game,
-      bonusClicks: data.bonus_clicks ?? 0,
       claims: add(...TIERS.map((tier) => data[`claims_${tier}`])),
       bestScore: Math.max(0, ...TIERS.map((tier) => data[`best_score_${tier}`] ?? 0)),
     };
   });
 
-  const started =
-    serums > 0 ||
-    games.some(
-      ({ bonusClicks, claims, bestScore }) => bonusClicks > 0 || claims > 0 || bestScore > 0
-    );
+  const started = serums > 0 || games.some(({ claims, bestScore }) => claims > 0 || bestScore > 0);
 
   return started ? { games, serums } : null;
 }
