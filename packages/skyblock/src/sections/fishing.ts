@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { SEA_CREATURES, TROPHY_FISH } from "#data";
+import { BESTIARY, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 import { toRecord } from "#types";
@@ -14,6 +14,34 @@ import { toRecord } from "#types";
 export const TROPHY_TIERS = ["bronze", "silver", "gold", "diamond"] as const;
 
 type TrophyTier = (typeof TROPHY_TIERS)[number];
+
+// NEU lists these sea creatures on their island's page, not under Fishing.
+const ISLAND_SEA_CREATURES: Record<string, string[]> = {
+  "Lotus Atoll": [
+    "Atoll Croaker",
+    "Drowned Captain",
+    "Frog Prince",
+    "Lotus Guardian",
+    "Puddle Jumper",
+    "gorF",
+  ],
+  "Moonglade Marsh": [
+    "Bogged",
+    "Ent",
+    "Nessie",
+    "Stridersurfer",
+    "Tadgang",
+    "The Loch Emperor",
+    "Wetwing",
+  ],
+  "Torrhus Canyon": ["Brineling", "Giant Isopod", "Haggard", "Silkbreeze", "Sprawl", "Torrid"],
+};
+
+const SEA_CREATURES = BESTIARY.pages.flatMap(({ category, name, families }) =>
+  category === "Fishing"
+    ? families
+    : families.filter((family) => ISLAND_SEA_CREATURES[name]?.includes(family.name))
+);
 
 export interface FishingSection {
   trophyFish: TrophyFish[];

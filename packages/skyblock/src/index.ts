@@ -27,6 +27,7 @@ export {
   type SectionNeed,
   type SkyBlockSection,
 } from "./sections/index.ts";
+export { COLLECTION_CATEGORIES, type CollectionView } from "./sections/collections.ts";
 export type { DojoTest, Faction } from "./sections/crimson.ts";
 export {
   DUNGEON_CLASSES,

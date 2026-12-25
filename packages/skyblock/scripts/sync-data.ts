@@ -8,6 +8,8 @@
 
 import { MINECRAFT_DATA, MINECRAFT_DATA_SHA, readTextures } from "./sync/textures.ts";
 import {
+  readAttributeShards,
+  readBestiary,
   readEssenceShops,
   readGarden,
   readHoppity,
@@ -15,7 +17,6 @@ import {
   readPetItems,
   readPetnums,
   readPowers,
-  readSeaCreatures,
   readTreeLayout,
   readTrophyNames,
   skullHash,
@@ -31,6 +32,7 @@ import { toLevelCosts } from "#leveling";
 
 const REPO = "NotEnoughUpdates/NotEnoughUpdates-REPO";
 const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
+const HYPIXEL_COLLECTIONS = "https://api.hypixel.net/v2/resources/skyblock/collections";
 const SYNC_TIMEOUT = 60_000;
 
 const sha = process.argv[2] ?? "";
@@ -93,6 +95,18 @@ async function readLeveling(skills: APIData) {
     social: xpTable("SOCIAL"),
   };
 }
+
+const readCollection = ([id, { name, tiers }]: [string, APIData]) => ({
+  id,
+  name,
+  tiers: tiers.map(({ amountRequired }: APIData) => amountRequired),
+});
+
+const readCollections = (categories: APIData) =>
+  Object.entries<APIData>(categories).map(([id, { items }]) => ({
+    id,
+    items: Object.entries<APIData>(items).map(readCollection),
+  }));
 
 async function readPets(items: APIData[]) {
   const names: Record<string, string> = {};
@@ -232,13 +246,19 @@ async function readAccessories(items: APIData[]) {
 }
 
 try {
-  const [archive, { skills, version: skillsVersion }, minecraftItems, minecraftBlocks] =
-    await Promise.all([
-      fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
-      fetchJson(HYPIXEL_SKILLS),
-      fetchMinecraftData("items"),
-      fetchMinecraftData("blocks"),
-    ]);
+  const [
+    archive,
+    { skills, version: skillsVersion },
+    { collections, version: collectionsVersion },
+    minecraftItems,
+    minecraftBlocks,
+  ] = await Promise.all([
+    fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
+    fetchJson(HYPIXEL_SKILLS),
+    fetchJson(HYPIXEL_COLLECTIONS),
+    fetchMinecraftData("items"),
+    fetchMinecraftData("blocks"),
+  ]);
   await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await archive.arrayBuffer()));
   execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], { cwd: dir });
 
@@ -247,6 +267,7 @@ try {
 
   const generated: Record<string, unknown> = {
     "leveling.json": await readLeveling(skills),
+    "collections.json": readCollections(collections),
     "pets.json": await readPets(items),
     "sblevels.json": await readSkyBlockLevels(),
     "pet-textures.json": readPetTextures(items),
@@ -256,7 +277,11 @@ try {
     "hotmlayout.json": readTreeLayout(await readJson("constants/hotmlayout.json"), "hotm"),
     "hotflayout.json": readTreeLayout(await readJson("constants/hotflayout.json"), "hotf"),
     "hoppity.json": readHoppity(await readJson("constants/hoppity.json")),
-    "sea-creatures.json": readSeaCreatures(await readJson("constants/bestiary.json")),
+    "bestiary.json": readBestiary(await readJson("constants/bestiary.json")),
+    "attribute-shards.json": readAttributeShards(
+      await readJson("constants/attribute_shards.json"),
+      items
+    ),
     "essenceshops.json": readEssenceShops(await readJson("constants/essenceshops.json")),
     "garden.json": readGarden(await readJson("constants/garden.json")),
     "powers.json": readPowers(items),
@@ -277,6 +302,7 @@ try {
       repo: `https://github.com/${REPO}`,
       sha,
       skills: { url: HYPIXEL_SKILLS, version: skillsVersion },
+      collections: { url: HYPIXEL_COLLECTIONS, version: collectionsVersion },
     },
   };
 
@@ -287,7 +313,7 @@ try {
     ),
     writeFile(
       new URL("NOTICE.md", out),
-      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json, the other JSON files here, and the base and pet score tables in stats.json are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe rest of leveling.json, the other JSON files here, and the base and pet score tables in stats.json are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
     ),
   ]);
 

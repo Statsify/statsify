@@ -302,6 +302,9 @@ export interface ItemsResource {
       riftOnly?: boolean;
       soulbound?: boolean;
       npcPrice?: number;
+      // Each of a minion's tiers carries the minion's type.
+      generator?: string;
+      generatorTier?: number;
     }
   >;
 }

@@ -94,6 +94,8 @@ export function parseItemsResource(raw: APIData): ItemsResource {
       soulbound: item.soulbound ? true : undefined,
       // Hypixel sends 0 for some items that can't be sold to an NPC.
       npcPrice: item.npc_sell_price || undefined,
+      generator: item.generator,
+      generatorTier: item.generator_tier,
     };
   }
 
