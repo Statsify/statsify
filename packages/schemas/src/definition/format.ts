@@ -6,13 +6,14 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { formatRaceTime, formatTime } from "@statsify/util";
+import { formatRaceTime, formatTime, parseTime } from "@statsify/util";
 
 export interface Format {
   format(value: number): string | number;
+  parse(input: string): number;
 }
 
-const time: Format = { format: formatTime };
-const raceTime: Format = { format: formatRaceTime };
+const time: Format = { format: formatTime, parse: parseTime };
+const raceTime: Format = { format: formatRaceTime, parse: parseTime };
 
 export const formats = { time, raceTime };

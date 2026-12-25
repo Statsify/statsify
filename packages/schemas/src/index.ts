@@ -9,6 +9,7 @@
 export * from "./definition/compute.ts";
 export * from "./definition/fields.ts";
 export * from "./definition/format.ts";
+export * from "./definition/parse-leaderboard-value.ts";
 export * from "./definition/serialize.ts";
 export { type ModelSchema, type ObjectSchema, type Ref, s } from "./definition/s.ts";
 export * from "./color.ts";

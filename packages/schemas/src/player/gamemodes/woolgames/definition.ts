@@ -20,7 +20,7 @@ import { add, sub } from "@statsify/math";
 import { formats } from "#definition/format";
 import { getExpReq, getFormattedLevel, getLevel } from "./util.ts";
 import { type NumberSchema, s } from "#definition/s";
-import type { APIData } from "@statsify/util";
+import { type APIData, createLevelParser } from "@statsify/util";
 
 export const WOOLGAMES_MODES = new GameModes([
   {
@@ -176,6 +176,7 @@ export const WoolGamesSchema = s
     exp() {
       return ExpSchema.format({
         format: (exp) => getFormattedLevel(Math.floor(getLevel(exp))),
+        parse: createLevelParser((exp) => Math.floor(getLevel(exp))),
       }).leaderboard({
         fieldName: "Level",
         hidden: true,

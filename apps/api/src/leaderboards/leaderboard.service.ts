@@ -103,17 +103,22 @@ export abstract class LeaderboardService {
       case LeaderboardQuery.INPUT: {
         const ranking = await this.searchLeaderboardInput(input as string, field);
         highlight = ranking - 1;
-        top = highlight - (highlight % 10);
+        top = highlight - (highlight % PAGE_SIZE);
         bottom = top + PAGE_SIZE;
         break;
       }
       case LeaderboardQuery.POSITION: {
         const position = (input as number) - 1;
         highlight = position;
-        top = position - (position % 10);
+        top = position - (position % PAGE_SIZE);
         bottom = top + PAGE_SIZE;
         break;
       }
+      case LeaderboardQuery.VALUE:
+        highlight = await this.#searchLeaderboardValue(schema, field, input as number, sort);
+        top = highlight - (highlight % PAGE_SIZE);
+        bottom = top + PAGE_SIZE;
+        break;
     }
 
     const leaderboard = await this.getLeaderboardFromRedis(schema, field, top, bottom - 1, sort);
@@ -266,6 +271,26 @@ export abstract class LeaderboardService {
     );
 
     return scores.map(({ value, score }, i) => ({ id: value, score, index: i + top }));
+  }
+
+  async #searchLeaderboardValue(
+    schema: ModelSchema,
+    field: string,
+    value: number,
+    sort: EnabledLeaderboard["sort"]
+  ) {
+    const key = `${schema.name.toLowerCase()}.${field}`;
+    const [min, max] = sort === "ASC" ? ["-inf", `(${value}`] : [`(${value}`, "+inf"];
+
+    const [position, size] = await this.redis
+      .multi()
+      .zCount(key, min, max)
+      .zCard(key)
+      .execAsPipelineTyped();
+
+    if (position >= size) throw new ORPCError("NOT_FOUND", { message: "value" });
+
+    return position;
   }
 
   #getLeaderboardExpiryTime(leaderboard: EnabledLeaderboard): number {

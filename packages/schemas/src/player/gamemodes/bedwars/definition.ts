@@ -22,7 +22,7 @@ import {
 import { BedsStats, ExpSchema, FinalKillsStats, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, expProgression } from "#progression";
-import { type APIData, findScore } from "@statsify/util";
+import { type APIData, createLevelParser, findScore } from "@statsify/util";
 import { add, deepAdd, deepSub, ratio } from "@statsify/math";
 import { formats } from "#definition/format";
 import { s } from "#definition/s";
@@ -253,7 +253,10 @@ export const BedWarsSchema = s
     prestige: PrestigeSchema,
     exp() {
       return ExpSchema.color("§b")
-        .format({ format: (exp) => getIntendedFormattedLevel(Math.floor(getLevel(exp))) })
+        .format({
+          format: (exp) => getIntendedFormattedLevel(Math.floor(getLevel(exp))),
+          parse: createLevelParser((exp) => Math.floor(getLevel(exp))),
+        })
         .leaderboard({
           fieldName: "Level",
           hidden: true,

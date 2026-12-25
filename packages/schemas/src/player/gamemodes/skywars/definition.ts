@@ -11,7 +11,7 @@ import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
 import { ProgressionSchema, progression } from "#progression";
 import { add, sub } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import { type APIData, createLevelParser } from "@statsify/util";
 import { formats } from "#definition/format";
 import {
   getFormattedLevel,
@@ -97,7 +97,10 @@ const levelProgression = (exp: number, level: number) => {
 export const SkyWarsSchema = s
   .object({
     exp() {
-      return ExpSchema.format({ format: getLevel }).leaderboard({
+      return ExpSchema.format({
+        format: getLevel,
+        parse: createLevelParser(getLevel),
+      }).leaderboard({
         fieldName: "Level",
         hidden: true,
         additionalFields: [this.overall.wins, this.overall.kills, this.overall.kdr],
