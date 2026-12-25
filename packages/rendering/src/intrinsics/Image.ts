@@ -17,6 +17,7 @@ type ImageCrop = "none" | "resize" | "height-crop" | ImageCropLocation;
 export interface ImageRenderProps {
   image: CanvasImage;
   crop?: ImageCrop;
+  alt?: string;
 }
 
 export interface ImageProps extends ImageRenderProps {
@@ -31,6 +32,7 @@ export const component: JSX.RawFC<ImageProps> = ({
   height = image.height,
   margin,
   crop,
+  alt,
   children,
 }) => ({
   name: "Image",
@@ -40,7 +42,7 @@ export const component: JSX.RawFC<ImageProps> = ({
     margin,
   },
   style: { location: "center", direction: "row", align: "center" },
-  props: { image, crop },
+  props: { image, crop, alt },
   children,
 });
 
