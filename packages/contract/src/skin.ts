@@ -7,7 +7,7 @@
  */
 
 import { PlayerInput, UuidInput } from "./inputs.ts";
-import { WARLORDS_CLASSES } from "@statsify/schemas";
+import { SmashHeroesClass, WARLORDS_CLASSES } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -138,6 +138,18 @@ const WarlordsWeaponRenderInput = sceneCamera(WARLORDS_CAMERA.weapon).extend({
   weapon: warlordsWeapon,
 });
 
+const SMASH_CAMERA = { width: 600, height: 800, yaw: -Math.PI / 6, pitch: Math.PI / 18 };
+
+const SmashRenderInput = sceneCamera(SMASH_CAMERA).extend({
+  hero: z
+    .enum(Object.keys(SmashHeroesClass) as (keyof typeof SmashHeroesClass)[])
+    .describe("The player's stored active_class"),
+  master: z
+    .stringbool()
+    .prefault("false")
+    .describe("Draw the hero's Master Skin, the player's stored masterArmor_<hero>"),
+});
+
 const SkinRenderInput = UuidInput.extend({
   yaw: queryAngle(Math.PI * 2)
     .optional()
@@ -173,6 +185,7 @@ export type SkinRenderOptions = Omit<z.output<typeof SkinRenderInput>, "uuid">;
 export type KartRenderInput = z.output<typeof KartRenderInput>;
 export type WarlordsRenderInput = z.output<typeof WarlordsRenderInput>;
 export type WarlordsWeaponRenderInput = z.output<typeof WarlordsWeaponRenderInput>;
+export type SmashRenderInput = z.output<typeof SmashRenderInput>;
 
 export const skin = {
   head: oc
@@ -207,6 +220,11 @@ export const skin = {
   warlordsWeapon: oc
     .meta(openapi({ method: "GET", path: "/skin/warlords/weapon" }))
     .input(WarlordsWeaponRenderInput)
+    .output(type<Blob>()),
+
+  smash: oc
+    .meta(openapi({ method: "GET", path: "/skin/smash" }))
+    .input(SmashRenderInput)
     .output(type<Blob>()),
 
   textures: oc
