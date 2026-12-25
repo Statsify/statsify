@@ -7,11 +7,12 @@
  */
 
 import { MINECRAFT_DATA, MINECRAFT_DATA_SHA, readTextures } from "./sync/textures.ts";
+import { readEssenceShops, readHotmLayout, readPowers } from "./sync/neu.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RARITIES } from "#types";
-import { removeFormatting, type APIData } from "@statsify/util";
+import { prettify, removeFormatting, type APIData } from "@statsify/util";
 import { getSkinHash } from "#textures";
 import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
@@ -85,7 +86,20 @@ async function readLeveling(skills: APIData) {
   };
 }
 
-async function readPets() {
+async function readPets(items: APIData[]) {
+  const names: Record<string, string> = {};
+
+  for (const { internalname, nbttag, displayname } of items) {
+    const type = nbttag.includes("petInfo") && /^(.+);\d$/.exec(internalname)?.[1];
+
+    if (!type) continue;
+
+    const name = removeFormatting(displayname).replace(/^\[Lvl [^\]]+\] /, "");
+
+    // Keep only the names prettify gets wrong, like Montezuma's.
+    if (name !== prettify(type)) names[type] ??= name;
+  }
+
   const pets = await readJson("constants/pets.json");
   const offsets = pets.pet_rarity_offset;
 
@@ -98,7 +112,7 @@ async function readPets() {
         ]
       )
     ),
-    id_to_display_name: pets.id_to_display_name,
+    id_to_display_name: { ...names, ...pets.id_to_display_name },
     pet_levels: pets.pet_levels,
     // NEU levels SPECIAL pets on Epic's table, but the game uses Legendary's.
     pet_rarity_offset: { ...offsets, SPECIAL: offsets.LEGENDARY },
@@ -225,12 +239,15 @@ try {
 
   const generated: Record<string, unknown> = {
     "leveling.json": await readLeveling(skills),
-    "pets.json": await readPets(),
+    "pets.json": await readPets(items),
     "sblevels.json": await readSkyBlockLevels(),
     "pet-textures.json": readPetTextures(items),
     "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
     "textures-1.8.json": readTextures(minecraftItems, minecraftBlocks),
+    "hotmlayout.json": readHotmLayout(await readJson("constants/hotmlayout.json")),
+    "essenceshops.json": readEssenceShops(await readJson("constants/essenceshops.json")),
+    "powers.json": readPowers(items),
     "source.json": {
       minecraftData: {
         repo: `https://github.com/${MINECRAFT_DATA}`,

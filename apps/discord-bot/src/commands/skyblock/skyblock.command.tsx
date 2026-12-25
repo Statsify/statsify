@@ -190,9 +190,14 @@ export class SkyBlockCommand {
       return view;
     };
 
-    const drawPage = async (t: LocalizeFunction, id: string, Profile: SkyBlockProfile) => {
+    const drawPage = async (
+      t: LocalizeFunction,
+      id: string,
+      Profile: SkyBlockProfile,
+      getIcons = card.icons
+    ) => {
       const view = await getView(id);
-      const icons = await loadItemIcons(card.icons?.(view.member) ?? [], this.#loadHead);
+      const icons = await loadItemIcons(getIcons?.(view.member) ?? [], this.#loadHead);
 
       const reply = await toReply(
         <Profile
@@ -220,9 +225,9 @@ export class SkyBlockCommand {
       if (!Array.isArray(cardProfile))
         return { ...pageInput, generator: (t) => drawPage(t, id, cardProfile) };
 
-      const subPages: SubPage[] = cardProfile.map(({ label, profile }) => ({
+      const subPages: SubPage[] = cardProfile.map(({ label, profile, icons }) => ({
         label,
-        generator: (t) => drawPage(t, id, profile),
+        generator: (t) => drawPage(t, id, profile, icons),
       }));
 
       return { ...pageInput, subPages };
