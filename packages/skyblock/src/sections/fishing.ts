@@ -8,8 +8,9 @@
 
 import { BESTIARY, TROPHY_FISH } from "#data";
 import { add } from "@statsify/math";
+import { getTrophyFishTexture } from "#textures";
 import { prettify, type APIData } from "@statsify/util";
-import { toRecord } from "#types";
+import { toRecord, type ItemTexture } from "#types";
 
 // Hypixel keeps only each tier's first catch, as a TROPHY_<FROG>_<TIER> task.
 const TROPHY_FROGS = [
@@ -79,6 +80,8 @@ export interface TrophyFish {
   id: string;
   name: string;
   tiers: Record<TrophyTier, number>;
+  // The texture is the best tier caught, or bronze.
+  texture: ItemTexture;
 }
 
 interface TrophyFrog {
@@ -118,11 +121,12 @@ export function getFishing(member: APIData): FishingSection | null {
   if (totalFished === 0 && caught("total_caught") === 0 && seaCreatures.length === 0) return null;
 
   return {
-    trophyFish: Object.entries(TROPHY_FISH).map(([id, name]) => ({
-      id,
-      name,
-      tiers: toRecord(TROPHY_TIERS, (tier) => caught(`${id.toLowerCase()}_${tier}`)),
-    })),
+    trophyFish: Object.entries(TROPHY_FISH).map(([id, name]) => {
+      const tiers = toRecord(TROPHY_TIERS, (tier) => caught(`${id.toLowerCase()}_${tier}`));
+      const best = TROPHY_TIERS.findLast((tier) => tiers[tier] > 0) ?? TROPHY_TIERS[0];
+
+      return { id, name, tiers, texture: getTrophyFishTexture(id, best) };
+    }),
     trophyFishCaught: caught("total_caught"),
     trophyFrogs: TROPHY_FROGS.map((id) => ({
       id,

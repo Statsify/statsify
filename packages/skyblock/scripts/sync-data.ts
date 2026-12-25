@@ -13,6 +13,7 @@ import {
   readEssenceShops,
   readGarden,
   readHoppity,
+  readItemModels,
   readKuudraKeys,
   readPetItems,
   readPetnums,
@@ -55,9 +56,9 @@ async function fetchOk(url: string) {
 
 const fetchJson = async (url: string) => (await fetchOk(url)).json();
 
-const fetchMinecraftData = (file: "blocks" | "items") =>
+const fetchMinecraftItems = () =>
   fetchJson(
-    `https://raw.githubusercontent.com/${MINECRAFT_DATA}/${MINECRAFT_DATA_SHA}/data/pc/1.8/${file}.json`
+    `https://raw.githubusercontent.com/${MINECRAFT_DATA}/${MINECRAFT_DATA_SHA}/data/pc/1.8/items.json`
   );
 
 const readJson = async (path: string): Promise<APIData> =>
@@ -304,15 +305,13 @@ try {
     { skills, version: skillsVersion },
     { collections, version: collectionsVersion },
     minecraftItems,
-    minecraftBlocks,
     sblevels,
     { base_stats: baseStats },
   ] = await Promise.all([
     fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
     fetchJson(HYPIXEL_SKILLS),
     fetchJson(HYPIXEL_COLLECTIONS),
-    fetchMinecraftData("items"),
-    fetchMinecraftData("blocks"),
+    fetchMinecraftItems(),
     readRemovedJson("constants/sblevels.json"),
     readRemovedJson("constants/misc.json"),
   ]);
@@ -332,7 +331,7 @@ try {
     "pet-textures.json": readPetTextures(items),
     "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
-    "textures-1.8.json": readTextures(minecraftItems, minecraftBlocks),
+    "textures-1.8.json": readTextures(minecraftItems),
     "hotmlayout.json": readTreeLayout(await readJson("constants/hotmlayout.json"), "hotm"),
     "hotflayout.json": readTreeLayout(await readJson("constants/hotflayout.json"), "hotf"),
     "hoppity.json": readHoppity(await readJson("constants/hoppity.json")),
@@ -347,6 +346,7 @@ try {
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
     "pet-items.json": readPetItems(items),
+    "item-models.json": readItemModels(items, minecraftItems),
     "stats.json": readStats({
       baseStats,
       bonuses: await readJson("constants/bonuses.json"),
@@ -381,7 +381,7 @@ try {
     writeFile(boardsFile, `${JSON.stringify(boards, null, 2)}\n`),
     writeFile(
       new URL("NOTICE.md", out),
-      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe rest of leveling.json, the other JSON files here, and the pet score table in stats.json are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}. sblevels.json, the level colors in leveling.json and the base table in stats.json are derived from it at ${NEU_BEFORE_REMOVAL}, before it removed them. All of it is under NEU-REPO's MIT license:\n\n${license}`
+      `textures-1.8.json takes 1.8's item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe rest of leveling.json, the other JSON files here, and the pet score table in stats.json are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}. sblevels.json, the level colors in leveling.json and the base table in stats.json are derived from it at ${NEU_BEFORE_REMOVAL}, before it removed them. All of it is under NEU-REPO's MIT license:\n\n${license}`
     ),
   ]);
 

@@ -16,6 +16,7 @@ import garden from "./generated/garden.json" with { type: "json" };
 import hoppity from "./generated/hoppity.json" with { type: "json" };
 import hotfLayout from "./generated/hotflayout.json" with { type: "json" };
 import hotmLayout from "./generated/hotmlayout.json" with { type: "json" };
+import itemModels from "./generated/item-models.json" with { type: "json" };
 import kuudraKeys from "./generated/kuudra-keys.json" with { type: "json" };
 import leveling from "./generated/leveling.json" with { type: "json" };
 import petItems from "./generated/pet-items.json" with { type: "json" };
@@ -25,7 +26,7 @@ import pets from "./generated/pets.json" with { type: "json" };
 import powers from "./generated/powers.json" with { type: "json" };
 import sblevels from "./generated/sblevels.json" with { type: "json" };
 import stats from "./generated/stats.json" with { type: "json" };
-import textures from "./generated/textures-1.8.json" with { type: "json" };
+import texturePaths from "./generated/textures-1.8.json" with { type: "json" };
 import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
 import type { PlayerStat, Rarity, Stats } from "#types";
@@ -73,10 +74,11 @@ export const PET_TEXTURES = petTextures as {
 
 export const ESSENCE_TEXTURES: Record<string, string | undefined> = essenceTextures;
 
-export const MATERIAL_IDS: Record<string, number | undefined> = textures.materials;
-
 // 1.8 pack texture paths by "<id>:<damage>", and by "<id>" for damage 0.
-export const TEXTURE_PATHS: Record<string, string | undefined> = textures.textures;
+export const TEXTURE_PATHS: Record<string, string | undefined> = texturePaths;
+
+// The item_model of each item a modern client draws unlike its 1.8 material.
+export const ITEM_MODELS: Record<string, string | undefined> = itemModels;
 
 export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
 

@@ -9,10 +9,11 @@
 import { Card, EmptyCard } from "./components/Card.js";
 import { If, type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
+import { type FishingSection, TROPHY_TIERS, type TrophyHunterRank } from "@statsify/skyblock";
 import { ItemGrid } from "./components/ItemGrid.js";
 import { MEDAL_COLORS } from "./skyblock-format.js";
-import { type FishingSection, TROPHY_TIERS, type TrophyHunterRank } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
+import type { ItemIcons } from "./components/ItemSlot.js";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
@@ -25,6 +26,7 @@ interface SkyBlockFishingProfileProps extends SkyBlockProfileProps {
 export const SkyBlockFishingProfile = ({
   profile,
   t,
+  icons,
   page,
   ...card
 }: SkyBlockFishingProfileProps) => {
@@ -56,7 +58,7 @@ export const SkyBlockFishingProfile = ({
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
-      <PageTable fishing={fishing} t={t} />
+      <PageTable fishing={fishing} t={t} icons={icons} />
     </Card>
   );
 };
@@ -64,10 +66,12 @@ export const SkyBlockFishingProfile = ({
 interface FishingTableProps {
   fishing: FishingSection;
   t: LocalizeFunction;
+  icons: ItemIcons;
 }
 
-const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
-  const fish = fishing.trophyFish.map(({ name, tiers }) => ({
+const TrophyFishTable = ({ fishing, t, icons }: FishingTableProps) => {
+  const fish = fishing.trophyFish.map(({ name, tiers, texture }) => ({
+    texture,
     name: `${TROPHY_TIERS.some((tier) => tiers[tier] > 0) ? "§f" : "§8"}${name}`,
     value: TROPHY_TIERS.map((tier) => `${MEDAL_COLORS[tier]}${t(tiers[tier])}`).join(" §8• "),
   }));
@@ -92,7 +96,7 @@ const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
       </Table.ts>
       {fishing.trophyFishCaught > 0 ? (
         <Table.ts title={`§6${t("skyblock.trophyFish")} §8(${legend}§8)`}>
-          <ItemGrid items={fish} columns={3} stacked />
+          <ItemGrid items={fish} icons={icons} columns={3} stacked />
         </Table.ts>
       ) : (
         <Empty text={t("skyblock.noTrophyFish")} />
