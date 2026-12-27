@@ -14,7 +14,7 @@ import { authMeta } from "./auth.ts";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { PostLeaderboardRankingsResponse } from "@statsify/api-client";
+import type { GetGuildResponse, PostLeaderboardRankingsResponse } from "@statsify/api-client";
 
 export const guild = {
   get: oc
@@ -34,7 +34,7 @@ export const guild = {
         }),
       })
     )
-    .output(type<{ success: boolean; guild: Guild | null }>()),
+    .output(type<GetGuildResponse>()),
 
   leaderboard: oc
     .meta(openapi({ method: "POST", path: "/guild/leaderboards", successStatus: 201 }))
