@@ -2,7 +2,7 @@
 set -eu
 
 build() {
-  cargo run --release -- legacy \
+  cargo run --release -- \
     --pack ../../assets/public/minecraft-textures/default \
     --pack ../../assets/private/minecraft-textures/default \
     --pack "../../assets/private/minecraft-textures/$1" \

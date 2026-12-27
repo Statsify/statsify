@@ -24,9 +24,8 @@ use write_fonts::types::{
 };
 use write_fonts::{FontBuilder, OffsetMarker};
 
-use statsify_minecraft_font::{Glyph, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL};
-
 use crate::Result;
+use crate::glyph::{Glyph, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL};
 use crate::outline::{Style, outline};
 
 const PIXEL: i16 = UNITS_PER_PIXEL as i16;
@@ -356,7 +355,6 @@ fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
   })
 }
 
-/// OS/2 gives a codepoint past U+FFFF as U+FFFF.
 fn to_bmp(codepoint: u32) -> u16 {
   u16::try_from(codepoint).unwrap_or(u16::MAX)
 }

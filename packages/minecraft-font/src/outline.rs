@@ -1,4 +1,4 @@
-use statsify_minecraft_font::{Bitmap, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE};
+use crate::glyph::{Bitmap, CELL_TOP, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE};
 
 const RIGHT: u8 = 1;
 const DOWN: u8 = 2;
@@ -61,7 +61,7 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
   let left = -glyph.hang.unwrap_or(0);
 
   let to_font_units = |(x, y)| {
-    let y = glyph.top - y * texel;
+    let y = CELL_TOP - y * texel;
     let slant = shear * (y - SHEAR_ORIGIN) / SHEAR_RUN_PER_RISE;
     (left + x * texel + slant, y)
   };
@@ -177,9 +177,8 @@ fn trace(bitmap: &Bitmap) -> Vec<Vec<(i32, i32)>> {
 
 #[cfg(test)]
 mod tests {
-  use statsify_minecraft_font::{CELL_TOP, UNITS_PER_PIXEL};
-
   use super::*;
+  use crate::glyph::UNITS_PER_PIXEL;
 
   fn bitmap(rows: &[&str]) -> Bitmap {
     Bitmap::from_fn(rows[0].len(), rows.len(), |x, y| {
@@ -223,7 +222,6 @@ mod tests {
     Glyph {
       bitmap: bitmap(&["#"]),
       units_per_texel,
-      top: CELL_TOP,
       advance: 2 * UNITS_PER_PIXEL,
       bold_offset: UNITS_PER_PIXEL,
       hang: None,
