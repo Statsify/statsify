@@ -154,7 +154,6 @@ const normalizeNumber = (input: string) => {
   const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
   const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
 
-  // Only times show three decimals
   const isThousands = /^[1-9]\d{0,2}[.,]\d{3}$/.test(number);
 
   if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
@@ -164,12 +163,16 @@ const normalizeNumber = (input: string) => {
   return `${integer}.${number.slice(lastSeparatorIndex + 1)}`;
 };
 
+const DOT_DECIMAL_REGEX = /^\d*\.\d+$/;
+
+const normalizeAmount = (input: string) =>
+  DOT_DECIMAL_REGEX.test(input) ? input : normalizeNumber(input);
+
 export const parseNumber = (input: string) => {
-  const match = /^(\d*\.?\d+)([kmb])?$/.exec(normalizeNumber(input));
+  const suffix = /[kmb]$/.exec(input)?.[0];
+  const number = suffix ? normalizeAmount(input.slice(0, -1)) : normalizeNumber(input);
 
-  if (!match) return Number.NaN;
-
-  const [, number, suffix] = match;
+  if (!/^\d*\.?\d+$/.test(number)) return Number.NaN;
 
   return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
 };
@@ -197,7 +200,6 @@ const TIME_PART_REGEX = new RegExp(
   "g"
 );
 const TIME_PART_SEPARATOR_REGEX = /^[\s,]*$/;
-const DOT_DECIMAL_REGEX = /^\d*\.\d+$/;
 
 export const parseTime = (input: string) => {
   if (CLOCK_TIME_REGEX.test(input)) {
@@ -214,10 +216,10 @@ export const parseTime = (input: string) => {
 
   if (parts.length === 0 || !TIME_PART_SEPARATOR_REGEX.test(rest)) return Number.NaN;
 
-  const time = parts.reduce((total, [, number, unit]) => {
-    const decimal = DOT_DECIMAL_REGEX.test(number) ? number : normalizeNumber(number);
-    return total + Number(decimal) * TIME_UNIT_SIZES[unit];
-  }, 0);
+  const time = parts.reduce(
+    (total, [, number, unit]) => total + Number(normalizeAmount(number)) * TIME_UNIT_SIZES[unit],
+    0
+  );
 
   return Math.round(time);
 };
@@ -407,6 +409,68 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+  });
+
+  suite("parseNumber", () => {
+    it("should read shortened numbers", () => {
+      expect(parseNumber("1.5k")).toBe(1500);
+      expect(parseNumber("10 k")).toBe(10_000);
+      expect(parseNumber("4.02k")).toBe(4020);
+      expect(parseNumber("1,50m")).toBe(1_500_000);
+      expect(parseNumber("1.234m")).toBe(1_234_000);
+      expect(parseNumber("1,500k")).toBe(1_500_000);
+    });
+
+    it("should read numbers the way every locale prints them", () => {
+      expect(parseNumber("10,000")).toBe(10_000);
+      expect(parseNumber("10.000")).toBe(10_000);
+      expect(parseNumber("10 000")).toBe(10_000);
+      expect(parseNumber("1.234.567")).toBe(1_234_567);
+      expect(parseNumber("2,50")).toBe(2.5);
+      expect(parseNumber("0.125")).toBe(0.125);
+      expect(parseNumber("0,125")).toBe(0.125);
+      expect(parseNumber("1.234,5")).toBe(1234.5);
+      expect(parseNumber("1,234.5")).toBe(1234.5);
+    });
+
+    it("should return NaN for unreadable input", () => {
+      expect(parseNumber("wins")).toBeNaN();
+      expect(parseNumber("1e5")).toBeNaN();
+      expect(parseNumber("10abc")).toBeNaN();
+      expect(parseNumber("k")).toBeNaN();
+      expect(parseNumber("")).toBeNaN();
+    });
+  });
+
+  suite("parseTime", () => {
+    it("should read clock times", () => {
+      expect(parseTime("1:23.45")).toBe(83_450);
+      expect(parseTime("1:23,45")).toBe(83_450);
+      expect(parseTime("1:23,450")).toBe(83_450);
+    });
+
+    it("should read time units by name", () => {
+      expect(parseTime("5d, 3h")).toBe(442_800_000);
+      expect(parseTime("2 hours")).toBe(7_200_000);
+      expect(parseTime("5min")).toBe(300_000);
+      expect(parseTime("100 milliseconds")).toBe(100);
+      expect(parseTime("1 hour 30 minutes")).toBe(5_400_000);
+      expect(parseTime("1hr")).toBe(3_600_000);
+    });
+
+    it("should read three digits after a comma as thousands", () => {
+      expect(parseTime("83.450s")).toBe(83_450);
+      expect(parseTime("83,450s")).toBe(83_450_000);
+      expect(parseTime("0,125s")).toBe(125);
+      expect(parseTime("1,500h")).toBe(5_400_000_000);
+    });
+
+    it("should return NaN for unreadable input", () => {
+      expect(parseTime("1:23s")).toBeNaN();
+      expect(parseTime("1h30")).toBeNaN();
+      expect(parseTime("5 parsecs")).toBeNaN();
+      expect(parseTime("")).toBeNaN();
     });
   });
 
