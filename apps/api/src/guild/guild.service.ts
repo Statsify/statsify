@@ -286,6 +286,7 @@ export class GuildService {
         return;
       }
 
+      logger.error(error);
       player = null;
     }
 
