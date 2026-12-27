@@ -105,10 +105,12 @@ const HOURS = 24;
 const MONTHS = 30;
 const YEARS = 12;
 
+const DEFAULT_TIME_ENTRIES = 2;
+
 // Format milliseconds to a human readable string
 export const formatTime = (
   timeMs: number,
-  { short = true, entries = 2 }: FormatTimeOptions = {}
+  { short = true, entries = DEFAULT_TIME_ENTRIES }: FormatTimeOptions = {}
 ): string => {
   if (timeMs < MS) return `${timeMs}${short ? "ms" : " milliseconds"}`;
 
@@ -224,6 +226,18 @@ export const parseTime = (input: string) => {
   return Math.round(time);
 };
 
+export const getTimePrecision = (timeMs: number) => {
+  let remaining = timeMs;
+
+  const units = TIME_UNITS.toReversed().filter(({ size }) => {
+    const isShown = remaining >= size;
+    remaining %= size;
+    return isShown;
+  });
+
+  return units.length === DEFAULT_TIME_ENTRIES ? units.at(-1)!.size : 1;
+};
+
 const LEVEL_DECORATION_REGEX = /[[\]\p{S}]/gu;
 
 // The search only works if `getLevel` never drops as the exp rises
@@ -255,6 +269,11 @@ export const abbreviationNumber = (num: number, decimals = 2): [num: number, suf
     abbreviation[base],
   ];
 };
+
+export const MIN_ABBREVIATED_NUMBER = 1_000_000;
+
+export const getNumberPrecision = (number: number) =>
+  number < MIN_ABBREVIATED_NUMBER ? 1 : 1000 ** Math.floor(Math.log10(number) / 3) / 100;
 
 export const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];
