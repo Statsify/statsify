@@ -47,7 +47,7 @@ export function toMongoose(schema: ObjectSchema, { id = false } = {}): Schema {
     };
   }
 
-  // Nested objects never had an `_id`, and documents written with replaceOne get theirs from Mongo
+  // Nested objects store no `_id`, and Mongo adds one to documents written with replaceOne
   return new Schema(definition, { _id: id });
 }
 

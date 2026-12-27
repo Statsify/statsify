@@ -48,6 +48,7 @@ function computeWhere(
     }
 
     done.add(key);
+
     return output[key];
   };
 

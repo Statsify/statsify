@@ -57,7 +57,7 @@ const getDefault = (schema: AnySchema): unknown => {
       return "";
     case "boolean":
       return false;
-    // A missing array has always read back as its element's default, like "" for strings
+    // A missing array reads back as its element's default, like "" for strings
     case "array":
       return getDefault(schema.element);
     default:
@@ -125,8 +125,10 @@ function flattenFields(
     const name = [baseName, leaderboard.name].filter(Boolean).join(" ");
     const dependencies = child.meta.computed?.dependencies.map(({ scope, path }) => {
       const scopePath = scopes.get(scope);
+
       if (scopePath === undefined)
         throw new Error(`"${path}" is read from an object that isn't around this one`);
+
       return joinPath(scopePath, path);
     });
 
@@ -189,6 +191,7 @@ export function withDependencies(schema: ObjectSchema, paths: string[]): string[
 
     for (const field of getFields(schema)) {
       if (field.path !== path && !field.path.startsWith(`${path}.`)) continue;
+
       for (const dependency of field.dependencies ?? []) add(dependency);
     }
   };

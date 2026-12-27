@@ -27,6 +27,7 @@ export const expProgression =
     const flooredLevel = Math.floor(level);
 
     let levelExp = exp;
+
     for (let i = 0; i < flooredLevel; i++) levelExp -= getExpReq(i);
 
     return progression(levelExp, getExpReq(flooredLevel));
