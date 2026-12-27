@@ -37,12 +37,8 @@ export interface ArmorPiece {
 export interface RenderOptions {
   armor?: Armor
   glint?: Uint8Array
-  /** Cape texture (PNG). */
   cape?: Uint8Array
-  /**
-   * Camera angle around the player in radians: 0 faces the front, π the back.
-   * Defaults to -0.3.
-   */
+  /** Camera angle around the player in radians, where 0 faces the front and π the back. */
   yaw?: number
 }
 

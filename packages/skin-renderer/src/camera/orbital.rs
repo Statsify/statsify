@@ -83,23 +83,20 @@ impl OrbitalCamera {
     let back = self.eye().to_vec().normalize();
     let right = Vector3::unit_y().cross(back).normalize();
     let up = back.cross(right);
-    let tan = tan(Deg(self.fovy / 2.0));
 
-    // The radius at which the farthest-out point sits `margin` pixels inside the frame
-    let radius_for = |margin: f32| {
-      let half_height = tan * (1.0 - 2.0 * margin / self.height);
-      let half_width = tan * self.width / self.height * (1.0 - 2.0 * margin / self.width);
+    let half_fov_tan = tan(Deg(self.fovy / 2.0));
+    let half_height = half_fov_tan * (1.0 - 2.0 * FIT_MARGIN / self.height);
+    let half_width =
+      half_fov_tan * self.width / self.height * (1.0 - 2.0 * FIT_MARGIN / self.width);
 
-      points
-        .iter()
-        .map(|point| {
-          let spread = (point.dot(right).abs() / half_width).max(point.dot(up).abs() / half_height);
-          point.dot(back) + spread
-        })
-        .fold(f32::MIN, f32::max)
-    };
+    self.radius = radius;
 
-    self.radius = radius.max(radius_for(FIT_MARGIN));
+    for point in points {
+      let across = point.dot(right).abs() / half_width;
+      let upward = point.dot(up).abs() / half_height;
+
+      self.radius = self.radius.max(point.dot(back) + across.max(upward));
+    }
 
     self
   }

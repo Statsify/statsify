@@ -38,6 +38,7 @@ pub enum ModelOuterLayer {
 
 const VOXEL_3D_THICKNESS: f32 = 0.75;
 const SKULL_SCALE: f32 = 1.1875;
+const STANDING_CAPE_ANGLE: f32 = 6.0;
 
 struct Placement {
   position: Vector3<f32>,
@@ -403,7 +404,6 @@ impl Model {
   ) {
     let body = Part::Body.placement(ModelKind::Classic.arm_width());
 
-    // Newer game versions move a cape out and up over a chestplate
     let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
     let top = body.position.y + body.dimensions.y / 2.0 + lift;
     let back = body.position.z - body.dimensions.z / 2.0 - gap;
@@ -411,7 +411,8 @@ impl Model {
     let dimensions = Vector3::new(10.0, 16.0, 1.0);
     let position = Vector3::new(0.0, top - dimensions.y / 2.0, back - dimensions.z / 2.0);
 
-    // Turned around so the outside of the cape shows its front texture
+    let facing_back = axis_angle(Vector3::unit_y(), Deg(180.0));
+
     let mut geometry = BoxGeometry {
       position,
       dimensions,
@@ -421,16 +422,15 @@ impl Model {
         mirror: false,
       },
       rotation: Some(Rotation {
-        quaternion: axis_angle(Vector3::unit_y(), Deg(180.0)),
+        quaternion: facing_back,
         pivot: position,
       }),
       inflation: 0.0,
     }
     .create();
 
-    // A standing player's cape swings 6 degrees out from the back
     geometry.rotate_around(Rotation {
-      quaternion: axis_angle(Vector3::unit_x(), Deg(6.0)),
+      quaternion: axis_angle(Vector3::unit_x(), Deg(STANDING_CAPE_ANGLE)),
       pivot: Vector3::new(0.0, top, back),
     });
 

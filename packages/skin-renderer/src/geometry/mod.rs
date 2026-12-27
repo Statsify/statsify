@@ -23,7 +23,7 @@ pub struct Rotation {
   pub pivot: Vector3<f32>,
 }
 
-// Rounded f64 trig gives one answer, where f32 trig (cgmath's too) differs between builds
+// f32 trig, cgmath's included, gives slightly different results in different builds
 pub fn sin_cos(angle: impl Into<Rad<f32>>) -> (f32, f32) {
   let (sin, cos) = f64::from(angle.into().0).sin_cos();
   (sin as f32, cos as f32)
