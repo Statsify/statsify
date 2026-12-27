@@ -13,6 +13,7 @@ import { add } from "@statsify/math";
 import { isMember, toProfileSummary } from "../profiles.ts";
 import { readBag } from "./accessories.ts";
 import type { MemberView, SectionInput, SkyBlockSection } from "./index.ts";
+import type { NetworthTotals } from "../networth/index.ts";
 import type { SkyBlockBoards } from "@statsify/schemas";
 
 export const MEMBER_STATS_SECTIONS: SkyBlockSection[] = [
@@ -21,7 +22,6 @@ export const MEMBER_STATS_SECTIONS: SkyBlockSection[] = [
   "dungeons",
   "fishing",
   "hotm",
-  "networth",
   "pets",
   "skills",
   "slayers",
@@ -49,9 +49,10 @@ const getCappedLevel = ({ level, maxLevel }: Level) => Math.min(level, maxLevel)
 
 export function toMemberStats(
   { uuid, profile, member, items }: Pick<SectionInput, "uuid" | "profile" | "member" | "items">,
-  view: MemberView
+  view: MemberView,
+  networth: NetworthTotals
 ): Partial<SkyBlockBoards> {
-  const { chocolate, crimson, dungeons, fishing, hotm, networth, pets, skills, slayers } = view;
+  const { chocolate, crimson, dungeons, fishing, hotm, pets, skills, slayers } = view;
   const summary = toProfileSummary(profile, uuid);
   const stats: Partial<SkyBlockBoards> = {
     xp: summary.xp,
@@ -59,7 +60,7 @@ export function toMemberStats(
     fairySouls: summary.fairySouls,
   };
 
-  if (networth && !networth.noInventory) {
+  if (!networth.noInventory) {
     const members = Object.keys(profile.members).filter((other) => isMember(profile, other)).length;
     const othersBank = networth.bank - networth.bank / members;
     stats.networth = Math.floor(networth.total - othersBank);
