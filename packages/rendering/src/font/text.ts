@@ -7,6 +7,7 @@
  */
 
 import _positions from "../../positions.json" with { type: "json" };
+import bidiFactory from "bidi-js";
 import { type CanvasRenderingContext2D, FontLibrary } from "skia-canvas";
 import type { TextNode } from "./tokens.ts";
 import { createCanvas } from "../canvas.ts";
@@ -28,9 +29,11 @@ const ASCII = new Set(
 );
 
 const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
-const LETTER = /\p{L}/u;
-const RIGHT_TO_LEFT_MARK = "\u200F";
-const TRAILING_SPACES = / *$/;
+const SURROGATE = /[\uD800-\uDFFF]/g;
+const NEUTRAL = "\uFFFC";
+
+// bidi-js's CommonJS build exports the function its types put on `default`.
+const bidi = (bidiFactory as unknown as typeof bidiFactory.default)();
 
 const GRADIENT_TOP = "rgb(255 255 255 / 0.85)";
 const GRADIENT_BOTTOM = "rgb(0 0 0 / 0.60)";
@@ -77,6 +80,8 @@ export function fillText(
   const largestSize = Math.max(...nodes.map((node) => node.size));
   let cursor = x;
 
+  ctx.textAlign = "left";
+
   for (const run of measureRuns(ctx, nodes, family)) {
     const { size } = run.node;
     const left = Math.round(cursor);
@@ -105,8 +110,11 @@ function* measureRuns(
     const { bold, italic, size } = node;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
 
-    for (const { text: partText, ascii } of splitByAscii(node.text)) {
+    for (const { text: partText, ascii, rightToLeft } of splitIntoParts(node.text)) {
+      ctx.direction = rightToLeft ? "rtl" : "ltr";
+
       const text = ascii ? partText : removeMissingGlyphs(ctx, partText, family);
+
       if (!text) continue;
 
       yield { node, text, ascii, width: ctx.measureText(text).width };
@@ -124,30 +132,48 @@ function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string, family
   return isInFont(text) ? text : [...text].filter(isInFont).join("");
 }
 
-function splitByAscii(text: string) {
-  const parts: { text: string; ascii: boolean; rightToLeft: boolean }[] = [];
+function splitIntoParts(text: string) {
+  return splitByDirection(text).flatMap(({ text, rightToLeft }) => {
+    const parts = splitByAscii(text).map((part) => ({ ...part, rightToLeft }));
+    return rightToLeft ? parts.toReversed() : parts;
+  });
+}
 
-  for (const character of text) {
-    const ascii = ASCII.has(character);
-    const rightToLeft = RIGHT_TO_LEFT.test(character);
+function splitByDirection(text: string) {
+  if (!RIGHT_TO_LEFT.test(text)) return [{ text, rightToLeft: false }];
+
+  // bidi-js reads each half of a surrogate pair as a left-to-right letter.
+  const embedding = bidi.getEmbeddingLevels(text.replaceAll(SURROGATE, NEUTRAL));
+  const start = text.length - text.trimStart().length;
+  const end = text.trimEnd().length - 1;
+  const parts: { text: string; level: number; rightToLeft: boolean }[] = [];
+
+  for (const index of bidi.getReorderedIndices(text, embedding, start, end)) {
+    const level = embedding.levels[index];
     const part = parts.at(-1);
 
-    if (
-      part &&
-      (part.ascii === ascii || character === " " || (part.rightToLeft && !LETTER.test(character)))
-    ) {
-      part.text += character;
-      part.rightToLeft ||= rightToLeft;
+    if (part && part.level === level) {
+      part.text = part.rightToLeft ? text[index] + part.text : part.text + text[index];
     } else {
-      parts.push({ text: character, ascii, rightToLeft });
+      parts.push({ text: text[index], level, rightToLeft: level % 2 === 1 });
     }
   }
 
-  return parts.map((part) =>
-    part.rightToLeft
-      ? { ...part, text: part.text.replace(TRAILING_SPACES, `${RIGHT_TO_LEFT_MARK}$&`) }
-      : part
-  );
+  return parts;
+}
+
+function splitByAscii(text: string) {
+  const parts: { text: string; ascii: boolean }[] = [];
+
+  for (const character of text) {
+    const ascii = ASCII.has(character);
+    const part = parts.at(-1);
+
+    if (part && (part.ascii === ascii || character === " ")) part.text += character;
+    else parts.push({ text: character, ascii });
+  }
+
+  return parts;
 }
 
 function fillGlyphs(
@@ -204,16 +230,23 @@ function fillLines(
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
-  const partTexts = (text: string) => splitByAscii(text).map((part) => part.text);
+  const partTexts = (text: string) => splitIntoParts(text).map((part) => part.text);
 
-  suite("splitByAscii", () => {
-    it("should keep digits, spaces and punctuation in a right-to-left run", () => {
-      expect(partTexts("שלום 123 עולם")).toEqual([`שלום 123 עולם${RIGHT_TO_LEFT_MARK}`]);
-      expect(partTexts("مرحبا، 2,450!")).toEqual([`مرحبا، 2,450!${RIGHT_TO_LEFT_MARK}`]);
+  suite("splitIntoParts", () => {
+    it("should order right-to-left text from its last word to its first", () => {
+      expect(partTexts("שלום 123 עולם")).toEqual(["עולם", " ", "123", "שלום "]);
+      expect(partTexts("hello שלום abc")).toEqual(["hello ", "שלום", " abc"]);
+      expect(partTexts("a שלום 🔥 עולם")).toEqual(["a ", "שלום 🔥 עולם"]);
     });
 
-    it("should split latin letters out of a right-to-left run", () => {
-      expect(partTexts("שלום 12 abc")).toEqual([`שלום 12${RIGHT_TO_LEFT_MARK} `, "abc"]);
+    it("should keep brackets and quotes around right-to-left text", () => {
+      expect(partTexts("[שלום]")).toEqual(["]", "שלום", "["]);
+      expect(partTexts('"שלום"')).toEqual(['"', "שלום", '"']);
+      expect(partTexts("a (שלום)")).toEqual(["a (", "שלום", ")"]);
+    });
+
+    it("should leave the spaces at both ends in place", () => {
+      expect(partTexts(" שלום a ")).toEqual([" ", "a", "שלום ", " "]);
     });
 
     it("should split digits from other symbols", () => {
