@@ -242,9 +242,9 @@ function formatPrefix(
 export const MurderMysterySchema = s
   .object({
     tokens: s.number().color("§2").leaderboard({ limit: 50_000 }),
-    activePrefixicon: s.string(),
-    activePrefixscheme: s.string(),
-    activePrefixstat: s.string(),
+    activePrefixIcon: s.string(),
+    activePrefixScheme: s.string(),
+    activePrefixStat: s.string(),
     prefix() {
       return s
         .string()
@@ -252,9 +252,9 @@ export const MurderMysterySchema = s
           (icon, scheme, stat, classic, doubleUp, infection, assassins) =>
             formatPrefix(icon, scheme, stat, { classic, doubleUp, infection, assassins }),
           [
-            this.activePrefixicon,
-            this.activePrefixscheme,
-            this.activePrefixstat,
+            this.activePrefixIcon,
+            this.activePrefixScheme,
+            this.activePrefixStat,
             this.classic,
             this.doubleUp,
             this.infection,
@@ -336,9 +336,9 @@ export function parseMurderMystery(
 ): s.input<typeof MurderMysterySchema> {
   return {
     tokens: data.coins,
-    activePrefixicon: data.active_prefixicon,
-    activePrefixscheme: data.active_prefixscheme,
-    activePrefixstat: data.active_prefixstat,
+    activePrefixIcon: data.active_prefixicon,
+    activePrefixScheme: data.active_prefixscheme,
+    activePrefixStat: data.active_prefixstat,
     knife: knife(data),
     overall: { ...standardMode(data, ""), heroWins: ap.murdermystery_countermeasures },
     classic: classicMode(data, "MURDER_CLASSIC"),
