@@ -105,7 +105,10 @@ function* measureRuns(
     const { bold, italic, size } = node;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
 
-    for (const { text, ascii } of splitByAscii(removeMissingGlyphs(ctx, node.text, family))) {
+    for (const { text: partText, ascii } of splitByAscii(node.text)) {
+      const text = ascii ? partText : removeMissingGlyphs(ctx, partText, family);
+      if (!text) continue;
+
       yield { node, text, ascii, width: ctx.measureText(text).width };
     }
   }
