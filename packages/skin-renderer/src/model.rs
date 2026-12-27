@@ -1,8 +1,8 @@
-use crate::material::Material;
-use crate::mesh::Mesh;
-use crate::renderer::{Backend, DrawItem, Pipeline, Renderer};
 use cgmath::{Deg, Rotation as _, Vector3};
 use image::RgbaImage;
+use statsify_render_core::material::Material;
+use statsify_render_core::mesh::Mesh;
+use statsify_render_core::renderer::{Backend, DrawItem, Pipeline, Renderer};
 use strum::{EnumIter, IntoEnumIterator};
 
 use crate::armor::{Armor, ArmorLayer, ArmorPiece};
