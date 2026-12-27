@@ -8,6 +8,6 @@ mod light;
 pub mod material;
 pub mod mesh;
 pub mod renderer;
-pub mod texture;
+mod texture;
 
 pub use error::*;

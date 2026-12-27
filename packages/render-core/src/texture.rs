@@ -1,5 +1,4 @@
 pub struct Texture {
-  pub texture: wgpu::Texture,
   pub view: wgpu::TextureView,
 }
 
@@ -30,7 +29,7 @@ impl Texture {
     let texture = device.create_texture(&desc);
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
 
-    Self { texture, view }
+    Self { view }
   }
 
   pub fn from_image(
@@ -76,6 +75,6 @@ impl Texture {
 
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
 
-    Self { texture, view }
+    Self { view }
   }
 }
