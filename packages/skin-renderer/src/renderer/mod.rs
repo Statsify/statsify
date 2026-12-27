@@ -123,7 +123,6 @@ impl<T: Backend> SkinRenderer<T> {
       Some(wgpu::Face::Back),
     );
 
-    // 1.8 draws both sides of every face of what a player wears
     let attachment_pipeline =
       Self::create_render_pipeline(device, &bind_group_layouts, &config, "fs_attachment", None);
 
@@ -388,7 +387,6 @@ impl<T: Backend> SkinRenderer<T> {
     self.create_material(image, &self.sampler, wgpu::TextureFormat::Rgba8UnormSrgb)
   }
 
-  // The game adds the glint's stored values, not the colors they encode
   pub fn glint_material(&self, image: &RgbaImage) -> Material {
     self.create_material(image, &self.glint_sampler, wgpu::TextureFormat::Rgba8Unorm)
   }

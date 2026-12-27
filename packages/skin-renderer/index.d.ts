@@ -36,7 +36,6 @@ export interface ArmorPiece {
 
 export interface RenderOptions {
   armor?: Armor
-  /** Enchantment glint texture (PNG), needed when an armor piece is enchanted. */
   glint?: Uint8Array
 }
 

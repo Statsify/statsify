@@ -127,8 +127,7 @@ fn fs_enchanted(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     let armor = attachment_color(in);
-    // The game adds the glint to the gamma-encoded color
-    let color = min(sqrt(armor.rgb) + glint, vec3<f32>(1.0));
+    let gamma_encoded = min(sqrt(armor.rgb) + glint, vec3<f32>(1.0));
 
-    return vec4<f32>(color * color, armor.a);
+    return vec4<f32>(gamma_encoded * gamma_encoded, armor.a);
 }

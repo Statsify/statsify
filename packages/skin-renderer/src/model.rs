@@ -2,7 +2,7 @@ use cgmath::{Deg, Matrix3, Matrix4, Quaternion, Rotation as _, Rotation3, Vector
 use image::RgbaImage;
 use strum::{EnumIter, IntoEnumIterator};
 
-use crate::armor::Armor;
+use crate::armor::{Armor, ArmorLayer, ArmorPiece};
 use crate::error::{Error, Result};
 use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion};
@@ -35,6 +35,7 @@ pub enum ModelOuterLayer {
 }
 
 const VOXEL_3D_THICKNESS: f32 = 0.75;
+const SKULL_SCALE: f32 = 1.1875;
 
 struct Placement {
   position: Vector3<f32>,
@@ -42,7 +43,6 @@ struct Placement {
   rotation: Option<Rotation>,
 }
 
-// Right and left are the player's own
 #[derive(EnumIter, Clone, Copy, PartialEq)]
 pub enum Part {
   Head,
@@ -113,8 +113,7 @@ impl Part {
     }
   }
 
-  // Armor textures only have the right limbs, which the left limbs mirror
-  fn armor_region(self, texture_size: Coordinate<u32>) -> TextureRegion {
+  fn armor_region(self, layout_size: Coordinate<u32>) -> TextureRegion {
     let location = match self {
       Part::Head => (0, 0),
       Part::Body => (16, 16),
@@ -124,9 +123,60 @@ impl Part {
 
     TextureRegion {
       location,
-      texture_size,
+      texture_size: layout_size,
       mirror: matches!(self, Part::LeftArm | Part::LeftLeg),
     }
+  }
+
+  fn armor_geometry(
+    self,
+    piece: &ArmorPiece,
+    layer: ArmorLayer,
+    layout_size: Coordinate<u32>,
+  ) -> Geometry {
+    let Placement {
+      position,
+      dimensions,
+      rotation,
+    } = self.placement(ModelKind::Classic.arm_width());
+
+    let armor_box = |texture_region, inflation| {
+      BoxGeometry {
+        position,
+        dimensions,
+        texture_region,
+        rotation,
+        inflation,
+      }
+      .create()
+    };
+
+    let (inflation, hat_inflation) = if piece.is_skull() {
+      (0.0, 0.25)
+    } else {
+      (layer.inflation(), layer.inflation() + 0.5)
+    };
+
+    let mut geometry = armor_box(self.armor_region(layout_size), inflation);
+
+    if self == Part::Head {
+      let hat_region = TextureRegion {
+        location: self.skin_layer_locations().1,
+        texture_size: layout_size,
+        mirror: false,
+      };
+
+      geometry.combine(armor_box(hat_region, hat_inflation));
+    }
+
+    if piece.is_skull() {
+      let neck = position - Vector3::unit_y() * dimensions.y / 2.0;
+      geometry.scale_around(SKULL_SCALE, neck);
+    } else {
+      geometry.scale_around(self.z_fighting_scale(), position);
+    }
+
+    geometry
   }
 
   // When the meshes exactly overlap a weird flickering occurs called z fighting
@@ -292,58 +342,12 @@ impl Model {
 
   fn attach_armor<T: Backend>(&mut self, renderer: &SkinRenderer<T>, armor: &Armor) -> Result<()> {
     for (piece, layer, parts) in armor.pieces() {
-      let skull = piece.is_skull();
       let texture = piece.load_texture()?;
-      // Textures keep the 64-wide layout at any resolution
-      let texture_size = (64, 64 * texture.height() / texture.width());
+      let layout_size = (64, 64 * texture.height() / texture.width());
       let mut geometry = Geometry::new(vec![], vec![]);
 
-      // The game grows a worn skull from the neck instead of inflating it
-      let (inflation, hat_inflation) = if skull {
-        (0.0, 0.25)
-      } else {
-        (layer.inflation(), layer.inflation() + 0.5)
-      };
-
-      for &part in parts {
-        // Armor is shaped for classic arms on every skin
-        let Placement {
-          position,
-          dimensions,
-          rotation,
-        } = part.placement(ModelKind::Classic.arm_width());
-        let neck = position - Vector3::unit_y() * dimensions.y / 2.0;
-
-        let mut boxes = vec![(part.armor_region(texture_size), inflation)];
-
-        if part == Part::Head {
-          let hat = TextureRegion {
-            location: part.skin_layer_locations().1,
-            texture_size,
-            mirror: false,
-          };
-
-          boxes.push((hat, hat_inflation));
-        }
-
-        for (texture_region, inflation) in boxes {
-          let mut box_geometry = BoxGeometry {
-            position,
-            dimensions,
-            texture_region,
-            rotation,
-            inflation,
-          }
-          .create();
-
-          if skull {
-            box_geometry.scale_around(1.1875, neck);
-          } else {
-            box_geometry.scale_around(part.z_fighting_scale(), position);
-          }
-
-          geometry.combine(box_geometry);
-        }
+      for part in parts {
+        geometry.combine(part.armor_geometry(piece, layer, layout_size));
       }
 
       self.attachments.push(Attachment {
