@@ -249,7 +249,7 @@ if (import.meta.vitest) {
         "game.overall.tags",
         "game.overall.seen",
         "game.extra.points",
-      ] satisfies s.path<typeof Root>[]);
+      ]);
     });
 
     it("should fill leaderboard names, columns and limits", () => {
@@ -287,9 +287,7 @@ if (import.meta.vitest) {
     it("should leave records out", () => {
       const Commands = s.object({ name: s.string(), usage: s.record(s.number()) });
 
-      expect(getFields(Commands).map((field) => field.path)).toEqual(["name"] satisfies s.path<
-        typeof Commands
-      >[]);
+      expect(getFields(Commands).map((field) => field.path)).toEqual(["name"]);
     });
 
     it("should throw on a ref passed down to an object placed outside the one it came from", () => {

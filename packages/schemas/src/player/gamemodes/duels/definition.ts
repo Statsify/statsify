@@ -410,7 +410,6 @@ function baseMode(data: APIData, mode: string): BaseInput {
     winstreak: mode ? data[`current_winstreak_mode_${mode}`] : data.current_winstreak,
     wins: data[`${prefix}wins`],
     losses: data[`${prefix}losses`],
-    // Only the PVP modes read blocks placed
     blocksPlaced: undefined,
   };
 }
