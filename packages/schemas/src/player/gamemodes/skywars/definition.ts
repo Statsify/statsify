@@ -19,7 +19,7 @@ import {
   getLevel,
   getLevelProgress,
   parseKit,
-  warnMissingCosmetics,
+  logMissingCosmetics,
 } from "./util.ts";
 
 export const SKYWARS_MODES = new GameModes([
@@ -205,7 +205,7 @@ export function parseSkyWars(data: APIData = {}, ap: APIData = {}): s.input<type
 
   const chooseKit = (insane = 0, normal = 0) => (insane > normal ? insaneKit : normalKit);
 
-  warnMissingCosmetics(data.active_scheme, data.active_emblem);
+  logMissingCosmetics(data.active_scheme, data.active_emblem);
 
   return {
     exp: data.skywars_experience ?? 0,
