@@ -284,11 +284,10 @@ export abstract class LeaderboardService {
     const key = `${schema.name.toLowerCase()}.${field}`;
     const [min, max] = sort === "ASC" ? ["-inf", `(${value}`] : [`(${value}`, "+inf"];
 
-    const [position, size] = await this.redis
-      .multi()
-      .zCount(key, min, max)
-      .zCard(key)
-      .execAsPipelineTyped();
+    const [position, size] = await Sentry.startSpan(
+      { op: "redis", name: `search ${schema.name} leaderboards` },
+      () => this.redis.multi().zCount(key, min, max).zCard(key).execAsPipelineTyped()
+    );
 
     if (position >= size) throw new ORPCError("NOT_FOUND", { message: "value" });
 
