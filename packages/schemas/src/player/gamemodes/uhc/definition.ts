@@ -9,7 +9,7 @@
 import type { APIData } from "@statsify/util";
 import { CoinsSchema, KillsStats, WinsSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { titleLevelFields } from "../prefix-fields.ts";
+import { titleLevelStats } from "../prefix-fields.ts";
 import { deepAdd } from "@statsify/math";
 import { titleScores } from "./util.ts";
 import { s } from "#definition/s";
@@ -22,8 +22,6 @@ export const UHC_MODES = new GameModes([
 
 export type UHCModes = ExtractGameModes<typeof UHC_MODES>;
 
-const level = titleLevelFields(titleScores, (level) => `§6[${level}✫]`);
-
 const UHCModeSchema = s.object({
   wins: WinsSchema.color("§e"),
   ...KillsStats,
@@ -32,7 +30,6 @@ const UHCModeSchema = s.object({
   extraUltimates: s.number().color("§d"),
 });
 
-export type UHCMode = s.infer<typeof UHCModeSchema>;
 type UHCModeInput = s.input<typeof UHCModeSchema>;
 
 export const UHCSchema = s
@@ -41,23 +38,8 @@ export const UHCSchema = s
     solo: UHCModeSchema,
     teams: UHCModeSchema,
     coins: CoinsSchema.color("§6"),
-    level() {
-      return level.level(this.score);
-    },
-    levelFormatted() {
-      return level.levelFormatted(this.level);
-    },
-    nextLevelFormatted() {
-      return level.nextLevelFormatted(this.level);
-    },
-    progression() {
-      return level.progression(this.score);
-    },
-    score: s.number().color("§b"),
+    ...titleLevelStats(titleScores, (level) => `§6[${level}✫]`),
     kit: s.string().default("none"),
-    title() {
-      return level.title(this.score);
-    },
   })
   .leaderboard((uhc) => ({ fieldName: FormattedGame.UHC, extraDisplay: uhc.levelFormatted }));
 

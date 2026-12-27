@@ -8,7 +8,7 @@
 
 import { AssistsSchema, CoinsSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
-import { titleLevelFields } from "../prefix-fields.ts";
+import { titleLevelStats } from "../prefix-fields.ts";
 import { titleScores } from "./util.ts";
 import { s } from "#definition/s";
 import type { APIData } from "@statsify/util";
@@ -30,8 +30,6 @@ export const SPEED_UHC_MODES = new GameModes([
 
 export type SpeedUHCModes = ExtractGameModes<typeof SPEED_UHC_MODES>;
 
-const level = titleLevelFields(titleScores, (level) => `§d[${level}❋]`);
-
 const SpeedUHCModeSchema = s.object({
   ...WinsStats,
   ...KillsStats,
@@ -49,23 +47,8 @@ export const SpeedUHCSchema = s
     solo: SpeedUHCModeSchema,
     teams: SpeedUHCModeSchema,
     coins: CoinsSchema.color("§6"),
-    score: s.number().color("§b"),
+    ...titleLevelStats(titleScores, (level) => `§d[${level}❋]`),
     activeMastery: s.string().default("none"),
-    level() {
-      return level.level(this.score);
-    },
-    levelFormatted() {
-      return level.levelFormatted(this.level);
-    },
-    nextLevelFormatted() {
-      return level.nextLevelFormatted(this.level);
-    },
-    progression() {
-      return level.progression(this.score);
-    },
-    title() {
-      return level.title(this.score);
-    },
     wildSpecialist: SpeedUHCMasterySchema,
     guardian: SpeedUHCMasterySchema,
     sniper: SpeedUHCMasterySchema,
