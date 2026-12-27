@@ -1,8 +1,8 @@
-use crate::camera::Camera;
-use crate::renderer::native::NativeBackend;
-use crate::renderer::Renderer;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use statsify_render_core::camera::Camera;
+use statsify_render_core::renderer::native::NativeBackend;
+use statsify_render_core::renderer::Renderer;
 use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
@@ -31,7 +31,8 @@ pub async fn render_skin(
 ) -> Result<Buffer> {
   let renderer = SKIN_RENDERER
     .get_or_try_init(|| Renderer::new(460, 800))
-    .await?;
+    .await
+    .map_err(crate::error::Error::Render)?;
   let options = options.unwrap_or_default();
 
   let png = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
@@ -82,5 +83,5 @@ fn draw_skin(
 
   let camera = Camera::Orbital(camera.fitted(model.points()));
 
-  renderer.render(&model.draw_items(), &camera)
+  Ok(renderer.render(&model.draw_items(), &camera)?)
 }

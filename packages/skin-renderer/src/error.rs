@@ -10,19 +10,7 @@ pub enum Error {
   Image(#[from] image::ImageError),
 
   #[error(transparent)]
-  RequestDevice(#[from] wgpu::RequestDeviceError),
-
-  #[error(transparent)]
-  Poll(#[from] wgpu::PollError),
-
-  #[error(transparent)]
-  MapRange(#[from] wgpu::MapRangeError),
-
-  #[error("Instance did not provide any adapters")]
-  MissingAdapter,
-
-  #[error(transparent)]
-  CreateSurface(#[from] wgpu::CreateSurfaceError),
+  Render(#[from] statsify_render_core::Error),
 
   #[cfg(target_arch = "wasm32")]
   #[error("Failed to access canvas")]

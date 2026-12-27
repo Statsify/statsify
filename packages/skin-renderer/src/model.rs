@@ -1,8 +1,8 @@
-use crate::material::Material;
-use crate::mesh::Mesh;
-use crate::renderer::{Backend, DrawItem, Pipeline, Renderer};
 use cgmath::{Deg, Quaternion, Rotation as _, Rotation3, Vector3};
 use image::RgbaImage;
+use statsify_render_core::material::Material;
+use statsify_render_core::mesh::Mesh;
+use statsify_render_core::renderer::{Backend, DrawItem, Pipeline, Renderer};
 use strum::{EnumIter, IntoEnumIterator};
 
 use crate::armor::{Armor, ArmorPiece};
@@ -291,8 +291,8 @@ pub struct Model {
   points: Vec<Vector3<f32>>,
 }
 
-fn posed_mesh(
-  device: &wgpu::Device,
+fn posed_mesh<T: Backend>(
+  renderer: &Renderer<T>,
   pose: Pose,
   mut geometry: Geometry,
   points: &mut Vec<Vector3<f32>>,
@@ -304,7 +304,7 @@ fn posed_mesh(
       .iter()
       .map(|vertex| Vector3::from(vertex.position)),
   );
-  Mesh::from_geometry(device, geometry)
+  Mesh::from_geometry(renderer.device(), geometry)
 }
 
 #[derive(Default)]
@@ -351,7 +351,7 @@ impl Model {
     let meshes = inner_geometries
       .into_iter()
       .chain(outer_geometries)
-      .map(|geometry| posed_mesh(renderer.device(), pose, geometry, &mut points))
+      .map(|geometry| posed_mesh(renderer, pose, geometry, &mut points))
       .collect();
 
     let mut model = Self {
@@ -455,7 +455,7 @@ impl Model {
   ) {
     self.attachments.push(Attachment {
       material: renderer.material(image),
-      mesh: posed_mesh(renderer.device(), self.pose, geometry, &mut self.points),
+      mesh: posed_mesh(renderer, self.pose, geometry, &mut self.points),
       enchanted,
     });
   }

@@ -1,9 +1,9 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use crate::renderer::wasm::WasmBackend;
-use crate::renderer::Renderer;
 use futures_channel::oneshot;
+use statsify_render_core::renderer::wasm::WasmBackend;
+use statsify_render_core::renderer::Renderer;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::{spawn_local, wasm_bindgen};
