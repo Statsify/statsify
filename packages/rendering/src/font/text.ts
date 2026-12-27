@@ -9,7 +9,7 @@
 import _positions from "../../positions.json" with { type: "json" };
 import bidiFactory from "bidi-js";
 import { type CanvasRenderingContext2D, FontLibrary } from "skia-canvas";
-import type { TextNode } from "./tokens.ts";
+import { type TextNode, lex } from "./tokens.ts";
 import { createCanvas } from "../canvas.ts";
 import { join } from "node:path";
 import { readdirSync } from "node:fs";
@@ -106,19 +106,16 @@ function* measureRuns(
   nodes: TextNode[],
   family: string
 ): Generator<Run> {
-  for (const node of nodes) {
+  for (const { node, text: partText, ascii, rightToLeft } of splitIntoParts(nodes)) {
     const { bold, italic, size } = node;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
+    ctx.direction = rightToLeft ? "rtl" : "ltr";
 
-    for (const { text: partText, ascii, rightToLeft } of splitIntoParts(node.text)) {
-      ctx.direction = rightToLeft ? "rtl" : "ltr";
+    const text = ascii ? partText : removeMissingGlyphs(ctx, partText, family);
 
-      const text = ascii ? partText : removeMissingGlyphs(ctx, partText, family);
+    if (!text) continue;
 
-      if (!text) continue;
-
-      yield { node, text, ascii, width: ctx.measureText(text).width };
-    }
+    yield { node, text, ascii, width: ctx.measureText(text).width };
   }
 }
 
@@ -132,30 +129,37 @@ function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string, family
   return isInFont(text) ? text : [...text].filter(isInFont).join("");
 }
 
-function splitIntoParts(text: string) {
-  return splitByDirection(text).flatMap(({ text, rightToLeft }) => {
-    const parts = splitByAscii(text).map((part) => ({ ...part, rightToLeft }));
+function splitIntoParts(nodes: TextNode[]) {
+  return splitByDirection(nodes).flatMap(({ node, text, rightToLeft }) => {
+    const parts = splitByAscii(text).map((part) => ({ ...part, node, rightToLeft }));
     return rightToLeft ? parts.toReversed() : parts;
   });
 }
 
-function splitByDirection(text: string) {
-  if (!RIGHT_TO_LEFT.test(text)) return [{ text, rightToLeft: false }];
+function splitByDirection(nodes: TextNode[]) {
+  const text = nodes.map((node) => node.text).join("");
+
+  if (!RIGHT_TO_LEFT.test(text)) {
+    return nodes.map((node) => ({ node, text: node.text, rightToLeft: false }));
+  }
+
+  const nodeAtIndex = nodes.flatMap((node) => Array.from({ length: node.text.length }, () => node));
 
   // bidi-js reads each half of a surrogate pair as a left-to-right letter.
   const embedding = bidi.getEmbeddingLevels(text.replaceAll(SURROGATE, NEUTRAL));
   const start = text.length - text.trimStart().length;
   const end = text.trimEnd().length - 1;
-  const parts: { text: string; level: number; rightToLeft: boolean }[] = [];
+  const parts: { node: TextNode; text: string; level: number; rightToLeft: boolean }[] = [];
 
   for (const index of bidi.getReorderedIndices(text, embedding, start, end)) {
+    const node = nodeAtIndex[index];
     const level = embedding.levels[index];
     const part = parts.at(-1);
 
-    if (part && part.level === level) {
+    if (part && part.node === node && part.level === level) {
       part.text = part.rightToLeft ? text[index] + part.text : part.text + text[index];
     } else {
-      parts.push({ text: text[index], level, rightToLeft: level % 2 === 1 });
+      parts.push({ node, text: text[index], level, rightToLeft: level % 2 === 1 });
     }
   }
 
@@ -230,7 +234,7 @@ function fillLines(
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
-  const partTexts = (text: string) => splitIntoParts(text).map((part) => part.text);
+  const partTexts = (text: string) => splitIntoParts(lex(text)).map((part) => part.text);
 
   suite("splitIntoParts", () => {
     it("should order right-to-left text from its last word to its first", () => {
@@ -243,6 +247,12 @@ if (import.meta.vitest) {
       expect(partTexts("[שלום]")).toEqual(["]", "שלום", "["]);
       expect(partTexts('"שלום"')).toEqual(['"', "שלום", '"']);
       expect(partTexts("a (שלום)")).toEqual(["a (", "שלום", ")"]);
+    });
+
+    it("should order right-to-left text across color codes", () => {
+      expect(partTexts("§cשלום §aלכל §bהעולם")).toEqual(["העולם", "לכל ", "שלום "]);
+      expect(partTexts("§fשלום (§aעולם§f)")).toEqual([")", "עולם", "(", "שלום "]);
+      expect(partTexts("§fשלום 12/§a40")).toEqual(["12/", "40", "שלום "]);
     });
 
     it("should leave the spaces at both ends in place", () => {
