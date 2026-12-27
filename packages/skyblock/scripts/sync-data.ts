@@ -75,7 +75,8 @@ async function readLeveling(skills: APIData) {
     runecraftingXp: xpTable("RUNECRAFTING"),
     // NEU copies Revenant's 15 XP for Tarantula level 2, but the game asks 25.
     slayerXp: { ...slayerXp, spider: slayerXp.spider.with(1, 25) },
-    slayerToHighestTier: leveling.slayer_to_highest_tier,
+    // This NEU commit is older than the tier V Sven Packmaster.
+    slayerToHighestTier: { ...leveling.slayer_to_highest_tier, wolf: 5 },
     social: xpTable("SOCIAL"),
   };
 }
