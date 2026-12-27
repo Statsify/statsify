@@ -160,6 +160,7 @@ export class SkinService {
 
   async #resolveHelmet(helmet: ArmorInput["helmet"]): Promise<ArmorPiece | undefined> {
     if (!helmet) return;
+
     if ("head" in helmet) {
       return this.#resolveHead(helmet.head).catch((error) => {
         if (error instanceof ORPCError && error.code === "NOT_FOUND") return undefined;
