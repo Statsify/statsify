@@ -160,12 +160,10 @@ const BRACKETS: Record<string, (prefix: string) => string> = {
   assassins: (prefix) => `(${prefix})`,
 };
 
-interface PrefixModes {
-  classic: { wins: number; kills: number };
-  doubleUp: { wins: number; kills: number };
-  infection: { wins: number; kills: number };
-  assassins: { wins: number; kills: number };
-}
+type PrefixModes = Record<
+  "classic" | "doubleUp" | "infection" | "assassins",
+  { wins: number; kills: number }
+>;
 
 const PREFIX_STAT: Record<string, (mm: PrefixModes) => number | undefined> = {
   random_cosmetic: () => {},
@@ -237,6 +235,7 @@ function formatPrefix(
   const bracket = BRACKETS[bracketKey] ?? BRACKETS.none;
 
   const prefix = scheme(bracket(`${formattedStat}${icon}`));
+
   return statKey?.endsWith("_kills") ? `§n${prefix}` : prefix;
 }
 
@@ -315,13 +314,13 @@ function classicMode(data: APIData, mode: string): s.input<typeof ClassicMurderM
 }
 
 function knife(data: APIData): s.input<typeof MurderMysteryKnifeSchema> {
-  const xp: Record<string, number> = data.knifeSkinPrestiges?.xp ?? {};
+  const xp = data.knifeSkinPrestiges?.xp ?? {};
   let kind: string = data.active_knife_skin?.replace("knife_skin_", "") ?? "none";
 
   if (kind === "random_cosmetic") {
     let max: [string, number] | undefined;
 
-    for (const knife of Object.entries(xp)) {
+    for (const knife of Object.entries<number>(xp)) {
       if (max === undefined || knife[1] > max[1]) max = knife;
     }
 

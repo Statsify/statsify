@@ -83,16 +83,12 @@ const BowSpleefSchema = s.object({
   ...runPrefix,
 });
 
-export type BowSpleef = s.infer<typeof BowSpleefSchema>;
-
 const PVPRunSchema = s.object({
   wins: WinsSchema.color("§a"),
   ...KillsStats,
   record: s.number().color("§e").format(formats.time).leaderboard({ limit: 50_000 }),
   ...runPrefix,
 });
-
-export type PVPRun = s.infer<typeof PVPRunSchema>;
 
 const TNTRunSchema = s.object({
   ...WinsStats,
@@ -102,8 +98,6 @@ const TNTRunSchema = s.object({
   ...runPrefix,
 });
 
-export type TNTRun = s.infer<typeof TNTRunSchema>;
-
 const TNTTagSchema = s.object({
   wins: WinsSchema.color("§a"),
   ...KillsStats,
@@ -112,14 +106,10 @@ const TNTTagSchema = s.object({
   ...tagPrefix,
 });
 
-export type TNTTag = s.infer<typeof TNTTagSchema>;
-
 const WizardsClassSchema = s.object({
   ...KillsStats,
   assists: AssistsSchema.color("§e"),
 });
-
-export type WizardsClass = s.infer<typeof WizardsClassSchema>;
 
 const WizardsSchema = s.object({
   class: s.string().default("none"),

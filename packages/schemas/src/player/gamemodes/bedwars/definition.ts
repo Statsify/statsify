@@ -72,7 +72,7 @@ const ItemsCollectedSchema = s.object({
   emerald: s.number().color("§2").leaderboard({ limit: 10_000 }),
 });
 
-export const BedWarsModeSchema = s.object({
+const BedWarsModeSchema = s.object({
   winstreak: s.number().color("§a").leaderboard({ limit: 50_000 }),
   gamesPlayed: s.number(),
   ...WinsStats,
@@ -82,7 +82,6 @@ export const BedWarsModeSchema = s.object({
   itemsCollected: ItemsCollectedSchema,
 });
 
-export type BedWarsMode = s.infer<typeof BedWarsModeSchema>;
 type BedWarsModeInput = s.input<typeof BedWarsModeSchema>;
 
 const BedWarsChallengesSchema = s.object({
