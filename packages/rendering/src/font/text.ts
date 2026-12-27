@@ -71,7 +71,7 @@ export async function loadFonts() {
     FontLibrary.use(readdirSync(folder).map((file) => join(folder, file)));
   }
 
-  // The Minecraft font goes first, and it has no glyph above U+FFFF.
+  // The Minecraft font has no glyph above U+FFFF
   for (const [key, emoji] of await loadPixelEmojis()) {
     if (key.length > 1 || !hasMinecraftGlyph(key)) textEmojis.set(key, emoji);
   }
@@ -143,6 +143,7 @@ function split(text: string) {
 
   for (const { 0: match, index } of text.matchAll(EMOJI)) {
     const emoji = textEmojis.get(withoutVariationSelector(match));
+
     if (!emoji) continue;
 
     parts.push(...splitByAscii(text.slice(start, index)), { text: match, ascii: false, emoji });
@@ -150,6 +151,7 @@ function split(text: string) {
   }
 
   parts.push(...splitByAscii(text.slice(start)));
+
   return parts;
 }
 
@@ -202,6 +204,7 @@ function fillGlyphs(
       height,
       height
     );
+
     return;
   }
 

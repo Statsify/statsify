@@ -76,7 +76,7 @@ export class BadgeCommand {
     const badge = this.#fitBadge(image);
     const { data } = badge.getContext("2d").getImageData(0, 0, badge.width, badge.height);
 
-    // A file cut off before its pixel data still loads, but draws nothing
+    // skia-canvas loads a file cut off before its pixel data as a blank image
     if (data.every((value) => value === 0)) throw new ErrorMessage("errors.unsupportedFileType");
 
     return this.#setBadge(context, user, badge);
@@ -102,6 +102,7 @@ export class BadgeCommand {
     }
 
     const badge = this.#getPixelEmojiBadge(emoji);
+
     return this.#setBadge(context, user, badge);
   }
 
