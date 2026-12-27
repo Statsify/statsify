@@ -99,7 +99,6 @@ const BlitzSGKitSchema = s.object({
   prestige: s.number().leaderboard(false),
   ...KitKillsStats,
   ...KitWinsStats,
-  // Losses aren't ranked, but still show beside wins and WLR
   losses(): NumberSchema {
     return s
       .number()

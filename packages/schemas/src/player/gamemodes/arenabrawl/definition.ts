@@ -38,9 +38,7 @@ const prefixes: GamePrefix[] = [
 
 const prefix = prefixFields(prefixes);
 
-export const ArenaBrawlModeSchema = s.object({ ...WinsStats, ...KillsStats });
-
-export type ArenaBrawlMode = s.infer<typeof ArenaBrawlModeSchema>;
+const ArenaBrawlModeSchema = s.object({ ...WinsStats, ...KillsStats });
 
 const ArenaBrawlModeExtSchema = s.object({
   ...WinsStats,

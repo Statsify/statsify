@@ -345,7 +345,6 @@ const HypixelSaysStats = s.fields({
 
 const HypixelSaysModeSchema = s.object(HypixelSaysStats);
 
-// Santa Says is seasonal and counts toward Hypixel Says' boards, with none of its own
 const SantaSaysSchema = s.object({
   points: s.number().color("§e").leaderboard(false),
   roundsWon: s.number().color("§b").leaderboard(false),

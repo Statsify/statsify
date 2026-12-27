@@ -400,6 +400,7 @@ export const warnMissingCosmetic = <M extends Record<string, any>>({
   if (!cosmetic || RANDOM_COSMETICS.includes(cosmetic)) return;
 
   const cosmeticWithoutPrefix = cosmetic.slice(prefix.length + 1);
+
   if (cosmeticWithoutPrefix && !(cosmeticWithoutPrefix in map))
     console.warn(`Missing BedWars cosmetic: ${cosmetic}`);
 };
@@ -442,5 +443,6 @@ export const pickPrestigeCosmetic = <M extends Record<string, any>>({
 
   // remove the prefix and the following underscore
   const cosmeticWithoutPrefix = cosmetic?.slice(prefix.length + 1);
+
   return cosmeticWithoutPrefix && cosmeticWithoutPrefix in map ? cosmeticWithoutPrefix : undefined;
 };

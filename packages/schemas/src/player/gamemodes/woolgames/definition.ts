@@ -64,7 +64,6 @@ const WoolWarsClassStats = s.fields({
 
 const WoolWarsClassSchema = s.object(WoolWarsClassStats);
 
-export type WoolWarsClass = s.infer<typeof WoolWarsClassSchema>;
 type WoolWarsClassInput = s.input<typeof WoolWarsClassSchema>;
 
 const WoolWarsOverallSchema = s.object({
