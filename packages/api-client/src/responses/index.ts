@@ -7,6 +7,7 @@
  */
 
 export * from "./delete.player.response.ts";
+export * from "./get.autocomplete.response.ts";
 export * from "./error.response.ts";
 export * from "./get.gamecounts.response.ts";
 export * from "./get.guild.response.ts";
