@@ -147,6 +147,7 @@ const NUMBER_SUFFIX_EXPONENTS: Record<string, number> = { k: 3, m: 6, b: 9 };
 const normalizeNumber = (input: string) => {
   const number = input.replaceAll(/[\s'’]/g, "");
   const lastSeparatorIndex = Math.max(number.lastIndexOf("."), number.lastIndexOf(","));
+
   if (lastSeparatorIndex === -1) return number;
 
   const separator = number[lastSeparatorIndex];
@@ -159,14 +160,17 @@ const normalizeNumber = (input: string) => {
   if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
 
   const integer = number.slice(0, lastSeparatorIndex).replaceAll(/[.,]/g, "");
+
   return `${integer}.${number.slice(lastSeparatorIndex + 1)}`;
 };
 
 export const parseNumber = (input: string) => {
   const match = /^(\d*\.?\d+)([kmb])?$/.exec(normalizeNumber(input));
+
   if (!match) return Number.NaN;
 
   const [, number, suffix] = match;
+
   return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
 };
 
@@ -207,6 +211,7 @@ export const parseTime = (input: string) => {
 
   const parts = [...input.matchAll(TIME_PART_REGEX)];
   const rest = input.replaceAll(TIME_PART_REGEX, "");
+
   if (parts.length === 0 || !TIME_PART_SEPARATOR_REGEX.test(rest)) return Number.NaN;
 
   const time = parts.reduce((total, [, number, unit]) => {

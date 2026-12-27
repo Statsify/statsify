@@ -15,9 +15,11 @@ import { parseNumber } from "@statsify/util";
  */
 export function parseLeaderboardValue(schema: ObjectSchema, path: string, input: string) {
   const field = getField(schema, path);
+
   if (!field) throw new Error(`${path} is not a field`);
 
   const { parse = parseNumber } = field.leaderboard.format ?? {};
+
   return parse(input.trim().toLowerCase());
 }
 
