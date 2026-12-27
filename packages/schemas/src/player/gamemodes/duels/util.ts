@@ -71,7 +71,7 @@ export const prefixRequirementScores: Record<TitleRequirement, GamePrefix[]> = {
   half: getPrefixes(halfTitleScores),
 };
 
-export interface TitleOptions {
+interface TitleOptions {
   score: number;
   mode: string;
   icon?: string;
