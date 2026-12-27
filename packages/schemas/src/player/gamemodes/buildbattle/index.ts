@@ -28,7 +28,7 @@ export const BUILD_BATTLE_MODES = new GameModes([
   { hypixel: "BUILD_BATTLE_TEAMS_NORMAL", formatted: "Teams" },
   { hypixel: "BUILD_BATTLE_SOLO_NORMAL", formatted: "Solo" },
   { hypixel: "BUILD_BATTLE_SOLO_PRO", formatted: "Pro" },
-] as const);
+]);
 
 const titles: GameTitle[] = [
   { req: 0, fmt: (n) => `§f${n}`, title: "Rookie" },

@@ -25,7 +25,7 @@ export const ARENA_BRAWL_MODES = new GameModes([
   { api: "solo" },
   { api: "doubles" },
   { api: "fours" },
-] as const);
+]);
 
 const prefixes: GamePrefix[] = [
   { fmt: (n) => `§8[${n}]`, req: 0 },

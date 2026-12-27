@@ -7,7 +7,7 @@
     "guild-type": "Suoritettavan guild-haun tyyppi",
     "mojang-player": "Minecraft-käyttäjätunnus tai UUID",
     "number": "Numero",
-    "player-leaderboard": "Choose a leaderboard",
+    "player-leaderboard": "Valitse tulostaulukko",
     "reason": "The reason for closing the support ticket",
     "server": "Minecraft-palvelimen nimi tai palvelimen IP-osoite",
     "tags-content": "The content of the tag",
@@ -22,7 +22,7 @@
     "badge-set": "Lataa uusi profiilimerkki",
     "badge-view": "Katsele nykyistä profiilimerkkiä",
     "cape": "Näytä jonkun Minecraft- ja Optifine-viitat",
-    "quests-command": "View your {{name}} questing stats",
+    "quests-command": "Näytä tehtävätilastosi: {{name}}",
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft-värikoodeista",
     "commands": "View Statsify command usage",
@@ -35,14 +35,14 @@
     "guild-list": "Näytä guildisi jäsenluettelo",
     "guild-member": "Tarkastele guild jäsentesi tilastoja",
     "guild-overall": "Näytä yhteenveto guildisi tilastoista",
-    "guild-top": "Tarkastele parhaita GEXP-keräiliöitäsi",
+    "guild-top": "Tarkastele parhaita GEXP-keräilijöitäsi",
     "help": "Peruskuvaus siitä, miten Statsify hyödyttää sinua ja palvelintasi",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
+    "session-command": "Näytä istuntotilastosi pelissä {{name}}",
+    "session-delete": "Poista istuntotilastosi",
     "hypixel-command": "Näytä tilastosi pelissä {{name}}",
     "invite": "Kutsu Statsify",
     "language": "Vaihda kieltä, jolla näet vastaukset",
-    "leaderboard-command": "View {{name}} leaderboards",
+    "leaderboard-command": "Näytä tulostaulukot: {{name}}",
     "ping": "Näytä Statsifyn kehittäjät ja osallistujat",
     "rankings": "Näytä kärkisijasi tulostaulukoilla",
     "rankings-command": "Näytä kärkisijasi {{name}} tulostaulukoilla",
@@ -50,7 +50,7 @@
     "ratios-command": "Tarkastele edistymistäsi ja arvioita pelissä {{name}}",
     "server": "Näytä Minecraft-palvelimien status",
     "skin": "Näytä jonkun Minecraft-skini",
-    "socials": "Näytä jonkun Hypixel-linketyt sosiaaliset mediat",
+    "socials": "Näytä jonkun Hypixeliin linkitetyt sosiaaliset mediat",
     "status": "Näytä jonkun Hypixel-status",
     "tags": "Manage support tags",
     "tags-create": "Create a support tag",
@@ -71,7 +71,7 @@
     "uuid": "Hanki jonkun Minecraft-UUID",
     "verify": "Linkitä Discord- ja Minecraft-tilisi",
     "watchdog": "Tarkastele Watchdogin antamien porttikieltojen määrää",
-    "reset-session": "Reset your session stats"
+    "reset-session": "Nollaa istuntotilastosi"
   },
   "config": {
     "badge": {
@@ -135,14 +135,14 @@
       "title": "Mahdolliset GTB-ratkaisut"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Tarvitsetko apua? Liity $t(socials.discord)-palvelimeemme ja avaa tiketti, niin saat meihin suoraan yhteyden.",
       "games": {
         "description": "Statsify tukee suurinta osaa Hypixelin peleistä. Voit tarkistaa tilastosi pelissä komennolla `/[game]`. Voit esimerkiksi suorittaa `/bedwars` tarkistaaksesi BedWars tilastosi.",
         "title": "Pelit"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Statsifyn `/session`-komennolla näet tilastosi ikään kuin olisit aloittanut pelaamisen tänään. `/reset session` nollaa istuntotilastosi ja aloittaa uuden istunnon.",
+        "title": "Istunnot"
       },
       "leaderboards": {
         "description": "Statsify tarjoaa tuhansia tulostaulukoita `/leaderboard` komennon kautta. Tee `/leaderboard`, sitten valitse pelitila, ja valitse tulostaulukko, jota haluat katsella. Käytä hakupainiketta etsiäksesi tiettyä pelaajaa tai sijoitusta. Voit myös painaa ylös ja alas painikkeita nähdäksesi lisää sivuja.",
@@ -165,7 +165,7 @@
       "translators": "Kääntäjät"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Pelaajan some-tilit"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Tagin `{{originalName}}` uusi nimi on `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -192,20 +192,20 @@
       "title": "Vaatii korkeamman tason"
     },
     "invalidGuild": {
-      "description_id": "A guild with the id of `{{tag}}` could not be found!",
-      "description_name": "A guild by the name of `{{tag}}` could not be found!",
-      "description_player": "A guild with the player `{{tag}}` could not be found!",
+      "description_id": "Guildia, jonka ID on `{{tag}}`, ei löytynyt!",
+      "description_name": "Guildia nimeltä `{{tag}}` ei löytynyt!",
+      "description_player": "Guildia, jossa on pelaaja `{{tag}}`, ei löytynyt!",
       "title": "Virheellinen guild"
     },
     "invalidPlayer": {
-      "description_username": "A player by the username of `{{tag}}` could not be found!",
-      "description_uuid": "A player with the UUID of `{{tag}}` could not be found!",
-      "description_discordId": "A player with the discord id of `{{tag}}` could not be found!",
+      "description_username": "Pelaajaa käyttäjänimellä `{{tag}}` ei löytynyt!",
+      "description_uuid": "Pelaajaa, jonka UUID on `{{tag}}`, ei löytynyt!",
+      "description_discordId": "Pelaajaa, jonka Discord-ID on `{{tag}}`, ei löytynyt!",
       "title": "Virheellinen pelaaja"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "Virheellinen istunto",
+      "description": "Pelaajalla **{{displayName}}** ei ole aktiivisia istuntoja. Hän voi aloittaa istunnon komennolla `/session`, kun hänen tilinsä on vahvistettu."
     },
     "invalidSearch": {
       "description": "Emme saaneet selville, mitä tarkalleen ottaen etsit!\nAnna käyttäjätunnus, uuid tai discord-maininta.",
@@ -228,7 +228,7 @@
       "title": "Tällä sijoituksella ei ole dataa"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Antamasi tulostaulukkosijoitus on virheellinen.",
       "title": "Virheellinen sijoitus"
     },
     "leaderboardNotFound": {
@@ -240,11 +240,11 @@
       "title": "Puuttuva vahvistus"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "Pelaajaa **{{displayName}}** ei ole **vahvistettu**. Hänen täytyy vahvistaa tilinsä komennolla `/verify`.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Jotta voit suorittaa komentoja ilman käyttäjätunnusta, sinut on vahvistettava. Vahvistaaksesi itsesi, tee `/verify` ja yrität sitten uudelleen.",
+      "description": "Jotta voit suorittaa komentoja ilman käyttäjätunnusta, sinut on vahvistettava. Vahvistaaksesi itsesi, tee `/verify` ja yritä sitten uudelleen.",
       "title": "Puuttuva vahvistus"
     },
     "noCape": {
@@ -273,7 +273,7 @@
     },
     "premiumRequired": {
       "description": "Tutustu kaikkiin saatavilla oleviin ominaisuuksiin [täällä](https://statsify.net/premium).",
-      "preview": "Check out all the available features [here](https://statsify.net/premium). Below is a small preview of what the command does/changes.",
+      "preview": "Tutustu kaikkiin saatavilla oleviin ominaisuuksiin [täällä](https://statsify.net/premium). Alla on pieni esikatselu siitä, mitä komento tekee tai muuttaa.",
       "title": "Statsify {{tier}} vaaditaan tämän komennon suorittamiseen"
     },
     "staffOnly": {
@@ -282,8 +282,8 @@
       "title": "Vain henkilökunnalle"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Samanniminen tagi tai komento on jo olemassa!",
+      "title": "Tagin nimi on varattu"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "Tiedostotyyppiä ei tueta"
     }
   },
-  "here": "Here",
+  "here": "Tästä",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "Pelaajan **{{displayName}}** istuntotilastot tarkistettiin Statsifyssa ensimmäistä kertaa.",
+    "setSessionReset": "Istuntotilastosi nollattiin.",
+    "deleteSession": "Istuntotilastosi poistettiin."
   },
   "leaderboard": {
     "guildInput": {
@@ -331,7 +331,7 @@
     "unavailable": "Ei saatavilla",
     "username": "Käyttäjänimi"
   },
-  "overall": "Overall",
+  "overall": "Yhteensä",
   "players": "Pelaajat",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,7 +342,7 @@
     "achievementPoints": "Saavutuspisteet",
     "adrenaline": "Adrenaliini",
     "assists": "Avustukset",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Voittoja alfana",
     "bblr": "BBLR",
     "bedsBroken": "Sänkyä rikottu",
     "bedsLost": "Sänkyä menetetty",
@@ -357,16 +357,16 @@
     "bombsPlanted": "Pommia asetettu",
     "bounty": "Nykyinen palkkio",
     "bountyKills": "Palkkiota kerätty",
-    "bowHits": "Bow Hits",
+    "bowHits": "Jousiosumat",
     "bowKills": "Jousitapot",
-    "bowShots": "Bow Shots",
+    "bowShots": "Jousilaukaukset",
     "boxesPickedUp": "Laatikkoa kerätty",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Bridging-ennätykset",
     "bronzeTrophies": "Pronssipokaaleja",
     "candyFound": "Karkkia löydetty",
     "challenges": "Haasteet",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Tarkistuspisteet",
     "class": "Luokka",
     "coins": "Kolikot",
     "contracts": "Sopimukset",
@@ -374,27 +374,27 @@
     "damage": "Vahinkoa",
     "deaths": "Kuolemia",
     "detectiveWins": "Voittoja etsivänä",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Viisto pitkä",
+    "diagonalMedium": "Viisto keskipitkä",
+    "diagonalShort": "Viisto lyhyt",
     "diamonds": "Timantteja",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Ovia avattu",
     "doublesWins": "Doubles-voittoja",
     "eggsFound": "Munia löydetty",
     "emeralds": "Smaragdeja",
     "empireKills": "Puolustustapot",
-    "emblem": "Emblem",
+    "emblem": "Embleemi",
     "ended": "Päättynyt",
     "endurance": "Kestävyys",
     "event-level": "Event-taso",
-    "event-exp": "Event EXP",
+    "event-exp": "Event-EXP",
     "exp": "EXP",
     "expGained": "Kerätty EXP",
     "extraUltimates": "Ylimääräiset ultimaatit",
     "fastestDetectiveWin": "Nopein voitto etsivänä",
     "fastestMurdererWin": "Nopein voitto murhaajana",
     "fastestWin": "Nopein voitto",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "Nopein villan kaappaus",
     "finalAssists": "Viimeistelyavustukset",
     "finalDeaths": "Lopulliset kuolemat",
     "finalKills": "Viimeistelyt",
@@ -412,10 +412,10 @@
     "godfather": "Kummisetä",
     "godlikes": "Godlike-tappoputkia",
     "gold": "Kultaa",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "Kultaa ansaittu",
     "goldPickedUp": "Kultaa kerätty",
     "goldRate": "Kultasuhde",
-    "goldSpent": "Gold Spent",
+    "goldSpent": "Kultaa käytetty",
     "goldTrophies": "Kultapokaaleja",
     "grandPrixTokens": "GP-tokenit",
     "guild": {
@@ -424,26 +424,26 @@
       "daily": "Päivittäinen",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Päivämäärä",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} päivää sitten",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP peleittäin",
       "guild": "Guild",
       "guildMaster": "Guildin johtaja",
       "joinedAt": "Liittyi",
       "level": "Guildin taso",
       "members": "Guildin jäsenet",
-      "misc": "Miscellaneous",
-      "monthly": "Kuukausittaiset",
+      "misc": "Sekalaista",
+      "monthly": "Kuukausittainen",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guildin tehtävät",
-      "rank": "Guildin sijoitus",
+      "rank": "Arvo guildissa",
       "scaledGexp": "Skaalattu GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
-      "weekly": "Viikottaiset",
+      "thisMonth": "Tässä kuussa",
+      "thisWeek": "Tällä viikolla",
+      "today": "Tänään",
+      "weekly": "Viikoittainen",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Eilen"
     },
     "hat": "Hattu",
     "heads": "Päitä",
@@ -451,8 +451,8 @@
     "headshotKills": "Pääosumatapot",
     "headshots": "Pääosumia",
     "headstart": "Etumatka",
-    "healing": "Parantaja",
-    "heroKills": "Hero Kills",
+    "healing": "Parannus",
+    "heroKills": "Sankaritapot",
     "heroWins": "Voitot sankarina",
     "hidden": "Piilotettu",
     "hiderWins": "Voitot piiloutujana",
@@ -464,7 +464,7 @@
     "humans-killed": "Ihmistä tapettu",
     "infectedWins": "Voittoja infektoituneena",
     "iron": "Rautaa",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Esineitä ostettu",
     "karma": "Karmaa",
     "kdr": "KDR",
     "kicks": "Potkuja",
@@ -472,11 +472,11 @@
     "killsAsInfected": "Tappoja infektoituneena",
     "killsAsMurderer": "Tappoja murhaajana",
     "killsAsSurvivor": "Tappoja selviytyjänä",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Tappoja alfana",
     "killstreaks": "Tappoputket",
     "kit": "Nykyinen kit",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Veitsi",
+    "knifeKills": "Veitsitapot",
     "kwr": "KWR",
     "lapsCompleted": "Kierrosta suoritettu",
     "lastAction": "Viimeisin toiminta",
@@ -487,10 +487,10 @@
     "layers": "Kerroksia",
     "level": "Taso",
     "levelsGained": "Tasoa ansaittu",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Renown yhteensä",
     "loginTime": "Kirjautumisaika",
     "logoutTime": "Uloskirjautumisaika",
-    "longestGame": "Longest Game",
+    "longestGame": "Pisin peli",
     "lootChests": "Loot Chestiä",
     "losses": "Häviöt",
     "magicalChests": "Taika-arkkuja",
@@ -515,13 +515,13 @@
     "opals": "Opaaleja",
     "overallWins": "Kokonaisvoitot",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Täydelliset rakennelmat",
     "pingRange": "Ping-alue",
     "playtime": "Peliaika",
     "points": "Pisteet",
     "poopCollected": "Kakkaa kerätty",
     "powerKicks": "Voimapotkuja",
-    "powerupActivations": "Power-Up Activations",
+    "powerupActivations": "Power-upeja aktivoitu",
     "powerups": "Power-Ups",
     "prefix": "Etuliite",
     "prevent": "Esto",
@@ -536,41 +536,41 @@
     "quests": "Tehtäviä tehty",
     "ranksGifted": "Rankkia lahjoitettu",
     "rebelKills": "Hyökkääjätapot",
-    "renown": "Reownia",
-    "rewardStreak": "Reward Streak",
+    "renown": "Renownia",
+    "rewardStreak": "Palkintoputki",
     "roundWins": "Kierrosvoittoja",
     "rune": "Riimu",
     "score": "Pisteet",
     "seekerWins": "Voitot etsijänä",
     "shotAccuracy": "Osumatarkkuus",
-    "shotsFired": "Laukauksia ammuttu",
+    "shotsFired": "Laukauksia",
     "silver": "Silveriä",
     "silverTrophies": "Hopeapokaalit",
     "slumberTickets": "Slumber Tickets",
     "soloWins": "Solo-voittoa",
     "souls": "Sielua",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Kolikkomuunnokset",
     "starsEarned": "Tähteä ansaittu",
     "started": "Alkoi",
     "status": "Status",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Suora pitkä",
+    "straightMedium": "Suora keskipitkä",
+    "straightShort": "Suora lyhyt",
+    "successRate": "Onnistumisaste",
+    "successes": "Onnistumiset",
     "suicides": "Itsemurhia",
     "superVotes": "Superääniä",
     "superluck": "Superonni",
     "support": "Tuki",
-    "survivals": "Survivals",
+    "survivals": "Selviytymisiä",
     "survivorWins": "Voittoa selviytyjänä",
     "tags": "Hipat",
-    "tauntsUsed": "Pilkkakykyä käytetty",
+    "tauntsUsed": "Pilkkauksia",
     "thrownKnifeKills": "Heittopuukkotapot",
     "title": "Arvonimi",
     "tokens": "Poletit",
     "total": "Yhteensä",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "Slumber Tickets yhteensä",
     "totalTrophies": "Pokaalia yhteensä",
     "trail": "Jälki",
     "transfusion": "Transfuusiot",
@@ -591,62 +591,62 @@
     "witherKills": "Wither-tapot",
     "wlr": "WLR",
     "wool": "Villaa",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "Villaa kaapattu",
+    "woolPickedUp": "Villaa poimittu",
     "woolPlaced": "Villaa asetettu",
     "zombieKills": "Zombitapot",
-    "potionsBrewed": "Potions Brewed",
-    "positions": "Positions",
-    "powerupsCollected": "Power-Ups Collected",
-    "roundsCompleted": "Rounds Completed",
-    "totalRounds": "Total Rounds",
-    "totalExp": "Total EXP",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
+    "potionsBrewed": "Juomia valmistettu",
+    "positions": "Sijoitus",
+    "powerupsCollected": "Kerätyt Power-Ups",
+    "roundsCompleted": "Suoritetut Kierrokset",
+    "totalRounds": "Kierroksia",
+    "totalExp": "EXP yhteensä",
+    "gamesFinished": "Pelejä läpäisty",
+    "flawlessGames": "Virheettömiä pelejä",
+    "fails": "Mokat",
+    "mapsCompleted": "Karttoja läpäisty",
+    "arcadeWins": "Arcade-voittoja",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
+    "capturePoints": "Pisteitä vallattu",
+    "defendPoints": "Pisteitä puolustettu",
+    "draws": "Tasapelejä",
+    "sheepThrown": "Lampaita heitetty",
+    "sheepKilled": "Lampaita tapettu",
+    "magicWool": "Taikavilla",
+    "flagCaptures": "Lipunryöstöt",
+    "flagReturns": "Lipunpalautukset",
+    "airTime": "Ilma-aika",
+    "potionsSplashed": "Juomia heitetty",
     "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "grenadeKills": "Kranaattitapot"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Liity **$t(socials.discord)** ja saat **20% lyhyemmät odotusajat** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Liity **$t(socials.discord)**-palvelimeemme ja saat **20% lyhyemmät odotusajat** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klikkaa **[tästä](<https://statsify.net/invite>)** kutsuaksesi Statsifyn omalle palvelimellesi!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** tarjoaa lisäominaisuuksia, kuten henkilökohtaiset profiilimerkit. Löydät täyden luettelon eduista **[täältä](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Tarkastele parhaita sijoituksiasi tulostaulukoilla **[Statsify Premium](<https://statsify.net/premium>)** käyttämällä `/rankings` -komentoa",
-    "verify": "$t(emojis:check) Tee `/verify` suorittaaksesi komentoja antamatta käyttäjänimeäsi sekä saadaksesi **10% lyhyemmät odotussajat**",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "rankings": "$t(emojis:logos.iron) Tarkastele parhaita sijoituksiasi tulostaulukoilla **[Statsify Premium](<https://statsify.net/premium>)** -tilauksella käyttämällä `/rankings`-komentoa",
+    "verify": "$t(emojis:check) Tee `/verify` suorittaaksesi komentoja antamatta käyttäjänimeäsi sekä saadaksesi **10% lyhyemmät odotusajat**",
+    "resetSession": "$t(emojis:reset) Voit **nollata** istuntotilastosi komennolla `/reset session`.",
+    "sessions": "$t(emojis:reset) Seuraa tilastojesi kehitystä istunnoilla ja komennolla `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Virheellinen vahvistuskoodi",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "Tarkista vahvistuskoodisi tai yritä uudelleen näiden ohjeiden mukaan: ",
+      "button": "Katso opetusvideo"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Yhdistä Minecraft-tilisi Statsifyyn",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "Avaa **Minecraft** (`1.7.10` - `1.19.4`) ja siirry palvelinluetteloon",
+        "two": "Yhdistä palvelimeen **`verify.statsify.net`** ja kopioi näytetty koodi",
+        "three": "Palaa **Discordiin**, paina alla olevaa painiketta ja kirjoita koodisi"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "Syötä vahvistuskoodisi",
+        "input": "Vahvistuskoodi"
       },
-      "button": "Enter Verification Code"
+      "button": "Syötä vahvistuskoodi"
     },
     "notVerified": {
       "description": "Sinun on oltava vahvistettu ennen kuin pystyt poistamaan vahvistuksen!",

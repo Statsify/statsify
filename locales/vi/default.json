@@ -4,7 +4,7 @@
     "file": "Đăng một tệp",
     "gtbhelper": "Gợi ý hiện tại",
     "guild-query": "Một tên đoàn hoặc một thành viên đoàn",
-    "guild-type": "Kiểu đoàn để thực hiện",
+    "guild-type": "Kiểu tìm kiếm đoàn để thực hiện",
     "mojang-player": "Một tên Minecraft hoặc UUID",
     "number": "Một con số",
     "player-leaderboard": "Chọn một bảng xếp hạng",
@@ -21,7 +21,7 @@
     "badge-reset": "Làm lại danh hiệu hồ sơ của bạn",
     "badge-set": "Đăng một danh hiệu hồ sơ mới",
     "badge-view": "Xem danh hiệu hồ sơ hiện tại của bạn",
-    "cape": "Xem thông tin một ai đó trong Minecraft và Optifine Capes",
+    "cape": "Xem cape Minecraft và Optifine của một ai đó",
     "quests-command": "Xem thông tin nhiệm vụ {{name}} của bạn",
     "close": "Close the current support ticket",
     "colors": "Một danh sách mã màu của Minecraft",
@@ -29,7 +29,7 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "Xem số trò chơi hiện tại ở Hypixel",
+    "game-counts": "Xem số người chơi hiện tại trong các trò chơi ở Hypixel",
     "gtbhelper": "Tạo ra một danh sách về khả năng đưa ra câu trả lời từ những gợi ý đã đưa trong Guess The Build",
     "guild": "View your guild's stats",
     "guild-list": "Xem danh sách thành viên ở liên đoàn của bạn",
@@ -37,8 +37,8 @@
     "guild-overall": "Xem một bản tóm tắt thông tin về đoàn của bạn",
     "guild-top": "Xem bảng những người đóng góp GEXP của bạn",
     "help": "Một sự miêu tả cơ bản về những gì Statsify làm cho bạn và cho máy chủ của bạn",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
+    "session-command": "Xem thông tin phiên {{name}} của bạn",
+    "session-delete": "Xóa thông tin phiên của bạn",
     "hypixel-command": "Xem thông tin {{name}} của bạn",
     "invite": "Mời Statsify",
     "language": "Thay đổi ngôn ngữ mà bạn nhìn thấy",
@@ -60,18 +60,18 @@
     "theme": "Change your theme for every profile",
     "theme-boxes": "Thay đổi giao diện của các hồ sơ",
     "theme-font": "Thay đổi kiểu chữ của hồ sơ",
-    "theme-footer-icon": "Thay đổi icon bàn chân của hồ sơ của bạn",
-    "theme-footer-message": "Thay đổi tin nhắn bàn chân của hồ sơ bạn.Bạn có thể sài https://rgb.birdflop.com để tạo ra chữ dốc.",
-    "theme-footer-reset": "Làm lại hồ sơ bàn chân của bạn",
+    "theme-footer-icon": "Thay đổi icon chân trang của hồ sơ của bạn",
+    "theme-footer-message": "Đổi tin nhắn chân trang hồ sơ. Bạn có thể xài https://rgb.birdflop.com để tạo chữ chuyển màu.",
+    "theme-footer-reset": "Đặt lại chân trang hồ sơ của bạn",
     "theme-palette": "Thay đổi bảng màu của hồ sơ của bạn",
-    "theme-view": "Xem ảnh bìa hiện tại của hồ sơ của bạn",
+    "theme-view": "Xem chủ đề hiện tại của hồ sơ của bạn",
     "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Hủy liên kết tài khoản Discord và Minecraft của bạn",
     "user": "View someone's Statsify user info",
     "uuid": "Lấy Minecraft UUID của một ai đó",
     "verify": "Liên kết tài khoản Discord và Minecraft của bạn",
     "watchdog": "Xem số lượng mà Hypixel Watchdog đã ban",
-    "reset-session": "Reset your session stats"
+    "reset-session": "Đặt lại thông tin phiên của bạn"
   },
   "config": {
     "badge": {
@@ -81,27 +81,27 @@
       "view": "$t(emojis:config.view) Danh hiệu hiện tại của bạn:"
     },
     "footer": {
-      "profile": "Đây sẽ là những bàn chân mà bạn sẽ nhìn thấy trên hồ sơ của bạn",
-      "reset": "$t(emojis:config.reset) Đã đặt lại bàn chân của bạn thành công.",
-      "set": "$t(emojis:config.success) Đã thành công cập nhật bàn chân của bạn."
+      "profile": "Đây sẽ là chân trang mà bạn sẽ nhìn thấy trên hồ sơ của bạn",
+      "reset": "$t(emojis:config.reset) Đã đặt lại chân trang của bạn thành công.",
+      "set": "$t(emojis:config.success) Đã thành công cập nhật chân trang của bạn."
     },
     "language": {
       "description": "$t(emojis:config.success) Đã thành công cập nhật ngôn ngữ của bạn thành {{locale}}."
     },
     "theme": {
-      "profile": "Đây sẽ là những ảnh bìa mà bạn thấy trên hồ sơ của bạn",
-      "set": "$t(emojis:config.success) Đã thay đổi thành công ảnh bìa của bạn.",
-      "view": "$t(emojis:config.view) Ảnh bìa hiện tại của bạn:"
+      "profile": "Đây sẽ là chủ đề mà bạn thấy trên hồ sơ của bạn",
+      "set": "$t(emojis:config.success) Đã thay đổi thành công chủ đề của bạn.",
+      "view": "$t(emojis:config.view) Chủ đề hiện tại của bạn:"
     }
   },
   "cooldown": {
-    "description": "Hãy chờ {{time}} trước khi sài lại {{command}}\nMuốn tìm hiểu cách để chờ nhanh hơn [here](https://statsify.net/premium)",
+    "description": "Hãy chờ `{{time}}` trước khi xài lại `{{command}}`.\n\nTìm hiểu cách để chờ nhanh hơn [tại đây](https://statsify.net/premium)",
     "title": "Thời gian chờ hoạt động"
   },
   "embeds": {
     "available": {
       "blocked": "Trừ khi tên đó đã bị chặn tạm thời hoặc vĩnh viễn bởi Mojang.",
-      "invalidCharacters": "Nhân vật sai",
+      "invalidCharacters": "Ký tự không hợp lệ",
       "tooLong": "Quá dài"
     },
     "colors": {
@@ -129,20 +129,20 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Số trò chơi Hypixel"
+      "title": "Số người chơi theo trò chơi trên Hypixel"
     },
     "gtbhelper": {
       "title": "Có thể có giải pháp cho GTB"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Cần hỗ trợ? Hãy vào $t(socials.discord) của chúng tôi và tạo ticket để liên hệ trực tiếp với chúng tôi.",
       "games": {
         "description": "Statsify hỗ trợ hầu hết các trò chơi có trên Hypixel. Để kiểm tra thông tin của bạn trong một trò chơi, sài lệnh `/[game]`. Ví dụ bạn có thể sài `/bedwars` để kiểm tra thông tin về trò chơi BedWars của bạn.",
         "title": "Những trò chơi"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Statsify cho phép bạn xem thông tin như thể bạn mới bắt đầu chơi hôm nay qua `/session`. Với `/reset session`, bạn có thể đặt lại thông tin phiên và bắt đầu một phiên mới.",
+        "title": "Phiên"
       },
       "leaderboards": {
         "description": "Statsify đưa ra hằng nghìn bảng xếp hạng qua câu lệnh `/leaderboard`. Sài `/leaderboard`, sau đó chọn chế độ trò chơi, và chọn một bảng xếp hạng để xem. Bạn có thể ấn vô nút tìm kiếm để tìm một người chơi hoặc vị trí nhất định. Bạn cũng có thể ấn nút lên hoặc xuống để xem thêm trang khác.",
@@ -165,7 +165,7 @@
       "translators": "Những người phiên dịch"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Mạng xã hội của người chơi"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Tag `{{originalName}}` đã được đổi tên thành `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -193,8 +193,8 @@
     },
     "invalidGuild": {
       "description_id": "Một đoàn với mã của `{{tag}}` không thể tìm thấy!",
-      "description_name": "Một đoàn được đặt bởi `{{tag}}` không thể tìm thấy!",
-      "description_player": "Một đoàn với tên của người chơi `{{tag}}` không thể tìm thấy!",
+      "description_name": "Một đoàn được đặt tên là `{{tag}}` không thể tìm thấy!",
+      "description_player": "Một đoàn có người chơi `{{tag}}` không thể tìm thấy!",
       "title": "Đoàn không hợp lệ"
     },
     "invalidPlayer": {
@@ -204,8 +204,8 @@
       "title": "Người chơi không hợp lệ"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "Phiên không hợp lệ",
+      "description": "**{{displayName}}** không có phiên nào đang hoạt động. Họ có thể tạo phiên bằng cách dùng `/session` khi đã được xác minh."
     },
     "invalidSearch": {
       "description": "Chúng tôi không thể nhận ra bạn đang tìm kiếm cái gì!\nHãy nhập một tên, uuid, hoặc đề cập discord.",
@@ -225,22 +225,22 @@
     },
     "leaderboardEmpty": {
       "description": "Không có một dữ liệu về bảng xếp hạng trong vị trí này!",
-      "title": "Không có dữ liệu bảng danh sách nào ở thời điểm này"
+      "title": "Không có dữ liệu bảng danh sách nào ở vị trí này"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Vị trí bảng xếp hạng bạn nhập không hợp lệ.",
       "title": "Vị trí không hợp lệ"
     },
     "leaderboardNotFound": {
-      "description": "Chúng tôi không thể tìm thấy `leaderboard` mà bạn đang tìm kiếm!",
+      "description": "Chúng tôi không thể tìm thấy `bảng xếp hạng` mà bạn đang tìm kiếm!",
       "title": "Bảng xếp hạng không tìm thấy"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> chưa được **verified**. Để đề cập họ, họ phải chạy `/verify` để xác minh tài khoản của họ.",
+      "description": "<@{{tag}}> chưa được **xác minh**. Để đề cập họ, họ phải chạy `/verify` để xác minh tài khoản của họ.",
       "title": "Người này thiếu xác minh"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "**{{displayName}}** chưa được **xác minh**. Họ cần dùng `/verify` để xác minh tài khoản.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -256,15 +256,15 @@
       "title": "Không có giải pháp cho Guess The Build"
     },
     "noRankings": {
-      "description": "**{{displayName}}** không có cấp bậc nào!",
-      "title": "Không cấp bậc"
+      "description": "**{{displayName}}** không có thứ hạng nào!",
+      "title": "Không có thứ hạng"
     },
     "noStatus": {
       "description": "Trạng thái Hypixel của **{{displayName}}** không được tìm thấy!",
       "title": "Trạng thái không tìm thấy"
     },
     "playerLeaderboardNotFound": {
-      "description": "Chúng tôi không thể tìm thấy `player` mà bạn đang tìm kiếm!",
+      "description": "Chúng tôi không thể tìm thấy `người chơi` mà bạn đang tìm kiếm!",
       "title": "Người chơi không hợp lệ"
     },
     "playerNotInGuild": {
@@ -272,8 +272,8 @@
       "title": "Đoàn không hợp lệ"
     },
     "premiumRequired": {
-      "description": "Hãy xem tất cả các tính năng đang có ở [here](https://statsify.net/premium).",
-      "preview": "Kiểm tra tất cả tính năng có sẵn ở [here](https://statsify.net/premium). Dưới đây là một bản xem trước nhỏ về các câu lệnh có tính năng gì.",
+      "description": "Hãy xem tất cả các tính năng đang có ở [đây](https://statsify.net/premium).",
+      "preview": "Kiểm tra tất cả tính năng có sẵn ở [đây](https://statsify.net/premium). Dưới đây là một bản xem trước nhỏ về các câu lệnh có tính năng gì.",
       "title": "Cần có Statsify {{tier}} để chạy câu lệnh này"
     },
     "staffOnly": {
@@ -282,8 +282,8 @@
       "title": "Chỉ dành cho nhân viên"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Đã có tag hoặc lệnh trùng tên này rồi!",
+      "title": "Tên tag đã được dùng"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "Kiểu tệp không được hỗ trợ"
     }
   },
-  "here": "Here",
+  "here": "Tại đây",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "Thông tin phiên của **{{displayName}}** vừa được kiểm tra lần đầu tiên trên Statsify.",
+    "setSessionReset": "Đã đặt lại thông tin phiên của bạn thành công.",
+    "deleteSession": "Đã xóa thông tin phiên của bạn."
   },
   "leaderboard": {
     "guildInput": {
@@ -322,16 +322,16 @@
     },
     "positionInput": {
       "label": "Tìm kiếm bằng một vị trí",
-      "placeholder": "Điền một ví trị, ví dụ: 5000"
+      "placeholder": "Điền một vị trí, ví dụ: 5000"
     }
   },
   "minecraft": {
-    "available": "Hợp lệ",
+    "available": "Khả dụng",
     "trimmedUUID": "Trimmed UUID",
-    "unavailable": "Không hợp lệ",
+    "unavailable": "Không khả dụng",
     "username": "Tên người chơi"
   },
-  "overall": "Overall",
+  "overall": "Tổng quan",
   "players": "Người chơi",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,13 +342,13 @@
     "achievementPoints": "Điểm thành tích",
     "adrenaline": "Adrenaline",
     "assists": "Hỗ trợ",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Thắng khi là Alpha",
     "bblr": "BBLR",
     "bedsBroken": "Số giường đã đập",
     "bedsLost": "Số giường đã mất",
     "bestRound": "Vòng hay nhất",
-    "bestTime": "Thời gian hay nhất",
-    "bestWinstreak": "Chuối thắng hay nhất",
+    "bestTime": "Kỷ lục thời gian",
+    "bestWinstreak": "Chuỗi thắng hay nhất",
     "bigShot": "Cú bắn lớn",
     "blocksBroken": "Các khối đã bị phá vỡ",
     "blocksPlaced": "Các khối đã được đặt",
@@ -356,34 +356,34 @@
     "bombsDefused": "Các bom đã được gỡ bỏ",
     "bombsPlanted": "Các bom đã được đặt",
     "bounty": "Tiền thưởng",
-    "bountyKills": "Số tiền thưởng khi giết chết",
-    "bowHits": "Bow Hits",
-    "bowKills": "Số lần giết chết bởi cung",
-    "bowShots": "Bow Shots",
+    "bountyKills": "Giết mục tiêu truy nã",
+    "bowHits": "Bắn trúng",
+    "bowKills": "Giết bằng cung",
+    "bowShots": "Phát bắn",
     "boxesPickedUp": "Số hộp đã thu thập được",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Kỷ lục Bridging",
     "bronzeTrophies": "Số cúp đồng",
     "candyFound": "Số kẹo được tìm thấy",
     "challenges": "Những thử thách",
-    "checkpoints": "Checkpoints",
-    "class": "Cấp",
+    "checkpoints": "Checkpoint",
+    "class": "Lớp",
     "coins": "Đồng xu",
     "contracts": "Số contract",
     "correctGuesses": "Số lần đoán đúng",
-    "damage": "Sức mạnh",
+    "damage": "Sát thương",
     "deaths": "Số lần chết",
-    "detectiveWins": "Số lần phe thám tử thắng",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "detectiveWins": "Thám tử thắng",
+    "diagonalLong": "Chéo dài",
+    "diagonalMedium": "Chéo vừa",
+    "diagonalShort": "Chéo ngắn",
     "diamonds": "Số kim cương",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Cửa đã mở",
     "doublesWins": "Số lần chơi Đôi thắng",
     "eggsFound": "Số trứng tìm thấy",
     "emeralds": "Số ngọc lục bảo",
-    "empireKills": "Số người đã được giết khi làm Defender",
-    "emblem": "Emblem",
+    "empireKills": "Giết khi phòng thủ",
+    "emblem": "Biểu tượng",
     "ended": "Đã kết thúc",
     "endurance": "Sức chịu đựng",
     "event-level": "Số cấp ở sự kiện",
@@ -393,8 +393,8 @@
     "extraUltimates": "Số Ultimates bổ sung",
     "fastestDetectiveWin": "Trò chơi thắng bằng thám tử nhanh nhất",
     "fastestMurdererWin": "Trò chơi thắng bằng kẻ giết người nhanh nhất",
-    "fastestWin": "Chiến thắng nhanh nhất",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWin": "Thắng nhanh nhất",
+    "fastestWoolCapture": "Cướp len nhanh nhất",
     "finalAssists": "Số lần hỗ trợ cuối",
     "finalDeaths": "Số lần chết cuối",
     "finalKills": "Số lần giết cuối",
@@ -409,41 +409,41 @@
     "giftsFound": "Số quà đã tìm thấy",
     "giftsSent": "Số quà đã gửi",
     "goals": "Số goal",
-    "godfather": "Số lần thành Godfather",
+    "godfather": "Godfather",
     "godlikes": "Số lần thành Godlikes",
     "gold": "Vàng",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "Vàng kiếm được",
     "goldPickedUp": "Số vàng nhặt được",
     "goldRate": "Tỉ lệ vàng",
-    "goldSpent": "Gold Spent",
+    "goldSpent": "Vàng đã tiêu",
     "goldTrophies": "Số cúp vàng",
     "grandPrixTokens": "Số GP Token",
     "guild": {
       "averageMemberGexp": "Trung bình GEXP của các thành viên",
       "createdOn": "Tạo ra lúc",
       "daily": "Hằng ngày",
-      "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
+      "daily-gexp": "$t(stats.guild.gexp) $t(stats.guild.daily)",
       "date": "Ngày",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} ngày trước",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP theo trò chơi",
       "guild": "Đoàn",
       "guildMaster": "Chủ đoàn",
       "joinedAt": "Vào lúc",
       "level": "Cấp đoàn",
       "members": "Thành viên đoàn",
-      "misc": "Miscellaneous",
+      "misc": "Khác",
       "monthly": "Hằng tháng",
-      "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
+      "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Nhiệm vụ Đoàn",
       "rank": "Cấp bậc Đoàn",
       "scaledGexp": "Tỷ lệ GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Tháng này",
+      "thisWeek": "Tuần này",
+      "today": "Hôm nay",
       "weekly": "Hằng tuần",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "weekly-gexp": "$t(stats.guild.gexp) $t(stats.guild.weekly)",
+      "yesterday": "Hôm qua"
     },
     "hat": "Mũ",
     "heads": "Đầu",
@@ -452,7 +452,7 @@
     "headshots": "Bắn vào đầu",
     "headstart": "Khởi đầu",
     "healing": "Hồi máu",
-    "heroKills": "Hero Kills",
+    "heroKills": "Giết khi là anh hùng",
     "heroWins": "Anh hùng thắng",
     "hidden": "Ẩn",
     "hiderWins": "Người trốn thắng",
@@ -461,51 +461,51 @@
     "highestScoreQualifications": "Vòng loại của cá nhân cao nhất",
     "highestStreak": "Số lần liên tiếp cao nhất",
     "hits": "Đánh",
-    "humans-killed": "Số người đã bị giết",
+    "humans-killed": "Số người đã giết",
     "infectedWins": "Người nhiễm thắng",
     "iron": "Sắt",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Vật phẩm đã mua",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Đá",
     "kills": "Số lần giết",
     "killsAsInfected": "Số lần giết bằng người nhiễm",
-    "killsAsMurderer": "Số lần giết chết khi làm kẻ giết người",
+    "killsAsMurderer": "Giết khi là kẻ giết người",
     "killsAsSurvivor": "Số lần giết chết khi làm người sống sót",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Giết khi là Alpha",
     "killstreaks": "Số chuỗi giết người",
     "kit": "Bộ dụng cụ hiện tại",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Dao",
+    "knifeKills": "Giết bằng dao",
     "kwr": "KWR",
     "lapsCompleted": "Số vòng",
     "lastAction": "Lần cuối cùng hoạt động",
     "lastActionTime": "Thời gian lần cuối cùng hoạt động",
-    "lastAliveGames": "Thời gian sống cuối cùng",
+    "lastAliveGames": "Số lần sống sót cuối cùng",
     "lastGame": "Lần chơi cuối",
     "lastLogin": "Lần đăng nhập cuối",
     "layers": "Số lớp",
     "level": "Cấp",
     "levelsGained": "Số cấp nhận được",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Tổng Renown",
     "loginTime": "Thời gian đăng nhập",
     "logoutTime": "Thời gian đăng xuất",
-    "longestGame": "Longest Game",
+    "longestGame": "Trận dài nhất",
     "lootChests": "Số rương loot",
     "losses": "Số lần thua",
     "magicalChests": "Số rương phép thuật",
     "magicalKeys": "Số chìa khóa phép thuật",
     "map": "Bản đồ",
-    "mastery": "Huyền bí",
+    "mastery": "Thành thạo",
     "maxPoints": "Số điểm cao nhất",
     "maxWave": "Số màn cao nhất",
     "mlg": "MLG",
     "mode": "Chế độ",
-    "mostVampireKills": "Số lần giết bằng ma cà rồng nhiều nhất",
+    "mostVampireKills": "Số lần giết ma cà rồng nhiều nhất",
     "mounts": "Số lần cưỡi",
     "murdererWins": "Kẻ giết người thắng",
     "mysticsEnchanted": "Số đồ Mystic đã phù phép",
-    "mythic-favor": "Số lần ủng hộ Mythic",
+    "mythic-favor": "Mythic Favor",
     "networkLevel": "Cấp mạng",
     "notAvailable": "N/A",
     "objectives": "Nhiệm vụ",
@@ -515,11 +515,11 @@
     "opals": "Opals",
     "overallWins": "Tổng số lần thắng",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Công trình hoàn hảo",
     "pingRange": "Số ping",
     "playtime": "Thời gian chơi",
     "points": "Điểm",
-    "poopCollected": "Số cứt đã thu thập được",
+    "poopCollected": "Số cứt đã nhặt",
     "powerKicks": "Đá sức mạnh",
     "powerupActivations": "Kích hoạt Power-Up",
     "powerups": "Power-Ups",
@@ -535,9 +535,9 @@
     },
     "quests": "Nhiệm vụ",
     "ranksGifted": "Số cấp bậc đã cho",
-    "rebelKills": "Số lần giết bằng kẻ tấn công",
-    "renown": "Nổi tiếng",
-    "rewardStreak": "Reward Streak",
+    "rebelKills": "Giết khi tấn công",
+    "renown": "Renown",
+    "rewardStreak": "Chuỗi phần thưởng",
     "roundWins": "Số vòng thắng",
     "rune": "Rune",
     "score": "Score",
@@ -549,107 +549,107 @@
     "slumberTickets": "Slumber Tickets",
     "soloWins": "Thắng đơn",
     "souls": "Linh hồn",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Lần đổi xu",
     "starsEarned": "Số sao nhận được",
     "started": "Bắt đầu",
     "status": "Trạng thái",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Thẳng dài",
+    "straightMedium": "Thẳng vừa",
+    "straightShort": "Thẳng ngắn",
+    "successRate": "Tỉ lệ thành công",
+    "successes": "Thành công",
     "suicides": "Tự tử",
     "superVotes": "Số siêu bầu chọn",
     "superluck": "Siêu may mắn",
     "support": "Hỗ trợ",
-    "survivals": "Survivals",
+    "survivals": "Lần sống sót",
     "survivorWins": "Người sống sót thắng",
     "tags": "Chạm",
-    "tauntsUsed": "Số sự chế nhạo đã sử dụng",
-    "thrownKnifeKills": "Số lần giết bằng vứt dao",
-    "title": "Tiêu đề",
+    "tauntsUsed": "Số lần chế nhạo",
+    "thrownKnifeKills": "Giết bằng dao ném",
+    "title": "Danh hiệu",
     "tokens": "Số token",
     "total": "Tổng",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "Tổng Slumber Tickets",
     "totalTrophies": "Tổng cúp",
     "trail": "Dấu",
-    "transfusion": "Số lần truyền",
-    "trapKills": "Số lần giết bằng bẫy",
+    "transfusion": "Truyền máu",
+    "trapKills": "Giết bằng bẫy",
     "trigger": "Kích hoạt",
     "tripleShot": "Bắn ba lần",
     "trophyRate": "Tỉ lệ cúp",
     "ultimate": "Tối thượng",
     "ultimatesCrafted": "Số đồ tối thượng đã chế tạo",
     "utility": "Hữu ích",
-    "vampires-killed": "Số ma cà rồng đã bị giết",
+    "vampires-killed": "Số ma cà rồng đã giết",
     "version": "Phiên bản",
     "votes": "Số bình chọn",
     "wallsFaced": "Số tường đã qua",
     "wins": "Số thắng",
     "winstreak": "Thắng liên tiếp",
-    "witherDamage": "Sức mạnh lên Wither",
+    "witherDamage": "Sát thương lên Wither",
     "witherKills": "Số lần giết Wither",
     "wlr": "WLR",
     "wool": "Len",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
-    "woolPlaced": "Lông đã đặt",
+    "woolCaptured": "Len đã cướp",
+    "woolPickedUp": "Len đã nhặt",
+    "woolPlaced": "Len đã đặt",
     "zombieKills": "Số lần giết Thây Ma",
     "potionsBrewed": "Số thuốc đã làm",
     "positions": "Vị trí",
     "powerupsCollected": "Power-Ups đã thu được",
     "roundsCompleted": "Số vòng hoàn thành",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "Tổng số vòng",
     "totalExp": "Tổng EXP",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
+    "gamesFinished": "Trận hoàn thành",
+    "flawlessGames": "Trận hoàn hảo",
+    "fails": "Thất bại",
+    "mapsCompleted": "Map hoàn thành",
+    "arcadeWins": "Thắng Arcade",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
+    "capturePoints": "Chiếm điểm",
+    "defendPoints": "Thủ điểm",
+    "draws": "Hòa",
+    "sheepThrown": "Cừu đã ném",
+    "sheepKilled": "Cừu đã giết",
     "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
+    "flagCaptures": "Cướp cờ",
+    "flagReturns": "Trả cờ",
+    "airTime": "Thời gian bay",
+    "potionsSplashed": "Thuốc đã ném",
     "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "grenadeKills": "Giết bằng lựu đạn"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Vô **$t(socials.discord)** của chúng tôi và lấy **20% lower cooldowns** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Ấn **[here](<https://statsify.net/invite>)** để mời Statsify vào server của bạn!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** đưa cho bạn những tính năng hấp dẫn như có thể tùy chỉnh danh hiệu hồ sơ.Xem danh sách của tất cả lợi ích **[here](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Xem vị trí bảng xếp hạng của bạn với **[Statsify Premium] (<https://statsify.net/premium>)** bằng cách sài `/rankings`",
-    "verify": "$t(emojis:check) Chạy `/verify` để chạy câu lệnh không cần nhập tên tài khoản của bạn và cũng như nhận được **10% lower cooldowns**",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "discord": "$t(emojis:socials.discord) Vô **$t(socials.discord)** của chúng tôi để được **giảm 20% thời gian chờ** $t(emojis:heart)",
+    "invite": "$t(emojis:socials.discord) Ấn **[tại đây](<https://statsify.net/invite>)** để mời Statsify vào server của bạn!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** đưa cho bạn những tính năng hấp dẫn như có thể tùy chỉnh danh hiệu hồ sơ. Xem danh sách của tất cả lợi ích **[tại đây](<https://statsify.net/premium>)**!",
+    "rankings": "$t(emojis:logos.iron) Xem vị trí bảng xếp hạng của bạn với **[Statsify Premium](<https://statsify.net/premium>)** bằng cách xài `/rankings`",
+    "verify": "$t(emojis:check) Chạy `/verify` để chạy câu lệnh không cần nhập tên tài khoản của bạn và cũng như được **giảm 10% thời gian chờ**",
+    "resetSession": "$t(emojis:reset) Bạn có thể **đặt lại** thông tin phiên bằng `/reset session`.",
+    "sessions": "$t(emojis:reset) Theo dõi sự tiến bộ của bạn với tính năng Phiên và `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Sai mã xác minh",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "Hãy kiểm tra mã xác minh hoặc thử lại theo các bước sau: ",
+      "button": "Xem hướng dẫn"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Liên kết tài khoản Minecraft với Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "Mở **Minecraft** (`1.7.10` - `1.19.4`) và vào danh sách máy chủ",
+        "two": "Kết nối tới **`verify.statsify.net`** và sao chép mã hiển thị",
+        "three": "Quay lại **Discord** và bấm nút bên dưới, rồi nhập mã của bạn"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "Nhập mã xác minh của bạn",
+        "input": "Mã xác minh"
       },
-      "button": "Enter Verification Code"
+      "button": "Nhập mã xác minh"
     },
     "notVerified": {
-      "description": "Bạn đã xác minh từ trước bạn có thể hủy xác minh!",
+      "description": "Bạn phải xác minh trước thì mới có thể hủy xác minh!",
       "title": "Chưa được xác minh"
     },
     "requiredVerification": {

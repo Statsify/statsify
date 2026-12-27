@@ -9,7 +9,7 @@
     "number": "Ένας αριθμός",
     "player-leaderboard": "Επίλεξε ένα πίνακα κατάταξης",
     "reason": "The reason for closing the support ticket",
-    "server": "Ένα όνομα ενός Minecraft διακομιστή ή μία IP δικομιστή",
+    "server": "Ένα όνομα ενός Minecraft διακομιστή ή μία IP διακομιστή",
     "tags-content": "The content of the tag",
     "tags-name": "The name of the tag",
     "text": "Ένα μήνυμα",
@@ -20,7 +20,7 @@
     "badge": "Change your badge for every profile",
     "badge-reset": "Επανέφερε το σήμα του προφίλ σου",
     "badge-set": "Ανέβασε ένα νέο σήμα προφίλ",
-    "badge-view": "Δες το σήμα του τρέχον προφίλ σου",
+    "badge-view": "Δες το τρέχον σήμα του προφίλ σου",
     "cape": "Δες τις Minecraft και Optifine κάπες κάποιου",
     "quests-command": "Δες τα στατιστικά αποστολών του {{name}}",
     "close": "Close the current support ticket",
@@ -29,10 +29,10 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "Δες τις τρέχον μετρήσεις του Hypixel παιχνιδιού",
+    "game-counts": "Δες τις τρέχουσες μετρήσεις παικτών στα παιχνίδια του Hypixel",
     "gtbhelper": "Δημιούργησε μια λίστα με πιθανές απαντήσεις Guess The Build με βάση τη δεδομένη υπόδειξη",
     "guild": "View your guild's stats",
-    "guild-list": "Δες τη λίστα μελών τoυ Guild σου",
+    "guild-list": "Δες τη λίστα μελών του Guild σου",
     "guild-member": "Δες τα στατιστικά μελών της guild σου",
     "guild-overall": "Δες μια περίληψη στατιστικών της guild σου",
     "guild-top": "Δες τους κορυφαίους GEXP συνεισφέροντες",
@@ -56,13 +56,13 @@
     "tags-create": "Create a support tag",
     "tags-delete": "Delete a support tag",
     "tags-rename": "Rename a support tag",
-    "text": "Δημιούργησε Μinecraft κείμενο",
+    "text": "Δημιούργησε Minecraft κείμενο",
     "theme": "Change your theme for every profile",
     "theme-boxes": "Άλλαξε την εμφάνιση των πλαισίων στο προφίλ",
     "theme-font": "Άλλαξε τη γραμματοσειρά των προφίλ",
     "theme-footer-icon": "Άλλαξε το εικονίδιο υποσέλιδου του προφίλ σου",
     "theme-footer-message": "Άλλαξε το μήνυμα υποσέλιδου του προφίλ σου.",
-    "theme-footer-reset": "Επανάφερε το υποσέλιδο του προφίλ σoυ",
+    "theme-footer-reset": "Επανάφερε το υποσέλιδο του προφίλ σου",
     "theme-palette": "Άλλαξε τη χρωματική παλέτα των προφίλ",
     "theme-view": "Δες το τρέχον θέμα του προφίλ σου",
     "ticket-menu": "Send the ticket message to the channel",
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Παρακαλώ περίμενε `{{time}}` πριν επαναχρησιμοποιήσεις `{{command}}`.\n\nΜάθε πως να μειώνεις τον χρόνο επαναφόρτισης [here](https://statsify.net/premium)",
+    "description": "Παρακαλώ περίμενε `{{time}}` πριν επαναχρησιμοποιήσεις `{{command}}`.\n\nΜάθε πώς να μειώνεις τον χρόνο επαναφόρτισης [εδώ](https://statsify.net/premium)",
     "title": "Ενεργός Χρόνος Επαναφόρτισης"
   },
   "embeds": {
@@ -108,7 +108,7 @@
       "bold": "Έντονη Γραφή",
       "color": "Χρώμα",
       "italic": "Πλάγια Γραφή",
-      "mainHex": "Βασικό Ηex",
+      "mainHex": "Βασικό Hex",
       "obfuscated": "Μπερδεμένα",
       "reset": "Επαναφορά",
       "shadowHex": "Hex Σκιάς",
@@ -135,7 +135,7 @@
       "title": "Πιθανές GTB Λύσεις"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Χρειάζεσαι βοήθεια; Μπες στο $t(socials.discord) μας και άνοιξε ένα ticket για να επικοινωνήσεις απευθείας μαζί μας.",
       "games": {
         "description": "Το Statsify υποστηρίζει την πλειοψηφία των παιχνιδιών που προσφέρονται στον Hypixel. Για να ελέγξεις τα στατιστικά σου σε ένα παιχνίδι γράψε `/[game]`. Για παράδειγμα, μπορείς να γράψεις \"/bedwars\" για να ελέγξεις τα  BedWars στατιστικά σου.",
         "title": "Παιχνίδια"
@@ -155,7 +155,7 @@
       "title": "Statsify Βοήθεια"
     },
     "invite": {
-      "description": "Κάνε κλικ τον παρακάτω σύνδεσμο για να προσκαλέσεις το Statsify στον discord server σου.",
+      "description": "Κάνε κλικ στον παρακάτω σύνδεσμο για να προσκαλέσεις το Statsify στον discord server σου.",
       "title": "Statsify Σύνδεσμοι"
     },
     "ping": {
@@ -165,7 +165,7 @@
       "translators": "Μεταφραστές"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Κοινωνικά Δίκτυα Παίκτη"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Η ετικέτα `{{originalName}}` μετονομάστηκε σε `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -208,7 +208,7 @@
       "description": "Ο **{{displayName}}** δεν έχει καμία ενεργή συνεδρία. Μπορεί να κάνει μια συνεδρία γράφοντας `/session` ενώ είναι επαληθευμένος."
     },
     "invalidSearch": {
-      "description": "Δεν μπορέσαμε να καταλάβουμε τι ακριβώς έψαχνες!\nΕισήγε ένα όνομα χρήστη, uuid ή discord αναφορά.",
+      "description": "Δεν μπορέσαμε να καταλάβουμε τι ακριβώς έψαχνες!\nΓράψε ένα όνομα χρήστη, uuid ή discord αναφορά.",
       "title": "Μη Έγκυρη Αναζήτηση"
     },
     "invalidServer": {
@@ -228,7 +228,7 @@
       "title": "Κανένα Δεδομένο Κατάταξης Σε Αυτή Τη Θέση"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Η θέση στον πίνακα κατάταξης που έδωσες δεν είναι έγκυρη.",
       "title": "Μη Έγκυρη Θέση"
     },
     "leaderboardNotFound": {
@@ -236,7 +236,7 @@
       "title": "Η Κατάταξη Δε Βρέθηκε"
     },
     "missingMentionVerification": {
-      "description": "Ο <@{{tag}}> δεν είναι **επαληθευμένος**. Για να τον αναφέρεις, πρέπει να γράψεις `/verify` για να επαληθευθεί ο λογαριασμό τους.",
+      "description": "Ο <@{{tag}}> δεν είναι **επαληθευμένος**. Για να τον αναφέρεις, πρέπει να γράψει `/verify` για να επαληθεύσει τον λογαριασμό του.",
       "title": "Λείπει Επαλήθευση"
     },
     "missingPlayerVerification": {
@@ -272,9 +272,9 @@
       "title": "Μη Έγκυρη Guild"
     },
     "premiumRequired": {
-      "description": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [here](https://statsify.net/premium).",
-      "preview": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [here](https://statsify.net/premium). Παρακάτω βρίσκεται μια μικρή προεπισκόπηση για το τι κάνει/αλλάζει η εντολή.",
-      "title": "To Statsify {{tier}} απαιτείται για την εκτέλεση αυτής της εντολής"
+      "description": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [εδώ](https://statsify.net/premium).",
+      "preview": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [εδώ](https://statsify.net/premium). Παρακάτω βρίσκεται μια μικρή προεπισκόπηση για το τι κάνει/αλλάζει η εντολή.",
+      "title": "Το Statsify {{tier}} απαιτείται για την εκτέλεση αυτής της εντολής"
     },
     "staffOnly": {
       "description": "Αυτή η εντολή είναι μόνο διαθέσιμη στα μέλη του προσωπικού του Statsify!",
@@ -282,8 +282,8 @@
       "title": "Μόνο Προσωπικό"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Υπάρχει ήδη ετικέτα ή εντολή με αυτό το όνομα!",
+      "title": "Το Όνομα Ετικέτας Υπάρχει Ήδη"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -294,7 +294,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Κάτι πήγε στραβά, δοκίμασε ξανά αργότερα. Εάν επιμένει, ανάφερέ το στο [Discord] (<https://statsify.net/discord>).",
+      "description": "Κάτι πήγε στραβά, δοκίμασε ξανά αργότερα. Εάν επιμένει, ανάφερέ το στο [Discord](<https://statsify.net/discord>).",
       "title": "Ένα Άγνωστο Σφάλμα Προέκυψε"
     },
     "unsupportedFileType": {
@@ -302,7 +302,7 @@
       "title": "Μη Υποστηριζόμενος Τύπος Αρχείου"
     }
   },
-  "here": "Here",
+  "here": "Εδώ",
   "historical": {
     "newSession": "Τα στατιστικά συνεδρίας του **{{displayName}}** έχουν ελεγχθεί για πρώτη φορά στο Statsify.",
     "setSessionReset": "Επιτυχής επαναφορά των στατιστικών συνεδρίας σου.",
@@ -311,18 +311,18 @@
   "leaderboard": {
     "guildInput": {
       "label": "Αναζήτησε με βάση μία Guild",
-      "placeholder": "Εισήγε το όνομα μίας guild, πχ: Quote"
+      "placeholder": "Γράψε το όνομα μίας guild, πχ: Quote"
     },
     "modal": {
       "title": "Αναζήτηση Κατάταξης"
     },
     "playerInput": {
       "label": "Αναζήτησε με βάση έναν Παίκτη",
-      "placeholder": "Εισήγε το όνομα ενός παίκτη, πχ: j4cobi"
+      "placeholder": "Γράψε το όνομα ενός παίκτη, πχ: j4cobi"
     },
     "positionInput": {
-      "label": "Αναζήτησε με βάση μίας Θέσης",
-      "placeholder": "Εισήγε μια θέση, πχ: 5000"
+      "label": "Αναζήτησε με βάση μία Θέση",
+      "placeholder": "Γράψε μια θέση, πχ: 5000"
     }
   },
   "minecraft": {
@@ -331,7 +331,7 @@
     "unavailable": "Μη Διαθέσιμο",
     "username": "Όνομα Χρήστη"
   },
-  "overall": "Overall",
+  "overall": "Συνολικά",
   "players": "Παίκτες",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -347,7 +347,7 @@
     "bedsBroken": "Σπασμένα Κρεβάτια",
     "bedsLost": "Χαμένα Κρεβάτια",
     "bestRound": "Καλύτερος Γύρος",
-    "bestTime": "Καλύτερη Ώρα",
+    "bestTime": "Καλύτερος Χρόνος",
     "bestWinstreak": "Καλύτερο Σερί Νικών",
     "bigShot": "Μεγάλη Βολή",
     "blocksBroken": "Σπασμένα Blocks",
@@ -357,16 +357,16 @@
     "bombsPlanted": "Τοποθετημένες Βόμβες",
     "bounty": "Bounty",
     "bountyKills": "Bounty Σκοτωμοί",
-    "bowHits": "Bow Hits",
+    "bowHits": "Χτυπήματα με Τόξο",
     "bowKills": "Σκοτωμοί με Τόξο",
-    "bowShots": "Bow Shots",
+    "bowShots": "Βολές με Τόξο",
     "boxesPickedUp": "Κουτιά Που Συλλέχθηκαν",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Ρεκόρ Bridging",
     "bronzeTrophies": "Χάλκινα Τρόπαια",
     "candyFound": "Καραμέλες που Βρέθηκαν",
     "challenges": "Προκλήσεις",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "Σημεία Ελέγχου",
     "class": "Κατηγορία",
     "coins": "Νομίσματα",
     "contracts": "Συμβόλαια",
@@ -374,11 +374,11 @@
     "damage": "Ζημιά",
     "deaths": "Θάνατοι",
     "detectiveWins": "Νίκες ως Ντετέκτιβ",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Διαγώνια Μακριά",
+    "diagonalMedium": "Διαγώνια Μεσαία",
+    "diagonalShort": "Διαγώνια Κοντή",
     "diamonds": "Διαμάντια",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Ανοιγμένες Πόρτες",
     "doublesWins": "Doubles Νίκες",
     "eggsFound": "Αυγά που Βρέθηκαν",
     "emeralds": "Σμαράγδια",
@@ -389,7 +389,7 @@
     "event-level": "Event Level",
     "event-exp": "Event EXP",
     "exp": "EXP",
-    "expGained": "Αποκτημένο ΕΧP",
+    "expGained": "Αποκτημένο EXP",
     "extraUltimates": "Επιπλέον Ultimates",
     "fastestDetectiveWin": "Γρηγορότερη Νίκη ως Ντετέκτιβ",
     "fastestMurdererWin": "Γρηγορότερη Νίκη ως Δολοφόνος",
@@ -405,11 +405,11 @@
     "fortune": "Τύχη",
     "game": "Παιχνίδι",
     "game-total": "{{game}} Σύνολο",
-    "gamesPlayed": "Παιχνίδια Που Παίχτηκαν",
+    "gamesPlayed": "Παιχνίδια",
     "giftsFound": "Δώρα Που Βρέθηκαν",
     "giftsSent": "Απεσταλμένα Gifts",
     "goals": "Γκολ",
-    "godfather": "Noνός",
+    "godfather": "Νονός",
     "godlikes": "Θεϊκά",
     "gold": "Χρυσός",
     "goldEarned": "Χρυσό που Αποκτήθηκε",
@@ -424,26 +424,26 @@
       "daily": "Καθημερινά",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Ημερομηνία",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "Πριν από {{days}} ημέρες",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP ανά Παιχνίδι",
       "guild": "Guild",
       "guildMaster": "Guild Αρχηγός",
       "joinedAt": "Έγινε Μέλος Στις",
       "level": "Guild Επίπεδο",
       "members": "Guild Μέλη",
-      "misc": "Miscellaneous",
+      "misc": "Διάφορα",
       "monthly": "Μηνιαία",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Αποστολές",
       "rank": "Guild Rank",
       "scaledGexp": "Κλίμακα GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Αυτόν τον Μήνα",
+      "thisWeek": "Αυτή την Εβδομάδα",
+      "today": "Σήμερα",
       "weekly": "Εβδομαδιαία",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Χθες"
     },
     "hat": "Καπέλο",
     "heads": "Κεφάλια",
@@ -464,7 +464,7 @@
     "humans-killed": "Σκοτωμένοι Άνθρωποι",
     "infectedWins": "Νίκες ως Μολυσμένος",
     "iron": "Σίδηρος",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Αγορασμένα Αντικείμενα",
     "karma": "Κάρμα",
     "kdr": "KDR",
     "kicks": "Κλωτσιές",
@@ -502,12 +502,12 @@
     "mlg": "MLG",
     "mode": "Mode",
     "mostVampireKills": "Περισσότεροι Σκοτωμοί Βρικολάκων",
-    "mounts": "Βάσεις",
+    "mounts": "Mounts",
     "murdererWins": "Νίκες ως Δολοφόνος",
     "mysticsEnchanted": "Mystics Enchanted",
     "mythic-favor": "Mythic Favor",
     "networkLevel": "Network Level",
-    "notAvailable": "N/A",
+    "notAvailable": "Μ/Δ",
     "objectives": "Στόχοι",
     "offensive": "Επιθετική",
     "offline": "Αποσυνδεδεμένος",
@@ -553,20 +553,20 @@
     "starsEarned": "Αποκτημένα Αστέρια",
     "started": "Ξεκίνησε",
     "status": "Κατάσταση",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Ευθεία Μακριά",
+    "straightMedium": "Ευθεία Μεσαία",
+    "straightShort": "Ευθεία Κοντή",
+    "successRate": "% Επιτυχίας",
+    "successes": "Επιτυχίες",
     "suicides": "Αυτοκτονίες",
     "superVotes": "Σούπερ Ψήφοι",
     "superluck": "Σούπερ Τύχη",
     "support": "Υποστήριξη",
-    "survivals": "Survivals",
+    "survivals": "Επιβιώσεις",
     "survivorWins": "Νίκες ως Επιζών",
-    "tags": "Ετικέτες",
-    "tauntsUsed": "Χρησιμοποιημένοι Χλευασμοί",
-    "thrownKnifeKills": "Σκοτωμοί Με Πεταγμένο Μαχαίρι",
+    "tags": "Tags",
+    "tauntsUsed": "Χλευασμοί",
+    "thrownKnifeKills": "Σκοτωμοί με Ρίψη Μαχαιριού",
     "title": "Τίτλος",
     "tokens": "Μάρκες",
     "total": "Σύνολο",
@@ -579,12 +579,12 @@
     "tripleShot": "Τριπλή Βολή",
     "trophyRate": "Ποσοστό Τροπαίου",
     "ultimate": "Υπέρτατη",
-    "ultimatesCrafted": "Ultimates Κατασκευασμένα",
+    "ultimatesCrafted": "Φτιαγμένα Ultimates",
     "utility": "Χρησιμότητα",
     "vampires-killed": "Σκοτωμένα Βαμπίρ",
     "version": "Έκδοση",
     "votes": "Ψήφοι",
-    "wallsFaced": "Walls που αντιμετωπίθηκαν",
+    "wallsFaced": "Walls που αντιμετωπίστηκαν",
     "wins": "Νίκες",
     "winstreak": "Σερί Νικών",
     "witherDamage": "Wither Ζημιά",
@@ -608,7 +608,7 @@
     "arcadeWins": "Arcade Νίκες",
     "spec": "Spec",
     "capturePoints": "Αιχμαλώτιση Πόντων",
-    "defendPoints": "Πόντοι Προστασίας",
+    "defendPoints": "Υπεράσπιση Πόντων",
     "draws": "Ισοπαλίες",
     "sheepThrown": "Πρόβατα που Ρίχτηκαν",
     "sheepKilled": "Πρόβατα Που Σκοτώθηκαν",
@@ -622,8 +622,8 @@
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Μπες στο **$t(socials.discord)** και κέρδισε **20% χαμηλότερο χρόνο επαναφόρτισης** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Κάνε κλικ **[here](<https://statsify.net/invite>)** για να προσκαλέσεις το Statsify στον δικό σου server!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** προσφέρει πρόσθετες λειτουργίες, όπως εξατομικευμένα σήματα προφίλ. Βρες την πλήρη λίστα με τα οφέλη **[here](<https://statsify.net/premium>)**!",
+    "invite": "$t(emojis:socials.discord) Κάνε κλικ **[εδώ](<https://statsify.net/invite>)** για να προσκαλέσεις το Statsify στον δικό σου server!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** προσφέρει πρόσθετες λειτουργίες, όπως εξατομικευμένα σήματα προφίλ. Βρες την πλήρη λίστα με τα οφέλη **[εδώ](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Δες τις κορυφαίες θέσεις σου στο leaderboard με **[Statsify Premium](<https://statsify.net/premium>)** χρησιμοποιώντας το `/rankings`",
     "verify": "$t(emojis:check) Εκτέλεσε το `/verify` για να εκτελέσεις εντολές χωρίς να εισάγεις το όνομα χρήστη σου καθώς και να λάβεις **10% χαμηλότερα cooldowns**",
     "resetSession": "$t(emojis:reset) Μπορείς να **επαναφέρεις** τα στατιστικά συνεδρίας σου με `/reset session`.",

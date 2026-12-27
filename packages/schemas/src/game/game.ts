@@ -10,20 +10,10 @@ import { Field } from "#metadata";
 import { type GameCode, type GameId, GameIdMapping } from "./constants.js";
 
 export class Game {
-  @Field({
-    docs: {
-      enumName: "GameCode",
-    },
-    type: () => String,
-  })
+  @Field({ type: () => String })
   code: GameCode;
 
-  @Field({
-    docs: {
-      enumName: "GameId",
-    },
-    type: () => String,
-  })
+  @Field({ type: () => String })
   id: GameId;
 
   constructor(code: GameCode) {

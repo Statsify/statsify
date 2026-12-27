@@ -40,7 +40,7 @@ export type Mode =
 
 type SubMode = { api: string; formatted?: string };
 
-export class GameModes<Modes extends Mode[]> {
+export class GameModes<const Modes extends Mode[]> {
   #modes: GameModeWithSubModes<Modes>[];
   #hypixelModes: Record<string, string>;
 

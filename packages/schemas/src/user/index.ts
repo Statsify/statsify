@@ -67,35 +67,35 @@ export class User {
   locale?: string | null;
 
   static isIron(user: User | null): boolean {
-    return User.#isTier(user, UserTier.IRON);
+    return isTier(user, UserTier.IRON);
   }
 
   static isGold(user: User | null): boolean {
-    return User.#isTier(user, UserTier.GOLD);
+    return isTier(user, UserTier.GOLD);
   }
 
   static isDiamond(user: User | null): boolean {
-    return User.#isTier(user, UserTier.DIAMOND);
+    return isTier(user, UserTier.DIAMOND);
   }
 
   static isEmerald(user: User | null): boolean {
-    return User.#isTier(user, UserTier.EMERALD);
+    return isTier(user, UserTier.EMERALD);
   }
 
   static isNetherite(user: User | null): boolean {
-    return User.#isTier(user, UserTier.NETHERITE);
+    return isTier(user, UserTier.NETHERITE);
   }
 
   static isStaff(user: User | null): boolean {
-    return User.#isTier(user, UserTier.STAFF);
+    return isTier(user, UserTier.STAFF);
   }
 
   static isCore(user: User | null): boolean {
-    return User.#isTier(user, UserTier.CORE);
+    return isTier(user, UserTier.CORE);
   }
 
   static hasExtrudedSkins(user: User | null): boolean {
-    return User.#isTier(user, UserTier.GOLD) && (user?.extrudedSkins ?? false);
+    return isTier(user, UserTier.GOLD) && (user?.extrudedSkins ?? false);
   }
 
   static getLogo(user: User | null) {
@@ -138,11 +138,11 @@ export class User {
 
     return prettify(tiers.find(([, value]) => value === tier)?.[0] ?? "NONE");
   }
+}
 
-  static #isTier(user: User | null, tier: UserTier): boolean {
-    const userTier = user?.tier ?? UserTier.NONE;
-    return userTier >= tier;
-  }
+function isTier(user: User | null, tier: UserTier): boolean {
+  const userTier = user?.tier ?? UserTier.NONE;
+  return userTier >= tier;
 }
 
 export * from "./theme.js";

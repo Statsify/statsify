@@ -40,22 +40,22 @@
       {
         "matchUpdateTypes": ["minor", "patch"],
         "matchCurrentVersion": "!/^0/",
-        "automerge": true,
         "commitMessagePrefix": "chore(deps):"
       },
       {
-        "matchDepTypes": ["engines"],
-        "enabled": false
+        "matchPackageNames": ["oxfmt", "oxlint"],
+        "groupName": "oxc"
       },
       {
-        "matchPackageNames": ["mongoose", "@typegoose/typegoose", "@m8a/nestjs-typegoose"],
+        "matchPackageNames": ["mongoose", "@typegoose/typegoose"],
         "matchUpdateTypes": ["major"],
         "groupName": "mongoose"
       },
       {
-        "matchPackageNames": ["@nestjs/**", "@fastify/static", "@fastify/view"],
-        "matchUpdateTypes": ["major"],
-        "groupName": "nest"
+        "description": "oRPC's packages release together, and its betas can break between versions",
+        "matchPackageNames": ["@orpc/**"],
+        "groupName": "orpc",
+        "automerge": false
       }
     ]
   }

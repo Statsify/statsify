@@ -6,25 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { HAS_PRIVATE_ASSETS, getAssetPath } from "./paths.ts";
 import { type Image, loadImage } from "skia-canvas";
 import { User, UserLogo } from "@statsify/schemas";
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-type AssetSource = "public" | "private";
-
-const ASSETS_PATH = "../../assets";
-const PRIVATE_ASSETS_PATH = join(ASSETS_PATH, "private");
-
-export const HAS_PRIVATE_ASSETS = existsSync(join(PRIVATE_ASSETS_PATH, "LICENSE"));
-
-const inferAssetSource = (file: string): AssetSource =>
-  HAS_PRIVATE_ASSETS && existsSync(join(PRIVATE_ASSETS_PATH, file)) ? "private" : "public";
-
-export const getAssetPath = (path: string, source?: AssetSource) => {
-  source ??= inferAssetSource(path);
-  return join(ASSETS_PATH, source, path);
-};
+export { HAS_PRIVATE_ASSETS, getAssetPath } from "./paths.ts";
 
 const getImage = (path: string) => loadImage(getAssetPath(path));
 

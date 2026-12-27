@@ -41,6 +41,7 @@ export type EventType = {
 export type EventPeriod = "summer" | "halloween" | "christmas" | "easter";
 
 export const EVENT_TYPES: EventType[] = [
+  { period: "christmas", year: 2026, key: "christmas2026" },
   { period: "halloween", year: 2026, key: "halloween2026" },
   { period: "summer", year: 2026, key: "summer2026" },
   { period: "easter", year: 2026, key: "easter2026" },
@@ -116,6 +117,9 @@ export class Events {
   @Field({ leaderboard: { name: "Halloween 2026" } })
   halloween2026: Event;
 
+  @Field({ leaderboard: { name: "Christmas 2026" } })
+  christmas2026: Event;
+
   @Field()
   silver: number;
 
@@ -138,6 +142,7 @@ export class Events {
     this.easter2026 = new Event(10_000, data.easter?.["2026"]);
     this.summer2026 = new Event(25_000, data.summer?.["2026"]);
     this.halloween2026 = new Event(10_000, data.halloween?.["2026"]);
+    this.christmas2026 = new Event(10_000, data.christmas?.["2026"]);
 
     this.silver = data.silver;
   }

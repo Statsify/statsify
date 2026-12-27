@@ -21,7 +21,7 @@
     "badge-reset": "รีเซ็ตตราโปรไฟล์ของคุณ",
     "badge-set": "อัปโหลดป้ายโปรไฟล์ใหม่",
     "badge-view": "ดูตราสัญลักษณ์โปรไฟล์ปัจจุบันของคุณ",
-    "cape": "ดู Minecraft และเสื้อคลุม Optifine ของใครบางคน",
+    "cape": "ดูเสื้อคลุม Minecraft และ Optifine ของใครบางคน",
     "quests-command": "ดูสถิติภารกิจของคุณ {{name}}",
     "close": "Close the current support ticket",
     "colors": "รายการรหัสสี Minecraft",
@@ -29,7 +29,7 @@
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "ดูจำนวนเกมปัจจุบันของ Hypixel",
+    "game-counts": "ดูจำนวนผู้เล่นปัจจุบันในแต่ละเกมของ Hypixel",
     "gtbhelper": "สร้างรายการคำตอบ Guess The Build ที่เป็นไปได้ตามคำใบ้ที่กำหนด",
     "guild": "View your guild's stats",
     "guild-list": "ดูรายชื่อสมาชิกกิลด์ของคุณ",
@@ -41,7 +41,7 @@
     "session-delete": "ลบสถิติช่วงเวลาเล่นของคุณ",
     "hypixel-command": "ดูสถิติ {{name}} ของคุณ",
     "invite": "เชิญ Statsify",
-    "language": "เปลี่ยนภาษาที่คุณเห็นคำตอบใน",
+    "language": "เปลี่ยนภาษาที่คุณเห็นในคำตอบ",
     "leaderboard-command": "ดูตารางผู้นำของ {{name}}",
     "ping": "ดูผู้สร้างและผู้มีส่วนร่วมของ Statsify",
     "rankings": "ดูตำแหน่งกระดานผู้นำด้านบนของคุณ",
@@ -50,7 +50,7 @@
     "ratios-command": "ดูเหตุการณ์สำคัญและการประมาณค่า {{name}} ของคุณ",
     "server": "ดูสถานะเซิร์ฟเวอร์ Minecraft",
     "skin": "ดูสกิน Minecraft ของใครบางคน",
-    "socials": "ดู Hypixel ที่เชื่อมโยงโซเชียลของใครบางคน",
+    "socials": "ดูโซเชียลที่เชื่อมโยงกับ Hypixel ของใครบางคน",
     "status": "ดูสถานะ Hypixel ของใครบางคน",
     "tags": "Manage support tags",
     "tags-create": "Create a support tag",
@@ -95,21 +95,21 @@
     }
   },
   "cooldown": {
-    "description": "โปรดรอ `{{time}}` ก่อนใช้ `{{command}}` อีกครั้ง.\n\nเรียนรู้วิธีลดคูลดาวน์ [here](https://statsify.net/premium)",
+    "description": "โปรดรอ `{{time}}` ก่อนใช้ `{{command}}` อีกครั้ง.\n\nเรียนรู้วิธีลดคูลดาวน์ [ที่นี่](https://statsify.net/premium)",
     "title": "คูลดาวน์ที่ใช้งาน"
   },
   "embeds": {
     "available": {
       "blocked": "เว้นแต่ชื่อจะถูกบล็อกชั่วคราวหรือถาวรโดย Mojang.",
       "invalidCharacters": "ตัวอักษรที่ไม่ถูกต้อง",
-      "tooLong": "นานเกินไป"
+      "tooLong": "ยาวเกินไป"
     },
     "colors": {
       "bold": "ตัวหนา",
       "color": "สี",
       "italic": "ตัวเอียง",
       "mainHex": "เลขฐานสิบหกหลัก",
-      "obfuscated": "งงงวย",
+      "obfuscated": "อักษรสุ่ม",
       "reset": "รีเซ็ต",
       "shadowHex": "ฐานสิบหกเงา",
       "strikethrough": "ขีดฆ่า",
@@ -129,13 +129,13 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "เกม Hypixel นับ"
+      "title": "จำนวนผู้เล่นแต่ละเกมใน Hypixel"
     },
     "gtbhelper": {
       "title": "โซลูชัน GTB ที่เป็นไปได้"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "ต้องการความช่วยเหลือ? เข้าร่วม $t(socials.discord) ของเราแล้วเปิดทิกเก็ตเพื่อติดต่อเราโดยตรง",
       "games": {
         "description": "Statsify รองรับเกมส่วนใหญ่ที่นำเสนอบน Hypixel. เพื่อตรวจสอบสถิติของคุณในเกมให้รัน `/[game]`. ตัวอย่างเช่น คุณสามารถเรียกใช้ `/bedwars` เพื่อตรวจสอบสถิติ BedWars ของคุณ.",
         "title": "เกม"
@@ -149,7 +149,7 @@
         "title": "กระดานผู้นำ"
       },
       "minecraft": {
-        "description": "คุณสามารถดูข้อมูล Minecraft ทั่วไป เช่น skin, UUID, Capes ผ่าน `/skin`, `/uuid` และ `/cape` ตามลำดับ. Statsify ยังมีคำสั่งให้สร้างข้อความ Minecraft ผ่าน `/ text`. ดูสี Minecraft ผ่าน `/colors` และดูตัวอย่างเซิร์ฟเวอร์ Minecraft ผ่าน `/server`.",
+        "description": "คุณสามารถดูข้อมูล Minecraft ทั่วไป เช่น skin, UUID, Capes ผ่าน `/skin`, `/uuid` และ `/cape` ตามลำดับ. Statsify ยังมีคำสั่งให้สร้างข้อความ Minecraft ผ่าน `/text`. ดูสี Minecraft ผ่าน `/colors` และดูตัวอย่างเซิร์ฟเวอร์ Minecraft ผ่าน `/server`.",
         "title": "Minecraft"
       },
       "title": "ความช่วยเหลือ Statsify"
@@ -165,7 +165,7 @@
       "translators": "นักแปล"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "โซเชียลของผู้เล่น"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "แท็ก `{{originalName}}` ถูกเปลี่ยนชื่อเป็น `{{newName}}` แล้ว!",
         "title": "Successfully Renamed"
       }
     }
@@ -228,15 +228,15 @@
       "title": "ไม่มีข้อมูลกระดานผู้นำ ณ จุดนี้"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "ตำแหน่งบนกระดานผู้นำที่คุณใส่ไม่ถูกต้อง",
       "title": "ตำแหน่งไม่ถูกต้อง"
     },
     "leaderboardNotFound": {
-      "description": "เราไม่พบ `leaderboard` ที่คุณต้องการ!",
+      "description": "เราไม่พบ `กระดานผู้นำ` ที่คุณต้องการ!",
       "title": "ไม่พบลีดเดอร์บอร์ด"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> ไม่ได้ **verified**. หากต้องการพูดถึงพวกเขาพวกเขาต้องเรียกใช้ `/verify` เพื่อยืนยันบัญชีของตน.",
+      "description": "<@{{tag}}> ไม่ได้รับการ **ยืนยัน**. หากต้องการพูดถึงพวกเขาพวกเขาต้องเรียกใช้ `/verify` เพื่อยืนยันบัญชีของตน.",
       "title": "ไม่มีการยืนยัน"
     },
     "missingPlayerVerification": {
@@ -244,12 +244,12 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "เพื่อให้สามารถรันคำสั่งโดยไม่ต้องระบุชื่อผู้ใช้ของคุณ คุณต้องได้รับการยืนยัน. เพื่อตรวจสอบการรันและดำเนินการ `/verify` ให้เสร็จสิ้น จากนั้นลองอีกครั้ง.",
+      "description": "เพื่อให้สามารถรันคำสั่งโดยไม่ต้องระบุชื่อผู้ใช้ของคุณ คุณต้องได้รับการยืนยัน. หากต้องการยืนยัน ให้รันและดำเนินการ `/verify` ให้เสร็จสิ้น จากนั้นลองอีกครั้ง.",
       "title": "ไม่มีการยืนยัน"
     },
     "noCape": {
       "description": "**{{username}}** ไม่มีผ้าคลุม!",
-      "title": "แหลมหายไป"
+      "title": "ไม่มีผ้าคลุม"
     },
     "noGTBSolutions": {
       "description": "เราไม่พบวิธีแก้ปัญหาสำหรับคำแนะนำที่ให้มา!",
@@ -264,7 +264,7 @@
       "title": "ไม่พบสถานะ"
     },
     "playerLeaderboardNotFound": {
-      "description": "เราไม่พบ `player` ที่คุณต้องการ!",
+      "description": "เราไม่พบ `ผู้เล่น` ที่คุณต้องการ!",
       "title": "ผู้เล่นไม่ถูกต้อง"
     },
     "playerNotInGuild": {
@@ -272,7 +272,7 @@
       "title": "กิลด์ไม่ถูกต้อง"
     },
     "premiumRequired": {
-      "description": "ตรวจสอบคุณสมบัติที่มีทั้งหมด [here](https://statsify.net/premium).",
+      "description": "ตรวจสอบคุณสมบัติที่มีทั้งหมด [ที่นี่](https://statsify.net/premium).",
       "preview": "ดูฟีเจอร์ทั้งหมดที่มีได้ที่ [ที่นี่](https://statsify.net/premium) ด้านล่างคือตัวอย่างเล็กน้อยของสิ่งที่คำสั่งนี้ทำหรือเปลี่ยนแปลง",
       "title": "จำเป็นต้องมี Statsify {{tier}} เพื่อเรียกใช้คำสั่งนี้"
     },
@@ -282,8 +282,8 @@
       "title": "เฉพาะพนักงานเท่านั้น"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "มีแท็กหรือคำสั่งที่ใช้ชื่อนี้อยู่แล้ว!",
+      "title": "ชื่อแท็กถูกใช้แล้ว"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,7 +302,7 @@
       "title": "ประเภทไฟล์ที่ไม่รองรับ"
     }
   },
-  "here": "Here",
+  "here": "ที่นี่",
   "historical": {
     "newSession": "สถิติช่วงเวลาเล่นของ **{{displayName}}** ถูกตรวจสอบเป็นครั้งแรกบน Statsify แล้ว",
     "setSessionReset": "รีเซ็ตสถิติช่วงเวลาเล่นของคุณเรียบร้อยแล้ว",
@@ -326,12 +326,12 @@
     }
   },
   "minecraft": {
-    "available": "มีอยู่",
+    "available": "พร้อมใช้งาน",
     "trimmedUUID": "UUID ที่ตัดแต่งแล้ว",
     "unavailable": "ไม่พร้อมใช้งาน",
     "username": "ชื่อผู้ใช้"
   },
-  "overall": "Overall",
+  "overall": "ภาพรวม",
   "players": "ผู้เล่น",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -341,7 +341,7 @@
   "stats": {
     "achievementPoints": "คะแนนความสำเร็จ",
     "adrenaline": "อะดรีนาลีน",
-    "assists": "อะดรีนาลีน",
+    "assists": "ช่วยเหลือ",
     "alphaWins": "อัลฟาชนะ",
     "bblr": "BBLR",
     "bedsBroken": "เตียงหัก",
@@ -357,28 +357,28 @@
     "bombsPlanted": "วางระเบิด",
     "bounty": "เงินรางวัล",
     "bountyKills": "ค่าหัวฆ่า",
-    "bowHits": "Bow Hits",
-    "bowKills": "โบว์ฆ่า",
-    "bowShots": "Bow Shots",
+    "bowHits": "ยิงธนูโดน",
+    "bowKills": "ฆ่าด้วยธนู",
+    "bowShots": "ยิงธนู",
     "boxesPickedUp": "กล่องสะสม",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "เวลา Bridging ดีที่สุด",
     "bronzeTrophies": "ถ้วยรางวัลทองแดง",
     "candyFound": "พบขนม",
     "challenges": "ความท้าทาย",
-    "checkpoints": "Checkpoints",
-    "class": "ระดับ",
+    "checkpoints": "เช็กพอยต์",
+    "class": "คลาส",
     "coins": "เหรียญ",
     "contracts": "สัญญา",
     "correctGuesses": "ทายถูก",
     "damage": "ความเสียหาย",
-    "deaths": "ผู้เสียชีวิต",
+    "deaths": "ตาย",
     "detectiveWins": "นักสืบชนะ",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "ทแยง (ยาว)",
+    "diagonalMedium": "ทแยง (กลาง)",
+    "diagonalShort": "ทแยง (สั้น)",
     "diamonds": "เพชร",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "ประตูที่เปิด",
     "doublesWins": "ชนะคู่",
     "eggsFound": "พบไข่",
     "emeralds": "มรกต",
@@ -392,7 +392,7 @@
     "expGained": "ได้รับ EXP",
     "extraUltimates": "อัลติเมทพิเศษ",
     "fastestDetectiveWin": "วินนักสืบที่เร็วที่สุด",
-    "fastestMurdererWin": "ฆาตกรที่เร็วที่สุดชนะ",
+    "fastestMurdererWin": "ฆาตกรชนะเร็วที่สุด",
     "fastestWin": "ชนะเร็วที่สุด",
     "fastestWoolCapture": "จับขนแกะได้เร็วที่สุด",
     "finalAssists": "การช่วยเหลือครั้งสุดท้าย",
@@ -408,7 +408,7 @@
     "gamesPlayed": "เกมส์ที่เล่น",
     "giftsFound": "พบของขวัญ",
     "giftsSent": "ส่งของขวัญแล้ว",
-    "goals": "เป้าหมาย",
+    "goals": "ประตู",
     "godfather": "เจ้าพ่อ",
     "godlikes": "เทพบุตร",
     "gold": "ทอง",
@@ -420,30 +420,30 @@
     "grandPrixTokens": "โทเค็น GP",
     "guild": {
       "averageMemberGexp": "สมาชิกเฉลี่ย GEXP",
-      "createdOn": "สร้างบน",
+      "createdOn": "สร้างเมื่อ",
       "daily": "รายวัน",
-      "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
+      "daily-gexp": "$t(stats.guild.gexp) $t(stats.guild.daily)",
       "date": "วันที่",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}} วันที่แล้ว",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP แต่ละเกม",
       "guild": "กิลด์",
       "guildMaster": "หัวหน้ากิลด์",
-      "joinedAt": "เข้าร่วมที่",
+      "joinedAt": "เข้าร่วมเมื่อ",
       "level": "ระดับกิลด์",
       "members": "สมาชิกกิลด์",
-      "misc": "Miscellaneous",
+      "misc": "อื่น ๆ",
       "monthly": "รายเดือน",
-      "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
+      "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "เควสกิลด์",
-      "rank": "อันดับกิลด์",
+      "rank": "ยศในกิลด์",
       "scaledGexp": "สเกล GEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "เดือนนี้",
+      "thisWeek": "สัปดาห์นี้",
+      "today": "วันนี้",
       "weekly": "รายสัปดาห์",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "weekly-gexp": "$t(stats.guild.gexp) $t(stats.guild.weekly)",
+      "yesterday": "เมื่อวาน"
     },
     "hat": "หมวก",
     "heads": "หัว",
@@ -464,7 +464,7 @@
     "humans-killed": "มนุษย์ถูกฆ่า",
     "infectedWins": "ผู้ชนะที่ติดเชื้อ",
     "iron": "เหล็ก",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "ไอเทมที่ซื้อ",
     "karma": "กรรม",
     "kdr": "KDR",
     "kicks": "เตะ",
@@ -473,7 +473,7 @@
     "killsAsMurderer": "ฆ่าอย่างฆาตกร",
     "killsAsSurvivor": "ฆ่าในฐานะผู้รอดชีวิต",
     "killsAsAlpha": "สังหารในบทบาทอัลฟา",
-    "killstreaks": "คิลสตรีค",
+    "killstreaks": "จำนวนคิลสตรีค",
     "kit": "ชุดปัจจุบัน",
     "knife": "มีด",
     "knifeKills": "สังหารด้วยมีด",
@@ -481,18 +481,18 @@
     "lapsCompleted": "รอบ",
     "lastAction": "การกระทำครั้งสุดท้าย",
     "lastActionTime": "เวลาดำเนินการล่าสุด",
-    "lastAliveGames": "ครั้งสุดท้ายที่มีชีวิตอยู่",
+    "lastAliveGames": "รอดเป็นคนสุดท้าย",
     "lastGame": "เกมสุดท้าย",
     "lastLogin": "เข้าสู่ระบบครั้งล่าสุด",
     "layers": "เลเยอร์",
     "level": "ระดับ",
     "levelsGained": "ระดับที่ได้รับ",
-    "lifetimeRenown": "เกียรติยศตลอดชีวิต",
+    "lifetimeRenown": "ชื่อเสียงตลอดชีวิต",
     "loginTime": "เวลาเข้าสู่ระบบ",
     "logoutTime": "เวลาออกจากระบบ",
     "longestGame": "เกมที่ใช้เวลานานที่สุด",
     "lootChests": "หีบสมบัติ",
-    "losses": "ขาดทุน",
+    "losses": "แพ้",
     "magicalChests": "หีบวิเศษ",
     "magicalKeys": "กุญแจวิเศษ",
     "map": "แผนที่",
@@ -504,12 +504,12 @@
     "mostVampireKills": "ฆ่าแวมไพร์มากที่สุด",
     "mounts": "เมาท์",
     "murdererWins": "ฆาตกรชนะ",
-    "mysticsEnchanted": "มิสติกหลงเสน่ห์",
+    "mysticsEnchanted": "มิสติกที่เอนชานต์",
     "mythic-favor": "ความโปรดปรานในตำนาน",
     "networkLevel": "ระดับเครือข่าย",
     "notAvailable": "N/A",
     "objectives": "วัตถุประสงค์",
-    "offensive": "ก้าวร้าว",
+    "offensive": "โจมตี",
     "offline": "ออฟไลน์",
     "online": "ออนไลน์",
     "opals": "โอปอล",
@@ -531,18 +531,18 @@
       "goldTrophy": "ความก้าวหน้าของถ้วยรางวัลทองคำ",
       "kill": "ฆ่าคืบหน้า",
       "score": "ความคืบหน้าของคะแนน",
-      "win": "ชนะความคืบหน้า"
+      "win": "ความคืบหน้าการชนะ"
     },
     "quests": "เควส",
-    "ranksGifted": "อันดับพรสวรรค์",
+    "ranksGifted": "แรงก์ที่มอบให้",
     "rebelKills": "ผู้โจมตีสังหาร",
     "renown": "ชื่อเสียง",
     "rewardStreak": "สถิติรับรางวัลต่อเนื่อง",
     "roundWins": "รอบชนะ",
     "rune": "รูน",
     "score": "คะแนน",
-    "seekerWins": "ผู้แสวงหาชัยชนะ",
-    "shotAccuracy": "ความถูกต้องยิง",
+    "seekerWins": "ซีกเกอร์ชนะ",
+    "shotAccuracy": "ความแม่นยำการยิง",
     "shotsFired": "นัดยิง",
     "silver": "เงิน",
     "silverTrophies": "ถ้วยรางวัลเงิน",
@@ -553,21 +553,21 @@
     "starsEarned": "รับดาว",
     "started": "เริ่ม",
     "status": "สถานะ",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "ตรง (ยาว)",
+    "straightMedium": "ตรง (กลาง)",
+    "straightShort": "ตรง (สั้น)",
+    "successRate": "อัตราสำเร็จ",
+    "successes": "สำเร็จ",
     "suicides": "การฆ่าตัวตาย",
     "superVotes": "โหวตสุดยอด",
     "superluck": "ซุปเปอร์ลัค",
     "support": "สนับสนุน",
-    "survivals": "Survivals",
+    "survivals": "รอดชีวิต",
     "survivorWins": "ผู้รอดชีวิตชนะ",
     "tags": "แท็ก",
     "tauntsUsed": "ใช้เหน็บ",
     "thrownKnifeKills": "มีดขว้างสังหาร",
-    "title": "ชื่อ",
+    "title": "ฉายา",
     "tokens": "โทเค็น",
     "total": "ทั้งหมด",
     "totalSlumberTickets": "ตั๋วหลับฝันทั้งหมด",
@@ -575,11 +575,11 @@
     "trail": "เส้นทาง",
     "transfusion": "การถ่ายเลือด",
     "trapKills": "กับดักฆ่า",
-    "trigger": "สิ่งกระตุ้น",
+    "trigger": "ไกปืน",
     "tripleShot": "ทริปเปิ้ลช็อต",
     "trophyRate": "อัตรารางวัล",
     "ultimate": "สุดยอด",
-    "ultimatesCrafted": "สุดยอดฝีมือ",
+    "ultimatesCrafted": "อัลติเมทที่คราฟต์",
     "utility": "คุณประโยชน์",
     "vampires-killed": "แวมไพร์ถูกฆ่า",
     "version": "เวอร์ชั่น",
@@ -587,14 +587,14 @@
     "wallsFaced": "กำแพงเผชิญ",
     "wins": "ชนะ",
     "winstreak": "วินสตรีค",
-    "witherDamage": "เหี่ยวเฉาเสียหาย",
-    "witherKills": "เหี่ยวเฉาฆ่า",
+    "witherDamage": "ความเสียหายต่อ Wither",
+    "witherKills": "ฆ่า Wither",
     "wlr": "WLR",
     "wool": "ขนสัตว์",
     "woolCaptured": "ขนแกะที่จับได้",
     "woolPickedUp": "ขนแกะที่เก็บได้",
     "woolPlaced": "ผ้าขนสัตว์วาง",
-    "zombieKills": "ซอมบี้ฆ่า",
+    "zombieKills": "ฆ่าซอมบี้",
     "potionsBrewed": "ปรุงยา",
     "positions": "ตำแหน่ง",
     "powerupsCollected": "พาวเวอร์อัพที่เก็บได้",
@@ -622,9 +622,9 @@
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) เข้าร่วมกับเรา **$t(socials.discord)** และรับ **20% คูลดาวน์ที่ต่ำกว่า**$t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) คลิก **[here](<https://statsify.net/invite>)** เพื่อเชิญ Statsify เข้าสู่เซิร์ฟเวอร์ของคุณเอง!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** มีคุณสมบัติเพิ่มเติม เช่น ป้ายโปรไฟล์ส่วนบุคคล. พบสิทธิประโยชน์ทั้งหมด **[here](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) ดูตำแหน่งกระดานผู้นำอันดับสูงสุดของคุณด้วย **[Statsify Premium] \n (<https://statsify.net/premium>)** โดยใช้ `/rankings`",
+    "invite": "$t(emojis:socials.discord) คลิก **[ที่นี่](<https://statsify.net/invite>)** เพื่อเชิญ Statsify เข้าสู่เซิร์ฟเวอร์ของคุณเอง!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** มีคุณสมบัติเพิ่มเติม เช่น ป้ายโปรไฟล์ส่วนบุคคล. พบสิทธิประโยชน์ทั้งหมด **[ที่นี่](<https://statsify.net/premium>)**!",
+    "rankings": "$t(emojis:logos.iron) ดูตำแหน่งกระดานผู้นำอันดับสูงสุดของคุณด้วย **[Statsify Premium](<https://statsify.net/premium>)** โดยใช้ `/rankings`",
     "verify": "$t(emojis:check) รัน `/verify` เพื่อรันคำสั่งโดยไม่ต้องป้อนชื่อผู้ใช้ของคุณ และรับ **10% คูลดาวน์ที่ต่ำกว่า**",
     "resetSession": "$t(emojis:reset) คุณสามารถ **รีเซ็ต** สถิติช่วงเวลาเล่นของคุณได้ด้วยคำสั่ง `/reset session`",
     "sessions": "$t(emojis:reset) ติดตามความก้าวหน้าของสถิติของคุณด้วยระบบช่วงเวลาและคำสั่ง `/session`"
@@ -649,7 +649,7 @@
       "button": "กรอกรหัสยืนยัน"
     },
     "notVerified": {
-      "description": "คุณต้องได้รับการยืนยันก่อนที่จะไม่สามารถยืนยันได้!",
+      "description": "คุณต้องได้รับการยืนยันก่อนจึงจะยกเลิกการยืนยันได้!",
       "title": "ไม่ได้รับการยืนยัน"
     },
     "requiredVerification": {

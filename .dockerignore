@@ -4,10 +4,12 @@
 **/.turbo
 **/.next
 **/*.tsbuildinfo
+**/.tsbuild
 **/.env
 **/commands.json
 /config.js
 /config.json
+/config.ts
 /coverage
 /data
 /media

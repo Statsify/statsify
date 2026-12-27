@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { fetchSkin } from "~/app/api/skin/fetch-skin";
 import type { NextRequest } from "next/server";
-import { env } from "~/app/env";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const uuid = searchParams.get("uuid");
-  return fetch(`${env.API_URL}/skin?uuid=${uuid}`, { headers: { "X-API-KEY": env.API_KEY } });
+  return fetchSkin(request, `/skin?uuid=${uuid}`);
 }

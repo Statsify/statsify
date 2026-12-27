@@ -6,11 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
 import { Guild } from "@statsify/schemas";
-import { SuccessResponse } from "./success.response.js";
+import { SuccessResponse } from "./success.response.ts";
 
 export class GetGuildResponse extends SuccessResponse {
-  @ApiProperty()
   guild: Guild;
 }

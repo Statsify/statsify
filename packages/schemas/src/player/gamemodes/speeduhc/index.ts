@@ -30,7 +30,7 @@ export const SPEED_UHC_MODES = new GameModes([
   { api: "huntsman" },
   { api: "fortune" },
   { api: "vampirism" },
-] as const);
+]);
 
 const prefixes: GamePrefix[] = titleScores.map((level) => ({
   fmt: formatLevel,

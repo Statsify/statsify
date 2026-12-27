@@ -6,30 +6,22 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
-import { NotFoundException } from "./base.404.js";
-import { Player, PlayerStatus } from "@statsify/schemas";
+import { ORPCError } from "@orpc/client";
+import type { Player, PlayerStatus } from "@statsify/schemas";
 
-export class StatusNotFoundException extends NotFoundException {
-  @ApiProperty()
-  uuid: string;
-
-  @ApiProperty()
-  displayName: string;
-
-  @ApiProperty()
-  prefixName: string;
-
-  @ApiProperty()
-  actions: PlayerStatus;
-
+export class StatusNotFoundException extends ORPCError<
+  "NOT_FOUND",
+  { uuid: string; displayName: string; prefixName: string; actions: PlayerStatus }
+> {
   constructor(player: Player) {
-    super({
+    super("NOT_FOUND", {
       message: "status",
-      uuid: player.uuid,
-      displayName: player.displayName,
-      prefixName: player.prefixName,
-      actions: player.status,
+      data: {
+        uuid: player.uuid,
+        displayName: player.displayName,
+        prefixName: player.prefixName,
+        actions: player.status,
+      },
     });
   }
 }

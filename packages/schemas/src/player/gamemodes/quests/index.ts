@@ -59,7 +59,7 @@ export const QUEST_MODES = new GameModes([
   { api: "WALLS", formatted: removeFormatting(FormattedGame.WALLS) },
   { api: "WARLORDS", formatted: removeFormatting(FormattedGame.WARLORDS) },
   { api: "WOOLGAMES", formatted: removeFormatting(FormattedGame.WOOLGAMES) },
-] as const);
+]);
 
 export type QuestModes = ExtractGameModes<typeof QUEST_MODES>;
 
@@ -153,13 +153,13 @@ export class Quests {
       0
     );
 
-    this.weeklyTotal = Quests.#getTotal(this.weekly);
-    this.dailyTotal = Quests.#getTotal(this.daily);
+    this.weeklyTotal = getTotal(this.weekly);
+    this.dailyTotal = getTotal(this.daily);
   }
+}
 
-  static #getTotal<T extends GenericQuestInstance>(quests: T): number {
-    return Object.values(quests).reduce((total, game) => total + game.total, 0);
-  }
+function getTotal<T extends GenericQuestInstance>(quests: T): number {
+  return Object.values(quests).reduce((total, game) => total + game.total, 0);
 }
 
 export { HYPIXEL_TIME_ZONE, QuestTime, getWeeklyQuestReset } from "./util.js";

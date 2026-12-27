@@ -99,7 +99,7 @@ export const DUELS_MODES = new GameModes([
   { hypixel: "DUELS_SPLEEF_DUEL", formatted: "Spleef" },
   { hypixel: "DUELS_BOWSPLEEF_DUEL", formatted: "Bow Spleef" },
   { hypixel: "DUELS_CLASSIC_DOUBLES", formatted: "Classic Doubles" },
-] as const);
+]);
 
 export type DuelsModes = ExtractGameModes<typeof DUELS_MODES>;
 

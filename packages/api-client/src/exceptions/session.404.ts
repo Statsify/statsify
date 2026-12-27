@@ -6,21 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ApiProperty } from "@nestjs/swagger";
-import { NotFoundException } from "./base.404.js";
+import { ORPCError } from "@orpc/client";
 
-export class SessionNotFoundException extends NotFoundException {
-  @ApiProperty()
-  uuid: string;
-
-  @ApiProperty()
-  displayName: string;
-
+export class SessionNotFoundException extends ORPCError<
+  "NOT_FOUND",
+  { uuid: string; displayName: string }
+> {
   constructor(uuid: string, displayName: string) {
-    super({
-      message: "session",
-      uuid,
-      displayName,
-    });
+    super("NOT_FOUND", { message: "session", data: { uuid, displayName } });
   }
 }

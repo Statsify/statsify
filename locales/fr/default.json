@@ -38,7 +38,7 @@
     "guild-top": "Voir vos principaux contributeurs de GEXP",
     "help": "Une description basique de ce que Statsify fait pour vous et votre serveur",
     "session-command": "Voir vos stats de session en {{name}}",
-    "session-delete": "Delete your session stats",
+    "session-delete": "Supprimer vos stats de session",
     "hypixel-command": "Voir vos stats en {{name}}",
     "invite": "Inviter Statsify",
     "language": "Changer la langue dans laquelle vous voyez les réponses",
@@ -71,7 +71,7 @@
     "uuid": "Obtenir l'UUID Minecraft de quelqu'un",
     "verify": "Associer vos comptes Discord et Minecraft",
     "watchdog": "Voir le nombre de bannissements du Watchdog d'Hypixel",
-    "reset-session": "Réinnisialiser vos stats de session"
+    "reset-session": "Réinitialiser vos stats de session"
   },
   "config": {
     "badge": {
@@ -135,13 +135,13 @@
       "title": "Solutions possibles en GTB"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Besoin d'aide ? Rejoignez notre $t(socials.discord) et créez un ticket pour nous contacter directement.",
       "games": {
         "description": "Statsify supporte la majorité des jeux proposés sur Hypixel. Pour voir vos statistiques dans un jeu, exécutez `/[game]`. Par exemple, vous pouvez exécuter `/bedwars` pour voir vos statistiques en BedWars.",
         "title": "Jeux"
       },
       "session": {
-        "description": "Statsify vous permet de voir vos stats, comme si vous aviez commencé à jouer aujourd'hui, grâce à `/session`. La commande `/reset session` vous permet de réinnisialiser votre session, ainsi que d'en recommencer une nouvelle.",
+        "description": "Statsify vous permet de voir vos stats, comme si vous aviez commencé à jouer aujourd'hui, grâce à `/session`. La commande `/reset session` vous permet de réinitialiser votre session, ainsi que d'en recommencer une nouvelle.",
         "title": "Sessions"
       },
       "leaderboards": {
@@ -149,7 +149,7 @@
         "title": "Classements"
       },
       "minecraft": {
-        "description": "Vous pouvez afficher les informations générales de Minecraft commes les skins, les UUIDs, les capes via `/skin`, `/uuid`, et `/cape` respectivement. Statsify a également des commandes pour générer du texte Minecraft avec `/text`. Affichez les couleurs de Minecraft via `/colors` et prévisualisez les serveurs Minecraft via `/server`.",
+        "description": "Vous pouvez afficher les informations générales de Minecraft comme les skins, les UUIDs, les capes via `/skin`, `/uuid`, et `/cape` respectivement. Statsify a également des commandes pour générer du texte Minecraft avec `/text`. Affichez les couleurs de Minecraft via `/colors` et prévisualisez les serveurs Minecraft via `/server`.",
         "title": "Minecraft"
       },
       "title": "Aide de Statsify"
@@ -165,7 +165,7 @@
       "translators": "Traducteurs"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Réseaux sociaux du joueur"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Supprimé Avec Succès"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Le tag `{{originalName}}` a été renommé en `{{newName}}` !",
         "title": "Renommé Avec Succès"
       }
     }
@@ -205,7 +205,7 @@
     },
     "invalidSession": {
       "title": "Session invalide",
-      "description": "**{{displayName}}** n'a pas de session active. Il peut en créer une en tappant `/session` en étant vérifié."
+      "description": "**{{displayName}}** n'a pas de session active. Il peut en créer une en tapant `/session` en étant vérifié."
     },
     "invalidSearch": {
       "description": "Nous n'avons pas pu trouver ce que vous cherchiez !\nEntrez un nom d'utilisateur, uuid, ou mention discord.",
@@ -228,7 +228,7 @@
       "title": "Aucune donnée pour le classement à cette position"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "La position de classement que vous avez entrée est invalide.",
       "title": "Position invalide"
     },
     "leaderboardNotFound": {
@@ -240,11 +240,11 @@
       "title": "Vérification manquante"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** n'est pas **verifié**. Il doit tapper `/verify` afin de vérifier son compte.",
+      "description": "**{{displayName}}** n'est pas **vérifié**. Il doit taper `/verify` afin de vérifier son compte.",
       "title": "Vérification Manquante"
     },
     "missingSelfVerification": {
-      "description": "Pour pouvoir d'exécuter des commandes sans votre nom d'utilisateur, vous devez être vérifié. Pour se faire vérifier, exécutez et complétez `/verify` et essayez à nouveau.",
+      "description": "Pour pouvoir exécuter des commandes sans votre nom d'utilisateur, vous devez être vérifié. Pour se faire vérifier, exécutez et complétez `/verify` et essayez à nouveau.",
       "title": "Vérification manquante"
     },
     "noCape": {
@@ -279,11 +279,11 @@
     "staffOnly": {
       "description": "Cette commande est uniquement disponible pour les membres du staff de Statsify !",
       "preview": "Ci-dessous se trouve un petit aperçu du fonctionnement de la commande",
-      "title": "Résérvé au staff"
+      "title": "Réservé au staff"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Un tag ou une commande portant ce nom existe déjà !",
+      "title": "Nom de tag déjà pris"
     },
     "tagNotFound": {
       "description": "Le tag que vous avez fourni n'a pas été trouvé !",
@@ -302,11 +302,11 @@
       "title": "Type de fichier non pris en charge"
     }
   },
-  "here": "Here",
+  "here": "Ici",
   "historical": {
     "newSession": "Les stats de session de **{{displayName}}** ont été vérifiées pour la première fois sur Statsify.",
     "setSessionReset": "Vous avez bien réinitialisé vos stats de session.",
-    "deleteSession": "Successfully deleted your session stats."
+    "deleteSession": "Vous avez bien supprimé vos stats de session."
   },
   "leaderboard": {
     "guildInput": {
@@ -331,7 +331,7 @@
     "unavailable": "Indisponible",
     "username": "Nom d'utilisateur"
   },
-  "overall": "Overall",
+  "overall": "Général",
   "players": "Joueurs",
   "socials": {
     "invite": "[Invitation](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,7 +342,7 @@
     "achievementPoints": "Points de Succès",
     "adrenaline": "Adrénaline",
     "assists": "Assistances",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "Victoires en Alpha",
     "bblr": "BBLR",
     "bedsBroken": "Lits Détruits",
     "bedsLost": "Lits Perdus",
@@ -357,12 +357,12 @@
     "bombsPlanted": "Bombes plantées",
     "bounty": "Prime",
     "bountyKills": "Éliminations de prime",
-    "bowHits": "Bow Hits",
+    "bowHits": "Tirs réussis",
     "bowKills": "Éliminations à l'arc",
-    "bowShots": "Bow Shots",
+    "bowShots": "Tirs à l'arc",
     "boxesPickedUp": "Boîtes collectées",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Records de bridging",
     "bronzeTrophies": "Trophées de bronze",
     "candyFound": "Bonbons trouvés",
     "challenges": "Challenges",
@@ -374,27 +374,27 @@
     "damage": "Dégâts",
     "deaths": "Morts",
     "detectiveWins": "Victoires en détective",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonale longue",
+    "diagonalMedium": "Diagonale moyenne",
+    "diagonalShort": "Diagonale courte",
     "diamonds": "Diamants",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Portes ouvertes",
     "doublesWins": "Victoires en Doubles",
     "eggsFound": "Oeufs trouvés",
     "emeralds": "Émeraudes",
     "empireKills": "Éliminations en défenseur",
-    "emblem": "Emblem",
+    "emblem": "Emblème",
     "ended": "Terminé",
     "endurance": "Endurance",
-    "event-level": "Niveau d''événement",
+    "event-level": "Niveau d'événement",
     "event-exp": "EXP d'événement",
     "exp": "EXP",
     "expGained": "EXP obtenue",
-    "extraUltimates": "Ultimates supplémentaires",
+    "extraUltimates": "Ultimates bonus",
     "fastestDetectiveWin": "Victoire la plus rapide en détective",
     "fastestMurdererWin": "Victoire la plus rapide en meurtrier",
-    "fastestWin": "Victoire la plus rapide",
-    "fastestWoolCapture": "Capture de laine la plus rapide",
+    "fastestWin": "Meilleure victoire",
+    "fastestWoolCapture": "Capture la plus rapide",
     "finalAssists": "Assistances finales",
     "finalDeaths": "Morts finales",
     "finalKills": "Éliminations finales",
@@ -422,28 +422,28 @@
       "averageMemberGexp": "GEXP moyenne par membre",
       "createdOn": "Créée le",
       "daily": "Quotidienne",
-      "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
+      "daily-gexp": "$t(stats.guild.gexp) $t(stats.guild.daily)",
       "date": "Date",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "Il y a {{days}} jours",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP par jeu",
       "guild": "Guilde",
       "guildMaster": "Maître de Guilde",
       "joinedAt": "Rejoint le",
       "level": "Niveau de guilde",
       "members": "Membres de la guilde",
-      "misc": "Miscellaneous",
+      "misc": "Divers",
       "monthly": "Mensuelle",
       "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Quêtes de guilde",
       "rank": "Grade de guilde",
       "scaledGexp": "GEXP Mise à l'Échelle",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Ce mois-ci",
+      "thisWeek": "Cette semaine",
+      "today": "Aujourd'hui",
       "weekly": "Hebdomadaire",
-      "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "weekly-gexp": "$t(stats.guild.gexp) $t(stats.guild.weekly)",
+      "yesterday": "Hier"
     },
     "hat": "Chapeau",
     "heads": "Têtes",
@@ -452,19 +452,19 @@
     "headshots": "Tirs dans la tête",
     "headstart": "Avance",
     "healing": "Guérison",
-    "heroKills": "Hero Kills",
-    "heroWins": "Victoires en héro",
+    "heroKills": "Éliminations en héros",
+    "heroWins": "Victoires en héros",
     "hidden": "Caché",
     "hiderWins": "Victoires en camoufleur",
-    "highestKillstreak": "Killstreak la plus élevée",
+    "highestKillstreak": "Meilleure killstreak",
     "highestScoreFinals": "Meilleur score personnel en finale",
-    "highestScoreQualifications": "Meilleurs score en épreuve de qualification",
+    "highestScoreQualifications": "Meilleur score en épreuve de qualification",
     "highestStreak": "Série la plus élevée",
     "hits": "Coups",
     "humans-killed": "Humains tués",
     "infectedWins": "Victoires en infecté",
     "iron": "Fer",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "Objets achetés",
     "karma": "Karma",
     "kdr": "KDR",
     "kicks": "Frappes",
@@ -472,11 +472,11 @@
     "killsAsInfected": "Éliminations en infecté",
     "killsAsMurderer": "Éliminations en meurtrier",
     "killsAsSurvivor": "Éliminations en survivant",
-    "killsAsAlpha": "Kills as Alpha",
+    "killsAsAlpha": "Éliminations en tant qu'Alpha",
     "killstreaks": "Séries d'éliminations",
     "kit": "Kit actuel",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "Couteau",
+    "knifeKills": "Éliminations au couteau",
     "kwr": "KWR",
     "lapsCompleted": "Tours",
     "lastAction": "Dernière action",
@@ -487,7 +487,7 @@
     "layers": "Couches",
     "level": "Niveau",
     "levelsGained": "Niveaux gagnés",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "Renommée totale",
     "loginTime": "Heure de connexion",
     "logoutTime": "Heure de déconnexion",
     "longestGame": "Partie la plus longue",
@@ -507,7 +507,7 @@
     "mysticsEnchanted": "Mystiques enchantées",
     "mythic-favor": "Faveur mythique",
     "networkLevel": "Niveau de réseau",
-    "notAvailable": "N/A",
+    "notAvailable": "N/D",
     "objectives": "Objectifs",
     "offensive": "Offensif",
     "offline": "Hors ligne",
@@ -515,7 +515,7 @@
     "opals": "Opales",
     "overallWins": "Victoires globales",
     "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "perfectBuilds": "Constructions parfaites",
     "pingRange": "Plage de ping",
     "playtime": "Temps de jeu",
     "points": "Points",
@@ -524,7 +524,7 @@
     "powerupActivations": "Activations de power-ups",
     "powerups": "Power-ups",
     "prefix": "Préfixe",
-    "prevent": "Prévenir",
+    "prevent": "Dégâts évités",
     "progression": {
       "exp": "Progression d'EXP",
       "gexp": "Progression de GEXP",
@@ -549,24 +549,24 @@
     "slumberTickets": "Tickets de sommeil",
     "soloWins": "Victoires en solo",
     "souls": "Âmes",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "Conversions des pièces",
     "starsEarned": "Étoiles gagnées",
     "started": "Commencé",
     "status": "Statut",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Droite longue",
+    "straightMedium": "Droite moyenne",
+    "straightShort": "Droite courte",
+    "successRate": "Taux de réussite",
+    "successes": "Réussites",
     "suicides": "Suicides",
     "superVotes": "Votes Super",
     "superluck": "Super-chance",
     "support": "Support",
-    "survivals": "Survivals",
+    "survivals": "Survies",
     "survivorWins": "Victoires en survivant",
     "tags": "Tags",
-    "tauntsUsed": "Provocations Utilisées",
-    "thrownKnifeKills": "Éliminations au lancé de couteau",
+    "tauntsUsed": "Provocations",
+    "thrownKnifeKills": "Tués au couteau lancé",
     "title": "Titre",
     "tokens": "Jetons",
     "total": "Total",
@@ -599,7 +599,7 @@
     "positions": "Positions",
     "powerupsCollected": "Power-ups collectés",
     "roundsCompleted": "Tours terminés",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "Manches totales",
     "totalExp": "EXP totale",
     "gamesFinished": "Parties terminées",
     "flawlessGames": "Parties parfaites",
@@ -607,23 +607,23 @@
     "mapsCompleted": "Cartes complétées",
     "arcadeWins": "Victoires en Arcade",
     "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
+    "capturePoints": "Points capturés",
+    "defendPoints": "Points défendus",
     "draws": "Égalités",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "sheepThrown": "Moutons lancés",
+    "sheepKilled": "Moutons tués",
+    "magicWool": "Laine magique",
+    "flagCaptures": "Drapeaux capturés",
+    "flagReturns": "Drapeaux repris",
+    "airTime": "Temps aérien",
+    "potionsSplashed": "Potions jetées",
+    "powerOrbs": "Orbes de pouvoir",
+    "grenadeKills": "Éliminations à la grenade"
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Rejoignez notre **$t(socials.discord)** et obtenez **20% de cooldown en moins** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Cliquez **[ici](<https://statsify.net/invite>)** pour inviter Statsify sur votre propre serveur !",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** offre des fonctionnalités supplémentaires, tel que les badges de profil personnalisés. Trouvez **[ici](<https://statsify.net/premium> )** la liste complète des avantages !",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** offre des fonctionnalités supplémentaires, telles que les badges de profil personnalisés. Trouvez **[ici](<https://statsify.net/premium>)** la liste complète des avantages !",
     "rankings": "$t(emojis:logos.iron) Regardez vos meilleures positions dans les leaderboards avec **[Statsify Premium](<https://statsify.net/premium>)** en utilisant `/rankings`",
     "verify": "$t(emojis:check) Exécutez `/verify` pour exécuter des commandes sans entrer votre nom d'utilisateur et recevez **10% de temps de recharge réduits**",
     "resetSession": "$t(emojis:reset) Vous pouvez **réinitialiser** vos stats de session avec `/reset session`.",
@@ -638,7 +638,7 @@
     "instructions": {
       "title": "Liez votre Compte Minecraft à Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
+        "one": "Ouvrez **Minecraft** (`1.7.10` - `1.19.4`) puis allez dans la liste des serveurs",
         "two": "Connectez-vous à **`verify.statsify.net`** et copiez le code affiché",
         "three": "Revenez sur **Discord** et cliquez sur le bouton ci-dessous, puis tapez votre code"
       },

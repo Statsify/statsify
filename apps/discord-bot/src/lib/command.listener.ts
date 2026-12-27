@@ -19,7 +19,8 @@ import {
 import { Container } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
-import { config, formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/util";
+import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import { tips } from "../tips.js";
@@ -51,50 +52,49 @@ export class CommandListener extends AbstractCommandListener {
 
     if (!parentCommand) return;
 
-    const { id, username, discriminator } = interaction.getUser();
+    const id = interaction.getUserId();
     const locale = interaction.getLocale();
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
-    const transaction = Sentry.startTransaction({ name: commandName, op: "command" });
+    return Sentry.withIsolationScope(() =>
+      Sentry.startSpan({ name: commandName, op: "command" }, async () => {
+        Sentry.setContext("command", {
+          command: commandName,
+          options: data.options,
+          guild: interaction.getGuildId() ?? null,
+        });
 
-    Sentry.configureScope((scope) => scope.setSpan(transaction));
+        const user = await this.#apiService.getUser(id).catch(() => null);
 
-    Sentry.setContext("command", {
-      command: commandName,
-      options: data.options,
-      guild: interaction.getGuildId() ?? null,
-    });
+        Sentry.setUser({
+          id,
+          locale,
+          uuid: user?.uuid ?? null,
+          tier: user?.tier ?? UserTier.NONE,
+          serverMember: user?.serverMember ?? false,
+          theme: user?.theme ?? null,
+        });
 
-    const user = await this.#apiService.getUser(id).catch(() => null);
+        const context = new CommandContext(this, interaction, data);
+        context.setUser(user);
 
-    Sentry.setUser({
-      id,
-      username: `${username}#${discriminator}`,
-      locale,
-      uuid: user?.uuid ?? null,
-      tier: user?.tier ?? UserTier.NONE,
-      serverMember: user?.serverMember ?? false,
-      theme: user?.theme ?? null,
-    });
+        const preconditions = [
+          this.tierPrecondition.bind(this, command, user),
+          this.#cooldownPrecondition.bind(this, parentCommand, user, id),
+        ];
 
-    const context = new CommandContext(this, interaction, data);
-    context.setUser(user);
+        this.#apiService.incrementCommand(commandName);
 
-    const preconditions = [
-      this.tierPrecondition.bind(this, command, user),
-      this.#cooldownPrecondition.bind(this, parentCommand, user, id),
-    ];
-
-    this.#apiService.incrementCommand(commandName);
-
-    return this.executeCommand({
-      commandName,
-      command,
-      context,
-      preconditions,
-      message: this.#getTipResponse(commandName, user),
-    });
+        return this.executeCommand({
+          commandName,
+          command,
+          context,
+          preconditions,
+          message: this.#getTipResponse(commandName, user),
+        });
+      })
+    );
   }
 
   #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {

@@ -8,15 +8,15 @@
 
 "use client";
 
-import Arcade from "~/public/backgrounds/arcade.png";
-import BedWars from "~/public/backgrounds/bedwars.png";
-import Bingo from "~/public/backgrounds/bingo.png";
-import Duels from "~/public/backgrounds/duels.png";
-import General from "~/public/backgrounds/general.png";
-import Guilds from "~/public/backgrounds/guilds.png";
-import SkyWars from "~/public/backgrounds/skywars.png";
-import UHC from "~/public/backgrounds/uhc.png";
-import WoolGames from "~/public/backgrounds/woolgames.png";
+import Arcade from "~/public/backgrounds/arcade.webp";
+import BedWars from "~/public/backgrounds/bedwars.webp";
+import Bingo from "~/public/backgrounds/bingo.webp";
+import Duels from "~/public/backgrounds/duels.webp";
+import General from "~/public/backgrounds/general.webp";
+import Guilds from "~/public/backgrounds/guilds.webp";
+import SkyWars from "~/public/backgrounds/skywars.webp";
+import UHC from "~/public/backgrounds/uhc.webp";
+import WoolGames from "~/public/backgrounds/woolgames.webp";
 
 import Image from "next/image";
 import { animate, motion, useMotionValue } from "motion/react";
