@@ -176,7 +176,7 @@ impl Sheet {
       bitmap: self.bitmap(left, top, columns * texels_per_column),
       units_per_texel: self.units_per_texel,
       advance: columns as i32 * HALF_PIXEL + UNITS_PER_PIXEL,
-      bold_offset: UNITS_PER_PIXEL,
+      bold_offset: HALF_PIXEL,
       hang: None,
     };
 
