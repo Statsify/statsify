@@ -131,13 +131,11 @@ impl<'a> GlyphSet<'a> {
   }
 }
 
-/// Every glyph as TrueType stores it, with the measurements the other tables repeat.
 struct Outlines {
   glyf: Glyf,
   loca: Loca,
   loca_format: LocaFormat,
   metrics: Vec<LongMetric>,
-  /// Each glyph's ink, or none for one that draws nothing.
   bounds: Vec<Option<Bbox>>,
   font_bounds: Bbox,
   max_points: usize,

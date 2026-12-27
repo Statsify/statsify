@@ -87,6 +87,7 @@ export function measureText(nodes: TextNode[]): { width: number; height: number 
   if (nodes.length === 0) return { width: 0, height: 0 };
 
   let width = 0;
+
   for (const run of measureRuns(measureContext, nodes, DEFAULT_FONT.family)) width += run.width;
 
   return { width, height: Math.max(...nodes.map((node) => node.size)) * 10 };
@@ -131,8 +132,15 @@ function* measureRuns(
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
 
     for (const part of split(node.text)) {
-      const width = part.emoji ? (EMOJI_HEIGHT + 1) * size : ctx.measureText(part.text).width;
-      yield { ...part, node, width };
+      if (part.emoji) {
+        yield { ...part, node, width: (EMOJI_HEIGHT + 1) * size };
+        continue;
+      }
+
+      const text = part.ascii ? part.text : removeMissingGlyphs(ctx, part.text, family);
+      if (!text) continue;
+
+      yield { ...part, node, text, width: ctx.measureText(text).width };
     }
   }
 }
@@ -155,7 +163,16 @@ function split(text: string) {
   return parts;
 }
 
-// A right-to-left sentence has to reach the shaper whole, digits and punctuation included.
+// Skia draws a character the font lacks with a system font, at twice the text's height.
+function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string, family: string) {
+  const isInFont = (part: string) => {
+    const { lines } = ctx.measureText(part);
+    return lines.every(({ runs }) => runs.every((run) => run.family === family));
+  };
+
+  return isInFont(text) ? text : [...text].filter(isInFont).join("");
+}
+
 function splitByAscii(text: string) {
   const parts: (Part & { rightToLeft: boolean })[] = [];
 

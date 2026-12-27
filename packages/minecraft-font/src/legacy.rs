@@ -107,7 +107,6 @@ fn load_pages(resources: &dyn Resources, include: &dyn Fn(char) -> bool) -> Resu
   pages.map(|(number, png)| Page::new(number, &png)).collect()
 }
 
-/// One image of 1.8.9's unicode font, a 16 by 16 grid of square cells.
 struct Page {
   number: u32,
   image: RgbaImage,
