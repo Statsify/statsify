@@ -28,6 +28,7 @@ const MODERN_FORMAT: f64 = 46.0;
 const FLATTENED_FORMAT: f64 = 4.0;
 
 const META: &str = "pack.mcmeta";
+const SOUND_EXTENSION: &str = ".ogg";
 
 pub struct Pack {
   name: String,
@@ -44,7 +45,9 @@ impl Pack {
       let mut file = archive.by_index(index)?;
       let path = file.name()?.into_owned();
 
-      if file.is_dir() || !(path.contains("assets/") || path.ends_with(META)) {
+      let is_pack_file = path.contains("assets/") || path.ends_with(META);
+
+      if file.is_dir() || path.ends_with(SOUND_EXTENSION) || !is_pack_file {
         continue;
       }
 
