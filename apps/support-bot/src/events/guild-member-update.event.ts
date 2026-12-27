@@ -86,8 +86,11 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     // They are a new patreon
     if (!isPatreon && hasPatreonRole) await this.#patreonAdd(memberId);
 
+    const isIronFromBoost =
+      isServerBooster && hasPatreonRole && currentTier && currentRoleTier === UserTier.IRON;
+
     // They bought, upgraded or downgraded a tier
-    if (currentRoleTier && currentRoleTier !== currentTier)
+    if (currentRoleTier && currentRoleTier !== currentTier && !isIronFromBoost)
       return this.#handlePremiumAdd(memberId, currentRoleTier);
 
     if (hasPatreonRole) return;
