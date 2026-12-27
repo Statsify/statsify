@@ -121,50 +121,8 @@ export abstract class AbstractCommandListener {
     const isOwner = interaction.getUserId() === ownerId;
     const pick = isOwner ? this.#startPick(interaction.getMessageId()!) : undefined;
 
-    const cacheKey = interaction.isMessageComponentInteraction()
-      ? [
-          interaction.getMessageId(),
-          interaction.getCustomId(),
-          interaction.getData().values?.[0],
-          interaction.getLocale(),
-        ].join("|")
-      : undefined;
-
     try {
-      const command = this.#findCommand(path);
-      if (!command) throw new Error(`No command at "${path.join(" ")}"`);
-
-      const cached = cacheKey ? this.#rerunCache.get(cacheKey) : undefined;
-      let message: IMessage | Message;
-
-      if (cached) {
-        if (command.tier)
-          this.tierPrecondition(command, await this.getUser(ownerId).catch(() => null));
-
-        message = cached.message;
-        interaction.setLocale(cached.locale);
-      } else {
-        const data = {
-          name: path.at(-1),
-          options: Object.entries(options).map(([name, value]) => ({
-            name,
-            value,
-            type: ApplicationCommandOptionType.String,
-          })),
-        };
-
-        const user = await this.getUser(ownerId).catch(() => null);
-        this.tierPrecondition(command, user);
-
-        const context = new CommandContext(this, interaction, data);
-        context.setUser(user);
-
-        message = await command.execute(context);
-        if (message instanceof ErrorMessage) throw message;
-
-        if (cacheKey && isOwner && !message.ephemeral)
-          this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
-      }
+      const message = await this.#getRerunMessage(interaction, ownerId, path, options);
 
       if (pick && !message.ephemeral) return await pick.show(() => interaction.editReply(message));
 
@@ -372,6 +330,58 @@ export abstract class AbstractCommandListener {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
       data: { choices: response },
     };
+  }
+
+  async #getRerunMessage(
+    interaction: Interaction,
+    ownerId: string,
+    path: string[],
+    options: Record<string, string>
+  ) {
+    const command = this.#findCommand(path);
+    if (!command) throw new Error(`No command at "${path.join(" ")}"`);
+
+    const cacheKey = interaction.isMessageComponentInteraction()
+      ? [
+          interaction.getMessageId(),
+          interaction.getCustomId(),
+          interaction.getData().values?.[0],
+          interaction.getLocale(),
+        ].join("|")
+      : undefined;
+
+    const cached = cacheKey ? this.#rerunCache.get(cacheKey) : undefined;
+
+    if (cached) {
+      if (command.tier)
+        this.tierPrecondition(command, await this.getUser(ownerId).catch(() => null));
+
+      interaction.setLocale(cached.locale);
+      return cached.message;
+    }
+
+    const user = await this.getUser(ownerId).catch(() => null);
+    this.tierPrecondition(command, user);
+
+    const context = new CommandContext(this, interaction, {
+      name: path.at(-1),
+      options: Object.entries(options).map(([name, value]) => ({
+        name,
+        value,
+        type: ApplicationCommandOptionType.String,
+      })),
+    });
+    context.setUser(user);
+
+    const message: IMessage | Message = await command.execute(context);
+    if (message instanceof ErrorMessage) throw message;
+
+    const isOwner = interaction.getUserId() === ownerId;
+
+    if (cacheKey && isOwner && !message.ephemeral)
+      this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
+
+    return message;
   }
 
   #startPick(messageId: string) {
