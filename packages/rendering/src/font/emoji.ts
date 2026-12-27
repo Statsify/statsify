@@ -26,7 +26,6 @@ interface MinecraftFont {
 
 const pixelEmojis = new Map<string, PixelEmoji>();
 
-// Keyboards send the same emoji with or without U+FE0F
 export const withoutVariationSelector = (emoji: string) => emoji.replaceAll("\uFE0F", "");
 
 export const getPixelEmoji = (emoji: string) => pixelEmojis.get(withoutVariationSelector(emoji));
@@ -58,7 +57,6 @@ export async function loadPixelEmojis() {
     }
   }
 
-  // Multi-character emoji (skin tones, flags, ZWJ sequences) are drawn as one remapped character
   for (const [sequence, char] of Object.entries(remappings)) {
     const emoji = pixelEmojis.get(char);
     if (emoji) pixelEmojis.set(withoutVariationSelector(sequence), emoji);
