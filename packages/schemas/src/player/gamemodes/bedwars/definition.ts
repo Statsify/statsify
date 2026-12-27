@@ -191,7 +191,6 @@ const SlumberSchema = s
   })
   .leaderboard({ fieldName: "" });
 
-// Random picks are stored because a read can't make the same pick again
 const PrestigeSchema = s.object({
   randomScheme: s.string<keyof typeof SCHEME_MAP>().optional(),
   randomStar: s.string<keyof typeof STAR_MAP>().optional(),

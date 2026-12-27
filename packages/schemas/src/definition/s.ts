@@ -30,7 +30,6 @@ interface Types<Output, Input> {
   readonly [TYPES]: { output: Output; input: Input };
 }
 
-// Only `.computed()` can read a ref passed down to an inner object
 export type Ref<S extends AnySchema = AnySchema> = Types<s.infer<S>, s.input<S>> & {
   readonly [REF]: true;
 };
@@ -200,7 +199,6 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
   }
 }
 
-// Hypixel leaves out stats a player never earned, and those read back as 0
 export class NumberSchema<T extends number = number> extends Schema<T, T | undefined> {
   readonly kind = "number";
 
@@ -364,18 +362,9 @@ type Keyed = string | { property: string };
 
 type KeyOf<T extends Keyed> = T extends { property: infer K extends string } ? K : T;
 
-type PathOf<D extends Definition> = {
-  [K in keyof D & string]: D[K] extends ObjectSchema<infer C>
-    ? `${K}.${PathOf<C>}`
-    : D[K] extends RecordSchema<any>
-      ? never
-      : K;
-}[keyof D & string];
-
 export namespace s {
   export type infer<S extends AnySchema> = S[typeof TYPES]["output"];
   export type input<S extends AnySchema> = S[typeof TYPES]["input"];
-  export type path<S extends ObjectSchema> = S extends ObjectSchema<infer D> ? PathOf<D> : never;
 }
 
 export const s = {
