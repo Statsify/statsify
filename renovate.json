@@ -47,11 +47,6 @@
         "groupName": "oxc"
       },
       {
-        "matchPackageNames": ["mongoose", "@typegoose/typegoose"],
-        "matchUpdateTypes": ["major"],
-        "groupName": "mongoose"
-      },
-      {
         "description": "oRPC's packages release together, and its betas can break between versions",
         "matchPackageNames": ["@orpc/**"],
         "groupName": "orpc",

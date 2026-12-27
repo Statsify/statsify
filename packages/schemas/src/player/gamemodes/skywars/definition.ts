@@ -9,7 +9,7 @@
 import { AssistsSchema, CoinsSchema, ExpSchema, KillsStats, WinsStats } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { type NumberSchema, s } from "#definition/s";
-import { ProgressionSchema, progression } from "#progression";
+import { ProgressionSchema } from "#progression";
 import { add, sub } from "@statsify/math";
 import { type APIData, createLevelParser } from "@statsify/util";
 import { formats } from "#definition/format";
@@ -19,7 +19,7 @@ import {
   getLevel,
   getLevelProgress,
   parseKit,
-  warnMissingCosmetics,
+  logMissingCosmetics,
 } from "./util.ts";
 
 export const SKYWARS_MODES = new GameModes([
@@ -56,8 +56,6 @@ const SkyWarsModeSchema = s.object({
   kit: s.string().default("default"),
 });
 
-export type SkyWarsMode = s.infer<typeof SkyWarsModeSchema>;
-export type SkyWarsMini = SkyWarsMode;
 type SkyWarsModeInput = s.input<typeof SkyWarsModeSchema>;
 
 const SkyWarsChallengesSchema = s.object({
@@ -71,8 +69,6 @@ const SkyWarsChallengesSchema = s.object({
   uhcWins: s.number().leaderboard({ fieldName: "UHC Wins" }),
   ultimateWarriorWins: s.number(),
 });
-
-export type ChallengesSkyWars = s.infer<typeof SkyWarsChallengesSchema>;
 
 const formatLevel = (
   level: number,
@@ -88,11 +84,6 @@ const formatLevel = (
     levelFormattedWithBrackets?.includes("§n") ?? false,
     levelFormattedWithBrackets?.includes("§m") ?? false
   );
-
-const levelProgression = (exp: number, level: number) => {
-  const { current, max } = getLevelProgress(exp, level);
-  return progression(current, max ?? 0);
-};
 
 export const SkyWarsSchema = s
   .object({
@@ -145,7 +136,7 @@ export const SkyWarsSchema = s
       return s.string().computed((level) => getIntendedLevelFormatted(level + 1), [this.level]);
     },
     progression() {
-      return ProgressionSchema.computed(levelProgression, [this.exp, this.level]);
+      return ProgressionSchema.computed(getLevelProgress, [this.exp, this.level]);
     },
     overall: SkyWarsModeSchema,
     solo: SkyWarsModeSchema,
@@ -217,7 +208,7 @@ export function parseSkyWars(data: APIData = {}, ap: APIData = {}): s.input<type
 
   const chooseKit = (insane = 0, normal = 0) => (insane > normal ? insaneKit : normalKit);
 
-  warnMissingCosmetics(data.active_scheme, data.active_emblem);
+  logMissingCosmetics(data.active_scheme, data.active_emblem);
 
   return {
     exp: data.skywars_experience ?? 0,

@@ -30,8 +30,6 @@ interface Types<Output, Input> {
   readonly [TYPES]: { output: Output; input: Input };
 }
 
-// Another field, read through `this` in an object's methods or given to its `.leaderboard()`.
-// A method can pass its refs to the objects it builds, but only `.computed()` reads them there
 export type Ref<S extends AnySchema = AnySchema> = Types<s.infer<S>, s.input<S>> & {
   readonly [REF]: true;
 };
@@ -52,7 +50,6 @@ type Values<R extends Ref[]> = { [I in keyof R]: R[I][typeof TYPES]["output"] };
 const PATH = Symbol("path");
 const SCOPE = Symbol("scope");
 
-// Any property of a ref is a ref to that field: `this.overall.wins` reads as "overall.wins"
 const ref = (scope: Definition, path: string): any =>
   new Proxy(
     {},
@@ -86,13 +83,11 @@ interface LeaderboardOptions {
   resetEvery?: ResetEvery;
 }
 
-// An object's names join the path, and its other options pass down to boards that don't set theirs
 type ObjectLeaderboardOptions = Pick<
   LeaderboardOptions,
   "fieldName" | "name" | "extraDisplay" | "resetEvery"
 >;
 
-// Paths relative to the field's object, or for an object's own options, to the object
 type LeaderboardMetadata = Omit<LeaderboardOptions, "additionalFields" | "extraDisplay"> & {
   additionalFields?: string[];
   extraDisplay?: string;
@@ -167,7 +162,6 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
     return this.with({ optional: true }) as this & Optional;
   }
 
-  // Required, but filled in after parsing, like a guild member's name
   setLater() {
     return this as this & SetLater;
   }
@@ -180,7 +174,6 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
     return this.with({ store });
   }
 
-  // Written and read back as is, with no default dropped or filled in
   raw() {
     return this.with({ raw: true });
   }
@@ -206,7 +199,6 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
   }
 }
 
-// Hypixel leaves out stats a player never earned, and those read back as 0
 export class NumberSchema<T extends number = number> extends Schema<T, T | undefined> {
   readonly kind = "number";
 
@@ -353,7 +345,6 @@ type Resolve<E extends Record<string, any>> = {
   [K in keyof E]: E[K] extends (() => infer R extends AnySchema) ? R : Extract<E[K], AnySchema>;
 };
 
-// The definition is the refs' scope: it's filled in place, and `with()` copies share it
 function resolve<E extends Record<string, any>>(entries: E) {
   const definition: Definition = {};
   const fields = ref(definition, "");
@@ -370,18 +361,9 @@ type Keyed = string | { property: string };
 
 type KeyOf<T extends Keyed> = T extends { property: infer K extends string } ? K : T;
 
-type PathOf<D extends Definition> = {
-  [K in keyof D & string]: D[K] extends ObjectSchema<infer C>
-    ? `${K}.${PathOf<C>}`
-    : D[K] extends RecordSchema<any>
-      ? never
-      : K;
-}[keyof D & string];
-
 export namespace s {
   export type infer<S extends AnySchema> = S[typeof TYPES]["output"];
   export type input<S extends AnySchema> = S[typeof TYPES]["input"];
-  export type path<S extends ObjectSchema> = S extends ObjectSchema<infer D> ? PathOf<D> : never;
 }
 
 export const s = {

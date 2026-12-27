@@ -455,15 +455,15 @@ export const getIntendedLevelFormatted = (level: number) => {
   );
 };
 
-export function warnMissingCosmetics(
+export function logMissingCosmetics(
   activeScheme: string | undefined,
   activeEmblem: string | undefined
 ) {
   const scheme = activeScheme?.replace("scheme_", "");
   const emblem = activeEmblem?.replace("_icon", "").replace("emblem_", "");
 
-  if (scheme && !(scheme in SCHEME_MAP)) console.warn(`Missing SkyWars cosmetic: ${activeScheme}`);
-  if (emblem && !(emblem in EMBLEM_MAP)) console.warn(`Missing SkyWars cosmetic: ${activeEmblem}`);
+  if (scheme && !(scheme in SCHEME_MAP)) console.error(`Missing SkyWars Scheme Key ${scheme}`);
+  if (emblem && !(emblem in EMBLEM_MAP)) console.error(`Missing SkyWars Emblem Key ${emblem}`);
 }
 
 /**

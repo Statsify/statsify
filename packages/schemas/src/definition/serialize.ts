@@ -29,13 +29,17 @@ function getSplitFields(schema: ObjectSchema) {
 
 function setPath(target: Values, keys: string[], value: unknown) {
   let parent = target;
+
   for (let index = 0; index < keys.length - 1; index++) parent = parent[keys[index]] ??= {};
+
   parent[keys.at(-1)!] = value;
 }
 
 function getPath(source: Values, keys: string[]) {
   let value: any = source;
+
   for (const key of keys) value = value?.[key];
+
   return value;
 }
 
@@ -71,9 +75,9 @@ export function deserialize<S extends ObjectSchema>(
   const deserialized: Values = {};
 
   for (const [{ store }, keys] of fields) {
-    // A computed value can be missing too, like a progression's max past the last tier
     let value = getPath(computed, keys);
     if (store.deserialize && value === undefined) value = store.default;
+
     setPath(
       deserialized,
       keys,

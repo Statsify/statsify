@@ -39,11 +39,7 @@ export const PlayerSchema = s.model("Player", {
   rank: s.string().default("DEFAULT"),
   rankPlusColor: s.string<ColorId>().optional(),
   plusColor() {
-    return ColorSchema.computed(
-      // Read back from Mongo, a missing plus color is "" rather than undefined
-      (rank, rankPlusColor) => getPlusColor(rank, rankPlusColor || undefined),
-      [this.rank, this.rankPlusColor]
-    );
+    return ColorSchema.computed(getPlusColor, [this.rank, this.rankPlusColor]);
   },
   prefixName() {
     return s
@@ -89,7 +85,6 @@ export function parsePlayer(data: APIData = {}): s.input<typeof PlayerSchema> {
     socials: socials(data.socialMedia?.links),
     stats: parsePlayerStats(data),
     status: parsePlayerStatus(data),
-    // A service sets it when the player is saved
     expiresAt: 0,
   };
 }

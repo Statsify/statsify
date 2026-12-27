@@ -16,7 +16,7 @@ import {
 } from "#prefixes";
 import { type NumberSchema, type Ref, s } from "#definition/s";
 import { ProgressionSchema } from "#progression";
-import { findScoreIndex } from "@statsify/util";
+import { findScore, findScoreIndex } from "@statsify/util";
 
 type Score = Ref<NumberSchema>;
 
@@ -74,29 +74,33 @@ export const gameTitleFields = (titles: GameTitle[]) => ({
   progression: (score: Score) => prefixProgression(titles, score),
 });
 
-export const titleLevelFields = (
+export const titleLevelStats = (
   titleScores: { req: number; title: string }[],
   formatLevel: (level: number) => string
-) => {
-  const levelIndex = (score: number) => findScoreIndex(titleScores, score);
-
-  return {
-    level: (score: Score) =>
-      s
+) =>
+  s.fields({
+    score: s.number().color("§b"),
+    level() {
+      return s
         .number()
-        .computed((score) => levelIndex(score) + 1, [score])
+        .computed((score) => findScoreIndex(titleScores, score) + 1, [this.score])
         .subtractInSessions()
         .default(1)
-        .leaderboard(false),
-    levelFormatted: (level: Score) =>
-      s.string().computed(formatLevel, [level]).default(formatLevel(1)),
-    nextLevelFormatted: (level: Score) =>
-      s.string().computed((level) => formatLevel(level + 1), [level]),
-    progression: (score: Score) => prefixProgression(titleScores, score),
-    title: (score: Score) =>
-      s
+        .leaderboard(false);
+    },
+    levelFormatted() {
+      return s.string().computed(formatLevel, [this.level]).default(formatLevel(1));
+    },
+    nextLevelFormatted() {
+      return s.string().computed((level) => formatLevel(level + 1), [this.level]);
+    },
+    progression() {
+      return prefixProgression(titleScores, this.score);
+    },
+    title() {
+      return s
         .string()
-        .computed((score) => titleScores[levelIndex(score)].title, [score])
-        .default(titleScores[0].title),
-  };
-};
+        .computed((score) => findScore(titleScores, score).title, [this.score])
+        .default(titleScores[0].title);
+    },
+  });

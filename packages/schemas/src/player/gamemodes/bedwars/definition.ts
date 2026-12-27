@@ -72,7 +72,7 @@ const ItemsCollectedSchema = s.object({
   emerald: s.number().color("§2").leaderboard({ limit: 10_000 }),
 });
 
-export const BedWarsModeSchema = s.object({
+const BedWarsModeSchema = s.object({
   winstreak: s.number().color("§a").leaderboard({ limit: 50_000 }),
   gamesPlayed: s.number(),
   ...WinsStats,
@@ -82,7 +82,6 @@ export const BedWarsModeSchema = s.object({
   itemsCollected: ItemsCollectedSchema,
 });
 
-export type BedWarsMode = s.infer<typeof BedWarsModeSchema>;
 type BedWarsModeInput = s.input<typeof BedWarsModeSchema>;
 
 const BedWarsChallengesSchema = s.object({
@@ -192,7 +191,6 @@ const SlumberSchema = s
   })
   .leaderboard({ fieldName: "" });
 
-// Random picks are stored because a read can't make the same pick again
 const PrestigeSchema = s.object({
   randomScheme: s.string<keyof typeof SCHEME_MAP>().optional(),
   randomStar: s.string<keyof typeof STAR_MAP>().optional(),

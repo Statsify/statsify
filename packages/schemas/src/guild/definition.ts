@@ -325,7 +325,6 @@ function expByGame(data: APIData = {}): s.input<typeof ExpByGameSchema> {
 }
 
 export function parseGuild(data: APIData = {}): s.input<typeof GuildSchema> {
-  // The guild master isn't one of Hypixel's ranks
   const guildMaster = guildRank({
     name: "Guild Master",
     tag: data.hideGmTag ? null : "GM",

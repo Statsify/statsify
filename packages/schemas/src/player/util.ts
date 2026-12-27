@@ -70,7 +70,7 @@ const RANK_COLOR_MAP: Record<string, Color> = {
 };
 
 export function getPlusColor(rank: string, plusColor?: ColorId): Color {
-  if (plusColor === undefined || rank === "PIG+++" || rank === "VIP") {
+  if (!plusColor || rank === "PIG+++" || rank === "VIP") {
     const rankColor: Color = RANK_COLOR_MAP[rank];
 
     if (!rankColor) return getColor("GRAY");

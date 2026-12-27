@@ -33,8 +33,10 @@ const getLeaderboardField = (schema: ModelSchema, path: string) => {
 
 const getEnabledLeaderboard = (schema: ModelSchema, path: string) => {
   const { leaderboard } = getLeaderboardField(schema, path);
+
   if (!leaderboard.enabled)
     throw new Error(`${path} is not a leaderboard field for ${schema.name}`);
+
   return leaderboard;
 };
 

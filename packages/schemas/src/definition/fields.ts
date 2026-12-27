@@ -7,7 +7,7 @@
  */
 
 import { prettify } from "@statsify/util";
-import type { AnySchema, Definition, ObjectSchema, RecordSchema, ResetEvery, s } from "./s.ts";
+import type { AnySchema, Definition, ObjectSchema, RecordSchema, ResetEvery } from "./s.ts";
 import type { Format } from "./format.ts";
 
 interface BaseLeaderboard {
@@ -57,7 +57,6 @@ const getDefault = (schema: AnySchema): unknown => {
       return "";
     case "boolean":
       return false;
-    // A missing array has always read back as its element's default, like "" for strings
     case "array":
       return getDefault(schema.element);
     default:
@@ -117,7 +116,6 @@ function flattenFields(
   const scopes = new Map(around).set(schema.definition, base);
 
   for (const [key, child] of Object.entries(schema.definition)) {
-    // Flattening splits a record into its own keys, with no field of its own
     if (child.kind === "record") continue;
 
     const path = joinPath(base, key);
@@ -125,8 +123,10 @@ function flattenFields(
     const name = [baseName, leaderboard.name].filter(Boolean).join(" ");
     const dependencies = child.meta.computed?.dependencies.map(({ scope, path }) => {
       const scopePath = scopes.get(scope);
+
       if (scopePath === undefined)
         throw new Error(`"${path}" is read from an object that isn't around this one`);
+
       return joinPath(scopePath, path);
     });
 
@@ -189,6 +189,7 @@ export function withDependencies(schema: ObjectSchema, paths: string[]): string[
 
     for (const field of getFields(schema)) {
       if (field.path !== path && !field.path.startsWith(`${path}.`)) continue;
+
       for (const dependency of field.dependencies ?? []) add(dependency);
     }
   };
@@ -248,7 +249,7 @@ if (import.meta.vitest) {
         "game.overall.tags",
         "game.overall.seen",
         "game.extra.points",
-      ] satisfies s.path<typeof Root>[]);
+      ]);
     });
 
     it("should fill leaderboard names, columns and limits", () => {
@@ -286,9 +287,7 @@ if (import.meta.vitest) {
     it("should leave records out", () => {
       const Commands = s.object({ name: s.string(), usage: s.record(s.number()) });
 
-      expect(getFields(Commands).map((field) => field.path)).toEqual(["name"] satisfies s.path<
-        typeof Commands
-      >[]);
+      expect(getFields(Commands).map((field) => field.path)).toEqual(["name"]);
     });
 
     it("should throw on a ref passed down to an object placed outside the one it came from", () => {
