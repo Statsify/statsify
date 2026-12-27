@@ -95,7 +95,6 @@ interface QuestNames {
 interface Quest extends QuestNames {
   property: string;
   key: string;
-  // Only the overall count is ranked
   overall?: QuestNames;
 }
 
@@ -453,13 +452,12 @@ const PERIODS = {
 type Period = keyof typeof PERIODS;
 type Game = (typeof QUESTS)[number]["game"];
 
-type QuestKey<G extends Game, P extends Period> = {
-  [T in Exclude<Period, "overall">]: P extends "overall" | T
-    ? Extract<(typeof QUESTS)[number], { game: G }> extends Record<T, infer Q extends QuestList>
-      ? Q[number]["property"]
-      : never
-    : never;
-}[Exclude<Period, "overall">];
+type QuestsOf<G extends Game> = Extract<(typeof QUESTS)[number], { game: G }>;
+type PropertyIn<Q> = Q extends QuestList ? Q[number]["property"] : never;
+
+type QuestKey<G extends Game, P extends Period> = PropertyIn<
+  QuestsOf<G>[Extract<keyof QuestsOf<G>, P extends "overall" ? Period : P>]
+>;
 
 type GameQuestsSchema<G extends Game, P extends Period> = ObjectSchema<
   Record<"total" | QuestKey<G, P>, NumberSchema>
