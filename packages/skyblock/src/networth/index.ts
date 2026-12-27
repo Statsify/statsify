@@ -18,6 +18,7 @@ import { ESSENCE_TEXTURES } from "#data";
 import { add } from "@statsify/math";
 import { getBoostedRarity } from "#leveling";
 import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
+import { MIDAS_WEAPONS } from "#price-keys";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
 import type { Section } from "../sections/index.ts";
@@ -67,6 +68,16 @@ const STARRED = "STARRED_";
 const isStarredNpcPrice = (key: string, { entries }: PriceMap) =>
   entries[key].source === "npc" && key.startsWith(STARRED) && key.slice(STARRED.length) in entries;
 
+// Without its own price, skyhelper-networth reads a starred Midas weapon's bid as the plain one's.
+function fillMidasPrices(prices: Record<string, number>) {
+  for (const id of Object.keys(MIDAS_WEAPONS)) {
+    if (!id.startsWith(STARRED)) continue;
+
+    const plainId = id.slice(STARRED.length);
+    prices[id] ??= prices[MIDAS_WEAPONS[plainId].key] ?? prices[plainId];
+  }
+}
+
 let networthPrices: { asOf: number; prices: Record<string, number> } | undefined;
 
 function toNetworthPrices(map: PriceMap): Record<string, number> {
@@ -77,6 +88,7 @@ function toNetworthPrices(map: PriceMap): Record<string, number> {
         .map(([key, { coins }]) => [key, coins])
     );
     fillPetPrices(prices);
+    fillMidasPrices(prices);
     networthPrices = { asOf: map.asOf, prices };
   }
 

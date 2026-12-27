@@ -28,7 +28,7 @@ const PET_KEY = /^LVL_(\d+)_(VERY_SPECIAL|[A-Z]+)_(.+)$/;
 
 const FULL_CROWN = { coins: 1_000_000_000, key: "CROWN_OF_AVARICE_1B" };
 
-const MIDAS_WEAPONS: Record<string, { maxBid: number; key: string }> = {
+export const MIDAS_WEAPONS: Record<string, { maxBid: number; key: string }> = {
   MIDAS_SWORD: { maxBid: 50_000_000, key: "MIDAS_SWORD_50M" },
   STARRED_MIDAS_SWORD: { maxBid: 250_000_000, key: "STARRED_MIDAS_SWORD_250M" },
   MIDAS_STAFF: { maxBid: 100_000_000, key: "MIDAS_STAFF_100M" },
