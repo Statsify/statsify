@@ -30,8 +30,7 @@ interface Types<Output, Input> {
   readonly [TYPES]: { output: Output; input: Input };
 }
 
-// Another field, read through `this` in an object's methods or given to its `.leaderboard()`.
-// A method can pass its refs to the objects it builds, but only `.computed()` reads them there
+// Only `.computed()` can read a ref passed down to an inner object
 export type Ref<S extends AnySchema = AnySchema> = Types<s.infer<S>, s.input<S>> & {
   readonly [REF]: true;
 };
@@ -52,7 +51,6 @@ type Values<R extends Ref[]> = { [I in keyof R]: R[I][typeof TYPES]["output"] };
 const PATH = Symbol("path");
 const SCOPE = Symbol("scope");
 
-// Any property of a ref is a ref to that field: `this.overall.wins` reads as "overall.wins"
 const ref = (scope: Definition, path: string): any =>
   new Proxy(
     {},
@@ -86,13 +84,11 @@ interface LeaderboardOptions {
   resetEvery?: ResetEvery;
 }
 
-// An object's names join the path, and its other options pass down to boards that don't set theirs
 type ObjectLeaderboardOptions = Pick<
   LeaderboardOptions,
   "fieldName" | "name" | "extraDisplay" | "resetEvery"
 >;
 
-// Paths relative to the field's object, or for an object's own options, to the object
 type LeaderboardMetadata = Omit<LeaderboardOptions, "additionalFields" | "extraDisplay"> & {
   additionalFields?: string[];
   extraDisplay?: string;
@@ -167,7 +163,6 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
     return this.with({ optional: true }) as this & Optional;
   }
 
-  // Required, but filled in after parsing, like a guild member's name
   setLater() {
     return this as this & SetLater;
   }
@@ -180,7 +175,6 @@ export abstract class Schema<Output = unknown, Input = Output> implements Types<
     return this.with({ store });
   }
 
-  // Written and read back as is, with no default dropped or filled in
   raw() {
     return this.with({ raw: true });
   }

@@ -57,7 +57,6 @@ const getDefault = (schema: AnySchema): unknown => {
       return "";
     case "boolean":
       return false;
-    // A missing array reads back as its element's default, like "" for strings
     case "array":
       return getDefault(schema.element);
     default:
@@ -117,7 +116,6 @@ function flattenFields(
   const scopes = new Map(around).set(schema.definition, base);
 
   for (const [key, child] of Object.entries(schema.definition)) {
-    // Flattening splits a record into its own keys, with no field of its own
     if (child.kind === "record") continue;
 
     const path = joinPath(base, key);

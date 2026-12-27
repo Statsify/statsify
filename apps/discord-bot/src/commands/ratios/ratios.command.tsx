@@ -55,7 +55,6 @@ import { render } from "@statsify/rendering";
 
 const args = [PlayerArgument];
 
-// A mode's stats are an object, while a key that isn't a mode can name a single stat
 const asObject = (schema: ObjectSchema["definition"][string] | undefined) =>
   schema?.kind === "object" ? schema : undefined;
 
