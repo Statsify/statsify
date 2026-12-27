@@ -204,6 +204,7 @@ export class ApiService extends StatsifyApiService {
       logger.error(err);
       const { texture, slim } = getDefaultSkin(uuid);
       const render = await renderSkin(await readFile(texture), slim, User.hasExtrudedSkins(user));
+
       return loadImage(render);
     });
   }

@@ -80,8 +80,10 @@ export class SkinService {
       return { skin, slim: slim ?? false, cacheable: true };
     } catch (error) {
       const cacheable = error instanceof PlayerNotFoundException;
+
       if (!cacheable) logger.error(error);
       const { texture, slim } = getDefaultSkin(uuid);
+
       return { skin: await loadImage(texture), slim, cacheable };
     }
   }
