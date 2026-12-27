@@ -16,6 +16,7 @@ import {
   LocalizeFunction,
   SubCommand,
   TextArgument,
+  UnverifiedError,
 } from "@statsify/discord";
 import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import { DemoProfile } from "./demo.profile.js";
@@ -112,7 +113,7 @@ export class ThemeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new UnverifiedError("verification.requiredVerification");
 
     const profile = await this.#getProfile(t, "theme", user);
 
@@ -167,7 +168,7 @@ export class ThemeCommand {
   })
   icon(context: CommandContext) {
     const user = context.getUser();
-    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new UnverifiedError("verification.requiredVerification");
 
     const icon = context.option<UserLogo>("icon");
 
@@ -185,7 +186,7 @@ export class ThemeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new UnverifiedError("verification.requiredVerification");
 
     user.footer = {
       icon: User.tierToLogo(user.tier ?? UserTier.NONE),
@@ -210,7 +211,7 @@ export class ThemeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new UnverifiedError("verification.requiredVerification");
 
     user[mode] = { ...user[mode], [field]: value };
     await this.#apiService.updateUser(user.id, { [mode]: user[mode] });

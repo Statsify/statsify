@@ -22,7 +22,7 @@ import {
   SuccessResponse,
 } from "@statsify/api-client";
 import { Color, User } from "@statsify/schemas";
-import { ErrorMessage } from "#util/error.message";
+import { ErrorMessage, UnverifiedError } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
@@ -271,7 +271,7 @@ export class ApiService extends StatsifyApiService {
 
     if (type === "none") {
       if (user?.uuid) return user.uuid;
-      throw new ErrorMessage("errors.missingSelfVerification");
+      throw new UnverifiedError("errors.missingSelfVerification");
     }
 
     return tag;
