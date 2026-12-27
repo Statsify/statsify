@@ -20,10 +20,13 @@ import type { ResultCard } from "@statsify/contract";
 
 // The router parses `?q=123` to a number, so `q` accepts any value.
 const SearchSchema = z.object({
-  q: z.unknown().transform((q) => {
-    const query = typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
-    return (isUuid(query) ? query : query.slice(0, 16)) || undefined;
-  }),
+  q: z
+    .unknown()
+    .optional()
+    .transform((q) => {
+      const query = typeof q === "string" || typeof q === "number" ? String(q).trim() : "";
+      return (isUuid(query) ? query : query.slice(0, 16)) || undefined;
+    }),
 });
 
 export const Route = createFileRoute("/{-$locale}/player/")({
