@@ -56,7 +56,7 @@ export abstract class LeaderboardService {
       const key = `${name}.${String(field)}`;
 
       if (remove || !isScore(value)) {
-        if (previous && !isScore(previous[field] ?? metadata.store.default)) continue;
+        if (previous && !isScore(previous[field])) continue;
 
         pipeline.zRem(key, id);
         continue;
