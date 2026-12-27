@@ -5,7 +5,7 @@ pub struct Material {
 }
 
 impl Material {
-  pub fn new(
+  pub(crate) fn new(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     layout: &wgpu::BindGroupLayout,
