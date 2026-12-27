@@ -150,11 +150,15 @@ export class SkyBlockPricesService {
     this.#bazaar = await this.#getCopy(
       BAZAAR_KEY,
       BAZAAR_MAX_AGE,
-      () => this.#hypixelService.getSkyBlockBazaar().then(parseBazaar),
+      () => this.#fetchBazaar(),
       this.#bazaar
     );
 
     return this.#bazaar?.value;
+  }
+
+  async #fetchBazaar(): Promise<Bazaar> {
+    return parseBazaar(await this.#hypixelService.getSkyBlockBazaar());
   }
 
   async #rebuild(items: LoadedItems) {
@@ -172,10 +176,9 @@ export class SkyBlockPricesService {
   }
 
   async #buildAndStore({ parsed: items }: LoadedItems) {
-    const bazaar = await this.#getBazaar();
+    this.#bazaar = await this.#store(BAZAAR_KEY, await this.#fetchBazaar());
 
-    if (!bazaar) throw new HypixelUnavailableError("no bazaar to build prices with");
-
+    const { value: bazaar } = this.#bazaar;
     const request: RebuildRequest = { timeout: SKYBLOCK_TIMEOUT, bazaar, items };
     const worker = new Worker(WORKER_URL, {
       workerData: request,
@@ -218,11 +221,7 @@ export class SkyBlockPricesService {
 
     if (claimed === null) return copy;
 
-    const refetch = fetch().then(async (value) => {
-      const fetched = { value, fetchedAt: Date.now() };
-      await this.#redis.hSet(key, { data: await gzipJson(value), fetchedAt: fetched.fetchedAt });
-      return fetched;
-    });
+    const refetch = fetch().then((value) => this.#store(key, value));
 
     if (copy) {
       void refetch.catch(logFailure);
@@ -237,6 +236,12 @@ export class SkyBlockPricesService {
       logger.warn(error);
       return undefined;
     }
+  }
+
+  async #store<T>(key: string, value: T): Promise<Copy<T>> {
+    const fetchedAt = Date.now();
+    await this.#redis.hSet(key, { data: await gzipJson(value), fetchedAt });
+    return { value, fetchedAt };
   }
 
   async #readNewer<T>(key: string, since = 0): Promise<Copy<T> | undefined> {
