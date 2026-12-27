@@ -345,7 +345,6 @@ type Resolve<E extends Record<string, any>> = {
   [K in keyof E]: E[K] extends (() => infer R extends AnySchema) ? R : Extract<E[K], AnySchema>;
 };
 
-// The definition is the refs' scope: it's filled in place, and `with()` copies share it
 function resolve<E extends Record<string, any>>(entries: E) {
   const definition: Definition = {};
   const fields = ref(definition, "");
