@@ -131,13 +131,11 @@ impl<'a> GlyphSet<'a> {
   }
 }
 
-/// Every glyph as TrueType stores it, with the measurements the other tables repeat.
 struct Outlines {
   glyf: Glyf,
   loca: Loca,
   loca_format: LocaFormat,
   metrics: Vec<LongMetric>,
-  /// Each glyph's ink, or none for one that draws nothing.
   bounds: Vec<Option<Bbox>>,
   font_bounds: Bbox,
   max_points: usize,
@@ -358,7 +356,6 @@ fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
   })
 }
 
-/// OS/2 gives a codepoint past U+FFFF as U+FFFF.
 fn to_bmp(codepoint: u32) -> u16 {
   u16::try_from(codepoint).unwrap_or(u16::MAX)
 }

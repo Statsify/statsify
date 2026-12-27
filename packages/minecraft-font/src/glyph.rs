@@ -1,6 +1,7 @@
 use crate::Result;
 
 pub const UNITS_PER_PIXEL: i32 = 128;
+pub const HALF_PIXEL: i32 = UNITS_PER_PIXEL / 2;
 pub const CELL_TOP: i32 = 7 * UNITS_PER_PIXEL;
 
 // Minecraft shears italic quads 1px right at the cell's top and 1px left at its bottom.
@@ -52,10 +53,36 @@ pub struct Glyph {
   /// Height of the bitmap's top row above the baseline.
   pub top: i32,
   pub advance: i32,
-  /// How far bold's second copy and the shadow move right.
+  /// How far right bold's last copy moves.
   pub bold_offset: i32,
   /// How far left of the pen a non-spacing mark starts, to draw over the previous glyph.
   pub hang: Option<i32>,
+}
+
+impl Glyph {
+  /// `is_ink` takes a column and row of the cell, which the glyph fills up to its last inked column.
+  pub fn from_cell(
+    (cell_width, cell_height): (u32, u32),
+    units_per_texel: i32,
+    ascent: i32,
+    is_ink: impl Fn(u32, u32) -> bool,
+  ) -> Self {
+    let is_column_inked = |x: &u32| (0..cell_height).any(|y| is_ink(*x, y));
+    let last_inked = (0..cell_width).rev().find(is_column_inked);
+    let width = last_inked.map_or(0, |x| x + 1);
+    let rounded_width = (width as i32 * units_per_texel + HALF_PIXEL) / UNITS_PER_PIXEL;
+
+    Self {
+      bitmap: Bitmap::from_fn(width as usize, cell_height as usize, |x, y| {
+        is_ink(x as u32, y as u32)
+      }),
+      units_per_texel,
+      top: ascent * UNITS_PER_PIXEL,
+      advance: (rounded_width + 1) * UNITS_PER_PIXEL,
+      bold_offset: UNITS_PER_PIXEL,
+      hang: None,
+    }
+  }
 }
 
 pub fn units_per_texel(cell_height: u32, text_height: u32) -> Result<i32> {

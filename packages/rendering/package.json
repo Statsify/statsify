@@ -23,6 +23,7 @@
   "dependencies": {
     "@sentry/node": "catalog:",
     "@statsify/util": "workspace:^",
+    "bidi-js": "^1.1.0",
     "skia-canvas": "catalog:"
   }
 }

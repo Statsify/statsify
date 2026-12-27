@@ -2,15 +2,15 @@ mod font;
 mod outline;
 mod packs;
 mod subsets;
+mod textures;
 
 use std::fs;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use clap::{Args, Parser, Subcommand};
+use clap::Parser;
 use rayon::prelude::*;
-
-use statsify_minecraft_font::{Result, legacy};
+use statsify_minecraft_font::Result;
 
 use crate::font::GlyphSet;
 use crate::outline::Style;
@@ -18,27 +18,7 @@ use crate::packs::Packs;
 use crate::subsets::{Selection, Subset};
 
 #[derive(Parser)]
-#[command(about = "Converts Minecraft font textures into WOFF2 fonts")]
-struct Cli {
-  #[command(subcommand)]
-  source: Source,
-}
-
-#[derive(Subcommand)]
-enum Source {
-  #[command(about = "1.8 fonts: ascii.png, unicode_page_XX.png and glyph_sizes.bin")]
-  Legacy {
-    #[command(flatten)]
-    options: Options,
-    #[arg(
-      long,
-      help = "ascii.png layout, the bot's packages/rendering/positions.json"
-    )]
-    positions: PathBuf,
-  },
-}
-
-#[derive(Args)]
+#[command(about = "Converts Minecraft 1.8 font textures into WOFF2 fonts")]
 struct Options {
   #[arg(
     long = "pack",
@@ -46,6 +26,11 @@ struct Options {
     help = "Resource pack folder; later packs override earlier ones"
   )]
   packs: Vec<PathBuf>,
+  #[arg(
+    long,
+    help = "ascii.png layout, the bot's packages/rendering/positions.json"
+  )]
+  positions: PathBuf,
   #[arg(
     long,
     value_delimiter = ',',
@@ -62,12 +47,13 @@ struct Options {
 fn main() -> Result<()> {
   let start = Instant::now();
 
-  let Source::Legacy { options, positions } = Cli::parse().source;
+  let options = Options::parse();
   let packs = Packs(&options.packs);
   let selection = Selection::new(&options.subsets);
-  let include = |character| selection.contains(character);
 
-  let glyphs = legacy::load(&packs, &fs::read(positions)?, &include)?;
+  let glyphs = textures::load(&packs, &fs::read(options.positions)?, |character| {
+    selection.contains(character)
+  })?;
 
   let set = GlyphSet::new(&glyphs)?;
   fs::create_dir_all(&options.out)?;

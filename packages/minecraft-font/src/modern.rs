@@ -3,11 +3,11 @@ use std::io::{self, Cursor};
 
 use serde::Deserialize;
 
-use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
+use crate::glyph::{Bitmap, CELL_TOP, Glyph, HALF_PIXEL, UNITS_PER_PIXEL, units_per_texel};
 use crate::{Resources, Result, require};
 
 const UNIHEX_ROWS: usize = 16;
-const UNIHEX_UNITS_PER_TEXEL: i32 = UNITS_PER_PIXEL / 2;
+const UNIHEX_UNITS_PER_TEXEL: i32 = HALF_PIXEL;
 
 #[derive(Deserialize)]
 struct Definition {
@@ -32,12 +32,12 @@ enum Kind {
 }
 
 #[derive(Deserialize)]
-pub(crate) struct BitmapProvider {
-  pub file: String,
+struct BitmapProvider {
+  file: String,
   #[serde(default = "default_height")]
-  pub height: u32,
-  pub ascent: i32,
-  pub chars: Vec<String>,
+  height: u32,
+  ascent: i32,
+  chars: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -123,7 +123,7 @@ fn resource_path(id: &str, folder: &str, extension: &str) -> String {
   format!("assets/{namespace}/{folder}{path}{extension}")
 }
 
-pub(crate) fn is_wanted(
+fn is_wanted(
   character: char,
   include: &dyn Fn(char) -> bool,
   glyphs: &BTreeMap<char, Glyph>,
@@ -131,7 +131,7 @@ pub(crate) fn is_wanted(
   include(character) && !glyphs.contains_key(&character)
 }
 
-pub(crate) fn add_spaces(
+fn add_spaces(
   advances: impl IntoIterator<Item = (char, f32)>,
   include: &dyn Fn(char) -> bool,
   glyphs: &mut BTreeMap<char, Glyph>,
@@ -152,7 +152,7 @@ pub(crate) fn add_spaces(
   }
 }
 
-pub(crate) fn add_bitmap(
+fn add_bitmap(
   resources: &dyn Resources,
   provider: &BitmapProvider,
   include: &dyn Fn(char) -> bool,
@@ -174,9 +174,8 @@ pub(crate) fn add_bitmap(
 
   let cell_width = image.width() / columns as u32;
   let cell_height = image.height() / rows.len() as u32;
+  let cell = (cell_width, cell_height);
   let texel = units_per_texel(cell_height, provider.height)?;
-  let scale = provider.height as f32 / cell_height as f32;
-  let is_ink = |x: u32, y: u32| image.get_pixel(x, y)[3] != 0;
 
   for (row, line) in rows.iter().enumerate() {
     for (column, &character) in line.iter().enumerate() {
@@ -184,26 +183,11 @@ pub(crate) fn add_bitmap(
         continue;
       }
 
-      let (x, y) = (column as u32 * cell_width, row as u32 * cell_height);
+      let (left, top) = (column as u32 * cell_width, row as u32 * cell_height);
 
-      let width = (0..cell_width)
-        .rev()
-        .find(|&dx| (0..cell_height).any(|dy| is_ink(x + dx, y + dy)))
-        .map_or(0, |dx| dx + 1);
-
-      let bitmap = Bitmap::from_fn(width as usize, cell_height as usize, |dx, dy| {
-        is_ink(x + dx as u32, y + dy as u32)
+      let glyph = Glyph::from_cell(cell, texel, provider.ascent, |x, y| {
+        image.get_pixel(left + x, top + y)[3] != 0
       });
-      let advance = ((0.5 + f64::from(width as f32 * scale)) as i32 + 1) * UNITS_PER_PIXEL;
-
-      let glyph = Glyph {
-        bitmap,
-        units_per_texel: texel,
-        top: provider.ascent * UNITS_PER_PIXEL,
-        advance,
-        bold_offset: UNITS_PER_PIXEL,
-        hang: None,
-      };
 
       glyphs.insert(character, glyph);
     }

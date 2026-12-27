@@ -1,19 +1,18 @@
 mod glyph;
-#[cfg(feature = "cli")]
-pub mod legacy;
 pub mod modern;
 
 use std::borrow::Cow;
 
 pub use crate::glyph::{
-  Bitmap, CELL_TOP, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL,
+  Bitmap, CELL_TOP, Glyph, HALF_PIXEL, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL,
+  units_per_texel,
 };
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;
 
 pub trait Resources {
-  /// Every pack's copy of a path like `assets/minecraft/font/default.json`, highest priority first.
+  /// Every pack's copy of a path, highest priority first.
   fn read_all(&self, path: &str) -> Result<Vec<Cow<'_, [u8]>>>;
 
   fn read(&self, path: &str) -> Result<Option<Cow<'_, [u8]>>> {

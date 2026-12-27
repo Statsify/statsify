@@ -1,4 +1,6 @@
-use statsify_minecraft_font::{Bitmap, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE};
+use statsify_minecraft_font::{
+  Bitmap, Glyph, HALF_PIXEL, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL,
+};
 
 const RIGHT: u8 = 1;
 const DOWN: u8 = 2;
@@ -45,16 +47,22 @@ impl Style {
 }
 
 pub fn outline(glyph: &Glyph, style: Style) -> Outline {
-  let bold = glyph.bold_offset * i32::from(style.is_bold());
-  let texel = gcd(glyph.units_per_texel, bold);
+  let texel = glyph.units_per_texel.min(HALF_PIXEL);
   let factor = (glyph.units_per_texel / texel) as usize;
-  let shift = (bold / texel) as usize;
+  let copy_step = (HALF_PIXEL / texel) as usize;
+  let last_copy = if style.is_bold() {
+    (glyph.bold_offset / texel) as usize
+  } else {
+    0
+  };
 
   let bitmap = &glyph.bitmap;
   let upscaled = |x: usize, y: usize| bitmap.get((x / factor) as isize, (y / factor) as isize);
   let (width, height) = (bitmap.width() * factor, bitmap.height() * factor);
-  let styled = Bitmap::from_fn(width + shift, height, |x, y| {
-    upscaled(x, y) || (x >= shift && upscaled(x - shift, y))
+  let styled = Bitmap::from_fn(width + last_copy, height, |x, y| {
+    (0..=last_copy.min(x))
+      .step_by(copy_step)
+      .any(|copy| upscaled(x - copy, y))
   });
 
   let shear = i32::from(style.is_italic());
@@ -72,14 +80,12 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
     contours.push(contour.into_iter().map(to_font_units).collect());
   }
 
+  let is_widened = style.is_bold() && glyph.hang.is_none();
+
   Outline {
     contours,
-    advance: glyph.advance + if glyph.hang.is_some() { 0 } else { bold },
+    advance: glyph.advance + i32::from(is_widened) * UNITS_PER_PIXEL,
   }
-}
-
-fn gcd(a: i32, b: i32) -> i32 {
-  if b == 0 { a } else { gcd(b, a % b) }
 }
 
 fn clockwise(direction: u8) -> u8 {
@@ -177,7 +183,7 @@ fn trace(bitmap: &Bitmap) -> Vec<Vec<(i32, i32)>> {
 
 #[cfg(test)]
 mod tests {
-  use statsify_minecraft_font::{CELL_TOP, UNITS_PER_PIXEL};
+  use statsify_minecraft_font::CELL_TOP;
 
   use super::*;
 
@@ -219,20 +225,20 @@ mod tests {
     );
   }
 
-  fn pixel(units_per_texel: i32) -> Glyph {
+  fn texel(units_per_texel: i32, bold_offset: i32) -> Glyph {
     Glyph {
       bitmap: bitmap(&["#"]),
       units_per_texel,
       top: CELL_TOP,
       advance: 2 * UNITS_PER_PIXEL,
-      bold_offset: UNITS_PER_PIXEL,
+      bold_offset,
       hang: None,
     }
   }
 
   #[test]
   fn shears_italic_like_minecraft() {
-    let outline = outline(&pixel(UNITS_PER_PIXEL), Style::Italic);
+    let outline = outline(&texel(UNITS_PER_PIXEL, UNITS_PER_PIXEL), Style::Italic);
     assert_eq!(
       outline.contours,
       vec![vec![(256, 896), (224, 768), (96, 768), (128, 896)]]
@@ -240,9 +246,15 @@ mod tests {
   }
 
   #[test]
-  fn draws_bold_as_two_copies() {
-    let outline = outline(&pixel(UNITS_PER_PIXEL / 2), Style::Bold);
-    assert_eq!(outline.contours.len(), 2);
-    assert_eq!(outline.advance, 3 * UNITS_PER_PIXEL);
+  fn fills_bold_up_to_its_last_copy() {
+    for bold_offset in [HALF_PIXEL, UNITS_PER_PIXEL] {
+      let outline = outline(&texel(HALF_PIXEL, bold_offset), Style::Bold);
+      let right = HALF_PIXEL + bold_offset;
+      assert_eq!(
+        outline.contours,
+        vec![vec![(right, 896), (right, 832), (0, 832), (0, 896)]]
+      );
+      assert_eq!(outline.advance, 3 * UNITS_PER_PIXEL);
+    }
   }
 }
