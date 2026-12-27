@@ -23,7 +23,6 @@ export const LEADERBOARD_ROUTE = "lb";
 
 export function leaderboardRoute(listener: AbstractCommandListener): ComponentRoute {
   return (interaction, { ownerId, values: [action, subcommand, leaderboard] }) => {
-    // A search modal's submit carries the button's custom id
     if (
       interaction.isButtonInteraction() &&
       (action === LeaderboardQuery.INPUT || action === LeaderboardQuery.POSITION)

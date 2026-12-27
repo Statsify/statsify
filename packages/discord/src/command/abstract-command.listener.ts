@@ -31,6 +31,8 @@ import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord
 import { rootLogger } from "../logger.js";
 import type { Logger } from "@statsify/logger";
 
+const RERUN_CACHE_LIMIT = 50;
+
 export type InteractionHook = (
   interaction: Interaction
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
@@ -54,7 +56,7 @@ export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
   #routes = new Map<string, ComponentRoute>();
   #rerunCache = new LRUCache<string, { message: IMessage | Message; locale: string }>({
-    max: 50,
+    max: RERUN_CACHE_LIMIT,
     ttl: COMPONENT_LIFETIME,
   });
   #pickEditors = new Map<string, ReturnType<typeof createPickEditor>>();
@@ -361,8 +363,8 @@ export abstract class AbstractCommandListener {
       return cached.message;
     }
 
-    const user = await this.getUser(ownerId).catch(() => null);
-    this.tierPrecondition(command, user);
+    const user = await this.getUser(ownerId).catch(() => undefined);
+    this.tierPrecondition(command, user ?? null);
 
     const context = new CommandContext(this, interaction, {
       name: path.at(-1),
@@ -372,15 +374,16 @@ export abstract class AbstractCommandListener {
         type: ApplicationCommandOptionType.String,
       })),
     });
-    context.setUser(user);
+    context.setUser(user ?? null);
 
     const message: IMessage | Message = await command.execute(context);
 
     if (message instanceof ErrorMessage) throw message;
 
     const isOwner = interaction.getUserId() === ownerId;
+    const hasLoadedUser = user !== undefined;
 
-    if (cacheKey && isOwner && !message.ephemeral)
+    if (cacheKey && isOwner && hasLoadedUser && !message.ephemeral)
       this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
 
     return message;
@@ -395,7 +398,6 @@ export abstract class AbstractCommandListener {
     return editor.startPick();
   }
 
-  // Subcommand names are unique across a command's groups
   #findCommand([name, ...subcommands]: string[]) {
     let command = this.commands.get(name);
 
