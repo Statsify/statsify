@@ -246,7 +246,6 @@ export class GuildService {
       return;
     }
 
-    // CACHE_ONLY falls back to Hypixel for players Mongo doesn't have
     const player =
       memberName ??
       (await this.#playerService
