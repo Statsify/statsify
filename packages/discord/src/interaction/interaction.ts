@@ -22,7 +22,6 @@ const DELETED_REPLY_ERROR_CODES: number[] = [
   RESTJSONErrorCodes.UnknownWebhook,
 ];
 
-// Users can delete the reply before the bot edits or deletes it on its own
 const isDeletedReplyError = (error: unknown) =>
   error instanceof DiscordAPIError && DELETED_REPLY_ERROR_CODES.includes(error.code);
 
