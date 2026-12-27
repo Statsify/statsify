@@ -8,11 +8,30 @@
 
 import type { APIData } from "@statsify/util";
 import { join } from "node:path";
-import { parseQuestTargets } from "./quest-targets.ts";
 import { writeFile } from "node:fs/promises";
+import type { QuestTarget } from "./util.ts";
 
 const QUESTS_URL = "https://api.hypixel.net/v2/resources/quests";
 const QUESTS_TIMEOUT = 30_000;
+
+function parseQuestTargets(resource?: APIData): Record<string, QuestTarget> | undefined {
+  const quests = Object.values<APIData[]>(resource?.quests ?? {}).flat();
+  quests.sort((a, b) => a.id.localeCompare(b.id));
+
+  const targets: Record<string, QuestTarget> = {};
+
+  for (const { id, objectives } of quests) {
+    if (objectives?.length !== 1) continue;
+
+    const [objective] = objectives;
+
+    if (objective.type !== "IntegerObjective") continue;
+
+    targets[id] = { objective: objective.id, target: objective.integer };
+  }
+
+  return Object.keys(targets).length > 0 ? targets : undefined;
+}
 
 const resource: APIData | undefined = await fetch(QUESTS_URL, {
   signal: AbortSignal.timeout(QUESTS_TIMEOUT),

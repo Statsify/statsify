@@ -17,10 +17,14 @@ import { FormattedGame } from "#game";
 import { addDays, startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { tz } from "@date-fns/tz";
 import objectiveTargets from "./objective-targets.json" with { type: "json" };
-import type { QuestTarget } from "./quest-targets.js";
 
 interface Quest {
   completions?: { time: number }[];
+}
+
+export interface QuestTarget {
+  objective: string;
+  target: number;
 }
 
 const OBJECTIVE_TARGETS: Record<string, QuestTarget> = objectiveTargets;
