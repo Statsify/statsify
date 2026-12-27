@@ -1,6 +1,4 @@
-#[cfg(not(target_arch = "wasm32"))]
-use super::SkinRender;
-use crate::error::{Error, Result as SkinRendererResult};
+use crate::error::{Error, Result as RenderResult};
 
 #[cfg(target_arch = "wasm32")]
 pub type OutputTexture<'a> = wgpu::SurfaceTexture;
@@ -19,7 +17,7 @@ pub trait Backend {
     })
   }
 
-  async fn request_adapter(instance: wgpu::Instance) -> SkinRendererResult<wgpu::Adapter> {
+  async fn request_adapter(instance: wgpu::Instance) -> RenderResult<wgpu::Adapter> {
     instance
       .request_adapter(&wgpu::RequestAdapterOptions::default())
       .await
@@ -28,7 +26,18 @@ pub trait Backend {
 
   async fn request_device(
     adapter: &wgpu::Adapter,
-  ) -> Result<(wgpu::Device, wgpu::Queue), wgpu::RequestDeviceError>;
+  ) -> Result<(wgpu::Device, wgpu::Queue), wgpu::RequestDeviceError> {
+    adapter
+      .request_device(&wgpu::DeviceDescriptor {
+        label: None,
+        required_features: wgpu::Features::empty(),
+        required_limits: wgpu::Limits::downlevel_defaults(),
+        experimental_features: wgpu::ExperimentalFeatures::disabled(),
+        memory_hints: Default::default(),
+        trace: wgpu::Trace::Off,
+      })
+      .await
+  }
 
   fn create_config(&self) -> wgpu::SurfaceConfiguration;
 
@@ -37,10 +46,7 @@ pub trait Backend {
   fn create_view(output_texture: &OutputTexture) -> wgpu::TextureView;
 
   #[cfg(not(target_arch = "wasm32"))]
-  fn handle_encoder_after_render(
-    &self,
-    encoder: wgpu::CommandEncoder,
-  ) -> SkinRendererResult<SkinRender>;
+  fn handle_encoder_after_render(&self, encoder: wgpu::CommandEncoder) -> RenderResult<Vec<u8>>;
 
   #[cfg(target_arch = "wasm32")]
   fn handle_encoder_after_render(

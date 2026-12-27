@@ -1,3 +1,6 @@
+use crate::camera::Camera;
+use crate::renderer::native::NativeBackend;
+use crate::renderer::Renderer;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use tokio::sync::OnceCell;
@@ -5,10 +8,10 @@ use tokio::sync::OnceCell;
 use crate::armor::Armor;
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
-use crate::renderer::native::NativeBackend;
-use crate::renderer::{SkinRender, SkinRenderer};
 
-static SKIN_RENDERER: OnceCell<SkinRenderer<NativeBackend>> = OnceCell::const_new();
+const MIN_CAMERA_RADIUS: f32 = 50.0;
+
+static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
 
 #[napi(object)]
 #[derive(Default)]
@@ -29,24 +32,24 @@ pub async fn render_skin(
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
   let renderer = SKIN_RENDERER
-    .get_or_try_init(|| SkinRenderer::new(460, 800))
+    .get_or_try_init(|| Renderer::new(460, 800))
     .await?;
   let options = options.unwrap_or_default();
 
-  let png = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
+  let buffer = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
     .await
     .map_err(|error| crate::error::Error::RenderPanicked(error.to_string()))??;
 
-  Ok(png.into())
+  Ok(buffer.into())
 }
 
 fn draw_skin(
-  renderer: &SkinRenderer<NativeBackend>,
+  renderer: &Renderer<NativeBackend>,
   skin: &[u8],
   slim: bool,
   extruded: bool,
   options: RenderOptions,
-) -> Result<SkinRender> {
+) -> crate::error::Result<Vec<u8>> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -74,5 +77,12 @@ fn draw_skin(
     },
   )?;
 
-  Ok(renderer.render(&model, yaw)?)
+  let camera = match yaw {
+    Some(yaw) => renderer.camera().with_theta(yaw),
+    None => renderer.camera(),
+  };
+
+  let camera = Camera::Orbital(camera.fitted(model.points(), MIN_CAMERA_RADIUS));
+
+  renderer.render(&model.draw_items(), &camera)
 }
