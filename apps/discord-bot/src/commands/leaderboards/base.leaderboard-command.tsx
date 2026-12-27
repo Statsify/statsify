@@ -116,7 +116,7 @@ export class BaseLeaderboardCommand {
 
       if (interaction.getUserId() === userId && !message.ephemeral) {
         up.disable(page === 0);
-        currentPage = page || currentPage;
+        currentPage = page ?? currentPage;
 
         context.reply({
           ...message,
