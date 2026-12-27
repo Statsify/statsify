@@ -10,9 +10,6 @@ import type { ObjectSchema } from "./s.ts";
 import { getField } from "./fields.ts";
 import { parseNumber } from "@statsify/util";
 
-/**
- * @returns The score a search like `500✫` sorts at, or NaN if unreadable
- */
 export function parseLeaderboardValue(schema: ObjectSchema, path: string, input: string) {
   const field = getField(schema, path);
 

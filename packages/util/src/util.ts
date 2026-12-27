@@ -224,10 +224,7 @@ export const parseTime = (input: string) => {
 
 const LEVEL_DECORATION_REGEX = /[[\]\p{S}]/gu;
 
-/**
- * @param getLevel Must never drop as the exp rises
- * @returns A parser that reads a level like `[500✫]` into the highest exp at that level
- */
+// The search only works if `getLevel` never drops as the exp rises
 export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
   const level = parseNumber(input.replaceAll(LEVEL_DECORATION_REGEX, ""));
   let low = 0;
