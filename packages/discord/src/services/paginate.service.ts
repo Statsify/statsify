@@ -82,9 +82,11 @@ export async function paginate(
 
   if (getCustomId) {
     let [index, subIndex] = getRequestedPage(context.getInteraction());
+
     if (index >= pages.length) [index, subIndex] = [0, 0];
 
     const page = pages[index];
+
     if ("subPages" in page && subIndex >= page.subPages.length) subIndex = 0;
 
     const message = await getMessage(index, subIndex);
@@ -301,6 +303,7 @@ function getRequestedPage(interaction: Interaction): [index: number, subIndex: n
     : parseCustomId(interaction.getCustomId()).values.at(-1)!;
 
   const [index, subIndex = 0] = target.split(".").map(Number);
+
   return [index, subIndex];
 }
 
@@ -336,6 +339,7 @@ class PageController {
 
     if (pages.length > 5) {
       const menu = new SelectMenuBuilder();
+
       if (getCustomId) menu.customId(getCustomId(parentIndex === undefined ? "menu" : "submenu"));
 
       for (const [index, page] of pages.entries()) {
@@ -349,6 +353,7 @@ class PageController {
     } else {
       this.#menu = pages.map((page, index) => {
         const button = new ButtonBuilder().label(page.label).style(ButtonStyle.Secondary);
+
         if (getCustomId) button.customId(getCustomId(target(index)));
         if (page.emoji) button.emoji(page.emoji);
         if (index === selected) button.style(ButtonStyle.Primary);

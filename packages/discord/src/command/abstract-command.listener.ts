@@ -339,6 +339,7 @@ export abstract class AbstractCommandListener {
     options: Record<string, string>
   ) {
     const command = this.#findCommand(path);
+
     if (!command) throw new Error(`No command at "${path.join(" ")}"`);
 
     const cacheKey = interaction.isMessageComponentInteraction()
@@ -374,6 +375,7 @@ export abstract class AbstractCommandListener {
     context.setUser(user);
 
     const message: IMessage | Message = await command.execute(context);
+
     if (message instanceof ErrorMessage) throw message;
 
     const isOwner = interaction.getUserId() === ownerId;
