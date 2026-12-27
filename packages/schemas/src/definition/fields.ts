@@ -7,7 +7,7 @@
  */
 
 import { prettify } from "@statsify/util";
-import type { AnySchema, Definition, ObjectSchema, RecordSchema, ResetEvery, s } from "./s.ts";
+import type { AnySchema, Definition, ObjectSchema, RecordSchema, ResetEvery } from "./s.ts";
 import type { Format } from "./format.ts";
 
 interface BaseLeaderboard {
