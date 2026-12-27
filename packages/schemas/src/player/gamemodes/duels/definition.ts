@@ -114,7 +114,6 @@ const BowPVPBaseSchema = s.object(BowPVPBaseStats);
 
 export type BaseDuelsGameMode = s.infer<typeof BaseSchema>;
 export type PVPBaseDuelsGameMode = s.infer<typeof PVPBaseSchema>;
-export type BowPVPBaseDuelsGameMode = s.infer<typeof BowPVPBaseSchema>;
 
 interface TitlePrefix {
   icon: Ref<StringSchema>;
@@ -177,11 +176,7 @@ const singlePVPStats = (titles: Titles) =>
   s.fields({ ...PVPBaseStats, ...singleTitleStats(titles) });
 
 const singleBowPVPStats = (titles: Titles) =>
-  s.fields({
-    ...singlePVPStats(titles),
-    shotsFired: s.number().color("§6"),
-    shotsHit: s.number().color("§c"),
-  });
+  s.fields({ ...BowPVPBaseStats, ...singleTitleStats(titles) });
 
 const singleSchema = (titles: Titles) => s.object(singleStats(titles));
 const singlePVPSchema = (titles: Titles) => s.object(singlePVPStats(titles));
@@ -189,7 +184,6 @@ const singleBowPVPSchema = (titles: Titles) => s.object(singleBowPVPStats(titles
 
 export type SingleDuelsGameMode = s.infer<ReturnType<typeof singleSchema>>;
 export type SinglePVPDuelsGameMode = s.infer<ReturnType<typeof singlePVPSchema>>;
-export type SingleBowPVPDuelsGameMode = s.infer<ReturnType<typeof singleBowPVPSchema>>;
 
 const arenaSchema = (titles: Titles) =>
   s.object({
@@ -295,7 +289,6 @@ export const DuelsSchema = s
         .color("§2")
         .leaderboard({ extraDisplay: this.overall.titleFormatted, limit: 50_000 });
     },
-    // Each mode is built in a method so its titles can read the prefix icon and scheme below
     overall() {
       return singleBowPVPSchema(titleFields("", "overall", this)).leaderboard((overall) => ({
         extraDisplay: overall.titleFormatted,
