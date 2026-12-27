@@ -51,9 +51,11 @@ const parseRole = (role: string | undefined) => {
 const parseLimit = (limit: string | undefined) => {
   if (limit === undefined) return;
   const value = Number(limit);
+
   if (limit.trim() === "" || !Number.isInteger(value) || value < 0) {
     throw new Error("--limit must be a whole number");
   }
+
   return value;
 };
 
@@ -126,6 +128,7 @@ const COMMANDS: Record<string, (args: string[]) => Promise<void>> = {
 
     const keys = await getKeys();
     const redisKey = findKey(keys, name);
+
     if (values.rename !== undefined) assertNameFree(keys, values.rename);
 
     await redis.hSet(redisKey, Object.fromEntries(changes));
