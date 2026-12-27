@@ -239,6 +239,7 @@ export class RatiosCommand {
     }));
 
     const message = await paginate(context, pages);
+
     return { ...message, ...this.#apiService.hypixelBusyNotice(player) };
   }
 

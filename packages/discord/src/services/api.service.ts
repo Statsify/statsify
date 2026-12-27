@@ -190,6 +190,7 @@ export class ApiService extends StatsifyApiService {
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
       const error = err.response?.data as ErrorResponse | undefined;
+
       if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
       if (error?.message === "mojang") throw this.mojangUnavailable();
       if (err.response?.status === 404) return null;
@@ -229,6 +230,7 @@ export class ApiService extends StatsifyApiService {
   getUsernameOwner(username: string) {
     return super.getPlayerSkinTextures(username).catch((err: ApiRequestError) => {
       const error = err.response?.data as ErrorResponse | undefined;
+
       if (error?.message === "player") return null;
       if (error?.message === "mojang") throw this.mojangUnavailable();
 
@@ -239,6 +241,7 @@ export class ApiService extends StatsifyApiService {
   override resetPlayerSession(tag: string) {
     return super.resetPlayerSession(tag).catch((err: ApiRequestError) => {
       const error = err.response?.data as ErrorResponse | undefined;
+
       if (error?.message === "hypixel") throw this.hypixelUnavailable(error);
       if (error?.message === "mojang") throw this.mojangUnavailable();
 

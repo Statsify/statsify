@@ -33,6 +33,7 @@ export class SessionService {
       tag,
       CacheLevel.LIVE
     );
+
     if (hypixelError) throw hypixelError;
     if (!player) throw new PlayerNotFoundException();
     return this.resetPlayer(player);

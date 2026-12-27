@@ -183,6 +183,7 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
     });
 
     const message = await paginate(context, pages);
+
     return { ...message, ...this.apiService.hypixelBusyNotice(player) };
   }
 

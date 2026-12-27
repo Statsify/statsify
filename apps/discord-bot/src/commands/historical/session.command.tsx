@@ -517,6 +517,7 @@ export class SessionCommand {
     });
 
     const message = await paginate(context, pages);
+
     return { ...message, ...notice };
   }
 }

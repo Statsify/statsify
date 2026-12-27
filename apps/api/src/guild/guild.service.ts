@@ -77,6 +77,7 @@ export class GuildService {
       if (!cachedGuild || !listsPlayer || !(error instanceof HypixelUnavailableException)) {
         throw error;
       }
+
       return { guild: this.#fromCache(cachedGuild), hypixelUnavailable: true };
     }
 

@@ -118,6 +118,7 @@ export class QuestsCommand {
     }));
 
     const message = await paginate(context, pages);
+
     return { ...message, ...this.#apiService.hypixelBusyNotice(player) };
   }
 }

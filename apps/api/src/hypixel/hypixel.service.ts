@@ -134,6 +134,7 @@ export class HypixelService {
     logger.error(err);
 
     const status = err.cause?.response?.status;
+
     if (status === 400 || status === 422) return notFound;
 
     throw new HypixelUnavailableException();
