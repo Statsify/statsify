@@ -14,7 +14,7 @@ import {
 } from "@statsify/api-client";
 import { FAILURE_BACKOFF, type SkyBlockPricesService } from "./skyblock-prices.service.ts";
 import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
-import { ALL_SECTIONS } from "@statsify/skyblock/networth";
+import { ALL_SECTIONS, getNetworthTotals } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
 import {
   SkyBlockGarden,
@@ -95,6 +95,7 @@ const readStored = async <T>({ data, fetchedAt }: StoredResponse) => ({
 });
 
 async function getStatsRow(input: SectionInput): Promise<SkyBlockStatsRow> {
+  const networth = await getNetworthTotals(input);
   const sections = await Promise.all(
     MEMBER_STATS_SECTIONS.map(
       async (name) => [name, await ALL_SECTIONS[name].compute(input)] as const
@@ -107,7 +108,7 @@ async function getStatsRow(input: SectionInput): Promise<SkyBlockStatsRow> {
     profileId: input.profile.profile_id,
     cuteName: input.profile.cute_name,
     gameMode: getGameMode(input.profile),
-    boards: toMemberStats(input, view),
+    boards: toMemberStats(input, view, networth),
   };
 }
 
@@ -260,19 +261,19 @@ export class SkyBlockService {
       .find({ uuid: { $in: Object.keys(members) } })
       .sort({ fetchedAt: -1 })
       .exec();
-    const copies = await Promise.all(newestFirst.map((copy) => readStored<APIData[] | null>(copy)));
 
     // A member whose newer copy doesn't list the profile has left it.
     const leftUuids: string[] = [];
 
-    for (const [index, { uuid }] of newestFirst.entries()) {
-      const profiles = copies[index].value;
+    for (const copy of newestFirst) {
+      // oxlint-disable-next-line no-await-in-loop -- reads older copies only if needed
+      const { value: profiles } = await readStored<APIData[] | null>(copy);
 
       if (profiles?.some((profile) => profile.profile_id === profileId)) {
-        return this.#rankMembers(uuid, profiles, profileId, leftUuids);
+        return this.#rankMembers(copy.uuid, profiles, profileId, leftUuids);
       }
 
-      leftUuids.push(uuid);
+      leftUuids.push(copy.uuid);
     }
   }
 
@@ -328,7 +329,7 @@ export class SkyBlockService {
       }
     }
 
-    const rows = await Promise.all(inputs.map(getStatsRow));
+    const rows = await Array.fromAsync(inputs, getStatsRow);
 
     await this.#leaderboardService.addMembers(
       uuid,

@@ -26,6 +26,7 @@ import {
   NETWORTH_SECTION,
   SECTIONS,
   type Section,
+  type SectionInput,
   type SkyBlockSection,
 } from "../sections/index.ts";
 
@@ -41,6 +42,11 @@ export interface NetworthSection {
   topItems: NetworthItem[];
   unpricedCount: number;
 }
+
+export type NetworthTotals = Pick<
+  NetworthSection,
+  "total" | "bank" | "nonCosmetic" | "noInventory"
+>;
 
 export interface NetworthItem {
   id: string;
@@ -179,18 +185,37 @@ function setNetworthItems(resource: APIData) {
   networthItemsUpdated = resource.lastUpdated;
 }
 
+async function readNetworth({ profile, member, museum, prices, rawItems }: SectionInput) {
+  setNetworthItems(rawItems!);
+
+  const parsed = (await parseItems(member, museum ?? {})) as Items;
+  const calculator = ProfileNetworthCalculator.fromPreParsed(
+    member,
+    parsed,
+    profile.banking?.balance ?? 0
+  );
+
+  return { parsed, calculator, options: { prices: toNetworthPrices(prices!) } };
+}
+
+export async function getNetworthTotals(input: SectionInput): Promise<NetworthTotals> {
+  const { calculator, options } = await readNetworth(input);
+  const total = await calculator.getNetworth({ ...options, onlyNetworth: true });
+  const nonCosmetic = await calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true });
+
+  return {
+    total: total.networth,
+    bank: total.bank,
+    nonCosmetic: nonCosmetic.networth,
+    noInventory: total.noInventory,
+  };
+}
+
 const NETWORTH: Section<"networth"> = {
   needs: ["museum", "prices", "items"],
-  async compute({ profile, member, museum, prices, items, rawItems }) {
-    setNetworthItems(rawItems!);
-
-    const parsed = (await parseItems(member, museum ?? {})) as Items;
-    const calculator = ProfileNetworthCalculator.fromPreParsed(
-      member,
-      parsed,
-      profile.banking?.balance ?? 0
-    );
-    const options = { prices: toNetworthPrices(prices!) };
+  async compute(input) {
+    const { prices, items } = input;
+    const { parsed, calculator, options } = await readNetworth(input);
     const [total, unstacked, nonCosmetic] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
       calculator.getNetworth({ ...options, stackItems: false }),
