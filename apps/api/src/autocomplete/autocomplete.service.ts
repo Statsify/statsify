@@ -90,7 +90,7 @@ export class AutocompleteService {
     const [history, guild, global] = await Promise.all([
       this.#getHistory(AutocompleteType.PLAYER, id),
       this.#getLinkedGuild(id),
-      query ? this.#playerSearchService.get(query) : [],
+      this.#playerSearchService.get(query),
     ]);
 
     const guildmates = (guild?.members ?? [])
