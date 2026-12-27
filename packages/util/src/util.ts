@@ -238,7 +238,7 @@ export const getTimePrecision = (timeMs: number) => {
   return units.length === DEFAULT_TIME_ENTRIES ? units.at(-1)!.size : 1;
 };
 
-const LEVEL_DECORATION_REGEX = /[[\]\p{S}]/gu;
+const LEVEL_DECORATION_REGEX = /[[\]\p{S}\p{M}]/gu;
 
 // The search only works if `getLevel` never drops as the exp rises
 export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
@@ -248,10 +248,13 @@ export const createLevelParser = (getLevel: (exp: number) => number) => (input: 
 
   if (Number.isNaN(level) || getLevel(high) < level) return Number.NaN;
 
+  const isWholeLevel = Number.isInteger(level);
+
   while (low < high) {
     const mid = low + Math.floor((high - low) / 2);
+    const midLevel = getLevel(mid);
 
-    if (getLevel(mid) <= level) low = mid + 1;
+    if ((isWholeLevel ? Math.floor(midLevel) : midLevel) <= level) low = mid + 1;
     else high = mid;
   }
 
@@ -497,10 +500,11 @@ if (import.meta.vitest) {
     const parseLevel = createLevelParser((exp) => Math.min(Math.floor(exp / 50) / 2, 50));
 
     it("should return the highest exp at a level", () => {
-      expect(parseLevel("5")).toBe(549);
+      expect(parseLevel("5")).toBe(599);
       expect(parseLevel("2.5")).toBe(299);
-      expect(parseLevel("49✫")).toBe(4949);
-      expect(parseLevel("[49✫]")).toBe(4949);
+      expect(parseLevel("49✫")).toBe(4999);
+      expect(parseLevel("[49✫]")).toBe(4999);
+      expect(parseLevel("49⭐️")).toBe(4999);
       expect(parseLevel("50")).toBeGreaterThan(5000);
     });
 
