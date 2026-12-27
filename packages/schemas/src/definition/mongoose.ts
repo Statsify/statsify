@@ -29,7 +29,6 @@ const getType = (field: AnySchema): unknown => {
   }
 };
 
-// `Model.create` needs an `_id`, which `id` adds
 export function toMongoose(schema: ObjectSchema, { id = false } = {}): Schema {
   const definition: SchemaDefinition = {};
 

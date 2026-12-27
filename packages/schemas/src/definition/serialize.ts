@@ -75,9 +75,9 @@ export function deserialize<S extends ObjectSchema>(
   const deserialized: Values = {};
 
   for (const [{ store }, keys] of fields) {
-    // A computed value can be missing too, like a progression's max past the last tier
     let value = getPath(computed, keys);
     if (store.deserialize && value === undefined) value = store.default;
+
     setPath(
       deserialized,
       keys,
