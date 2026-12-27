@@ -1,4 +1,5 @@
 use bytemuck::{Pod, Zeroable};
+use cgmath::{Matrix3, Matrix4, SquareMatrix};
 
 use crate::geometry::vertex::VertexDescriptor;
 
@@ -7,6 +8,15 @@ use crate::geometry::vertex::VertexDescriptor;
 pub struct InstanceRaw {
   pub model: [[f32; 4]; 4],
   pub normal: [[f32; 3]; 3],
+}
+
+impl InstanceRaw {
+  pub fn identity() -> Self {
+    Self {
+      model: Matrix4::identity().into(),
+      normal: Matrix3::identity().into(),
+    }
+  }
 }
 
 impl VertexDescriptor for InstanceRaw {

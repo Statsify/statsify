@@ -20,13 +20,22 @@ use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
 use crate::light::LightUniform;
 use crate::material::Material;
-use crate::model::{DrawModel, Model};
+use crate::mesh::{DrawMesh, Mesh};
 use crate::texture::Texture;
 
-#[cfg(not(target_arch = "wasm32"))]
-pub type SkinRender = Vec<u8>;
+pub enum Pipeline<'a> {
+  Main,
+  Attachment,
+  Enchanted(&'a Material),
+}
 
-pub struct SkinRenderer<T: Backend> {
+pub struct DrawItem<'a> {
+  pub mesh: &'a Mesh,
+  pub material: &'a Material,
+  pub pipeline: Pipeline<'a>,
+}
+
+pub struct Renderer<T: Backend> {
   backend: T,
   config: wgpu::SurfaceConfiguration,
 
@@ -43,7 +52,7 @@ pub struct SkinRenderer<T: Backend> {
   depth_texture: Texture,
 }
 
-impl<T: Backend> SkinRenderer<T> {
+impl<T: Backend> Renderer<T> {
   async fn create(backend: T) -> Result<Self> {
     let device = backend.device();
     let config = backend.create_config();
@@ -73,7 +82,7 @@ impl<T: Backend> SkinRenderer<T> {
 
     let instance_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
       label: Some("Instance Buffer"),
-      contents: cast_slice(&[Model::to_raw()]),
+      contents: cast_slice(&[InstanceRaw::identity()]),
       usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
     });
 
@@ -217,7 +226,7 @@ impl<T: Backend> SkinRenderer<T> {
 
   fn render_sync(
     &self,
-    model: &Model,
+    items: &[DrawItem<'_>],
     camera: &Camera,
   ) -> (wgpu::CommandEncoder, OutputTexture<'_>) {
     let device = self.backend.device();
@@ -257,16 +266,23 @@ impl<T: Backend> SkinRenderer<T> {
       });
 
       render_pass.set_vertex_buffer(1, self.instance_buffer.slice(..));
-      render_pass.set_pipeline(&self.render_pipeline);
-      render_pass.draw_model(model, &camera_bind_group, &light_bind_group);
 
-      render_pass.set_pipeline(&self.attachment_pipeline);
-      render_pass.draw_attachments(model, false, &camera_bind_group, &light_bind_group);
+      for item in items {
+        match item.pipeline {
+          Pipeline::Main => render_pass.set_pipeline(&self.render_pipeline),
+          Pipeline::Attachment => render_pass.set_pipeline(&self.attachment_pipeline),
+          Pipeline::Enchanted(glint) => {
+            render_pass.set_pipeline(&self.enchanted_pipeline);
+            render_pass.set_bind_group(3, &glint.bind_group, &[]);
+          }
+        }
 
-      if let Some(glint) = model.glint() {
-        render_pass.set_pipeline(&self.enchanted_pipeline);
-        render_pass.set_bind_group(3, &glint.bind_group, &[]);
-        render_pass.draw_attachments(model, true, &camera_bind_group, &light_bind_group);
+        render_pass.draw_mesh(
+          item.mesh,
+          item.material,
+          &camera_bind_group,
+          &light_bind_group,
+        );
       }
     };
 
@@ -328,14 +344,14 @@ use winit::window::Window;
 use crate::camera::CameraBehavior;
 
 #[cfg(target_arch = "wasm32")]
-impl SkinRenderer<wasm::WasmBackend> {
+impl Renderer<wasm::WasmBackend> {
   pub async fn new(window: Window) -> Result<Self> {
     let backend = wasm::WasmBackend::new(window).await?;
     Self::create(backend).await
   }
 
-  pub fn render(&self, model: &Model) {
-    let (encoder, output_texture) = self.render_sync(model, &self.backend.camera);
+  pub fn render(&self, items: &[DrawItem<'_>]) {
+    let (encoder, output_texture) = self.render_sync(items, &self.backend.camera);
 
     self
       .backend
@@ -364,7 +380,7 @@ impl SkinRenderer<wasm::WasmBackend> {
     }
 
     match delta {
-      MouseScrollDelta::LineDelta(_, y) => self.backend.camera.process_mouse_scroll(*y as f32),
+      MouseScrollDelta::LineDelta(_, y) => self.backend.camera.process_mouse_scroll(*y),
       MouseScrollDelta::PixelDelta(delta) => {
         self.backend.camera.process_mouse_scroll(delta.y as f32)
       }
@@ -390,27 +406,22 @@ impl SkinRenderer<wasm::WasmBackend> {
 use crate::camera::OrbitalCamera;
 
 #[cfg(not(target_arch = "wasm32"))]
-impl SkinRenderer<native::NativeBackend> {
+impl Renderer<native::NativeBackend> {
   pub async fn new(width: u32, height: u32) -> Result<Self> {
     let backend = native::NativeBackend::new(width, height).await?;
     Self::create(backend).await
   }
 
-  pub fn render(&self, model: &Model, yaw: Option<f32>) -> Result<SkinRender> {
-    let camera = OrbitalCamera::new(
+  pub fn camera(&self) -> OrbitalCamera {
+    OrbitalCamera::new(
       (0.0, 0.0, 0.0).into(),
       self.config.width as f32,
       self.config.height as f32,
-    );
+    )
+  }
 
-    let camera = match yaw {
-      Some(yaw) => camera.with_theta(yaw),
-      None => camera,
-    };
-
-    let camera = Camera::Orbital(camera.fitted(model.points()));
-
-    let (encoder, _) = self.render_sync(model, &camera);
+  pub fn render(&self, items: &[DrawItem<'_>], camera: &Camera) -> Result<Vec<u8>> {
+    let (encoder, _) = self.render_sync(items, camera);
     self.backend.handle_encoder_after_render(encoder)
   }
 }
