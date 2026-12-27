@@ -71,7 +71,6 @@ export class PlayerService {
       if (mongoPlayer && mongoPlayer.username !== player.username)
         await this.#playerSearchService.delete(mongoPlayer.username);
 
-      // A selector only loads part of the stored document
       const flatPlayer = await this.saveOne(player, {
         registerAutocomplete: true,
         previous: selector ? undefined : mongoPlayer,
