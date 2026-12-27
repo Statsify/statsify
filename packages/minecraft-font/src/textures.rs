@@ -5,55 +5,58 @@ use image::RgbaImage;
 use rayon::prelude::*;
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
-use crate::glyph::{Bitmap, CELL_TOP, Glyph, UNITS_PER_PIXEL, units_per_texel};
-use crate::modern::{self, BitmapProvider};
-use crate::{Resources, Result, require};
+use crate::Result;
+use crate::glyph::{Bitmap, Glyph, HALF_PIXEL, UNITS_PER_PIXEL};
+use crate::packs::Packs;
 
-const ASCII: &str = "font/ascii.png";
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const PAGES: u32 = 256;
 const PAGE_LENGTH: u32 = 256;
 const CHARACTERS: usize = (PAGES * PAGE_LENGTH) as usize;
-const PAGE_COLUMNS: u32 = 16;
+const SHEET_COLUMNS: u32 = 16;
 const TEXT_HEIGHT: u32 = 8;
+const CELL_UNITS: u32 = TEXT_HEIGHT * UNITS_PER_PIXEL as u32;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
-const SPACE_WIDTH: f32 = 4.0;
-// 1.8.9 offsets bold unicode glyphs by a full pixel too, unless the player forces the unicode font.
-const BOLD: i32 = UNITS_PER_PIXEL;
+const SPACE_WIDTH: i32 = 4;
 const RING_HEIGHT: usize = 5;
 const RING_WIDTHS: RangeInclusive<usize> = 5..=7;
 
-/// `positions` is the `ascii.png` layout, like the bot's `packages/rendering/positions.json`.
 pub fn load(
-  resources: &dyn Resources,
+  packs: &Packs,
   positions: &[u8],
-  include: &dyn Fn(char) -> bool,
+  include: impl Fn(char) -> bool,
 ) -> Result<BTreeMap<char, Glyph>> {
-  let ascii = ascii_provider(positions)?;
-  let glyph_sizes = require(resources, GLYPH_SIZES)?;
-
+  let glyph_sizes = packs.require(GLYPH_SIZES)?;
   let size_count = glyph_sizes.len();
 
   if size_count != CHARACTERS {
     return Err(format!("{GLYPH_SIZES} has {size_count} bytes instead of {CHARACTERS}").into());
   }
 
-  // 1.8.9's unicode pages draw most spaces as labeled boxes.
-  let spaces = ('\0'..=char::MAX)
-    .filter(|character| character.is_whitespace())
-    .map(|character| (character, SPACE_WIDTH));
-
   let mut glyphs = BTreeMap::new();
-  modern::add_spaces(spaces, include, &mut glyphs);
-  modern::add_bitmap(resources, &ascii, include, &mut glyphs)?;
 
-  for page in load_pages(resources, include)? {
-    for character in page_characters(page.number) {
+  // 1.8.9's unicode pages draw most spaces as labeled boxes.
+  for character in ('\0'..=char::MAX).filter(|character| character.is_whitespace()) {
+    if include(character) {
+      glyphs.insert(character, space());
+    }
+  }
+
+  let ascii = Sheet::new(&packs.require(&format!("{FONT_FOLDER}/ascii.png"))?)?;
+
+  for (character, column, row) in ascii_cells(positions)? {
+    if include(character) && !glyphs.contains_key(&character) {
+      glyphs.insert(character, ascii.ascii_glyph(column, row));
+    }
+  }
+
+  for (page, sheet) in load_pages(packs, &include)? {
+    for character in page_characters(page) {
       let size = glyph_sizes[character as usize];
 
-      if size != 0 && modern::is_wanted(character, include, &glyphs) {
-        glyphs.insert(character, page.glyph(character, size));
+      if size != 0 && include(character) && !glyphs.contains_key(&character) {
+        glyphs.insert(character, sheet.unicode_glyph(character, size));
       }
     }
   }
@@ -61,26 +64,28 @@ pub fn load(
   Ok(glyphs)
 }
 
-fn ascii_provider(positions: &[u8]) -> Result<BitmapProvider> {
+fn space() -> Glyph {
+  Glyph {
+    bitmap: Bitmap::default(),
+    units_per_texel: UNITS_PER_PIXEL,
+    advance: SPACE_WIDTH * UNITS_PER_PIXEL,
+    bold_offset: UNITS_PER_PIXEL,
+    hang: None,
+  }
+}
+
+fn ascii_cells(positions: &[u8]) -> Result<Vec<(char, u32, u32)>> {
   let rows: Vec<Vec<String>> = serde_json::from_slice(positions)?;
-  let mut chars = Vec::with_capacity(rows.len());
+  let mut cells = Vec::new();
 
-  for row in rows {
-    let mut characters = String::new();
-
-    for hex in row {
-      characters.push(char::try_from(u32::from_str_radix(&hex, 16)?)?);
+  for (row, codepoints) in (0..).zip(rows) {
+    for (column, hex) in (0..).zip(codepoints) {
+      let character = char::try_from(u32::from_str_radix(&hex, 16)?)?;
+      cells.push((character, column, row));
     }
-
-    chars.push(characters);
   }
 
-  Ok(BitmapProvider {
-    file: ASCII.to_string(),
-    height: TEXT_HEIGHT,
-    ascent: CELL_TOP / UNITS_PER_PIXEL,
-    chars,
-  })
+  Ok(cells)
 }
 
 fn page_characters(page: u32) -> impl Iterator<Item = char> {
@@ -88,67 +93,90 @@ fn page_characters(page: u32) -> impl Iterator<Item = char> {
   (first..first + PAGE_LENGTH).filter_map(char::from_u32)
 }
 
-fn load_pages(resources: &dyn Resources, include: &dyn Fn(char) -> bool) -> Result<Vec<Page>> {
+fn load_pages(packs: &Packs, include: impl Fn(char) -> bool) -> Result<Vec<(u32, Sheet)>> {
   let mut pngs = Vec::new();
 
-  for number in 0..PAGES {
-    if !page_characters(number).any(include) {
+  for page in 0..PAGES {
+    if !page_characters(page).any(&include) {
       continue;
     }
 
-    let path = format!("{FONT_FOLDER}/unicode_page_{number:02x}.png");
-
-    if let Some(png) = resources.read(&path)? {
-      pngs.push((number, png));
+    if let Some(png) = packs.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))? {
+      pngs.push((page, png));
     }
   }
 
   let pages = pngs.into_par_iter();
-  pages.map(|(number, png)| Page::new(number, &png)).collect()
+  pages
+    .map(|(page, png)| Ok((page, Sheet::new(&png)?)))
+    .collect()
 }
 
-struct Page {
-  number: u32,
+/// A font texture, 16 square cells wide.
+struct Sheet {
   image: RgbaImage,
   cell: u32,
   units_per_texel: i32,
 }
 
-impl Page {
-  fn new(number: u32, png: &[u8]) -> Result<Self> {
+impl Sheet {
+  fn new(png: &[u8]) -> Result<Self> {
     let image = image::load_from_memory(png)?.into_rgba8();
-    let cell = image.width() / PAGE_COLUMNS;
+    let cell = image.width() / SHEET_COLUMNS;
+
+    if cell == 0 || !CELL_UNITS.is_multiple_of(cell) || !(CELL_UNITS / cell).is_multiple_of(4) {
+      return Err(format!("{cell}px font texture cells are not a supported scale").into());
+    }
 
     Ok(Self {
-      number,
       image,
       cell,
-      units_per_texel: units_per_texel(cell, TEXT_HEIGHT)?,
+      units_per_texel: (CELL_UNITS / cell) as i32,
     })
   }
 
+  fn is_ink(&self, x: u32, y: u32) -> bool {
+    self.image.get_pixel(x, y)[3] != 0
+  }
+
+  fn bitmap(&self, left: u32, top: u32, width: u32) -> Bitmap {
+    Bitmap::from_fn(width as usize, self.cell as usize, |x, y| {
+      self.is_ink(left + x as u32, top + y as u32)
+    })
+  }
+
+  fn ascii_glyph(&self, column: u32, row: u32) -> Glyph {
+    let (left, top) = (column * self.cell, row * self.cell);
+    let is_column_inked = |x: &u32| (0..self.cell).any(|y| self.is_ink(left + x, top + y));
+
+    let last_inked = (0..self.cell).rev().find(is_column_inked);
+    let width = last_inked.map_or(0, |x| x + 1);
+    let rounded_width = (width * TEXT_HEIGHT + self.cell / 2) / self.cell;
+
+    Glyph {
+      bitmap: self.bitmap(left, top, width),
+      units_per_texel: self.units_per_texel,
+      advance: (rounded_width as i32 + 1) * UNITS_PER_PIXEL,
+      bold_offset: UNITS_PER_PIXEL,
+      hang: None,
+    }
+  }
+
   /// `size` packs the cell's first and last inked columns, out of 16, into four bits each.
-  fn glyph(&self, character: char, size: u8) -> Glyph {
+  fn unicode_glyph(&self, character: char, size: u8) -> Glyph {
     let index = character as u32 % PAGE_LENGTH;
     let (start, end) = (u32::from(size >> 4), u32::from(size & 0xF) + 1);
     let columns = end - start;
 
     let texels_per_column = self.cell / GLYPH_SIZE_COLUMNS;
-    let left = (index % PAGE_COLUMNS) * self.cell + start * texels_per_column;
-    let top = (index / PAGE_COLUMNS) * self.cell;
-    let width = columns * texels_per_column;
-
-    let bitmap = Bitmap::from_fn(width as usize, self.cell as usize, |x, y| {
-      let pixel = self.image.get_pixel(left + x as u32, top + y as u32);
-      pixel[3] != 0
-    });
+    let left = (index % SHEET_COLUMNS) * self.cell + start * texels_per_column;
+    let top = (index / SHEET_COLUMNS) * self.cell;
 
     let glyph = Glyph {
-      bitmap,
+      bitmap: self.bitmap(left, top, columns * texels_per_column),
       units_per_texel: self.units_per_texel,
-      top: CELL_TOP,
-      advance: columns as i32 * UNITS_PER_PIXEL / 2 + UNITS_PER_PIXEL,
-      bold_offset: BOLD,
+      advance: columns as i32 * HALF_PIXEL + UNITS_PER_PIXEL,
+      bold_offset: HALF_PIXEL,
       hang: None,
     };
 
@@ -259,16 +287,15 @@ mod tests {
   fn hangs_a_mark_where_its_ring_was() {
     let glyph = Glyph {
       bitmap: bitmap(&MAI_THO),
-      units_per_texel: UNITS_PER_PIXEL / 2,
-      top: CELL_TOP,
-      advance: 9 * UNITS_PER_PIXEL / 2,
-      bold_offset: BOLD,
+      units_per_texel: HALF_PIXEL,
+      advance: 9 * HALF_PIXEL,
+      bold_offset: HALF_PIXEL,
       hang: None,
     };
     let mark = Ring::find(&glyph.bitmap).unwrap().into_mark(glyph, 1);
 
     assert_eq!(mark.advance, 0);
-    assert_eq!(mark.hang, Some(9 * UNITS_PER_PIXEL / 2));
+    assert_eq!(mark.hang, Some(9 * HALF_PIXEL));
     assert!(!mark.bitmap.get(0, 8) && mark.bitmap.get(2, 0));
   }
 }

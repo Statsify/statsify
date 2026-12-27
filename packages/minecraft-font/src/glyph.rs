@@ -1,6 +1,5 @@
-use crate::Result;
-
 pub const UNITS_PER_PIXEL: i32 = 128;
+pub const HALF_PIXEL: i32 = UNITS_PER_PIXEL / 2;
 pub const CELL_TOP: i32 = 7 * UNITS_PER_PIXEL;
 
 // Minecraft shears italic quads 1px right at the cell's top and 1px left at its bottom.
@@ -49,27 +48,9 @@ impl Bitmap {
 pub struct Glyph {
   pub bitmap: Bitmap,
   pub units_per_texel: i32,
-  /// Height of the bitmap's top row above the baseline.
-  pub top: i32,
   pub advance: i32,
-  /// How far bold's second copy and the shadow move right.
+  /// How far right bold's last copy moves.
   pub bold_offset: i32,
   /// How far left of the pen a non-spacing mark starts, to draw over the previous glyph.
   pub hang: Option<i32>,
-}
-
-pub fn units_per_texel(cell_height: u32, text_height: u32) -> Result<i32> {
-  let units = UNITS_PER_PIXEL as u32 * text_height;
-
-  if cell_height == 0
-    || !units.is_multiple_of(cell_height)
-    || !(units / cell_height).is_multiple_of(4)
-  {
-    return Err(
-      format!("{cell_height}px texture cells for {text_height}px text are not a supported scale")
-        .into(),
-    );
-  }
-
-  Ok((units / cell_height) as i32)
 }
