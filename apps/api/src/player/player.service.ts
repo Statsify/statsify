@@ -159,7 +159,6 @@ export class PlayerService {
       skipId: true,
     }).toObject();
 
-    // A guild refresh can change guildId while the player loads
     delete document.guildId;
 
     const promises = [
