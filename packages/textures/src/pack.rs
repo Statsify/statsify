@@ -5,7 +5,7 @@ use std::ops::RangeInclusive;
 use image::{ImageFormat, ImageReader};
 use indexmap::IndexMap;
 use serde_json::Value;
-use statsify_minecraft_models::ModelSource;
+use statsify_minecraft_models::{strip_stray_commas, ModelSource};
 
 use crate::{legacy, Error, Result};
 
@@ -306,7 +306,12 @@ impl PackStack {
       .rev()
       .find_map(|pack| pack.get(&meta));
 
-    file.map(|file| parse_json(file, &meta)).transpose()
+    let Some(file) = file else {
+      return Ok(None);
+    };
+
+    let text = strip_stray_commas(&String::from_utf8_lossy(file));
+    parse_json(text.as_bytes(), &meta).map(Some)
   }
 }
 

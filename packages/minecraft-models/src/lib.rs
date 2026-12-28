@@ -49,3 +49,65 @@ fn parse_json(text: &str) -> Result<Value, String> {
 
   Ok(value)
 }
+
+/// Drops empty array slots (`[,1]`, `[1,,2]`, `[1,]`), which some `.mcmeta` files hold and 1.8
+/// reads as null, and trailing commas in objects.
+pub fn strip_stray_commas(text: &str) -> String {
+  const WHITESPACE: [char; 4] = [' ', '\t', '\n', '\r'];
+
+  let mut out = String::with_capacity(text.len());
+  let mut in_string = false;
+  let mut escaped = false;
+
+  for (at, c) in text.char_indices() {
+    if in_string {
+      match c {
+        _ if escaped => escaped = false,
+        '\\' => escaped = true,
+        '"' => in_string = false,
+        _ => {}
+      }
+    } else if c == '"' {
+      in_string = true;
+    } else if c == ','
+      && (out.trim_end_matches(WHITESPACE).ends_with('[')
+        || text[at + 1..]
+          .trim_start_matches(WHITESPACE)
+          .starts_with([',', ']', '}']))
+    {
+      continue;
+    }
+
+    out.push(c);
+  }
+
+  out
+}
+
+#[cfg(test)]
+mod tests {
+  use serde_json::json;
+
+  use super::*;
+
+  #[test]
+  fn drops_stray_commas_outside_strings() {
+    let parse = |text| serde_json::from_str::<Value>(&strip_stray_commas(text));
+
+    let text = r#"{ "frames": [0,, 1,,, 2,
+      ], "lead": [,0], "leads": [ ,, 1], "name": "a,,]\",}\\", "b": { "c": [], }, }"#;
+
+    assert_eq!(
+      parse(text).unwrap(),
+      json!({
+        "frames": [0, 1, 2],
+        "lead": [0],
+        "leads": [1],
+        "name": "a,,]\",}\\",
+        "b": { "c": [] }
+      })
+    );
+
+    assert!(parse(r#"{ , "a": 1 }"#).is_err());
+  }
+}
