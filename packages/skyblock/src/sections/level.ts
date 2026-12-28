@@ -118,7 +118,11 @@ function getMarketPets(prices: PriceMap) {
 }
 
 // Bingo profiles start with the Bingo pet, and Montezuma stays in the Rift without a pet score.
-export const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
+const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
+
+export const AVAILABLE_PETS = Object.entries(PET_TEXTURES.pets).filter(
+  ([type]) => !UNAVAILABLE_PETS.includes(type)
+);
 
 // A Wisp is one pet whose type changes at each upgrade.
 export const getPetFamily = (type: string) => (type.endsWith("_WISP") ? "WISP" : type);
@@ -126,10 +130,10 @@ export const getPetFamily = (type: string) => (type.endsWith("_WISP") ? "WISP" :
 function getHighestRarityPets() {
   const options: PetOption[] = [];
 
-  for (const [type, heads] of Object.entries(PET_TEXTURES.pets)) {
+  for (const [type, heads] of AVAILABLE_PETS) {
     const rarity = PET_RARITIES.findLast((scored) => heads[scored]);
 
-    if (!rarity || UNAVAILABLE_PETS.includes(type)) continue;
+    if (!rarity) continue;
 
     const name = `${prettify(rarity)} ${getPetName(type)}`;
     options.push({ id: type, type, name, rarity, points: getPetScorePoints(rarity) });

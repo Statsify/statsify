@@ -15,10 +15,10 @@ import {
   type PriceMap,
   type Rarity,
 } from "#types";
-import { PET_STATS, getPetName } from "#data";
+import { getPetName } from "#data";
 import { getPetTexture, getResourceTexture } from "#textures";
 import { petKey } from "#price-keys";
-import { UNAVAILABLE_PETS, getPetFamily } from "./level.ts";
+import { AVAILABLE_PETS, getPetFamily } from "./level.ts";
 import type { APIData } from "@statsify/util";
 
 export interface PetsSection {
@@ -105,7 +105,7 @@ const MISSING_PETS_LIMIT = 12;
 
 type MissingType = Pick<MissingPet, "type" | "rarity" | "price">;
 
-function getCheapestRarity(type: string, rarities: (typeof PET_STATS)[string], map: PriceMap) {
+function getCheapestRarity(type: string, rarities: Partial<Record<Rarity, string>>, map: PriceMap) {
   let cheapest: { rarity: Rarity; price: number } | undefined;
 
   for (const rarity of Object.keys(rarities) as Rarity[]) {
@@ -141,10 +141,10 @@ export function getMissingPets(
   const priced: (MissingType & { price: number })[] = [];
   const unpriced: MissingType[] = [];
 
-  for (const [type, rarities] of Object.entries(PET_STATS)) {
+  for (const [type, rarities] of AVAILABLE_PETS) {
     const family = getPetFamily(type);
 
-    if (counted.has(family) || UNAVAILABLE_PETS.includes(type)) continue;
+    if (counted.has(family)) continue;
 
     counted.add(family);
 
