@@ -67,17 +67,7 @@ function getBagItems(blob: APIData, contacts: number, items: ItemsResource) {
     bagItems.push({ ...view, power: getAccessoryPower(view.id, view.rarity, contacts) });
   }
 
-  return bagItems.toSorted((a, b) => b.power - a.power);
-}
-
-// The stronger of two variants in one bag is counted first.
-function getReplacement(id: string, counted: Set<string>, owned: Set<string>) {
-  const upgrades = getUpgrades(id);
-
-  return (
-    upgrades.find((upgrade) => counted.has(upgrade)) ??
-    upgrades.find((upgrade) => owned.has(upgrade) && !isVariant(id, upgrade))
-  );
+  return bagItems;
 }
 
 const meetsRequirement = (member: APIData, requirement: ItemRequirement) =>
@@ -92,16 +82,26 @@ export function getAccessories(member: APIData, items: ItemsResource): Accessori
 
   const contacts = member.nether_island_player_data?.abiphone?.active_contacts?.length ?? 0;
   const bagItems = getBagItems(blob, contacts, items);
+  const strongestFirst = bagItems.toSorted((a, b) => b.power - a.power);
 
-  const hasPrism = member.rift?.access?.consumed_prism === true;
-  const counted = new Set(hasPrism ? ["RIFT_PRISM"] : []);
-  const owned = new Set([...counted, ...bagItems.map(({ id }) => id)]);
+  const owned = new Set(bagItems.map(({ id }) => id));
+  const counted = new Set<string>();
 
-  let activeCount = Number(hasPrism);
-  let accessoryPower = hasPrism ? getAccessoryPower("RIFT_PRISM", "RARE", 0) : 0;
+  let activeCount = 0;
+  let accessoryPower = 0;
 
-  for (const { id, power } of bagItems) {
-    if (counted.has(id) || getReplacement(id, counted, owned)) continue;
+  if (member.rift?.access?.consumed_prism === true) {
+    counted.add("RIFT_PRISM");
+    activeCount++;
+    accessoryPower += getAccessoryPower("RIFT_PRISM", "RARE", 0);
+  }
+
+  for (const { id, power } of strongestFirst) {
+    const upgrades = getUpgrades(id);
+    const hasStrongerVariant = upgrades.some((upgrade) => counted.has(upgrade));
+    const hasHigherTier = upgrades.some((upgrade) => owned.has(upgrade) && !isVariant(id, upgrade));
+
+    if (counted.has(id) || hasStrongerVariant || hasHigherTier) continue;
 
     counted.add(id);
 
