@@ -329,7 +329,16 @@ export class SkyBlockService {
       }
     }
 
-    const rows = await Array.fromAsync(inputs, getStatsRow);
+    const rows: SkyBlockStatsRow[] = [];
+
+    for (const input of inputs) {
+      try {
+        // oxlint-disable-next-line no-await-in-loop -- prices one member at a time
+        rows.push(await getStatsRow(input));
+      } catch (error) {
+        logger.error(error);
+      }
+    }
 
     await this.#leaderboardService.addMembers(
       uuid,
