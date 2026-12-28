@@ -13,7 +13,7 @@ import type { Progression as ProgressionSchema } from "@statsify/schemas";
 
 const minigameXpBar = (percentage: number) => {
   const max = 10;
-  const count = Math.ceil(max * percentage);
+  const count = Math.floor(max * percentage);
   return `§8[§b${"■".repeat(count)}§7${"■".repeat(max - count)}§8]`;
 };
 

@@ -223,6 +223,6 @@ export const MurderMysteryProfile = ({
 
 const knifePrestigeProgressBar = (percentage: number) => {
   const max = 10;
-  const count = Math.ceil(max * percentage);
+  const count = Math.floor(max * percentage);
   return `§a${"-".repeat(count)}§7${"-".repeat(max - count)}§r`;
 };
