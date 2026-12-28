@@ -8,11 +8,8 @@
 
 import {
   DiscordRequestError,
-  applicationId,
-  clientSecret,
   discordRequest,
   exchangeCode,
-  redirectUri,
   refreshTokens,
   revokeToken,
 } from "./discord-oauth.ts";
@@ -35,16 +32,29 @@ const logger = rootLogger.child({ context: "LinkedRolesService" });
 const PUSH_INTERVAL = 3_600_000;
 const TOKEN_EXPIRY_MARGIN = 60_000;
 
-const tokenKey = await config("linkedRoles.tokenKey", { required: false });
-const key = tokenKey ? Buffer.from(tokenKey, "base64") : undefined;
+const [applicationId, clientSecret, redirectUri, tokenKey] = await Promise.all([
+  config("discordBot.applicationId", { required: false }),
+  config("linkedRoles.clientSecret", { required: false }),
+  config("linkedRoles.redirectUri", { required: false }),
+  config("linkedRoles.tokenKey", { required: false }),
+]);
 
-if (key && key.length !== 32)
-  throw new Error("linkedRoles.tokenKey must be a base64 encoded 32 byte key");
+const getEncryptionKey = async () => {
+  const key = Buffer.from(await config("linkedRoles.tokenKey"), "base64");
 
-const roleConnectionPath = Routes.userApplicationRoleConnection(applicationId!);
+  if (key.length !== 32)
+    throw new Error("linkedRoles.tokenKey must be a base64 encoded 32 byte key");
+
+  return key;
+};
+
+if (tokenKey) await getEncryptionKey();
+
+const getRoleConnectionPath = async () =>
+  Routes.userApplicationRoleConnection(await config("discordBot.applicationId"));
 
 export class LinkedRolesService {
-  readonly enabled = !!(applicationId && clientSecret && redirectUri && key);
+  readonly enabled = !!(applicationId && clientSecret && redirectUri && tokenKey);
 
   readonly #getPlayerService: () => PlayerService;
   readonly #getUserService: () => UserService;
@@ -145,7 +155,7 @@ export class LinkedRolesService {
           uuid: user.uuid,
           pushedAt: Date.now(),
           pushedBody: "",
-          ...encryptTokens(tokens),
+          ...(await encryptTokens(tokens)),
         },
         { upsert: true, returnDocument: "after" }
       )
@@ -177,7 +187,7 @@ export class LinkedRolesService {
     if (!accessToken) return false;
 
     try {
-      await discordRequest("PUT", roleConnectionPath, accessToken, body);
+      await discordRequest("PUT", await getRoleConnectionPath(), accessToken, body);
     } catch (error) {
       if (error instanceof DiscordRequestError && error.status === 401) {
         await this.#roleConnectionModel.deleteOne({ id: connection.id }).exec();
@@ -200,7 +210,7 @@ export class LinkedRolesService {
 
       // The delete needs the token that revoking invalidates
       if (accessToken) {
-        await discordRequest("DELETE", roleConnectionPath, accessToken).finally(() =>
+        await discordRequest("DELETE", await getRoleConnectionPath(), accessToken).finally(() =>
           revokeToken(accessToken)
         );
       }
@@ -215,7 +225,7 @@ export class LinkedRolesService {
     if (connection.expiresAt > Date.now() + TOKEN_EXPIRY_MARGIN)
       return decrypt(connection.accessToken);
 
-    const tokens = await refreshTokens(decrypt(connection.refreshToken));
+    const tokens = await refreshTokens(await decrypt(connection.refreshToken));
 
     if (!tokens) {
       await this.#roleConnectionModel.deleteOne({ id: connection.id }).exec();
@@ -223,7 +233,7 @@ export class LinkedRolesService {
     }
 
     await this.#roleConnectionModel
-      .updateOne({ id: connection.id }, { $set: encryptTokens(tokens) })
+      .updateOne({ id: connection.id }, { $set: await encryptTokens(tokens) })
       .exec();
 
     return tokens.access_token;
@@ -237,23 +247,23 @@ const getPushBody = (player: Player) =>
     metadata: getRoleConnectionMetadata(player),
   });
 
-const encryptTokens = (tokens: RESTPostOAuth2AccessTokenResult) => ({
-  accessToken: encrypt(tokens.access_token),
-  refreshToken: encrypt(tokens.refresh_token),
+const encryptTokens = async (tokens: RESTPostOAuth2AccessTokenResult) => ({
+  accessToken: await encrypt(tokens.access_token),
+  refreshToken: await encrypt(tokens.refresh_token),
   expiresAt: Date.now() + tokens.expires_in * 1000,
 });
 
-const encrypt = (text: string) => {
+const encrypt = async (text: string) => {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key!, iv);
+  const cipher = createCipheriv("aes-256-gcm", await getEncryptionKey(), iv);
   const data = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
 
   return [iv, cipher.getAuthTag(), data].map((part) => part.toString("base64url")).join(".");
 };
 
-const decrypt = (payload: string) => {
+const decrypt = async (payload: string) => {
   const [iv, tag, data] = payload.split(".").map((part) => Buffer.from(part, "base64url"));
-  const decipher = createDecipheriv("aes-256-gcm", key!, iv);
+  const decipher = createDecipheriv("aes-256-gcm", await getEncryptionKey(), iv);
   decipher.setAuthTag(tag);
 
   return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");

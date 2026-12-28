@@ -200,17 +200,17 @@ export interface Config {
     /**
      * The Discord Bot's OAuth2 client secret, used to connect Discord users for linked roles
      */
-    clientSecret?: string;
+    clientSecret: string;
     /**
      * The API's linked roles callback, listed as a redirect in the Discord Bot's OAuth2 settings
      * @example https://api.statsify.net/linked-roles/callback
      */
-    redirectUri?: string;
+    redirectUri: string;
     /**
      * A base64 encoded 32 byte key used to encrypt stored Discord tokens
      * @example openssl rand -base64 32
      */
-    tokenKey?: string;
+    tokenKey: string;
   };
 
   sentry?: {

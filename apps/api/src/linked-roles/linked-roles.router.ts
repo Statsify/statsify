@@ -61,7 +61,7 @@ const PAGES = {
 };
 
 export const linkedRolesRouter = os.linkedRoles.router({
-  authorize: os.linkedRoles.authorize.handler(({ context }) => {
+  authorize: os.linkedRoles.authorize.handler(async ({ context }) => {
     if (!context.linkedRolesService.enabled) throw new ORPCError("NOT_FOUND");
 
     const state = randomBytes(16).toString("base64url");
@@ -69,7 +69,7 @@ export const linkedRolesRouter = os.linkedRoles.router({
     return {
       status: 302,
       headers: {
-        location: getAuthorizeUrl(state),
+        location: await getAuthorizeUrl(state),
         "set-cookie": stateCookie(state, STATE_COOKIE_MAX_AGE_SECONDS),
       },
     };

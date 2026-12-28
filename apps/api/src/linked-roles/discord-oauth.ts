@@ -16,20 +16,10 @@ import { config } from "@statsify/config";
 
 export const DISCORD_REQUEST_TIMEOUT = 10_000;
 
-export const applicationId = await config("discordBot.applicationId", {
-  required: false,
-});
-export const clientSecret = await config("linkedRoles.clientSecret", {
-  required: false,
-});
-export const redirectUri = await config("linkedRoles.redirectUri", {
-  required: false,
-});
-
-export const getAuthorizeUrl = (state: string) => {
+export const getAuthorizeUrl = async (state: string) => {
   const params = new URLSearchParams({
-    client_id: applicationId!,
-    redirect_uri: redirectUri!,
+    client_id: await config("discordBot.applicationId"),
+    redirect_uri: await config("linkedRoles.redirectUri"),
     response_type: "code",
     scope: `${OAuth2Scopes.Identify} ${OAuth2Scopes.RoleConnectionsWrite}`,
     state,
@@ -38,11 +28,11 @@ export const getAuthorizeUrl = (state: string) => {
   return `${OAuth2Routes.authorizationURL}?${params}`;
 };
 
-export const exchangeCode = (code: string) =>
+export const exchangeCode = async (code: string) =>
   requestTokens({
     grant_type: "authorization_code",
     code,
-    redirect_uri: redirectUri!,
+    redirect_uri: await config("linkedRoles.redirectUri"),
   });
 
 export const refreshTokens = (refreshToken: string) =>
@@ -97,13 +87,13 @@ const requestTokens = async (
 };
 
 // Discord's OAuth2 endpoints only accept form bodies
-const oauthRequest = (url: string, params: Record<string, string>) =>
+const oauthRequest = async (url: string, params: Record<string, string>) =>
   fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      client_id: applicationId!,
-      client_secret: clientSecret!,
+      client_id: await config("discordBot.applicationId"),
+      client_secret: await config("linkedRoles.clientSecret"),
       ...params,
     }),
     signal: AbortSignal.timeout(DISCORD_REQUEST_TIMEOUT),
