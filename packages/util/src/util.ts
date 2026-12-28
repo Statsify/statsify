@@ -102,8 +102,8 @@ const MS = 1000;
 const SECONDS = 60;
 const MINUTES = 60;
 const HOURS = 24;
-const MONTHS = 30;
-const YEARS = 12;
+const DAYS_PER_YEAR = 365;
+const DAYS_PER_MONTH = DAYS_PER_YEAR / 12;
 
 // Format milliseconds to a human readable string
 export const formatTime = (
@@ -116,13 +116,13 @@ export const formatTime = (
   const minutes = Math.floor(seconds / SECONDS);
   const hours = Math.floor(minutes / MINUTES);
   const days = Math.floor(hours / HOURS);
-  const months = Math.floor(days / MONTHS);
-  const years = Math.floor(months / YEARS);
+  const years = Math.floor(days / DAYS_PER_YEAR);
+  const dayOfYear = days % DAYS_PER_YEAR;
 
   const time = [
     { value: years, short: "y", long: "year" },
-    { value: months % YEARS, short: "mo", long: "month" },
-    { value: days % MONTHS, short: "d", long: "day" },
+    { value: Math.floor(dayOfYear / DAYS_PER_MONTH), short: "mo", long: "month" },
+    { value: Math.floor(dayOfYear % DAYS_PER_MONTH), short: "d", long: "day" },
     { value: hours % HOURS, short: "h", long: "hour" },
     { value: minutes % MINUTES, short: "m", long: "minute" },
     { value: seconds % SECONDS, short: "s", long: "second" },
@@ -307,6 +307,17 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+
+    it("should count a year as 365 days", () => {
+      const day = 24 * 60 * 60 * 1000;
+
+      expect(formatTime(30 * day)).toBe("30d");
+      expect(formatTime(31 * day)).toBe("1mo");
+      expect(formatTime(364 * day)).toBe("11mo, 29d");
+      expect(formatTime(365 * day)).toBe("1y");
+      expect(formatTime(400 * day)).toBe("1y, 1mo");
+      expect(formatTime(3650 * day)).toBe("10y");
     });
   });
 }
