@@ -57,21 +57,7 @@ const SkinRenderInput = UuidInput.extend({
     .describe("Camera angle around the player in radians: 0 faces the front, π the back"),
   pose: z.enum(POSES).optional(),
   cape: z.stringbool().optional().describe("Draw the player's cape, if they have one"),
-  armor: z
-    .string()
-    .transform((value, ctx) => {
-      try {
-        return JSON.parse(value);
-      } catch {
-        ctx.issues.push({
-          code: "custom",
-          message: "Invalid JSON",
-          input: value,
-        });
-        return z.NEVER;
-      }
-    })
-    .pipe(armor)
+  armor: armor
     .optional()
     .describe(
       'JSON, e.g. {"helmet":{"head":"5797c77ccee3c04c3deed770595ea83ea1e84c9a4629b753af5d351c0cc11a74"},"chestplate":{"material":"leather","color":16711680,"enchanted":true}}'
@@ -94,12 +80,12 @@ export const skin = {
     .output(type<Blob>()),
 
   render: oc
-    .meta(openapi({ method: "GET", path: "/skin" }))
+    .meta(openapi({ method: "GET", path: "/skin", queryStyles: { armor: "json" } }))
     .input(SkinRenderInput)
     .output(type<Blob>()),
 
   extrudedRender: oc
-    .meta(openapi({ method: "GET", path: "/skin/extruded" }))
+    .meta(openapi({ method: "GET", path: "/skin/extruded", queryStyles: { armor: "json" } }))
     .input(SkinRenderInput)
     .output(type<Blob>()),
 
