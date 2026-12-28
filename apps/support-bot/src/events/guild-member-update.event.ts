@@ -251,7 +251,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   #log(action: "ADDING" | "REMOVING", perk: string, memberId: string) {
-    logger.debug({ action, perk, memberId }, "Premium changed");
+    logger.debug({ action, perk, userId: memberId }, "Premium changed");
 
     const isAdding = action === "ADDING";
 
