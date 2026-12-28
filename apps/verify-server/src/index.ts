@@ -78,7 +78,7 @@ await once(server, "listening");
 process.on("uncaughtException", (err) => logger.error({ err }, "Uncaught exception"));
 process.on("unhandledRejection", (err) => logger.error({ err }, "Unhandled rejection"));
 
-logger.info("Server started");
+logger.info("Server Started");
 
 server.on("login", async (client) => {
   const { username } = client;

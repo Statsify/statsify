@@ -316,7 +316,7 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.info({ username: user.username }, "Connected to gateway with WebsocketShard");
+      this.logger.info({ bot: user.username }, "Connected to gateway with WebsocketShard");
     });
 
     client.on("close", (err) => {
