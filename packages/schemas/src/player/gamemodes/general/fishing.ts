@@ -123,9 +123,6 @@ export class FishingEnvironmentStats {
   creature: number;
 
   @Field({ leaderboard: { enabled: false } })
-  mythical: number;
-
-  @Field({ leaderboard: { enabled: false } })
   total: number;
 
   constructor(data: APIData = {}) {
@@ -134,8 +131,7 @@ export class FishingEnvironmentStats {
     this.treasure = data.treasure;
     this.plant = data.plant;
     this.creature = data.creature;
-    this.mythical = data.orb;
-    this.total = add(this.fish, this.junk, this.treasure, this.plant, this.creature, this.mythical);
+    this.total = add(this.fish, this.junk, this.treasure, this.plant, this.creature);
   }
 }
 
