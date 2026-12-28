@@ -221,15 +221,18 @@ export class SkyBlockPricesService {
 
     if (claimed === null) return copy;
 
-    const refetch = fetch().then((value) => this.#store(key, value));
+    const refetch = this.#refetch(key, fetch);
 
-    if (copy) {
-      void refetch.catch(logFailure);
-      return copy;
-    }
+    if (!copy) return refetch;
 
+    void refetch.catch(logFailure);
+
+    return copy;
+  }
+
+  async #refetch<T>(key: string, fetch: () => Promise<T>): Promise<Copy<T> | undefined> {
     try {
-      return await refetch;
+      return await this.#store(key, await fetch());
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
