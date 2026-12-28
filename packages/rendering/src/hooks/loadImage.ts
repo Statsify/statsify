@@ -20,7 +20,12 @@ const bufferToImage = (buffer: Buffer): Image => {
 
 export const downloadImage = async (url: string): Promise<Buffer> => {
   const response = await fetch(url, { signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT) });
-  if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
+
+  if (!response.ok) {
+    throw new Error(`Fetching ${url} failed with status code ${response.status}`, {
+      cause: response.status,
+    });
+  }
 
   return Buffer.from(await response.arrayBuffer());
 };

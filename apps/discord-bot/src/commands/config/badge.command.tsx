@@ -164,9 +164,14 @@ export class BadgeCommand {
   }
 
   async #getCustomEmojiBadge(id: string) {
-    const image = await loadImage(
+    const buffer = await downloadImage(
       `https://cdn.discordapp.com/emojis/${id}.png?size=${BADGE_SIZE}`
-    ).catch(() => {
+    ).catch((error) => {
+      if (error.cause === 404) throw new ErrorMessage("errors.invalidBadgeEmoji");
+      throw error;
+    });
+
+    const image = await loadImage(buffer).catch(() => {
       throw new ErrorMessage("errors.invalidBadgeEmoji");
     });
 
