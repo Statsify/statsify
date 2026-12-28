@@ -75,8 +75,7 @@ export class CommandPoster {
       // A response could return a non-JSON error, like a 502 page
       if (!cmds) throw new Error(`Discord responded with ${response.status}`);
     } catch (err) {
-      this.#logger.error("Failed to post commands");
-      this.#logger.error(err);
+      this.#logger.error({ err, guildId }, "Failed to post commands");
       return null;
     }
 
@@ -88,7 +87,7 @@ export class CommandPoster {
       })
     );
 
-    this.#logger.info(`Successfully posted ${commandsToPost.length} commands`);
+    this.#logger.info({ count: commandsToPost.length, guildId }, "Posted commands");
     return cmds;
   }
 

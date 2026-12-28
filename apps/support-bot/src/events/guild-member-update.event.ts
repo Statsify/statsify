@@ -147,7 +147,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   async #serverBoosterRemove(memberId: string) {
-    this.#log(`REMOVING \`serverBooster\` from <@${memberId}>`);
+    this.#log("REMOVING", "serverBooster", memberId);
     this.#serverBoosters.delete(memberId);
 
     const user = await this.#userService.removeServerBooster(memberId);
@@ -162,7 +162,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   async #serverBoosterAdd(memberId: string) {
-    this.#log(`ADDING \`serverBooster\` to <@${memberId}>`);
+    this.#log("ADDING", "serverBooster", memberId);
     this.#serverBoosters.add(memberId);
 
     const user = await this.#userService.addServerBooster(memberId);
@@ -172,7 +172,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   async #patreonRemove(memberId: string) {
-    this.#log(`REMOVING \`patreon\` from <@${memberId}>`);
+    this.#log("REMOVING", "patreon", memberId);
     this.#patreons.delete(memberId);
 
     const user = await this.#userService.removePatreon(memberId);
@@ -182,7 +182,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   async #patreonAdd(memberId: string) {
-    this.#log(`ADDING \`patreon\` to <@${memberId}>`);
+    this.#log("ADDING", "patreon", memberId);
     this.#patreons.add(memberId);
     await this.#userService.addPatreon(memberId);
 
@@ -193,7 +193,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   async #handlePremiumRemove(memberId: string, tier: PremiumTier) {
     if (User.isStaff(await this.#userService.getTier(memberId))) return;
 
-    this.#log(`REMOVING \`${User.getTierName(tier)}\` from <@${memberId}>`);
+    this.#log("REMOVING", User.getTierName(tier), memberId);
     this.#tiers[tier].delete(memberId);
 
     await this.#userService.removePremium(memberId);
@@ -218,7 +218,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   async #handlePremiumAdd(memberId: string, tier: PremiumTier) {
     if (User.isStaff(await this.#userService.getTier(memberId))) return;
 
-    this.#log(`ADDING \`${User.getTierName(tier)}\` to <@${memberId}>`);
+    this.#log("ADDING", User.getTierName(tier), memberId);
     for (const premiumTier of PREMIUM_TIERS) this.#tiers[premiumTier].delete(memberId);
     this.#tiers[tier].add(memberId);
 
@@ -250,12 +250,14 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     this.#messageService.send(id, { embeds: [embed] }).catch(() => null);
   }
 
-  #log(message: string) {
-    logger.debug(message);
+  #log(action: "ADDING" | "REMOVING", perk: string, memberId: string) {
+    logger.debug({ action, perk, memberId }, "Premium changed");
+
+    const isAdding = action === "ADDING";
 
     const embed = new EmbedBuilder()
-      .color(message.includes("ADDING") ? STATUS_COLORS.success : STATUS_COLORS.error)
-      .description(message);
+      .color(isAdding ? STATUS_COLORS.success : STATUS_COLORS.error)
+      .description(`${action} \`${perk}\` ${isAdding ? "to" : "from"} <@${memberId}>`);
 
     this.#messageService.send(PREMIUM_LOG_CHANNEL, { embeds: [embed] });
   }

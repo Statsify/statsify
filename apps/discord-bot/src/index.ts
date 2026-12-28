@@ -53,5 +53,5 @@ verifyCommand.registerComponentListeners(listener);
 
 await listener.listen();
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
+process.on("uncaughtException", (err) => logger.error({ err }, "Uncaught exception"));
+process.on("unhandledRejection", (err) => logger.error({ err }, "Unhandled rejection"));

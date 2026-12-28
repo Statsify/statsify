@@ -92,7 +92,7 @@ export abstract class AbstractCommandListener {
 
   listen() {
     if (this.#port !== undefined) {
-      this.logger.info(`Listening with InteractionServer on port ${this.#port}`);
+      this.logger.info({ port: this.#port }, "Listening with InteractionServer");
       return (this.#client as InteractionServer).listen(this.#port as number);
     }
 
@@ -155,8 +155,7 @@ export abstract class AbstractCommandListener {
     } catch (err) {
       if (err instanceof Message) return context.reply(err);
 
-      this.logger.error(`An error occurred when running "${commandName}"`);
-      this.logger.error(err);
+      this.logger.error({ err, command: commandName }, "Failed to run command");
     }
   }
 
@@ -288,7 +287,7 @@ export abstract class AbstractCommandListener {
 
   #handleInteractionServer(client: InteractionServer) {
     client.on("error", (err) => {
-      this.logger.error(err);
+      this.logger.error({ err }, "InteractionServer error");
     });
 
     client.on("interaction", async (event) => {
@@ -317,7 +316,7 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.info(`Connected to gateway with WebsocketShard on ${user.username}`);
+      this.logger.info({ username: user.username }, "Connected to gateway with WebsocketShard");
     });
 
     client.on("event", async (event) => {

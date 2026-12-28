@@ -45,8 +45,8 @@ const server = createServer({
   motd: "§9§lStatsify Verification",
   version: false,
   fallbackVersion: minecraftProtocol.supportedVersions.at(-1),
-  errorHandler: (_, error) => {
-    logger.error(error);
+  errorHandler: ({ username }, err) => {
+    logger.error({ err, username }, "Client connection failed");
   },
   beforePing: (response, client) => {
     // Remove the version from the response, and show the server as compatible with every version
@@ -75,16 +75,17 @@ const server = createServer({
 
 await once(server, "listening");
 
-process.on("uncaughtException", (error) => logger.error(error));
-process.on("unhandledRejection", (reason) => logger.error(reason));
+process.on("uncaughtException", (err) => logger.error({ err }, "Uncaught exception"));
+process.on("unhandledRejection", (err) => logger.error({ err }, "Unhandled rejection"));
 
-logger.info("Server Started");
+logger.info("Server started");
 
 server.on("login", async (client) => {
-  try {
-    logger.debug(`${client.username} [${client.uuid}] has joined`);
+  const { username } = client;
+  const uuid = client.uuid.replaceAll("-", "");
 
-    const uuid = client.uuid.replaceAll("-", "");
+  try {
+    logger.debug({ username, uuid }, "Player joined");
 
     const previousVerifyCode = await verifyCodesModel.findOne({ uuid }).lean().exec();
 
@@ -95,7 +96,7 @@ server.on("login", async (client) => {
     const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
 
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
-  } catch (error) {
-    logger.error(error);
+  } catch (err) {
+    logger.error({ err, username, uuid }, "Failed to send verify code");
   }
 });
