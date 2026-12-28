@@ -75,9 +75,9 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const skin = await this.#requestSkin(uuid);
+    const profile = await this.#requestProfile(uuid);
 
-    return this.#save(skin);
+    return this.#save(new Skin(profile));
   }
 
   async #refresh({ uuid, expiresAt }: Skin) {
@@ -87,14 +87,13 @@ export class SkinService {
 
     if (modifiedCount !== 1) return;
 
-    await this.#requestSkin(uuid).then(
-      (skin) => this.#save(skin),
-      async (error) => {
-        if (error instanceof PlayerNotFoundException) {
-          await this.#skinModel.deleteOne({ uuid }).exec();
-        }
+    const profile = await this.#requestProfile(uuid).catch(async (error) => {
+      if (error instanceof PlayerNotFoundException) {
+        await this.#skinModel.deleteOne({ uuid }).exec();
       }
-    );
+    });
+
+    if (profile) await this.#save(new Skin(profile));
   }
 
   async #save(skin: Skin): Promise<Skin> {
@@ -143,7 +142,7 @@ export class SkinService {
     return body.id;
   }
 
-  async #requestSkin(uuid: string) {
+  async #requestProfile(uuid: string): Promise<APIData> {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
       {
@@ -155,9 +154,7 @@ export class SkinService {
     if (response.status === 204) throw new PlayerNotFoundException();
     if (response.status !== 200) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
-    const body = (await response.json()) as APIData;
-
-    return new Skin(body);
+    return (await response.json()) as APIData;
   }
 }
 
