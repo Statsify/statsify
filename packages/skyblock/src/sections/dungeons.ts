@@ -41,13 +41,14 @@ export interface DungeonsSection {
 
 interface Essence {
   type: string;
-  amount: number;
+  amount?: number;
   perks: number;
   maxPerks: number;
 }
 
 const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
 const FLOOR_COUNT = 8;
+const UNSENT_ESSENCE = ["FOREST", "SUN_GECKO"];
 
 const getDungeonLevel = (xp = 0) => getLevel(xp, LEVELING.catacombs, MAX_LEVEL, { overflow: true });
 
@@ -102,6 +103,8 @@ function getWatcherKills(type: APIData | undefined) {
 }
 
 function getEssenceAmount(member: APIData, type: string) {
+  if (UNSENT_ESSENCE.includes(type)) return undefined;
+
   // Hypixel still sends Fossil Essence as the old, unrounded Fossil Dust.
   if (type === "FOSSIL") {
     return Math.floor(member.glacite_player_data?.fossil_dust ?? 0);

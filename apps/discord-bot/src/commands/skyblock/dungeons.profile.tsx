@@ -148,7 +148,9 @@ export const SkyBlockEssenceProfile = ({ profile, t, ...card }: SkyBlockProfileP
   const cells = essence.map(({ type, amount, perks, maxPerks }) => (
     <box direction="column" location="center" width="100%">
       <text margin={{ top: 8, bottom: 4, left: 6, right: 6 }}>{`§d${prettify(type)}`}</text>
-      <text margin={{ top: 0, bottom: 4, left: 10, right: 10 }}>{`§^3^§f${t(amount)}`}</text>
+      <text margin={{ top: 0, bottom: 4, left: 10, right: 10 }}>
+        {amount === undefined ? `§^3^§7${t("stats.notAvailable")}` : `§^3^§f${t(amount)}`}
+      </text>
       <text margin={{ top: 0, bottom: 8, left: 10, right: 10 }}>
         {`§7${t("skyblock.perksBought", { bought: t(perks), total: t(maxPerks) })}`}
       </text>
