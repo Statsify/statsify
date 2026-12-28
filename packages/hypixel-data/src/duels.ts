@@ -29,7 +29,6 @@ interface KitItem {
 }
 
 interface Kit {
-  name: string;
   items: KitItem[];
   armor?: Record<string, ItemStack>;
 }
@@ -70,13 +69,6 @@ function parseLayoutKey(key: string) {
 }
 
 export const DUELS_DEFAULT_KEYS = Object.keys(DEFAULTS).map((mode) => `layout_${mode}_layout`);
-
-export const DUELS_KITS = Object.entries(KITS).flatMap(([mode, kits]) =>
-  Object.entries(kits).map(([kit, { name }]) => ({
-    key: `layout_${mode}_${kit}`,
-    name,
-  }))
-);
 
 function findDuelsKit(mode: string, kit: string): Kit | undefined {
   const kits = KITS[mode];
