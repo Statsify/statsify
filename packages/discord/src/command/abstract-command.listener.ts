@@ -319,6 +319,10 @@ export abstract class AbstractCommandListener {
       this.logger.info({ username: user.username }, "Connected to gateway with WebsocketShard");
     });
 
+    client.on("close", (err) => {
+      this.logger.error({ err }, "Disconnected from gateway");
+    });
+
     client.on("event", async (event) => {
       if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
 
