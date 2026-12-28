@@ -7,6 +7,7 @@
     { "path": "../assets" },
     { "path": "../config" },
     { "path": "../logger" },
+    { "path": "../rendering" },
     { "path": "../schemas" },
     { "path": "../util" }
   ]

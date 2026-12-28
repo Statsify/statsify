@@ -14,6 +14,8 @@ import { join } from "node:path";
 
 export { HAS_PRIVATE_ASSETS, getAssetPath } from "./paths.ts";
 
+const UUID_WORD_LAST_DIGITS = [7, 15, 23, 31];
+
 const getImage = (path: string) => loadImage(getAssetPath(path));
 
 /**
@@ -30,7 +32,7 @@ export const getMinecraftTexturePath = (texturePath: string, pack = "default") =
 export const getDefaultSkin = (uuid: string) => {
   const hex = uuid.replaceAll("-", "");
 
-  const lowDigits = [7, 15, 23, 31].map((index) => Number.parseInt(hex[index], 16));
+  const lowDigits = UUID_WORD_LAST_DIGITS.map((index) => Number.parseInt(hex[index], 16));
   const alex = lowDigits.reduce((a, b) => a ^ b) % 2 === 1;
 
   return {
