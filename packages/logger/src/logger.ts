@@ -30,13 +30,16 @@ export function createLogger(name: string) {
     level: "debug",
     hooks: {
       logMethod(args, method, level) {
-        const [error, ...rest] = args as unknown[];
+        const [input, ...rest] = args as unknown[];
 
-        if (level < pino.levels.values.error || typeof error === "string") {
+        if (level < pino.levels.values.error || typeof input === "string") {
           return method.apply(this, args);
         }
 
-        if (error instanceof Error) {
+        const { err, ...fields } =
+          input instanceof Error ? { err: input } : ((input ?? {}) as { err?: unknown });
+
+        if (err instanceof Error) {
           const span = Sentry.getActiveSpan();
 
           if (span) {
@@ -46,9 +49,9 @@ export function createLogger(name: string) {
             });
           }
 
-          Sentry.captureException(error);
+          Sentry.captureException(err, { extra: fields });
         } else if (rest.length === 0) {
-          return method.call(this, inspect(error, { depth: 3, breakLength: Infinity }));
+          return method.call(this, inspect(input, { depth: 3, breakLength: Infinity }));
         }
 
         method.apply(this, args);
