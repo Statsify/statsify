@@ -15,6 +15,7 @@ import { fetch } from "undici";
 import { getAssetPath, getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getHelmetModel, getKartModel, parseSuitPiece } from "./kart-cosmetics.ts";
+import { WARLORDS_ARMOR, WARLORDS_HELMETS, getWarlordsWeaponModel } from "./warlords-cosmetics.ts";
 import { getModelForClass } from "@typegoose/typegoose";
 import { join } from "node:path";
 import {
@@ -31,6 +32,8 @@ import type {
   KartRenderInput,
   Skull,
   SkinRenderOptions,
+  WarlordsRenderInput,
+  WarlordsWeaponRenderInput,
 } from "@statsify/contract";
 import { access, readFile, readdir } from "node:fs/promises";
 
@@ -50,7 +53,7 @@ const SKULL_TEXTURES: Record<Skull, string> = {
 const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
 
 export class SkinService {
-  #kartLibrary?: Promise<ModelLibrary>;
+  readonly #libraries = new Map<ResourcePack, Promise<ModelLibrary>>();
 
   readonly #skinModel = getModelForClass(Skin);
 
@@ -128,7 +131,7 @@ export class SkinService {
     }
 
     const [{ library, armor }, player] = await Promise.all([
-      this.#loadKartPack(suit),
+      this.#loadPack(KART_PACK, suit),
       uuid ? this.#getScenePlayer(uuid) : undefined,
     ]);
 
@@ -137,6 +140,48 @@ export class SkinService {
       { models, player: player && { ...player, armor, extruded, pose: "sit" } },
       camera
     );
+  }
+
+  async getWarlordsRender({
+    uuid,
+    class: playerClass,
+    helmet,
+    armor,
+    team,
+    weapon,
+    extruded,
+    ...camera
+  }: WarlordsRenderInput): Promise<Buffer> {
+    const models: ModelInstance[] = [
+      { model: WARLORDS_HELMETS[playerClass][helmet][team], bone: "head", display: "head" },
+    ];
+
+    if (weapon !== undefined) {
+      models.push({
+        model: getWarlordsWeaponModel(weapon),
+        bone: "rightHand",
+        display: "thirdperson",
+      });
+    }
+
+    const piece = WARLORDS_ARMOR[armor][team];
+    const [pack, player] = await Promise.all([
+      this.#loadPack(WARLORDS_PACK, { chestplate: piece, leggings: piece, boots: piece }),
+      this.#getScenePlayer(uuid),
+    ]);
+
+    return renderScene(
+      pack.library,
+      { models, player: { ...player, armor: pack.armor, extruded } },
+      camera
+    );
+  }
+
+  async getWarlordsWeaponRender({ weapon, ...camera }: WarlordsWeaponRenderInput): Promise<Buffer> {
+    const model = getWarlordsWeaponModel(weapon);
+    const { library } = await this.#loadPack(WARLORDS_PACK, {});
+
+    return renderScene(library, { models: [{ model, bone: "root" }] }, camera);
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -210,14 +255,19 @@ export class SkinService {
     return { skin: await this.#getSkinTexture(skinUrl), slim: slim ?? false };
   }
 
-  async #loadKartPack(suit: Suit) {
-    this.#kartLibrary ??= loadKartLibrary().catch((error) => {
-      this.#kartLibrary = undefined;
-      throw error;
-    });
+  async #loadPack(pack: ResourcePack, suit: Suit) {
+    let library = this.#libraries.get(pack);
 
-    const library = await this.#kartLibrary;
-    return { library, armor: await resolveSuit(suit, join(KART_PACK, "textures")) };
+    if (!library) {
+      library = loadPackLibrary(pack).catch((error) => {
+        this.#libraries.delete(pack);
+        throw error;
+      });
+
+      this.#libraries.set(pack, library);
+    }
+
+    return { library: await library, armor: await resolveSuit(suit, join(pack.path, "textures")) };
   }
 
   async #requestTexture(url: string) {
@@ -279,34 +329,43 @@ async function resolveArmorPiece(
   return { texture, enchanted, color, overlay };
 }
 
-const KART_PACK = join(
-  getAssetPath("resource-packs/turbo-kart-racers", "public"),
-  "assets/minecraft"
-);
+interface ResourcePack {
+  name: string;
+  path: string;
+}
+
+const resourcePack = (name: string, folder: string): ResourcePack => ({
+  name,
+  path: join(getAssetPath(`resource-packs/${folder}`, "public"), "assets/minecraft"),
+});
+
+const KART_PACK = resourcePack("Turbo Kart Racers", "turbo-kart-racers");
+const WARLORDS_PACK = resourcePack("Warlords", "warlords");
 
 // The kart is worn by an armor stand the rider sits on: the stand's mounted offset
 // (1.975 × 0.75 blocks) less the player's riding offset (0.35), in pixels
 const KART_MOUNT = -(1.975 * 0.75 - 0.35) * 16;
 
 async function readPackFiles<T>(
+  pack: ResourcePack,
   folder: string,
   extension: string,
   read: (path: string) => Promise<T>
 ) {
-  const entries = await readdir(join(KART_PACK, folder), { recursive: true });
+  const entries = await readdir(join(pack.path, folder), { recursive: true });
   const files = entries.filter((file) => file.endsWith(extension));
-  const contents = await Promise.all(files.map((file) => read(join(KART_PACK, folder, file))));
+  const contents = await Promise.all(files.map((file) => read(join(pack.path, folder, file))));
 
   return Object.fromEntries(
     files.map((file, index) => [file.slice(0, -extension.length), contents[index]])
   );
 }
 
-async function loadKartLibrary(): Promise<ModelLibrary> {
-  await access(KART_PACK).catch((error: NodeJS.ErrnoException) => {
+async function loadPackLibrary(pack: ResourcePack): Promise<ModelLibrary> {
+  await access(pack.path).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") {
       throw new ORPCError("SERVICE_UNAVAILABLE", {
-        message: "The Turbo Kart Racers pack isn't installed",
+        message: `The ${pack.name} pack isn't installed`,
       });
     }
 
@@ -314,9 +373,9 @@ async function loadKartLibrary(): Promise<ModelLibrary> {
   });
 
   const [models, textures, mcmeta] = await Promise.all([
-    readPackFiles("models", ".json", (path) => readFile(path, "utf8")),
-    readPackFiles("textures", ".png", (path) => readFile(path)),
-    readPackFiles("textures", ".png.mcmeta", (path) => readFile(path, "utf8")),
+    readPackFiles(pack, "models", ".json", (path) => readFile(path, "utf8")),
+    readPackFiles(pack, "textures", ".png", (path) => readFile(path)),
+    readPackFiles(pack, "textures", ".png.mcmeta", (path) => readFile(path, "utf8")),
   ]);
 
   return new ModelLibrary({ models, textures, mcmeta });
