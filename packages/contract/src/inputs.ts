@@ -95,6 +95,17 @@ export const UserInputSchema = z.union([
 
 export type UserInput = z.infer<typeof UserInputSchema>;
 
+export const TicketSearchBy = {
+  Channel: "channel",
+  Owner: "owner",
+} as const;
+
+export type TicketSearchBy = (typeof TicketSearchBy)[keyof typeof TicketSearchBy];
+
+export const TicketInputSchema = z.object({ by: z.enum(TicketSearchBy), id: DiscordIdSchema });
+
+export type TicketInput = z.infer<typeof TicketInputSchema>;
+
 export const VerifyCodeSchema = z.number().int().min(1000).max(9999);
 
 export const VerifyBy = {

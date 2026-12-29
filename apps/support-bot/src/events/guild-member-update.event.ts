@@ -125,15 +125,15 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
   }
 
   async #loadPremium() {
-    this.#loadedPremium = true;
-
     const users = await this.#userService.findAllPremium();
 
     for (const user of users) {
-      if (user.tier in this.#tiers) this.#tiers[user.tier as PremiumTier].add(user.id);
+      if (user.tier && user.tier in this.#tiers) this.#tiers[user.tier as PremiumTier].add(user.id);
       if (user.patreon) this.#patreons.add(user.id);
       if (user.serverBooster) this.#serverBoosters.add(user.id);
     }
+
+    this.#loadedPremium = true;
   }
 
   #findTier(memberId: string) {

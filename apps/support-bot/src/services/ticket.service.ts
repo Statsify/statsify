@@ -27,26 +27,20 @@ import {
   TextInputBuilder,
 } from "@statsify/discord";
 import { CommandListener } from "#lib";
-import { Inject, Service } from "typedi";
+import { Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
-import { Ticket } from "@statsify/schemas";
+import { TicketNotFoundError, TicketSearchBy } from "@statsify/contract";
+import { baseClient, client } from "@statsify/api-client";
 import { config } from "@statsify/config";
-import type { ReturnModelType } from "@typegoose/typegoose";
 
 @Service()
 export class TicketService {
   readonly #channelService: ChannelService;
   readonly #messageService: MessageService;
-  readonly #ticketModel: ReturnModelType<typeof Ticket>;
 
-  constructor(
-    channelService: ChannelService,
-    messageService: MessageService,
-    @Inject(() => Ticket) ticketModel: ReturnModelType<typeof Ticket>
-  ) {
+  constructor(channelService: ChannelService, messageService: MessageService) {
     this.#channelService = channelService;
     this.#messageService = messageService;
-    this.#ticketModel = ticketModel;
   }
 
   async init() {
@@ -93,7 +87,7 @@ export class TicketService {
     });
 
     // Add hooks for all tickets in the database since they may have been created before the bot was started
-    const tickets = await this.#ticketModel.find().select({ channel: true }).lean().exec();
+    const tickets = await baseClient.tickets.list({});
 
     for (const ticket of tickets) {
       listener.addHook(ticket.channel, (interaction) =>
@@ -129,15 +123,10 @@ export class TicketService {
       ],
     });
 
-    await this.#ticketModel.replaceOne(
-      { owner: user.id },
-      {
-        owner: user.id,
-        channel: channel.id,
-        username,
-      },
-      { upsert: true }
-    );
+    await baseClient.tickets.save({
+      params: { owner: user.id },
+      body: { channel: channel.id, username },
+    });
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.info)
@@ -181,20 +170,13 @@ export class TicketService {
    * @param reason Why the ticket was closed
    * @returns whether or not the ticket was closed
    */
-  async close(
-    channelIdOrOwnerId: string,
-    type: "channel" | "owner",
-    userId: string,
-    reason = "N/A"
-  ) {
-    const ticket = await this.#ticketModel
-      .findOneAndDelete()
-      .where(type)
-      .equals(channelIdOrOwnerId)
-      .lean()
-      .exec();
+  async close(channelIdOrOwnerId: string, type: TicketSearchBy, userId: string, reason = "N/A") {
+    const [error, ticket, definedError] = await client.tickets.delete({
+      params: { by: type, id: channelIdOrOwnerId },
+    });
 
-    if (!ticket) return false;
+    if (definedError?.code === TicketNotFoundError.code) return false;
+    if (error) throw error;
 
     const messages = await this.#channelService.getMessages(ticket.channel);
     await this.#channelService.delete(ticket.channel);
@@ -232,15 +214,18 @@ export class TicketService {
   }
 
   async #checkExistingTickets(userId: string) {
-    const ticket = await this.#ticketModel.findOne().where("owner").equals(userId).lean().exec();
+    const [error, ticket, definedError] = await client.tickets.get({
+      params: { by: TicketSearchBy.Owner, id: userId },
+    });
 
-    if (!ticket) return false;
+    if (definedError?.code === TicketNotFoundError.code) return false;
+    if (error) throw error;
 
-    const error = new ErrorMessage("errors.ticketAlreadyExists");
+    const message = new ErrorMessage("errors.ticketAlreadyExists");
 
     await this.#messageService.send(ticket.channel, {
       content: `<@${userId}>`,
-      ...error,
+      ...message,
     });
 
     return true;
@@ -251,15 +236,12 @@ export class TicketService {
   }
 
   async #copyUsername(interaction: Interaction) {
-    const ticket = await this.#ticketModel
-      .findOne()
-      .where("channel")
-      .equals(interaction.getChannelId())
-      .select({ username: true })
-      .lean()
-      .exec();
+    const [error, ticket, definedError] = await client.tickets.get({
+      params: { by: TicketSearchBy.Channel, id: interaction.getChannelId()! },
+    });
 
-    if (!ticket) return;
+    if (definedError?.code === TicketNotFoundError.code) return;
+    if (error) throw error;
 
     interaction.sendFollowup({ content: ticket.username, ephemeral: true });
   }

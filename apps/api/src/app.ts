@@ -19,6 +19,8 @@ import { sentryInterceptor } from "./sentry.ts";
 import { searchRouter } from "./search/router.ts";
 import { sessionsRouter } from "./sessions/router.ts";
 import { skinsRouter } from "./skins/router.ts";
+import { tagsRouter } from "./tags/router.ts";
+import { ticketsRouter } from "./tickets/router.ts";
 import { usersRouter } from "./users/router.ts";
 import { homeRouter } from "./home/router.ts";
 import type { AppContext } from "./orpc.ts";
@@ -40,6 +42,8 @@ const router = os.router({
   search: searchRouter,
   sessions: sessionsRouter,
   skins: skinsRouter,
+  tags: tagsRouter,
+  tickets: ticketsRouter,
   users: usersRouter,
   home: homeRouter,
 });
@@ -48,6 +52,8 @@ const handler = new OpenAPIHandler(router, {
   plugins: [new RequestLimitHandlerPlugin({ maxBodySize: BODY_LIMIT })],
   interceptors: [sentryInterceptor],
   errorResponseBodyEncoder: (error) => {
+    if (error.defined) return error.toJSON();
+
     const statusCode =
       (COMMON_ERROR_STATUSES as Record<string, number>)[error.code] ?? DEFAULT_ERROR_STATUS;
     const body = { statusCode, error: STATUS_CODES[statusCode] };

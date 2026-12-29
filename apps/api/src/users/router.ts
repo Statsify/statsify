@@ -11,9 +11,11 @@ import type { User } from "@statsify/schemas";
 import {
   deleteBadge,
   getBadge,
+  getPremiumUsers,
   getUser,
   unverifyUser,
   updateBadge,
+  updatePremium,
   updateUser,
   verifyUser,
 } from "./service.ts";
@@ -29,6 +31,12 @@ export const usersRouter = authed.users.router({
     const user = await updateUser(context, params.slug, body as Partial<User>);
     return getOrThrow(user);
   }),
+
+  premium: authed.users.premium.handler(({ context }) => getPremiumUsers(context)),
+
+  updatePremium: authed.users.updatePremium.handler(({ input: { params, body }, context }) =>
+    updatePremium(context, params.id, body)
+  ),
 
   badge: authed.users.badge.handler(async ({ input: { params }, context }) => {
     const badge = await getBadge(context, params.slug);

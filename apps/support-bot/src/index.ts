@@ -9,28 +9,23 @@
 import { CommandListener } from "#lib";
 import { CommandPoster, I18nLoaderService, loadCommands, loadEvents } from "@statsify/discord";
 import { Container } from "typedi";
-import { FontLoaderService, MongoLoaderService, TagService, TicketService } from "#services";
+import { FontLoaderService, TagService, TicketService } from "#services";
 import { GatewayIntentBits } from "discord-api-types/v10";
 import { Logger } from "@statsify/logger";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 import { join } from "node:path";
-import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
 
 const directory = import.meta.dirname;
 
 const logger = new Logger("support-bot");
 
-setGlobalOptions({ schemaOptions: { _id: false } });
-
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);
 
 await Promise.all(
-  [I18nLoaderService, FontLoaderService, MongoLoaderService].map((service) =>
-    Container.get(service).init()
-  )
+  [I18nLoaderService, FontLoaderService].map((service) => Container.get(service).init())
 );
 
 const commands = await loadCommands(join(directory, "./commands"));

@@ -44,5 +44,5 @@ const link = new OpenAPILink(contract, {
   },
 });
 
-const baseClient: RouterContractClient<typeof contract> = createORPCClient(link);
+export const baseClient: RouterContractClient<typeof contract> = createORPCClient(link);
 export const client = createSafeClient(baseClient);
