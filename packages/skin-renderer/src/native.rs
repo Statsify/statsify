@@ -1,6 +1,7 @@
+use cgmath::{EuclideanSpace, Point3};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
-use statsify_render_core::camera::Camera;
+use statsify_render_core::camera::{Camera, OrbitalCamera};
 use statsify_render_core::renderer::native::NativeBackend;
 use statsify_render_core::renderer::Renderer;
 use tokio::sync::OnceCell;
@@ -8,6 +9,9 @@ use tokio::sync::OnceCell;
 use crate::armor::Armor;
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
+
+const SKIN_WIDTH: u32 = 460;
+const SKIN_HEIGHT: u32 = 800;
 
 static SKIN_RENDERER: OnceCell<Renderer<NativeBackend>> = OnceCell::const_new();
 
@@ -30,7 +34,7 @@ pub async fn render_skin(
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
   let renderer = SKIN_RENDERER
-    .get_or_try_init(|| Renderer::new(460, 800))
+    .get_or_try_init(Renderer::new)
     .await
     .map_err(crate::error::Error::Render)?;
   let options = options.unwrap_or_default();
@@ -61,8 +65,6 @@ fn draw_skin(
     ModelOuterLayer::D2
   };
 
-  let yaw = options.yaw.map(|yaw| yaw as f32);
-
   let model = Model::load(
     renderer,
     skin,
@@ -76,12 +78,13 @@ fn draw_skin(
     },
   )?;
 
-  let camera = match yaw {
-    Some(yaw) => renderer.camera().with_theta(yaw),
-    None => renderer.camera(),
-  };
+  let mut camera = OrbitalCamera::new(Point3::origin(), SKIN_WIDTH as f32, SKIN_HEIGHT as f32);
+
+  if let Some(yaw) = options.yaw {
+    camera = camera.with_theta(yaw as f32);
+  }
 
   let camera = Camera::Orbital(camera.fitted(model.points()));
 
-  Ok(renderer.render(&model.draw_items(), &camera)?)
+  Ok(renderer.render(&model.draw_items(), &camera, SKIN_WIDTH, SKIN_HEIGHT)?)
 }

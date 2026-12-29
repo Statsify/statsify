@@ -1,5 +1,5 @@
 use bytemuck::{Pod, Zeroable};
-use cgmath::{Matrix3, Matrix4, SquareMatrix};
+use cgmath::{Matrix, Matrix3, Matrix4, SquareMatrix, Zero};
 
 use crate::geometry::vertex::VertexDescriptor;
 
@@ -11,10 +11,17 @@ pub struct InstanceRaw {
 }
 
 impl InstanceRaw {
-  pub fn identity() -> Self {
+  pub fn new(model: Matrix4<f32>) -> Self {
+    let linear = Matrix3::from_cols(model.x.truncate(), model.y.truncate(), model.z.truncate());
+
+    // The inverse transpose keeps normals square to their faces under any scale
+    let normal = linear
+      .invert()
+      .map_or(Matrix3::zero(), |inverse| inverse.transpose());
+
     Self {
-      model: Matrix4::identity().into(),
-      normal: Matrix3::identity().into(),
+      model: model.into(),
+      normal: normal.into(),
     }
   }
 }

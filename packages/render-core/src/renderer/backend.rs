@@ -1,11 +1,5 @@
 use crate::error::{Error, Result as RenderResult};
 
-#[cfg(target_arch = "wasm32")]
-pub type OutputTexture<'a> = wgpu::SurfaceTexture;
-
-#[cfg(not(target_arch = "wasm32"))]
-pub type OutputTexture<'a> = &'a wgpu::Texture;
-
 pub(super) async fn request_adapter(instance: wgpu::Instance) -> RenderResult<wgpu::Adapter> {
   instance
     .request_adapter(&wgpu::RequestAdapterOptions::default())
@@ -31,6 +25,7 @@ pub(super) async fn request_device(
 pub trait Backend {
   fn device(&self) -> &wgpu::Device;
   fn queue(&self) -> &wgpu::Queue;
+  fn format(&self) -> wgpu::TextureFormat;
 
   fn create_instance() -> wgpu::Instance {
     wgpu::Instance::new(wgpu::InstanceDescriptor {
@@ -38,23 +33,4 @@ pub trait Backend {
       ..wgpu::InstanceDescriptor::new_without_display_handle()
     })
   }
-
-  fn create_config(&self) -> wgpu::SurfaceConfiguration;
-
-  fn get_output_texture(&self) -> OutputTexture<'_>;
-
-  fn create_view(output_texture: &OutputTexture) -> wgpu::TextureView;
-
-  #[cfg(not(target_arch = "wasm32"))]
-  fn handle_encoder_after_render(&self, encoder: wgpu::CommandEncoder) -> RenderResult<Vec<u8>>;
-
-  #[cfg(target_arch = "wasm32")]
-  fn handle_encoder_after_render(
-    &self,
-    encoder: wgpu::CommandEncoder,
-    output_texture: OutputTexture,
-  );
-
-  #[cfg(target_arch = "wasm32")]
-  fn window(&self) -> &winit::window::Window;
 }

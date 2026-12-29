@@ -1,4 +1,4 @@
-use cgmath::{Deg, Quaternion, Rotation as _, Rotation3, Vector3};
+use cgmath::{Deg, Matrix4, Quaternion, Rotation as _, Rotation3, SquareMatrix, Vector3};
 use image::RgbaImage;
 use statsify_render_core::material::Material;
 use statsify_render_core::mesh::Mesh;
@@ -278,6 +278,7 @@ impl Attachment {
       mesh: &self.mesh,
       material: &self.material,
       pipeline,
+      transform: Matrix4::identity(),
     }
   }
 }
@@ -460,7 +461,7 @@ impl Model {
     });
   }
 
-  // Every pipeline blends and writes depth, which makes the draw order visible
+  // Partly transparent texels blend in this order: the skin, then what the player wears
   pub fn draw_items(&self) -> Vec<DrawItem<'_>> {
     let mut items = vec![];
 
@@ -468,20 +469,21 @@ impl Model {
       items.push(DrawItem {
         mesh,
         material: &self.material,
-        pipeline: Pipeline::Main,
+        pipeline: Pipeline::Skin,
+        transform: Matrix4::identity(),
       });
     }
 
     for attachment in &self.attachments {
       if !attachment.enchanted {
-        items.push(attachment.draw_item(Pipeline::Attachment));
+        items.push(attachment.draw_item(Pipeline::Worn(None)));
       }
     }
 
     if let Some(glint) = &self.glint {
       for attachment in &self.attachments {
         if attachment.enchanted {
-          items.push(attachment.draw_item(Pipeline::Enchanted(glint)));
+          items.push(attachment.draw_item(Pipeline::Worn(Some(glint))));
         }
       }
     }
