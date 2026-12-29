@@ -23,11 +23,17 @@
     {
       "description": "Keep the Dockerfile's versions in the same update as package.json",
       "matchPackageNames": ["node"],
-      "groupName": "node"
+      "groupName": "node",
+      "overrideDatasource": "docker"
     },
     {
-      "matchPackageNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+      "matchPackageNames": ["pnpm"],
       "groupName": "pnpm"
+    },
+    {
+      "description": "PNPM_VERSION sets this tag, and ghcr.io has no release dates for minimumReleaseAge",
+      "matchPackageNames": ["ghcr.io/pnpm/pnpm"],
+      "enabled": false
     },
     {
       "matchPackageNames": ["turbo"],
