@@ -6,8 +6,7 @@ build() {
     --pack ../../assets/public/minecraft-textures/default \
     --pack ../../assets/private/minecraft-textures/default \
     --pack "../../assets/private/minecraft-textures/$1" \
-    --positions ../rendering/positions.json \
-    --subsets all \
+    --subset all \
     --family "$2" \
     --out "../rendering/fonts/$1"
 }

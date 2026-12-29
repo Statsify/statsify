@@ -7,7 +7,9 @@ use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 use crate::Result;
 use crate::glyph::{Bitmap, Glyph, HALF_PIXEL, UNITS_PER_PIXEL};
 use crate::packs::Packs;
+use crate::subsets::Subset;
 
+const ASCII_POSITIONS: &str = include_str!("../../rendering/positions.json");
 const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const PAGES: u32 = 256;
@@ -19,25 +21,21 @@ const SPACE_WIDTH: i32 = 4;
 const RING_HEIGHT: usize = 5;
 const RING_WIDTHS: RangeInclusive<usize> = 5..=6;
 
-pub fn load(
-  packs: &Packs,
-  positions: &[u8],
-  include: impl Fn(char) -> bool,
-) -> Result<BTreeMap<char, Glyph>> {
+pub fn load(packs: &Packs, subset: Subset) -> Result<BTreeMap<char, Glyph>> {
   let glyph_sizes = packs.require(GLYPH_SIZES)?;
   let mut glyphs = BTreeMap::new();
 
   // 1.8.9's unicode pages draw most spaces as labeled boxes.
   for character in ('\0'..=char::MAX).filter(|character| character.is_whitespace()) {
-    if include(character) {
+    if subset.contains(character) {
       glyphs.insert(character, space());
     }
   }
 
   let ascii = Sheet::new(&packs.require(&format!("{FONT_FOLDER}/ascii.png"))?)?;
 
-  for (character, column, row) in ascii_cells(positions)? {
-    if include(character) && !glyphs.contains_key(&character) {
+  for (character, column, row) in ascii_cells()? {
+    if subset.contains(character) && !glyphs.contains_key(&character) {
       glyphs.insert(character, ascii.ascii_glyph(column, row));
     }
   }
@@ -51,7 +49,7 @@ pub fn load(
     for character in page_characters(page) {
       let size = glyph_sizes[character as usize];
 
-      if size != 0 && include(character) && !glyphs.contains_key(&character) {
+      if size != 0 && subset.contains(character) && !glyphs.contains_key(&character) {
         glyphs.insert(character, sheet.unicode_glyph(character, size));
       }
     }
@@ -70,8 +68,8 @@ fn space() -> Glyph {
   }
 }
 
-fn ascii_cells(positions: &[u8]) -> Result<Vec<(char, u32, u32)>> {
-  let rows: Vec<Vec<String>> = serde_json::from_slice(positions)?;
+fn ascii_cells() -> Result<Vec<(char, u32, u32)>> {
+  let rows: Vec<Vec<String>> = serde_json::from_str(ASCII_POSITIONS)?;
   let mut cells = Vec::new();
 
   for (row, codepoints) in (0..).zip(rows) {
