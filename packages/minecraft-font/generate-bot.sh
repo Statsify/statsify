@@ -6,11 +6,11 @@ build() {
     --pack ../../assets/public/minecraft-textures/default \
     --pack ../../assets/private/minecraft-textures/default \
     --pack "../../assets/private/minecraft-textures/$1" \
-    --subset all \
     --family "$2" \
+    --subset "$3" \
     --out "../rendering/fonts/$1"
 }
 
-build default Minecraft
-build hd "Minecraft HD"
-build fpack "Minecraft FPack"
+build default Minecraft all
+build hd "Minecraft HD" ascii
+build fpack "Minecraft FPack" ascii

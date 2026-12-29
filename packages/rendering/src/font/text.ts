@@ -104,14 +104,15 @@ export function fillText(
 function* measureRuns(
   ctx: CanvasRenderingContext2D,
   nodes: TextNode[],
-  family: string
+  asciiFamily: string
 ): Generator<Run> {
   for (const { node, text: partText, ascii, rightToLeft } of splitIntoParts(nodes)) {
     const { bold, italic, size } = node;
+    const family = ascii ? asciiFamily : DEFAULT_FONT.family;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
     ctx.direction = rightToLeft ? "rtl" : "ltr";
 
-    const text = ascii ? partText : removeMissingGlyphs(ctx, partText, family);
+    const text = ascii ? partText : removeMissingGlyphs(ctx, partText);
 
     if (!text) continue;
 
@@ -120,10 +121,10 @@ function* measureRuns(
 }
 
 // Skia draws a character the font lacks with a system font, at twice the text's height.
-function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string, family: string) {
+function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string) {
   const isInFont = (part: string) => {
     const { lines } = ctx.measureText(part);
-    return lines.every(({ runs }) => runs.every((run) => run.family === family));
+    return lines.every(({ runs }) => runs.every((run) => run.family === DEFAULT_FONT.family));
   };
 
   return isInFont(text) ? text : [...text].filter(isInFont).join("");

@@ -22,7 +22,6 @@ const RING_HEIGHT: usize = 5;
 const RING_WIDTHS: RangeInclusive<usize> = 5..=6;
 
 pub fn load(packs: &Packs, subset: Subset) -> Result<BTreeMap<char, Glyph>> {
-  let glyph_sizes = packs.require(GLYPH_SIZES)?;
   let mut glyphs = BTreeMap::new();
 
   // 1.8.9's unicode pages draw most spaces as labeled boxes.
@@ -39,6 +38,12 @@ pub fn load(packs: &Packs, subset: Subset) -> Result<BTreeMap<char, Glyph>> {
       glyphs.insert(character, ascii.ascii_glyph(column, row));
     }
   }
+
+  if subset == Subset::Ascii {
+    return Ok(glyphs);
+  }
+
+  let glyph_sizes = packs.require(GLYPH_SIZES)?;
 
   for page in 0..PAGES {
     let Some(png) = packs.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))? else {

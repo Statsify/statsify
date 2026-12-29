@@ -29,9 +29,11 @@ const LATIN: [RangeInclusive<u32>; 17] = [
   0xFFFD..=0xFFFD,
 ];
 
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy, PartialEq, ValueEnum)]
 pub enum Subset {
   All,
+  #[value(help = "Only the characters in ascii.png")]
+  Ascii,
   #[value(help = "Latin, Hypixel's symbols and Statsify's icons")]
   Latin,
 }
@@ -40,7 +42,7 @@ impl Subset {
   pub fn contains(self, character: char) -> bool {
     is_text(character)
       && match self {
-        Subset::All => true,
+        Subset::All | Subset::Ascii => true,
         Subset::Latin => is_latin(character) || HYPIXEL_SYMBOLS.contains(character),
       }
   }
