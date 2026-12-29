@@ -2,7 +2,6 @@ use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 
 use image::RgbaImage;
-use rayon::prelude::*;
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
 use crate::Result;
@@ -13,14 +12,12 @@ const FONT_FOLDER: &str = "assets/minecraft/textures/font";
 const GLYPH_SIZES: &str = "assets/minecraft/font/glyph_sizes.bin";
 const PAGES: u32 = 256;
 const PAGE_LENGTH: u32 = 256;
-const CHARACTERS: usize = (PAGES * PAGE_LENGTH) as usize;
 const SHEET_COLUMNS: u32 = 16;
 const TEXT_HEIGHT: u32 = 8;
-const CELL_UNITS: u32 = TEXT_HEIGHT * UNITS_PER_PIXEL as u32;
 const GLYPH_SIZE_COLUMNS: u32 = 16;
 const SPACE_WIDTH: i32 = 4;
 const RING_HEIGHT: usize = 5;
-const RING_WIDTHS: RangeInclusive<usize> = 5..=7;
+const RING_WIDTHS: RangeInclusive<usize> = 5..=6;
 
 pub fn load(
   packs: &Packs,
@@ -28,12 +25,6 @@ pub fn load(
   include: impl Fn(char) -> bool,
 ) -> Result<BTreeMap<char, Glyph>> {
   let glyph_sizes = packs.require(GLYPH_SIZES)?;
-  let size_count = glyph_sizes.len();
-
-  if size_count != CHARACTERS {
-    return Err(format!("{GLYPH_SIZES} has {size_count} bytes instead of {CHARACTERS}").into());
-  }
-
   let mut glyphs = BTreeMap::new();
 
   // 1.8.9's unicode pages draw most spaces as labeled boxes.
@@ -51,7 +42,12 @@ pub fn load(
     }
   }
 
-  for (page, sheet) in load_pages(packs, &include)? {
+  for page in 0..PAGES {
+    let Some(png) = packs.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))? else {
+      continue;
+    };
+    let sheet = Sheet::new(&png)?;
+
     for character in page_characters(page) {
       let size = glyph_sizes[character as usize];
 
@@ -93,25 +89,6 @@ fn page_characters(page: u32) -> impl Iterator<Item = char> {
   (first..first + PAGE_LENGTH).filter_map(char::from_u32)
 }
 
-fn load_pages(packs: &Packs, include: impl Fn(char) -> bool) -> Result<Vec<(u32, Sheet)>> {
-  let mut pngs = Vec::new();
-
-  for page in 0..PAGES {
-    if !page_characters(page).any(&include) {
-      continue;
-    }
-
-    if let Some(png) = packs.read(&format!("{FONT_FOLDER}/unicode_page_{page:02x}.png"))? {
-      pngs.push((page, png));
-    }
-  }
-
-  let pages = pngs.into_par_iter();
-  pages
-    .map(|(page, png)| Ok((page, Sheet::new(&png)?)))
-    .collect()
-}
-
 /// A font texture, 16 square cells wide.
 struct Sheet {
   image: RgbaImage,
@@ -124,14 +101,10 @@ impl Sheet {
     let image = image::load_from_memory(png)?.into_rgba8();
     let cell = image.width() / SHEET_COLUMNS;
 
-    if cell == 0 || !CELL_UNITS.is_multiple_of(cell) || !(CELL_UNITS / cell).is_multiple_of(4) {
-      return Err(format!("{cell}px font texture cells are not a supported scale").into());
-    }
-
     Ok(Self {
       image,
       cell,
-      units_per_texel: (CELL_UNITS / cell) as i32,
+      units_per_texel: TEXT_HEIGHT as i32 * UNITS_PER_PIXEL / cell as i32,
     })
   }
 
@@ -233,14 +206,14 @@ impl Ring {
     let dots = self.dots();
     (self.y..self.y + RING_HEIGHT)
       .flat_map(|y| (self.x..self.x + self.width).map(move |x| (x, y)))
-      .all(|(x, y)| bitmap.get(x as isize, y as isize) == dots.contains(&(x, y)))
+      .all(|(x, y)| bitmap.get(x, y) == dots.contains(&(x, y)))
   }
 
   /// `start` is the texel column of the cell the glyph's bitmap starts at.
   fn into_mark(self, glyph: Glyph, start: u32) -> Glyph {
     let dots = self.dots();
     let bitmap = Bitmap::from_fn(glyph.bitmap.width(), glyph.bitmap.height(), |x, y| {
-      glyph.bitmap.get(x as isize, y as isize) && !dots.contains(&(x, y))
+      glyph.bitmap.get(x, y) && !dots.contains(&(x, y))
     });
     // Ends the ring's cell 1px before the pen, where the previous glyph's ink ends.
     let cell_end = start as usize + 2 * self.x + self.width;

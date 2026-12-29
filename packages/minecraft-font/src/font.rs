@@ -7,7 +7,7 @@ use write_fonts::tables::glyf::{self, Bbox, Contour, Glyf, GlyfLocaBuilder, Simp
 use write_fonts::tables::gsub::{
   Gsub, Ligature, LigatureSet, LigatureSubst, SubstitutionLookup, SubstitutionLookupList,
 };
-use write_fonts::tables::head::{Flags, Head, MacStyle};
+use write_fonts::tables::head::{Head, MacStyle};
 use write_fonts::tables::hhea::Hhea;
 use write_fonts::tables::hmtx::{Hmtx, LongMetric};
 use write_fonts::tables::layout::{
@@ -19,13 +19,11 @@ use write_fonts::tables::maxp::Maxp;
 use write_fonts::tables::name::{Name, NameRecord};
 use write_fonts::tables::os2::{Os2, SelectionFlags};
 use write_fonts::tables::post::Post;
-use write_fonts::types::{
-  FWord, Fixed, GlyphId, GlyphId16, LongDateTime, NameId, Tag, UfWord, Version16Dot16,
-};
+use write_fonts::types::{FWord, GlyphId, GlyphId16, NameId, Tag, Version16Dot16};
 use write_fonts::{FontBuilder, OffsetMarker};
 
 use crate::Result;
-use crate::glyph::{Glyph, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL};
+use crate::glyph::{Glyph, UNITS_PER_PIXEL};
 use crate::outline::{Style, outline};
 
 const PIXEL: i16 = UNITS_PER_PIXEL as i16;
@@ -33,8 +31,6 @@ const UNITS_PER_EM: u16 = 16 * PIXEL as u16;
 const ASCENDER: i16 = 7 * PIXEL;
 const DESCENDER: i16 = -2 * PIXEL;
 const STRIKEOUT_TOP: i16 = 4 * PIXEL;
-const LOWEST_READABLE_PPEM: u16 = 16;
-const VERSION: &str = "Version 1.000";
 const DESIGNER: &str = "Jacob Koshy";
 const DESIGNER_URL: &str = "https://github.com/jacobk999";
 const BROTLI_QUALITY: usize = 11;
@@ -56,8 +52,6 @@ const NUKTA_LETTERS: [(char, char); 8] = [
   ('\u{095F}', '\u{092F}'),
 ];
 
-const UNIX_EPOCH: LongDateTime = LongDateTime::new(2_082_844_800);
-
 const WINDOWS_PLATFORM: u16 = 3;
 const WINDOWS_UNICODE_BMP: u16 = 1;
 const WINDOWS_ENGLISH_US: u16 = 0x0409;
@@ -68,7 +62,7 @@ pub struct GlyphSet<'a> {
 }
 
 impl<'a> GlyphSet<'a> {
-  pub fn new(source: &'a BTreeMap<char, Glyph>) -> Result<Self> {
+  pub fn new(source: &'a BTreeMap<char, Glyph>) -> Self {
     let mut ids = HashMap::new();
     let mut glyphs = Vec::new();
     let mut cmap = Vec::with_capacity(source.len());
@@ -82,17 +76,7 @@ impl<'a> GlyphSet<'a> {
       cmap.push((character, id));
     }
 
-    if glyphs.len() >= usize::from(u16::MAX) {
-      return Err(
-        format!(
-          "{} glyphs is over TrueType's limit; pick fewer subsets",
-          glyphs.len() + 1
-        )
-        .into(),
-      );
-    }
-
-    Ok(Self { glyphs, cmap })
+    Self { glyphs, cmap }
   }
 
   pub fn len(&self) -> usize {
@@ -110,22 +94,16 @@ impl<'a> GlyphSet<'a> {
     };
     let nukta = GlyphId16::try_from(nukta)?;
 
-    let mut sets = BTreeMap::<GlyphId16, Vec<Ligature>>::new();
+    let mut sets = BTreeMap::<GlyphId16, LigatureSet>::new();
     for (letter, consonant) in NUKTA_LETTERS {
       if let (Some(letter), Some(consonant)) = (self.find_id(letter), self.find_id(consonant)) {
-        sets
-          .entry(consonant.try_into()?)
-          .or_default()
-          .push(Ligature::new(letter.try_into()?, vec![nukta]));
+        let ligature = Ligature::new(letter.try_into()?, vec![nukta]);
+        sets.insert(consonant.try_into()?, LigatureSet::new(vec![ligature]));
       }
     }
 
-    if sets.is_empty() {
-      return Ok(None);
-    }
-
     let coverage = sets.keys().copied().collect();
-    let sets = sets.into_values().map(LigatureSet::new).collect();
+    let sets = sets.into_values().collect();
     Ok(Some(LigatureSubst::format_1(coverage, sets)))
   }
 }
@@ -135,7 +113,6 @@ struct Outlines {
   loca: Loca,
   loca_format: LocaFormat,
   metrics: Vec<LongMetric>,
-  bounds: Vec<Option<Bbox>>,
   font_bounds: Bbox,
   max_points: usize,
   max_contours: usize,
@@ -147,7 +124,6 @@ impl Outlines {
     builder.add_glyph(&glyf::Glyph::Empty)?;
 
     let mut metrics = vec![LongMetric::new(0, 0)];
-    let mut bounds = vec![None];
     let mut font_bounds: Option<Bbox> = None;
     let (mut max_points, mut max_contours) = (0, 0);
 
@@ -158,7 +134,6 @@ impl Outlines {
       if outline.contours.is_empty() {
         builder.add_glyph(&glyf::Glyph::Empty)?;
         metrics.push(LongMetric::new(advance, 0));
-        bounds.push(None);
         continue;
       }
 
@@ -176,7 +151,6 @@ impl Outlines {
       max_contours = max_contours.max(glyph.contours.len());
 
       metrics.push(LongMetric::new(advance, glyph.bbox.x_min));
-      bounds.push(Some(glyph.bbox));
       font_bounds = Some(font_bounds.map_or(glyph.bbox, |all| all.union(glyph.bbox)));
     }
 
@@ -187,23 +161,10 @@ impl Outlines {
       loca,
       loca_format,
       metrics,
-      bounds,
       font_bounds: font_bounds.unwrap_or_default(),
       max_points,
       max_contours,
     })
-  }
-
-  fn ink_top(&self, id: Option<GlyphId>) -> i16 {
-    let bounds = id.and_then(|id| self.bounds[id.to_u32() as usize]);
-    bounds.map_or(0, |bounds| bounds.y_max)
-  }
-
-  fn average_advance(&self) -> i32 {
-    let advances = self.metrics.iter().map(|metric| i32::from(metric.advance));
-    let widths: Vec<_> = advances.filter(|&advance| advance > 0).collect();
-
-    widths.iter().sum::<i32>() / widths.len().max(1) as i32
   }
 }
 
@@ -222,9 +183,9 @@ pub fn build(family: &str, style: Style, set: &GlyphSet) -> Result<Vec<u8>> {
   let mut font = FontBuilder::new();
 
   font.add_table(&head(&outlines, style))?;
-  font.add_table(&hhea(&outlines, style)?)?;
+  font.add_table(&hhea(set)?)?;
   font.add_table(&maxp(&outlines, set)?)?;
-  font.add_table(&os2(&outlines, style, set)?)?;
+  font.add_table(&os2(style))?;
   font.add_table(&Hmtx::new(outlines.metrics, Vec::new()))?;
   font.add_table(&Cmap::from_mappings(set.cmap.iter().copied())?)?;
   font.add_table(&gdef(set))?;
@@ -232,7 +193,7 @@ pub fn build(family: &str, style: Style, set: &GlyphSet) -> Result<Vec<u8>> {
   font.add_table(&outlines.loca)?;
   font.add_table(&outlines.glyf)?;
   font.add_table(&name(family, style))?;
-  font.add_table(&post(style))?;
+  font.add_table(&post())?;
 
   woofwoof::compress(&font.build(), "", BROTLI_QUALITY, true)
     .ok_or_else(|| "WOFF2 compression failed".into())
@@ -250,50 +211,26 @@ fn head(outlines: &Outlines, style: Style) -> Head {
     mac_style |= MacStyle::ITALIC;
   }
 
-  Head::new(
-    Fixed::from_f64(1.0),
-    0,
-    Flags::BASELINE_AT_Y_0 | Flags::LSB_AT_X_0,
-    UNITS_PER_EM,
-    UNIX_EPOCH,
-    UNIX_EPOCH,
-    bounds.x_min,
-    bounds.y_min,
-    bounds.x_max,
-    bounds.y_max,
+  Head {
+    units_per_em: UNITS_PER_EM,
+    x_min: bounds.x_min,
+    y_min: bounds.y_min,
+    x_max: bounds.x_max,
+    y_max: bounds.y_max,
     mac_style,
-    LOWEST_READABLE_PPEM,
-    outlines.loca_format as i16,
-  )
+    index_to_loc_format: outlines.loca_format as i16,
+    ..Default::default()
+  }
 }
 
-fn hhea(outlines: &Outlines, style: Style) -> Result<Hhea> {
-  let metrics = &outlines.metrics;
-  let widest = metrics.iter().map(|metric| metric.advance).max();
-
-  let glyphs = metrics.iter().zip(&outlines.bounds);
-  let right_bearings =
-    glyphs.filter_map(|(metric, bounds)| Some(metric.advance as i16 - (*bounds)?.x_max));
-
-  let (caret_rise, caret_run) = if style.is_italic() {
-    (SHEAR_RUN_PER_RISE as i16, 1)
-  } else {
-    (1, 0)
-  };
-
-  Ok(Hhea::new(
-    FWord::new(ASCENDER),
-    FWord::new(DESCENDER),
-    FWord::new(0),
-    UfWord::new(widest.unwrap_or(0)),
-    FWord::new(outlines.font_bounds.x_min),
-    FWord::new(right_bearings.min().unwrap_or(0)),
-    FWord::new(outlines.font_bounds.x_max),
-    caret_rise,
-    caret_run,
-    0,
-    u16::try_from(metrics.len())?,
-  ))
+fn hhea(set: &GlyphSet) -> Result<Hhea> {
+  Ok(Hhea {
+    ascender: FWord::new(ASCENDER),
+    descender: FWord::new(DESCENDER),
+    caret_slope_rise: 1,
+    number_of_h_metrics: u16::try_from(set.len())?,
+    ..Default::default()
+  })
 }
 
 fn maxp(outlines: &Outlines, set: &GlyphSet) -> Result<Maxp> {
@@ -315,9 +252,7 @@ fn maxp(outlines: &Outlines, set: &GlyphSet) -> Result<Maxp> {
   })
 }
 
-fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
-  let bounds = outlines.font_bounds;
-
+fn os2(style: Style) -> Os2 {
   let style_flags = match style {
     Style::Regular => SelectionFlags::REGULAR,
     Style::Bold => SelectionFlags::BOLD,
@@ -325,53 +260,25 @@ fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
     Style::BoldItalic => SelectionFlags::BOLD | SelectionFlags::ITALIC,
   };
 
-  // The cmap is in codepoint order
-  let first = set.cmap.first().map_or(0, |&(first, _)| first.into());
-  let last = set.cmap.last().map_or(0, |&(last, _)| last.into());
-
-  Ok(Os2 {
-    x_avg_char_width: i16::try_from(outlines.average_advance())?,
+  Os2 {
     us_weight_class: if style.is_bold() { 700 } else { 400 },
-    us_width_class: 5,
     y_strikeout_size: PIXEL,
     y_strikeout_position: STRIKEOUT_TOP,
-    ach_vend_id: Tag::new(b"NONE"),
-    fs_selection: SelectionFlags::USE_TYPO_METRICS | style_flags,
-    us_first_char_index: to_bmp(first),
-    us_last_char_index: to_bmp(last),
+    fs_selection: style_flags,
     s_typo_ascender: ASCENDER,
     s_typo_descender: DESCENDER,
-    s_typo_line_gap: 0,
-    us_win_ascent: bounds.y_max.max(ASCENDER) as u16,
-    us_win_descent: (-bounds.y_min).max(-DESCENDER) as u16,
-    ul_code_page_range_1: Some(0),
-    ul_code_page_range_2: Some(0),
-    sx_height: Some(outlines.ink_top(set.find_id('x'))),
-    s_cap_height: Some(outlines.ink_top(set.find_id('H'))),
-    us_default_char: Some(0),
-    us_break_char: Some(u16::from(b' ')),
-    us_max_context: Some(0),
+    us_win_ascent: ASCENDER as u16,
+    us_win_descent: -DESCENDER as u16,
     ..Default::default()
-  })
-}
-
-fn to_bmp(codepoint: u32) -> u16 {
-  u16::try_from(codepoint).unwrap_or(u16::MAX)
+  }
 }
 
 fn name(family: &str, style: Style) -> Name {
-  let subfamily = style.name();
-  let postscript_name = format!("{family}-{subfamily}").replace(' ', "");
-
   let names = [
-    (NameId::FAMILY_NAME, family.to_string()),
-    (NameId::SUBFAMILY_NAME, subfamily.to_string()),
-    (NameId::UNIQUE_ID, format!("{VERSION};{postscript_name}")),
-    (NameId::FULL_NAME, format!("{family} {subfamily}")),
-    (NameId::VERSION_STRING, VERSION.to_string()),
-    (NameId::POSTSCRIPT_NAME, postscript_name),
-    (NameId::DESIGNER, DESIGNER.to_string()),
-    (NameId::DESIGNER_URL, DESIGNER_URL.to_string()),
+    (NameId::FAMILY_NAME, family),
+    (NameId::SUBFAMILY_NAME, style.name()),
+    (NameId::DESIGNER, DESIGNER),
+    (NameId::DESIGNER_URL, DESIGNER_URL),
   ];
 
   let records = names.map(|(id, string)| {
@@ -380,30 +287,20 @@ fn name(family: &str, style: Style) -> Name {
       WINDOWS_UNICODE_BMP,
       WINDOWS_ENGLISH_US,
       id,
-      OffsetMarker::new(string),
+      OffsetMarker::new(string.to_string()),
     )
   });
 
   Name::new(records.into())
 }
 
-fn post(style: Style) -> Post {
-  let slant = (1.0 / f64::from(SHEAR_RUN_PER_RISE)).atan().to_degrees();
-  let italic_angle = if style.is_italic() { -slant } else { 0.0 };
-
-  let mut post = Post::new(
-    Fixed::from_f64(italic_angle),
-    FWord::new(-PIXEL),
-    FWord::new(PIXEL),
-    0,
-    0,
-    0,
-    0,
-    0,
-  );
-
-  post.version = Version16Dot16::VERSION_3_0;
-  post
+fn post() -> Post {
+  Post {
+    version: Version16Dot16::VERSION_3_0,
+    underline_position: FWord::new(-PIXEL),
+    underline_thickness: FWord::new(PIXEL),
+    ..Default::default()
+  }
 }
 
 fn gdef(set: &GlyphSet) -> Gdef {

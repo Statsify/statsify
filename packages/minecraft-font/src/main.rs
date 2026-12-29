@@ -7,7 +7,6 @@ mod textures;
 
 use std::fs;
 use std::path::PathBuf;
-use std::time::Instant;
 
 use clap::Parser;
 use rayon::prelude::*;
@@ -47,8 +46,6 @@ struct Options {
 }
 
 fn main() -> Result<()> {
-  let start = Instant::now();
-
   let options = Options::parse();
   let packs = Packs(&options.packs);
   let selection = Selection::new(&options.subsets);
@@ -57,7 +54,7 @@ fn main() -> Result<()> {
     selection.contains(character)
   })?;
 
-  let set = GlyphSet::new(&glyphs)?;
+  let set = GlyphSet::new(&glyphs);
   fs::create_dir_all(&options.out)?;
 
   Style::ALL.par_iter().try_for_each(|&style| -> Result<()> {
@@ -77,9 +74,5 @@ fn main() -> Result<()> {
     );
 
     Ok(())
-  })?;
-
-  println!("Done in {:.2?}", start.elapsed());
-
-  Ok(())
+  })
 }
