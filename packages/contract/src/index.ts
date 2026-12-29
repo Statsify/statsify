@@ -17,6 +17,7 @@ import { search } from "./routers/search.ts";
 import { sessions } from "./routers/sessions.ts";
 import { skins } from "./routers/skins.ts";
 import { users } from "./routers/users.ts";
+import { verifyCodes } from "./routers/verify-codes.ts";
 import { GuildInputSchema, LeaderboardFilterSchema, PlayerInputSchema } from "./inputs.ts";
 import {
   GuildNotFoundError,
@@ -47,6 +48,7 @@ export const contract = {
   sessions,
   skins,
   users,
+  verifyCodes,
 };
 
 export { AuthRole, type AuthMeta, getAuthMeta } from "./auth.ts";
@@ -68,3 +70,4 @@ export {
 export * from "./errors.ts";
 export type { Leaderboard, LeaderboardItem, Ranking } from "./routers/leaderboards.ts";
 export { type HealthCheck, HealthStatus } from "./routers/home.ts";
+export type { ActiveVerifyCode } from "./routers/verify-codes.ts";

@@ -8,32 +8,22 @@
 
 import minecraftProtocol, { createServer, states } from "minecraft-protocol";
 import { Logger } from "@statsify/logger";
-import { UserLogo, VerifyCode } from "@statsify/schemas";
+import { UserLogo } from "@statsify/schemas";
+import { client as apiClient } from "@statsify/api-client";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
-import { connect } from "mongoose";
-import { generateCode } from "./generate-code.ts";
 import { getLogoPath } from "@statsify/assets";
-import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import type { ActiveVerifyCode } from "@statsify/contract";
 
 const logger = new Logger("verify-server");
 
-const codeCreatedMessage = (code: string, time: Date) => {
-  // Add on the expirey time to the time provided by mongo
-  let expireTime = time.getTime() + 300 * 1000;
-  expireTime -= Date.now();
-
-  return `§9§lStatsify Verification Server\n\n§r§7Your verification code is §c§l${code}§r§7\n\nHead back over to §5Discord §r§7and run §f§l/verify§r§7\nYour code will expire in §8${formatTime(
-    expireTime,
+const codeCreatedMessage = ({ code, expiresAt }: ActiveVerifyCode) =>
+  `§9§lStatsify Verification Server\n\n§r§7Your verification code is §c§l${code}§r§7\n\nHead back over to §5Discord §r§7and run §f§l/verify§r§7\nYour code will expire in §8${formatTime(
+    expiresAt - Date.now(),
     { short: false }
   )}§r§7.`;
-};
-
-await connect(await config("database.mongoUri"));
-
-const verifyCodesModel = getModelForClass(VerifyCode);
 
 const serverLogo = readFileSync(getLogoPath(UserLogo.DEFAULT, 64), {
   encoding: "base64",
@@ -84,17 +74,11 @@ server.on("login", async (client) => {
   try {
     logger.verbose(`${client.username} [${client.uuid}] has joined`);
 
-    const uuid = client.uuid.replaceAll("-", "");
+    const [error, verifyCode] = await apiClient.verifyCodes.create({ body: { uuid: client.uuid } });
 
-    const previousVerifyCode = await verifyCodesModel.findOne({ uuid }).lean().exec();
+    if (error) throw error;
 
-    if (previousVerifyCode)
-      return client.end(codeCreatedMessage(previousVerifyCode.code, previousVerifyCode.expireAt));
-
-    const code = await generateCode(verifyCodesModel);
-    const verifyCode = await verifyCodesModel.create(new VerifyCode(uuid, code));
-
-    client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
+    client.end(codeCreatedMessage(verifyCode));
   } catch (error) {
     logger.error(error);
   }

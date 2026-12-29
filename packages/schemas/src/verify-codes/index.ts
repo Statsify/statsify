@@ -8,6 +8,8 @@
 
 import { Field } from "#metadata";
 
+export const VERIFY_CODE_LIFETIME_SECONDS = 300;
+
 export class VerifyCode {
   @Field({ mongo: { unique: true } })
   uuid: string;
@@ -15,7 +17,7 @@ export class VerifyCode {
   @Field({ mongo: { unique: true } })
   code: string;
 
-  @Field({ mongo: { expires: 300, default: Date.now } })
+  @Field({ mongo: { expires: VERIFY_CODE_LIFETIME_SECONDS, default: Date.now } })
   expireAt: Date;
 
   constructor(uuid: string, code: string) {
