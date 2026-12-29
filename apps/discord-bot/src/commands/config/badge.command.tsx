@@ -25,6 +25,7 @@ import {
   PIXEL_EMOJI_SIZE,
   createCanvas,
   downloadImage,
+  drawPixelEmoji,
   getPixelEmoji,
   loadImage,
   render,
@@ -187,17 +188,7 @@ export class BadgeCommand {
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    ctx.drawImage(
-      emoji.atlas,
-      emoji.x,
-      emoji.y,
-      PIXEL_EMOJI_SIZE,
-      PIXEL_EMOJI_SIZE,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
+    drawPixelEmoji(ctx, emoji, 0, 0, PIXEL_EMOJI_BADGE_SIZE);
 
     return canvas;
   }

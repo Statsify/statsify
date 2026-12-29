@@ -10,8 +10,8 @@ import _positions from "../../positions.json" with { type: "json" };
 import bidiFactory from "bidi-js";
 import { type CanvasRenderingContext2D, FontLibrary } from "skia-canvas";
 import {
-  PIXEL_EMOJI_SIZE,
   type PixelEmoji,
+  drawPixelEmoji,
   loadPixelEmojis,
   withoutVariationSelector,
 } from "./emoji.ts";
@@ -68,14 +68,14 @@ interface Run extends Part {
   width: number;
 }
 
-export async function loadFonts() {
+export function loadFonts() {
   for (const pack of readdirSync(FONTS_PATH)) {
     const folder = join(FONTS_PATH, pack);
     FontLibrary.use(readdirSync(folder).map((file) => join(folder, file)));
   }
 
   // The Minecraft font has no glyph above U+FFFF
-  for (const [key, emoji] of await loadPixelEmojis()) {
+  for (const [key, emoji] of loadPixelEmojis()) {
     if (key.length > 1 || !hasMinecraftGlyph(key)) textEmojis.set(key, emoji);
   }
 }
@@ -240,19 +240,7 @@ function fillGlyphs(
   const baseline = top + 7 * size;
 
   if (emoji) {
-    const height = EMOJI_HEIGHT * size;
-    ctx.drawImage(
-      emoji.atlas,
-      emoji.x,
-      emoji.y,
-      PIXEL_EMOJI_SIZE,
-      PIXEL_EMOJI_SIZE,
-      x,
-      baseline - EMOJI_ASCENT * size,
-      height,
-      height
-    );
-
+    drawPixelEmoji(ctx, emoji, x, baseline - EMOJI_ASCENT * size, EMOJI_HEIGHT * size);
     return;
   }
 

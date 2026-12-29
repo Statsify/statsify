@@ -28,10 +28,11 @@ setGlobalOptions({ schemaOptions: { _id: false } });
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);
 
-await Promise.all([
-  loadFonts(),
-  ...[I18nLoaderService, MongoLoaderService].map((service) => Container.get(service).init()),
-]);
+loadFonts();
+
+await Promise.all(
+  [I18nLoaderService, MongoLoaderService].map((service) => Container.get(service).init())
+);
 
 const commands = await loadCommands(join(directory, "./commands"));
 

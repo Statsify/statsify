@@ -6,10 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { Image } from "skia-canvas";
+import { type CanvasRenderingContext2D, Image } from "skia-canvas";
 import { getAssetPath } from "@statsify/assets";
-import { loadImage } from "../hooks/loadImage.ts";
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 
 const PIXEL_EMOJI_PATH = "pixel-twemoji";
 export const PIXEL_EMOJI_SIZE = 18;
@@ -30,20 +29,17 @@ export const withoutVariationSelector = (emoji: string) => emoji.replaceAll("\uF
 
 export const getPixelEmoji = (emoji: string) => pixelEmojis.get(withoutVariationSelector(emoji));
 
-export async function loadPixelEmojis() {
-  const [fontJson, remappingsJson, emojiAtlas, flagAtlas] = await Promise.all([
-    readFile(getAssetPath(`${PIXEL_EMOJI_PATH}/minecraft/font/default.json`), "utf8"),
-    readFile(getAssetPath(`${PIXEL_EMOJI_PATH}/emoji_remappings/lang/en_us.json`), "utf8"),
-    loadImage(getAssetPath(`${PIXEL_EMOJI_PATH}/twemoji/textures/font/emoji.png`)),
-    loadImage(getAssetPath(`${PIXEL_EMOJI_PATH}/twemoji/textures/font/flags.png`)),
-  ]);
+const readPackFile = (path: string) => readFileSync(getAssetPath(`${PIXEL_EMOJI_PATH}/${path}`));
 
-  const font: MinecraftFont = JSON.parse(fontJson);
-  const remappings: Record<string, string> = JSON.parse(remappingsJson);
+export function loadPixelEmojis() {
+  const font: MinecraftFont = JSON.parse(readPackFile("minecraft/font/default.json").toString());
+  const remappings: Record<string, string> = JSON.parse(
+    readPackFile("emoji_remappings/lang/en_us.json").toString()
+  );
 
   const atlases = new Map([
-    ["twemoji:font/emoji.png", emojiAtlas],
-    ["twemoji:font/flags.png", flagAtlas],
+    ["twemoji:font/emoji.png", new Image(readPackFile("twemoji/textures/font/emoji.png"))],
+    ["twemoji:font/flags.png", new Image(readPackFile("twemoji/textures/font/flags.png"))],
   ]);
 
   for (const { file, chars } of font.providers) {
@@ -63,4 +59,14 @@ export async function loadPixelEmojis() {
   }
 
   return pixelEmojis;
+}
+
+export function drawPixelEmoji(
+  ctx: CanvasRenderingContext2D,
+  { atlas, x, y }: PixelEmoji,
+  left: number,
+  top: number,
+  size: number
+) {
+  ctx.drawImage(atlas, x, y, PIXEL_EMOJI_SIZE, PIXEL_EMOJI_SIZE, left, top, size, size);
 }
