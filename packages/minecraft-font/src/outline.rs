@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use crate::glyph::{Bitmap, Glyph, UNITS_PER_PIXEL};
 
 const CELL_TOP: i32 = 7 * UNITS_PER_PIXEL;
@@ -67,19 +69,34 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
     (left + x * texel + slant, y)
   };
 
-  let rectangles = split_into_rectangles(&styled).into_iter();
-  let contours = rectangles.map(|corners| corners.map(to_font_units));
+  let mut contours = Vec::new();
+
+  for Rectangle { columns, rows } in split_into_rectangles(&styled) {
+    let corners = [
+      (columns.end, rows.start),
+      (columns.end, rows.end),
+      (columns.start, rows.end),
+      (columns.start, rows.start),
+    ];
+    contours.push(corners.map(to_font_units));
+  }
 
   let is_widened = style.is_bold() && glyph.hang.is_none();
 
   Outline {
-    contours: contours.collect(),
+    contours,
     advance: glyph.advance + i32::from(is_widened) * UNITS_PER_PIXEL,
   }
 }
 
-fn split_into_rectangles(bitmap: &Bitmap) -> Vec<[(i32, i32); 4]> {
-  let mut rectangles = Vec::new();
+#[derive(Debug, PartialEq)]
+struct Rectangle {
+  columns: Range<i32>,
+  rows: Range<i32>,
+}
+
+fn split_into_rectangles(bitmap: &Bitmap) -> Vec<Rectangle> {
+  let mut rectangles: Vec<Rectangle> = Vec::new();
 
   for y in 0..bitmap.height() {
     let mut x = 0;
@@ -92,8 +109,17 @@ fn split_into_rectangles(bitmap: &Bitmap) -> Vec<[(i32, i32); 4]> {
       }
 
       if x > start {
-        let (left, right, top) = (start as i32, x as i32, y as i32);
-        rectangles.push([(right, top), (right, top + 1), (left, top + 1), (left, top)]);
+        let (columns, row) = (start as i32..x as i32, y as i32);
+        let above = rectangles
+          .iter_mut()
+          .find(|above| above.columns == columns && above.rows.end == row);
+
+        if let Some(above) = above {
+          above.rows.end += 1;
+        } else {
+          let rows = row..row + 1;
+          rectangles.push(Rectangle { columns, rows });
+        }
       }
 
       x += 1;
@@ -115,12 +141,15 @@ mod tests {
   }
 
   #[test]
-  fn splits_each_row_at_its_gaps() {
+  fn joins_only_matching_rows() {
+    let rectangle = |columns, rows| Rectangle { columns, rows };
     assert_eq!(
-      split_into_rectangles(&bitmap(&["##.#", "...."])),
+      split_into_rectangles(&bitmap(&["##.#", "##..", "...#", "##.#"])),
       [
-        [(2, 0), (2, 1), (0, 1), (0, 0)],
-        [(4, 0), (4, 1), (3, 1), (3, 0)]
+        rectangle(0..2, 0..2),
+        rectangle(3..4, 0..1),
+        rectangle(3..4, 2..4),
+        rectangle(0..2, 3..4),
       ]
     );
   }

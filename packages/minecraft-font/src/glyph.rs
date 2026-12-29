@@ -34,7 +34,7 @@ impl Bitmap {
   }
 }
 
-/// Lengths are in `UNITS_PER_PIXEL` units of one 8px-tall text pixel.
+/// Lengths are in font units, `UNITS_PER_PIXEL` to a pixel of 8px-tall text.
 #[derive(PartialEq, Eq, Hash)]
 pub struct Glyph {
   pub bitmap: Bitmap,

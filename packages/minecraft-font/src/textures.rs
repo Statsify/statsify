@@ -89,7 +89,6 @@ fn page_characters(page: u32) -> impl Iterator<Item = char> {
   (first..first + PAGE_LENGTH).filter_map(char::from_u32)
 }
 
-/// A font texture, 16 square cells wide.
 struct Sheet {
   image: RgbaImage,
   cell: u32,
@@ -215,13 +214,15 @@ impl Ring {
     let bitmap = Bitmap::from_fn(glyph.bitmap.width(), glyph.bitmap.height(), |x, y| {
       glyph.bitmap.get(x, y) && !dots.contains(&(x, y))
     });
-    // Ends the ring's cell 1px before the pen, where the previous glyph's ink ends.
-    let cell_end = start as usize + 2 * self.x + self.width;
+    let start = start as usize;
+    let cell_width = 2 * (start + self.x) + self.width;
+    let texels_to_cell_end = (cell_width - start) as i32;
 
     Glyph {
       bitmap,
       advance: 0,
-      hang: Some(UNITS_PER_PIXEL + cell_end as i32 * glyph.units_per_texel),
+      // Ends the ring's cell 1px before the pen, where the previous glyph's ink ends.
+      hang: Some(UNITS_PER_PIXEL + texels_to_cell_end * glyph.units_per_texel),
       ..glyph
     }
   }
