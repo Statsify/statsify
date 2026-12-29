@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use statsify_minecraft_models::{bake_quads, ModelQuads};
 
@@ -8,6 +8,7 @@ use crate::raster::{transform_quads, Transformation};
 use crate::tint::TintSource;
 use crate::{DyeColor, Error, ItemStack, PackStack, Result};
 
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Special {
   pub kind: String,
   pub variant: Option<String>,
@@ -16,10 +17,58 @@ pub(crate) struct Special {
   pub transformation: Transformation,
 }
 
+#[derive(Serialize, Deserialize)]
 pub(crate) struct Layer {
   pub model: ModelQuads,
   pub tints: Vec<TintSource>,
   pub special: Option<Special>,
+}
+
+/// An item's layers, or both sets when its definition starts with a `has_component` condition.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum ItemLayers {
+  Layers(Vec<Layer>),
+  Branches {
+    component: String,
+    on_true: Vec<Layer>,
+    on_false: Vec<Layer>,
+  },
+}
+
+impl ItemLayers {
+  pub(crate) fn for_item(&self, item: &ItemStack) -> &[Layer] {
+    match self {
+      Self::Layers(layers) => layers,
+      Self::Branches {
+        component,
+        on_true,
+        on_false,
+      } => {
+        if has_component(item, component) {
+          on_true
+        } else {
+          on_false
+        }
+      }
+    }
+  }
+
+  pub(crate) fn all(&self) -> impl Iterator<Item = &Layer> {
+    let (first, second): (&[Layer], &[Layer]) = match self {
+      Self::Layers(layers) => (layers, &[]),
+      Self::Branches {
+        on_true, on_false, ..
+      } => (on_true, on_false),
+    };
+
+    first.iter().chain(second)
+  }
+}
+
+/// Of the components a `has_component` condition can ask for, Hypixel's items only have a dye.
+fn has_component(item: &ItemStack, component: &str) -> bool {
+  component == "minecraft:dyed_color" && item.color.is_some()
 }
 
 pub(crate) fn resolve(stack: &PackStack, item: &ItemStack) -> Result<Vec<Layer>> {
@@ -29,12 +78,38 @@ pub(crate) fn resolve(stack: &PackStack, item: &ItemStack) -> Result<Vec<Layer>>
     id: item.item_model.as_deref().unwrap_or(&item.id),
   };
 
-  let path = asset_path(&namespaced(resolver.id), "items", ".json");
-  let definition = stack
-    .json(&path)?
-    .ok_or_else(|| Error::MissingDefinition(path.clone()))?;
-
+  let definition = resolver.definition()?;
   resolver.layers(resolver.field(&definition, "model")?)
+}
+
+/// The layers an item id draws, keeping both branches of a `has_component` condition at its root.
+pub(crate) fn item_layers(stack: &PackStack, id: &str) -> Result<ItemLayers> {
+  let item = ItemStack {
+    id: id.to_string(),
+    ..ItemStack::default()
+  };
+  let resolver = Resolver {
+    stack,
+    item: &item,
+    id,
+  };
+
+  let definition = resolver.definition()?;
+  let model = resolver.field(&definition, "model")?;
+  let branches = id_field(model, "type").as_deref() == Some("minecraft:condition")
+    && id_field(model, "property").as_deref() == Some("minecraft:has_component");
+
+  let Some(component) = id_field(model, "component").filter(|_| branches) else {
+    return Ok(ItemLayers::Layers(resolver.layers(model)?));
+  };
+
+  let branch = |key: &str| resolver.layers(resolver.field(model, key)?);
+
+  Ok(ItemLayers::Branches {
+    component,
+    on_true: branch("on_true")?,
+    on_false: branch("on_false")?,
+  })
 }
 
 fn id_field(value: &Value, key: &str) -> Option<String> {
@@ -75,6 +150,15 @@ struct Resolver<'a> {
 }
 
 impl Resolver<'_> {
+  fn definition(&self) -> Result<Value> {
+    let path = asset_path(&namespaced(self.id), "items", ".json");
+
+    self
+      .stack
+      .json(&path)?
+      .ok_or_else(|| Error::MissingDefinition(path))
+  }
+
   fn invalid(&self, reason: impl Into<String>) -> Error {
     Error::InvalidDefinition {
       item: self.id.to_string(),
@@ -211,7 +295,7 @@ impl Resolver<'_> {
     match id_field(model, "property").as_deref() {
       Some("minecraft:has_component") => {
         let component = id_field(model, "component");
-        Ok(component.as_deref() == Some("minecraft:dyed_color") && self.item.color.is_some())
+        Ok(component.is_some_and(|component| has_component(self.item, &component)))
       }
 
       Some("minecraft:component") => {

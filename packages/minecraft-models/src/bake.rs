@@ -1,9 +1,11 @@
 use cgmath::{Deg, ElementWise, Matrix3, SquareMatrix, Vector3, Zero};
 
+use serde::{Deserialize, Serialize};
+
 use crate::model::{Axis, Direction, Element, ElementRotation, GuiLight, Model, Transform, Turn};
 use crate::{Error, ModelSource};
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Quad {
   pub texture: usize,
   /// Corners in model units, 0 to 16 across the block, turned with their element.
@@ -13,7 +15,8 @@ pub struct Quad {
   pub shade: bool,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ModelQuads {
   pub quads: Vec<Quad>,
   pub generated: bool,

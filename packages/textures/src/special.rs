@@ -9,8 +9,8 @@ use crate::items::Special;
 use crate::pack::split_id;
 use crate::raster::{box_quads, transform_quads, Transformation, Vec3};
 use crate::renderer::Skins;
-use crate::textures::texture;
-use crate::{DyeColor, Error, ItemStack, PackStack, Result};
+use crate::textures::Source;
+use crate::{DyeColor, Error, ItemStack, Result};
 
 pub(crate) struct Pass {
   pub textures: Vec<RgbaImage>,
@@ -40,7 +40,7 @@ const HEADS: [(&str, &str, bool); 4] = [
   ("zombie", "entity/zombie/zombie", true),
 ];
 
-const DEFAULT_SKIN: &str = "entity/player/wide/steve";
+pub(crate) const DEFAULT_SKIN: &str = "entity/player/wide/steve";
 
 struct Region {
   columns: Range<u32>,
@@ -83,17 +83,17 @@ fn entity_texture(folder: &str, id: &str) -> String {
 }
 
 pub(crate) fn passes(
-  stack: &PackStack,
+  source: &impl Source,
   special: &Special,
   item: &ItemStack,
   skins: &Skins,
 ) -> Result<Vec<Pass>> {
   let mut passes = match (special.kind.as_str(), &special.texture, &special.color) {
-    ("minecraft:chest", Some(texture), _) => vec![chest(stack, texture)?],
-    ("minecraft:shulker_box", Some(texture), _) => vec![shulker_box(stack, texture)?],
-    ("minecraft:banner", _, &Some(color)) => banner(stack, color, item)?,
-    ("minecraft:player_head", ..) => vec![player_head(stack, item, skins)?],
-    ("minecraft:head", ..) => vec![mob_head(stack, special, item)?],
+    ("minecraft:chest", Some(texture), _) => vec![chest(source, texture)?],
+    ("minecraft:shulker_box", Some(texture), _) => vec![shulker_box(source, texture)?],
+    ("minecraft:banner", _, &Some(color)) => banner(source, color, item)?,
+    ("minecraft:player_head", ..) => vec![player_head(source, item, skins)?],
+    ("minecraft:head", ..) => vec![mob_head(source, special, item)?],
     _ => return Err(unsupported(special, item)),
   };
 
@@ -116,9 +116,9 @@ fn unsupported(special: &Special, item: &ItemStack) -> Error {
   }
 }
 
-fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
+fn chest(source: &impl Source, id: &str) -> Result<Pass> {
   Ok(Pass::from_boxes(
-    texture(stack, &entity_texture("chest", id))?,
+    source.texture(&entity_texture("chest", id))?,
     &[
       ([1.0, 0.0, 1.0], [14.0, 10.0, 14.0], [0.0, 19.0]),
       ([1.0, 9.0, 1.0], [14.0, 5.0, 14.0], [0.0, 0.0]),
@@ -127,9 +127,9 @@ fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
   ))
 }
 
-fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
+fn shulker_box(source: &impl Source, id: &str) -> Result<Pass> {
   Ok(Pass::from_boxes(
-    texture(stack, &entity_texture("shulker", id))?,
+    source.texture(&entity_texture("shulker", id))?,
     &[
       ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
       ([-8.0, 8.0, -8.0], [16.0, 12.0, 16.0], [0.0, 0.0]),
@@ -137,9 +137,9 @@ fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
   ))
 }
 
-fn banner(stack: &PackStack, color: DyeColor, item: &ItemStack) -> Result<Vec<Pass>> {
+fn banner(source: &impl Source, color: DyeColor, item: &ItemStack) -> Result<Vec<Pass>> {
   let mut pole = Pass::from_boxes(
-    texture(stack, "entity/banner/banner_base")?,
+    source.texture("entity/banner/banner_base")?,
     &[
       ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
       ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
@@ -149,7 +149,7 @@ fn banner(stack: &PackStack, color: DyeColor, item: &ItemStack) -> Result<Vec<Pa
   pole.quads.extend(banner_flag(&pole.textures[0]));
 
   let mut passes = vec![pole];
-  passes.extend(patterns(stack, color, item)?);
+  passes.extend(patterns(source, color, item)?);
 
   Ok(passes)
 }
@@ -160,20 +160,20 @@ fn banner_flag(texture: &RgbaImage) -> Vec<Quad> {
   quads
 }
 
-fn player_head(stack: &PackStack, item: &ItemStack, skins: &Skins) -> Result<Pass> {
+fn player_head(source: &impl Source, item: &ItemStack, skins: &Skins) -> Result<Pass> {
   let skin = match &item.skin {
     Some(url) => skin(skins, url)?,
-    None => texture(stack, DEFAULT_SKIN)?,
+    None => source.texture(DEFAULT_SKIN)?,
   };
 
   Ok(head(skin, true))
 }
 
-fn mob_head(stack: &PackStack, special: &Special, item: &ItemStack) -> Result<Pass> {
+fn mob_head(source: &impl Source, special: &Special, item: &ItemStack) -> Result<Pass> {
   let mob = special.variant.as_deref();
 
   match HEADS.iter().find(|(name, ..)| Some(*name) == mob) {
-    Some(&(_, id, hat)) => Ok(head(texture(stack, id)?, hat)),
+    Some(&(_, id, hat)) => Ok(head(source.texture(id)?, hat)),
     None => Err(unsupported(special, item)),
   }
 }
@@ -193,7 +193,7 @@ fn head(texture: RgbaImage, hat: bool) -> Pass {
 }
 
 /// The base color and each pattern as passes of their own, or they'd lose depth ties and stripe.
-fn patterns(stack: &PackStack, base: DyeColor, item: &ItemStack) -> Result<Vec<Pass>> {
+fn patterns(source: &impl Source, base: DyeColor, item: &ItemStack) -> Result<Vec<Pass>> {
   let mut layers = vec![("minecraft:base", base)];
   let mut passes = Vec::new();
 
@@ -202,7 +202,7 @@ fn patterns(stack: &PackStack, base: DyeColor, item: &ItemStack) -> Result<Vec<P
   }
 
   for (pattern, color) in layers {
-    let texture = texture(stack, &entity_texture("banner", pattern))?;
+    let texture = source.texture(&entity_texture("banner", pattern))?;
     let mut quads = banner_flag(&texture);
 
     for quad in &mut quads {

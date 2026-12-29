@@ -2,6 +2,7 @@ packages:
   - apps/**
   - packages/**
   - '!packages/skin-renderer/pkg'
+  - '!packages/textures/pkg'
   - '!apps/site/.next'
   - '!apps/site/.open-next'
 

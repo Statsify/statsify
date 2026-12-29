@@ -14,6 +14,7 @@ const CHEST_SCREEN_BOTTOM: u32 = 215;
 const CHEST_ROWS: u32 = 6;
 const CHEST_COLS: u32 = 9;
 
+const COUNT_TOP: u32 = 10;
 const BAR_ORIGIN: (u32, u32) = (3, 14);
 const BAR_WIDTH: u32 = 13;
 
@@ -27,6 +28,9 @@ pub struct InventorySize {
 }
 
 impl InventorySize {
+  /// Where a title starts, x then y.
+  pub const TITLE_ORIGIN: (u32, u32) = (8, 6);
+
   fn slots_top(&self) -> u32 {
     if self.titled {
       TITLE_HEIGHT
@@ -47,6 +51,20 @@ impl InventorySize {
       EDGE + slot % self.cols * SLOT,
       self.slots_top() + slot / self.cols * SLOT,
     )
+  }
+
+  /// Where a slot's count ends on the right, and its top.
+  pub fn count_origin(&self, slot: u32) -> (u32, u32) {
+    let (x, y) = self.slot_origin(slot);
+    (x + SLOT, y + COUNT_TOP)
+  }
+
+  pub fn slot_at(&self, x: f64, y: f64) -> Option<u32> {
+    let col = ((x - f64::from(EDGE)) / f64::from(SLOT)).floor();
+    let row = ((y - f64::from(self.slots_top())) / f64::from(SLOT)).floor();
+    let inside =
+      (0.0..f64::from(self.cols)).contains(&col) && (0.0..f64::from(self.rows)).contains(&row);
+    inside.then(|| row as u32 * self.cols + col as u32)
   }
 }
 

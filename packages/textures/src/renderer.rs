@@ -8,7 +8,7 @@ use crate::glint::{Glint, GLINT};
 use crate::items::{resolve, Layer};
 use crate::raster::rasterize;
 use crate::special;
-use crate::textures::texture;
+use crate::textures::Source;
 use crate::{ItemStack, PackStack, Result};
 
 pub type Skins = HashMap<String, Vec<u8>>;
@@ -28,15 +28,16 @@ impl ItemRenderer {
     }
   }
 
-  pub fn render(&self, item: &ItemStack, scale: u32, skins: &Skins) -> Result<RgbaImage> {
-    let mut icon = RgbaImage::new(SIZE * scale, SIZE * scale);
+  pub(crate) fn stack(&self) -> &PackStack {
+    &self.stack
+  }
 
-    for layer in resolve(&self.stack, item)? {
-      draw_layer(&self.stack, &mut icon, &layer, item, scale, skins)?;
-    }
+  pub fn render(&self, item: &ItemStack, scale: u32, skins: &Skins) -> Result<RgbaImage> {
+    let layers = resolve(&self.stack, item)?;
+    let mut icon = draw(&self.stack, &layers, item, scale, skins)?;
 
     if item.enchanted == Some(true) {
-      self.glint()?.draw(&mut icon);
+      self.glint()?.draw(&mut icon, 0);
     }
 
     Ok(icon)
@@ -45,12 +46,29 @@ impl ItemRenderer {
   fn glint(&self) -> Result<&Glint> {
     self
       .glint
-      .get_or_try_init(|| Ok(Glint::new(texture(&self.stack, GLINT)?)))
+      .get_or_try_init(|| Ok(Glint::new(self.stack.texture(GLINT)?)))
   }
 }
 
+/// Draws an item's layers, without its glint.
+pub(crate) fn draw(
+  source: &impl Source,
+  layers: &[Layer],
+  item: &ItemStack,
+  scale: u32,
+  skins: &Skins,
+) -> Result<RgbaImage> {
+  let mut icon = RgbaImage::new(SIZE * scale, SIZE * scale);
+
+  for layer in layers {
+    draw_layer(source, &mut icon, layer, item, scale, skins)?;
+  }
+
+  Ok(icon)
+}
+
 fn draw_layer(
-  stack: &PackStack,
+  source: &impl Source,
   icon: &mut RgbaImage,
   layer: &Layer,
   item: &ItemStack,
@@ -60,7 +78,7 @@ fn draw_layer(
   let model = &layer.model;
 
   if let Some(special) = &layer.special {
-    for pass in special::passes(stack, special, item, skins)? {
+    for pass in special::passes(source, special, item, skins)? {
       let drawn = rasterize(
         &pass.quads,
         &pass.textures,
@@ -80,11 +98,11 @@ fn draw_layer(
   let mut colors = Vec::new();
 
   for id in &model.textures {
-    textures.push(texture(stack, id)?);
+    textures.push(source.texture(id)?);
   }
 
   for tint in &layer.tints {
-    colors.push(tint.color(stack, item)?);
+    colors.push(tint.color(source, item)?);
   }
 
   if !model.generated {

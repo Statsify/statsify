@@ -2,7 +2,7 @@ use std::ops::RangeInclusive;
 
 use cgmath::{Deg, ElementWise, Euler, InnerSpace, Matrix3, Quaternion, SquareMatrix, Vector3};
 use image::{Rgba, RgbaImage};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use statsify_minecraft_models::{GuiLight, Quad, Transform};
 
 use crate::canvas::channel;
@@ -13,7 +13,7 @@ pub(crate) type Vec3 = [f64; 3];
 const ALPHA_CUTOFF: u8 = 25;
 
 /// A special model's placement: rotations as quaternions around a scale, translation in blocks.
-#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Transformation {
   pub left_rotation: [f64; 4],

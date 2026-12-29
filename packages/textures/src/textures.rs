@@ -5,23 +5,30 @@ use crate::canvas::decode_png;
 use crate::pack::asset_path;
 use crate::{Error, PackStack, Result};
 
-pub(crate) fn texture(stack: &PackStack, id: &str) -> Result<RgbaImage> {
-  let path = asset_path(id, "textures", ".png");
-  let (file, mcmeta) = stack
-    .with_mcmeta(&path)?
-    .ok_or_else(|| Error::MissingTexture(path.clone()))?;
+/// Where items take their textures from: packs, or an atlas.
+pub(crate) trait Source {
+  fn texture(&self, id: &str) -> Result<RgbaImage>;
+}
 
-  let image = decode_png(file).map_err(|_| Error::InvalidPng(path))?;
+impl Source for PackStack {
+  fn texture(&self, id: &str) -> Result<RgbaImage> {
+    let path = asset_path(id, "textures", ".png");
+    let (file, mcmeta) = self
+      .with_mcmeta(&path)?
+      .ok_or_else(|| Error::MissingTexture(path.clone()))?;
 
-  let Some(animation) = mcmeta.as_ref().and_then(|meta| meta.get("animation")) else {
-    return Ok(image);
-  };
+    let image = decode_png(file).map_err(|_| Error::InvalidPng(path))?;
 
-  // An animation's square frames run down its image, in order unless it lists them
-  let side = image.width();
-  let top = first_frame(animation) * side;
+    let Some(animation) = mcmeta.as_ref().and_then(|meta| meta.get("animation")) else {
+      return Ok(image);
+    };
 
-  Ok(imageops::crop_imm(&image, 0, top, side, side).to_image())
+    // An animation's square frames run down its image, in order unless it lists them
+    let side = image.width();
+    let top = first_frame(animation) * side;
+
+    Ok(imageops::crop_imm(&image, 0, top, side, side).to_image())
+  }
 }
 
 fn first_frame(animation: &Value) -> u32 {

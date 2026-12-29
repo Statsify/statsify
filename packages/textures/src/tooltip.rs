@@ -12,7 +12,7 @@ const COMMON: &str = "§f";
 const RARE: &str = "§b";
 
 /// The translation keys an item's English name may be under, the item's first.
-fn name_keys(id: &str) -> [String; 2] {
+pub(crate) fn name_keys(id: &str) -> [String; 2] {
   let path = without_namespace(id);
   [
     format!("item.minecraft.{path}"),
