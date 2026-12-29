@@ -45,23 +45,12 @@ impl JsMessenger {
 
   #[wasm_bindgen(js_name = renderSkin)]
   pub fn render_skin(canvas_id: String, bytes: Vec<u8>, slim: bool, extruded: bool) {
-    let model_kind = if slim {
-      ModelKind::Slim
-    } else {
-      ModelKind::Classic
-    };
-    let model_outer_layer = if extruded {
-      ModelOuterLayer::D3
-    } else {
-      ModelOuterLayer::D2
-    };
-
     push_message(JsMessage::RenderSkin {
       canvas_id,
       model: JsModel {
         bytes,
-        model_kind,
-        model_outer_layer,
+        model_kind: ModelKind::new(slim),
+        model_outer_layer: ModelOuterLayer::new(extruded),
       },
     });
   }

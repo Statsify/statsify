@@ -9,16 +9,25 @@ use crate::armor::{Armor, ArmorPiece};
 use crate::error::{Error, Result};
 use crate::geometry::coordinate::Coordinate;
 use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, TextureRegion};
-use crate::pose::{PartPose, Pose};
+use crate::pose::{Held, PartPose, Pose};
 use crate::skin_loader::load_skin_from_memory;
 
+#[derive(Clone, Copy)]
 pub enum ModelKind {
   Classic,
   Slim,
 }
 
 impl ModelKind {
-  fn arm_width(&self) -> f32 {
+  pub fn new(slim: bool) -> Self {
+    if slim {
+      Self::Slim
+    } else {
+      Self::Classic
+    }
+  }
+
+  pub(crate) fn arm_width(&self) -> f32 {
     match self {
       ModelKind::Classic => 4.0,
       ModelKind::Slim => 3.0,
@@ -32,6 +41,16 @@ pub enum ModelOuterLayer {
   D3,
   // Scale outer layer up (2D)
   D2,
+}
+
+impl ModelOuterLayer {
+  pub fn new(extruded: bool) -> Self {
+    if extruded {
+      Self::D3
+    } else {
+      Self::D2
+    }
+  }
 }
 
 const VOXEL_3D_THICKNESS: f32 = 0.75;
@@ -57,7 +76,7 @@ pub enum Part {
 }
 
 impl Part {
-  fn placement(self, arm_width: f32, pose: Pose) -> Placement {
+  fn placement(self, arm_width: f32, pose: Pose, held: Held) -> Placement {
     let side = match self {
       Part::RightArm | Part::RightLeg => -1.0,
       _ => 1.0,
@@ -90,7 +109,11 @@ impl Part {
       ),
     };
 
-    let PartPose { rotation, offset } = pose.part(self);
+    let PartPose { rotation, offset } = if held.holds(self) {
+      pose.holding(self)
+    } else {
+      pose.part(self)
+    };
     let position = position + offset;
     let quaternion = Quaternion::from_angle_z(Deg(rest_angle + rotation.z))
       * Quaternion::from_angle_y(Deg(rotation.y))
@@ -104,6 +127,14 @@ impl Part {
         pivot: position + Vector3::unit_y() * pivot_height,
       },
     }
+  }
+
+  // The frame the part turns in, with its origin on the joint, before the pose places the model
+  #[cfg(not(target_arch = "wasm32"))]
+  pub(crate) fn joint(self, arm_width: f32, pose: Pose, held: Held) -> Matrix4<f32> {
+    let rotation = self.placement(arm_width, pose, held).rotation;
+
+    Matrix4::from_translation(rotation.pivot) * Matrix4::from(rotation.quaternion)
   }
 
   fn skin_layer_locations(self) -> (Coordinate<u32>, Coordinate<u32>) {
@@ -138,12 +169,13 @@ impl Part {
     inflation: f32,
     layout_size: Coordinate<u32>,
     pose: Pose,
+    held: Held,
   ) -> Geometry {
     let Placement {
       position,
       dimensions,
       rotation,
-    } = self.placement(ModelKind::Classic.arm_width(), pose);
+    } = self.placement(ModelKind::Classic.arm_width(), pose, held);
 
     let armor_box = |texture_region, inflation| {
       BoxGeometry {
@@ -289,6 +321,7 @@ pub struct Model {
   attachments: Vec<Attachment>,
   glint: Option<Material>,
   pose: Pose,
+  held: Held,
   points: Vec<Vector3<f32>>,
 }
 
@@ -314,6 +347,7 @@ pub struct ModelOptions<'a> {
   pub glint: Option<&'a [u8]>,
   pub cape: Option<&'a [u8]>,
   pub pose: Pose,
+  pub held: Held,
 }
 
 impl Model {
@@ -326,6 +360,7 @@ impl Model {
   ) -> Result<Self> {
     let armor = &options.armor;
     let pose = options.pose;
+    let held = options.held;
     let arm_width = kind.arm_width();
     let image = load_skin_from_memory(skin)?;
 
@@ -334,7 +369,7 @@ impl Model {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
         BodyPart {
-          placement: part.placement(arm_width, pose),
+          placement: part.placement(arm_width, pose, held),
           image: &image,
           layer1_location,
           layer2_location,
@@ -361,6 +396,7 @@ impl Model {
       attachments: vec![],
       glint: None,
       pose,
+      held,
       points,
     };
 
@@ -394,7 +430,7 @@ impl Model {
       let mut geometry = Geometry::new(vec![], vec![]);
 
       for part in parts {
-        geometry.combine(part.armor_geometry(piece, inflation, layout_size, self.pose));
+        geometry.combine(part.armor_geometry(piece, inflation, layout_size, self.pose, self.held));
       }
 
       self.attach(renderer, &texture, geometry, piece.enchanted);
@@ -409,7 +445,11 @@ impl Model {
     cape: &RgbaImage,
     chestplate: bool,
   ) {
-    let body = Part::Body.placement(ModelKind::Classic.arm_width(), Pose::Standing);
+    let body = Part::Body.placement(
+      ModelKind::Classic.arm_width(),
+      Pose::Standing,
+      Held::default(),
+    );
 
     let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
     let top = body.position.y + body.dimensions.y / 2.0 + lift;
