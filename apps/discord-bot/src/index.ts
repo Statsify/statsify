@@ -8,10 +8,10 @@
 
 import { CommandListener } from "#lib/command.listener";
 import {
-  ApplicationService,
   CommandPoster,
   I18nLoaderService,
   loadCommands,
+  parseDiscordResponse,
 } from "@statsify/discord";
 import { Container } from "typedi";
 import { FontLoaderService } from "#services";
@@ -21,6 +21,7 @@ import { VerifyCommand } from "#commands/verify.command";
 import { analytics } from "@statsify/analytics";
 import { config } from "@statsify/config";
 import { join } from "node:path";
+import type { APIApplication } from "discord-api-types/v10";
 
 const directory = import.meta.dirname;
 
@@ -64,7 +65,7 @@ process.on("unhandledRejection", (reason) => logger.error(reason));
 
 if (analytics) {
   try {
-    const application = await Container.get(ApplicationService).get();
+    const application = parseDiscordResponse<APIApplication>(await rest.get("/applications/@me"));
 
     analytics.capture({
       event: "bot started",

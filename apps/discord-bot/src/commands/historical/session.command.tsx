@@ -66,7 +66,7 @@ import { MurderMysteryProfile } from "../murdermystery/murdermystery.profile.js"
 import { PaintballProfile } from "../paintball/paintball.profile.js";
 import { PitProfile } from "../pit/pit.profile.js";
 import { QuakeProfile } from "../quake/quake.profile.js";
-import { STATUS_COLORS, setRequestAttributes } from "@statsify/logger";
+import { STATUS_COLORS } from "@statsify/logger";
 import { SkyWarsProfile } from "../skywars/skywars.profile.js";
 import { SmashHeroesProfile } from "../smashheroes/smashheroes.profile.js";
 import { SpeedUHCProfile } from "../speeduhc/speeduhc.profile.js";
@@ -417,11 +417,7 @@ export class SessionCommand {
           displayName: this.#apiService.emojiDisplayName(t, player.displayName),
         });
 
-      if (Math.random() >= 0.1) return undefined;
-
-      setRequestAttributes({ "statsify.tip": "tips.resetSession" });
-
-      return t("tips.resetSession");
+      return Math.random() < 0.1 ? t("tips.resetSession") : undefined;
     };
 
     const pages: Page[] = displayedModes.map((mode, index) => {

@@ -17,7 +17,7 @@ import {
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
-import { type IMessage, LOCALE_KEYS, Message, translateField } from "#messages";
+import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
 import {
   type Logger,
@@ -50,7 +50,6 @@ declare module "@statsify/logger" {
     "statsify.guild"?: string;
     "statsify.lookup.type"?: string;
     "statsify.message.reason"?: string;
-    "statsify.tip"?: string;
   }
 }
 
@@ -226,15 +225,11 @@ export abstract class AbstractCommandListener {
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
-      await context.reply({
+      return context.reply({
         ...tip,
         ...response,
         content: response?.content ?? tip?.content,
       });
-
-      if (tip && !response?.content) {
-        setRequestAttributes({ "statsify.tip": translateField(LOCALE_KEYS, tip.content) });
-      }
     } catch (err) {
       if (!(err instanceof Message)) throw err;
 

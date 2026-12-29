@@ -21,7 +21,6 @@ export interface AnalyticsEvents {
     discord_locale?: string;
     message_reason?: string;
     tier?: string;
-    tip?: string;
     verified?: boolean;
   };
   "account verified": {

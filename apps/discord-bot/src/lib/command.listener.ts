@@ -109,7 +109,6 @@ export class CommandListener extends AbstractCommandListener {
           discord_locale: attributes["discord.locale"],
           message_reason: attributes["statsify.message.reason"],
           tier: attributes["statsify.user.tier"],
-          tip: attributes["statsify.tip"],
           verified,
         },
       });
