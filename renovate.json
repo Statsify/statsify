@@ -31,7 +31,7 @@
       "groupName": "pnpm"
     },
     {
-      "description": "PNPM_VERSION sets this tag, and ghcr.io has no release dates for minimumReleaseAge",
+      "description": "Update the Dockerfile's pnpm from npm instead",
       "matchPackageNames": ["ghcr.io/pnpm/pnpm"],
       "enabled": false
     },
