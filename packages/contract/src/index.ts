@@ -35,6 +35,7 @@ export {
   type KartRenderInput,
   type SkinRenderOptions,
   type Skull,
+  type SmashRenderInput,
   type WarlordsRenderInput,
   type WarlordsTeam,
   type WarlordsWeaponRenderInput,
