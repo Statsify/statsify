@@ -2,16 +2,11 @@ use serde::Deserialize;
 use serde_json::Value;
 use statsify_minecraft_models::{bake_quads, ModelQuads};
 
+use crate::data::durability;
 use crate::pack::{asset_path, namespaced, without_namespace};
 use crate::raster::{transform_quads, Transformation};
 use crate::tint::TintSource;
 use crate::{DyeColor, Error, ItemStack, PackStack, Result};
-
-/// The uses of the items that look different once broken.
-const DURABILITY: [(&str, i32); 2] = [
-  ("minecraft:carrot_on_a_stick", 25),
-  ("minecraft:elytra", 432),
-];
 
 pub(crate) struct Special {
   pub kind: String,
@@ -225,9 +220,8 @@ impl Resolver<'_> {
       }
 
       Some("minecraft:broken") => {
-        let id = namespaced(&self.item.id);
-        let durability = DURABILITY.iter().find(|(name, _)| *name == id);
-        Ok(durability.is_some_and(|(_, uses)| self.item.damage.unwrap_or(0) >= uses - 1))
+        let uses = durability(&self.item.id);
+        Ok(uses.is_some_and(|uses| self.item.damage.unwrap_or(0) >= uses - 1))
       }
 
       _ => Ok(false),

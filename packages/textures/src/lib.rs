@@ -1,6 +1,8 @@
 mod canvas;
+mod data;
 mod error;
 mod glint;
+mod inventory;
 mod item_stack;
 mod items;
 mod native;
@@ -10,8 +12,11 @@ mod renderer;
 mod special;
 mod textures;
 mod tint;
+mod tooltip;
 
 pub use error::{Error, Result};
+pub use inventory::{background, draw_slots, InventorySize};
 pub use item_stack::{BannerLayer, DyeColor, ItemStack, PotionEffect};
 pub use pack::{Pack, PackStack};
 pub use renderer::{ItemRenderer, Skins};
+pub use tooltip::{tooltip_lines, Names};

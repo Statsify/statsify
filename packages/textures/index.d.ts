@@ -43,6 +43,12 @@ export interface ItemStack {
   skin?: string
   /** A banner's, bottom layer first. */
   patterns?: Array<BannerLayer>
+  name?: string
+  lore?: Array<string>
+  tooltip?: Array<string>
+  unbreakable?: boolean
+  /** 1.8's `HideFlags`. */
+  hideFlags?: number
 }
 
 export interface PotionEffect {

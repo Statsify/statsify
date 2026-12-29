@@ -78,4 +78,10 @@ pub struct ItemStack {
   pub skin: Option<String>,
   /// A banner's, bottom layer first.
   pub patterns: Option<Vec<BannerLayer>>,
+  pub name: Option<String>,
+  pub lore: Option<Vec<String>>,
+  pub tooltip: Option<Vec<String>>,
+  pub unbreakable: Option<bool>,
+  /// 1.8's `HideFlags`.
+  pub hide_flags: Option<u32>,
 }
