@@ -7,9 +7,9 @@ mod textures;
 
 use std::fs;
 use std::path::PathBuf;
+use std::thread;
 
 use clap::Parser;
-use rayon::prelude::*;
 
 use crate::font::GlyphSet;
 use crate::outline::Style;
@@ -42,7 +42,7 @@ fn main() -> Result<()> {
   let set = GlyphSet::new(&glyphs);
   fs::create_dir_all(&options.out)?;
 
-  Style::ALL.par_iter().try_for_each(|&style| -> Result<()> {
+  let write_font = |style| -> Result<()> {
     let font = font::build(&options.family, style, &set)?;
 
     let file_name = match style {
@@ -59,5 +59,10 @@ fn main() -> Result<()> {
     );
 
     Ok(())
+  };
+
+  thread::scope(|scope| {
+    let fonts = Style::ALL.map(|style| scope.spawn(move || write_font(style)));
+    fonts.into_iter().try_for_each(|font| font.join().unwrap())
   })
 }
