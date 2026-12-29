@@ -713,6 +713,8 @@ importers:
         specifier: workspace:^
         version: link:../util
 
+  packages/minecraft-models: {}
+
   packages/render-core: {}
 
   packages/rendering:
