@@ -73,6 +73,9 @@ services:
     restart: unless-stopped
     network_mode: host
     init: true
+    depends_on:
+      api:
+        condition: service_healthy
     environment:
       SENTRY_RELEASE: ${TAG:-}
     secrets:
