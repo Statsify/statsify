@@ -52,6 +52,10 @@ export class Interaction {
     return this.#data.guild_id !== null;
   }
 
+  getType(): InteractionType {
+    return this.#data.type;
+  }
+
   isCommandInteraction() {
     return this.#data.type === InteractionType.ApplicationCommand;
   }

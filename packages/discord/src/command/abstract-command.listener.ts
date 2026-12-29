@@ -13,6 +13,7 @@ import {
   ApplicationCommandOptionType,
   GatewayDispatchEvents,
   InteractionResponseType,
+  InteractionType,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
@@ -63,6 +64,14 @@ tagRequestAttributes([
   "statsify.guild",
   "statsify.lookup.type",
 ]);
+
+const INTERACTION_TYPE_NAMES = {
+  [InteractionType.Ping]: "ping",
+  [InteractionType.ApplicationCommand]: "command",
+  [InteractionType.MessageComponent]: "component",
+  [InteractionType.ApplicationCommandAutocomplete]: "autocomplete",
+  [InteractionType.ModalSubmit]: "modal",
+};
 
 export type InteractionHook = (
   interaction: Interaction
@@ -203,11 +212,7 @@ export abstract class AbstractCommandListener {
     preconditions = [],
     message,
   }: ExecuteCommandOptions) {
-    setRequestAttributes({ "discord.command": commandName });
-
-    const span = Sentry.getActiveSpan();
-
-    if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), commandName);
+    this.#setCommandName(commandName);
 
     try {
       for (const precondition of preconditions) {
@@ -302,8 +307,10 @@ export abstract class AbstractCommandListener {
 
   protected onMessageComponent(interaction: Interaction): InteractionHandling {
     const entry = this.hooks.get(interaction.getCustomId());
+
+    if (entry?.command) this.#setCommandName(entry.command);
+
     setRequestAttributes({
-      "discord.command": entry?.command,
       "statsify.user.tier": entry?.userId === interaction.getUserId() ? entry.tier : undefined,
     });
 
@@ -314,17 +321,7 @@ export abstract class AbstractCommandListener {
       });
     }
 
-    const reply =
-      entry &&
-      Sentry.startSpan(
-        {
-          op: "component",
-          name: [interaction.isModalInteraction() ? "modal" : "component", entry.command]
-            .filter(Boolean)
-            .join(" "),
-        },
-        () => entry.hook(interaction)
-      );
+    const reply = entry?.hook(interaction);
 
     if (reply && !(reply instanceof Promise)) return [reply];
 
@@ -357,7 +354,7 @@ export abstract class AbstractCommandListener {
 
     let commandName: string;
     [command, data, commandName] = this.getCommandAndData(command, data);
-    setRequestAttributes({ "discord.command": commandName });
+    this.#setCommandName(commandName);
 
     const focusedOption = data.options.find((opt: any) => opt.focused);
     if (!focusedOption) return defaultResponse;
@@ -374,70 +371,59 @@ export abstract class AbstractCommandListener {
     };
   }
 
+  #setCommandName(name: string) {
+    const span = Sentry.getActiveSpan();
+
+    if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), name);
+
+    setRequestAttributes({ "discord.command": name });
+  }
+
   #handleInteraction(interaction: Interaction): InteractionHandling {
     if (interaction.isCommandInteraction()) {
-      setRequestAttributes({ "discord.interaction.type": "command" });
-
-      const work = Sentry.startSpan({ op: "command", name: interaction.getData().name }, () =>
-        this.onCommand(interaction)
-      );
-
+      const work = this.onCommand(interaction);
       return [{ type: InteractionResponseType.DeferredChannelMessageWithSource }, work];
     }
 
-    if (interaction.isAutocompleteInteraction()) {
-      setRequestAttributes({ "discord.interaction.type": "autocomplete" });
-
-      return [
-        Sentry.startSpan({ op: "autocomplete", name: interaction.getData().name }, () =>
-          this.onAutocomplete(interaction)
-        ),
-      ];
-    }
-
-    if (interaction.isMessageComponentInteraction()) {
-      setRequestAttributes({ "discord.interaction.type": "component" });
-      return this.onMessageComponent(interaction);
-    }
-
-    if (interaction.isModalInteraction()) {
-      setRequestAttributes({ "discord.interaction.type": "modal" });
-      return this.onModal(interaction);
-    }
-
-    setRequestAttributes({ "discord.interaction.type": "ping" });
+    if (interaction.isAutocompleteInteraction()) return [this.onAutocomplete(interaction)];
+    if (interaction.isMessageComponentInteraction()) return this.onMessageComponent(interaction);
+    if (interaction.isModalInteraction()) return this.onModal(interaction);
 
     return [{ type: InteractionResponseType.Pong }];
   }
 
   #onInteraction(interaction: Interaction) {
-    return withRequestEvent(
-      async () => {
-        const start = performance.now();
+    const type = INTERACTION_TYPE_NAMES[interaction.getType()];
 
-        Sentry.setUser({ id: interaction.getUserId() });
+    const handle = async () => {
+      const start = performance.now();
 
+      Sentry.setUser({ id: interaction.getUserId() });
+
+      setRequestAttributes({
+        "discord.interaction.type": type,
+        "discord.guild.id": interaction.getGuildId(),
+        "discord.locale": interaction.getLocale(),
+        "statsify.locale": interaction.getLocale(),
+      });
+
+      const [response, work] = this.#handleInteraction(interaction);
+
+      const acknowledged = (async () => {
+        await interaction.reply(await response);
         setRequestAttributes({
-          "discord.guild.id": interaction.getGuildId(),
-          "discord.locale": interaction.getLocale(),
-          "statsify.locale": interaction.getLocale(),
+          "discord.interaction.ack_ms": Math.round(performance.now() - start),
         });
+      })();
 
-        const [response, work] = this.#handleInteraction(interaction);
+      for (const result of await Promise.allSettled([acknowledged, work])) {
+        if (result.status === "rejected") recordError(result.reason);
+      }
+    };
 
-        const acknowledged = (async () => {
-          await interaction.reply(await response);
-          setRequestAttributes({
-            "discord.interaction.ack_ms": Math.round(performance.now() - start),
-          });
-        })();
-
-        for (const result of await Promise.allSettled([acknowledged, work])) {
-          if (result.status === "rejected") recordError(result.reason);
-        }
-      },
-      ({ "discord.interaction.type": type, "discord.command": command }) =>
-        [type, command].filter(Boolean).join(" ")
+    return withRequestEvent(
+      () => Sentry.startSpan({ op: type, name: type }, handle),
+      ({ "discord.command": command }) => [type, command].filter(Boolean).join(" ")
     );
   }
 
