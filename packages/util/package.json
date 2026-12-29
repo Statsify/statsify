@@ -9,5 +9,8 @@
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check"
+  },
+  "dependencies": {
+    "date-fns": "catalog:"
   }
 }
