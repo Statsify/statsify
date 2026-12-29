@@ -20,6 +20,7 @@ import { searchRouter } from "./search/router.ts";
 import { sessionsRouter } from "./sessions/router.ts";
 import { skinsRouter } from "./skins/router.ts";
 import { usersRouter } from "./users/router.ts";
+import { verifyCodesRouter } from "./verify-codes/router.ts";
 import { homeRouter } from "./home/router.ts";
 import type { AppContext } from "./orpc.ts";
 import { playerLeaderboardsRouter } from "./players/leaderboards.ts";
@@ -41,6 +42,7 @@ const router = os.router({
   sessions: sessionsRouter,
   skins: skinsRouter,
   users: usersRouter,
+  verifyCodes: verifyCodesRouter,
   home: homeRouter,
 });
 
