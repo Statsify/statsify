@@ -70,5 +70,9 @@ export default {
     apiProfileSessionSampleRate: 1,
     discordBotProfileSessionSampleRate: 1,
   },
+  posthog: {
+    apiKey: "",
+    hashSecret: "",
+  },
   environment: "dev",
 } satisfies Config;

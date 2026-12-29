@@ -7,14 +7,21 @@
  */
 
 import { CommandListener } from "#lib/command.listener";
-import { CommandPoster, I18nLoaderService, loadCommands } from "@statsify/discord";
+import {
+  CommandPoster,
+  I18nLoaderService,
+  loadCommands,
+  parseDiscordResponse,
+} from "@statsify/discord";
 import { Container } from "typedi";
 import { FontLoaderService } from "#services";
 import { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 import { createLogger } from "@statsify/logger";
 import { VerifyCommand } from "#commands/verify.command";
+import { analytics } from "@statsify/analytics";
 import { config } from "@statsify/config";
 import { join } from "node:path";
+import type { APIApplication } from "discord-api-types/v10";
 
 const directory = import.meta.dirname;
 
@@ -55,3 +62,15 @@ await listener.listen();
 
 process.on("uncaughtException", (error) => logger.error(error));
 process.on("unhandledRejection", (reason) => logger.error(reason));
+
+if (analytics) {
+  const application = parseDiscordResponse<APIApplication>(await rest.get("/applications/@me"));
+
+  analytics.capture({
+    event: "bot started",
+    properties: {
+      server_count: application.approximate_guild_count,
+      user_install_count: application.approximate_user_install_count,
+    },
+  });
+}

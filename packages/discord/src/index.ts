@@ -14,4 +14,5 @@ export * from "./interaction/index.js";
 export * from "./messages/index.js";
 export * from "./services/index.js";
 export * from "./util/error.message.js";
+export { parseDiscordResponse } from "./util/parse-discord-error.js";
 export * from "./event/index.js";

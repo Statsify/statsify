@@ -6,6 +6,7 @@
   "include": ["src", "tests", "vitest.config.ts", "words.json"],
   "references": [
     { "path": "../.." },
+    { "path": "../../packages/analytics" },
     { "path": "../../packages/api-client" },
     { "path": "../../packages/assets" },
     { "path": "../../packages/config" },

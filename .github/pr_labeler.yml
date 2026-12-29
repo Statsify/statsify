@@ -18,6 +18,10 @@
   - changed-files:
     - any-glob-to-any-file: apps/verify-server/**/*
 
+"@statsify/analytics":
+  - changed-files:
+    - any-glob-to-any-file: packages/analytics/**/*
+
 "@statsify/api-client":
   - changed-files:
     - any-glob-to-any-file: packages/api-client/**/*

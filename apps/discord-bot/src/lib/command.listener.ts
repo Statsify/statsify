@@ -16,8 +16,14 @@ import {
   Interaction,
 } from "@statsify/discord";
 import { Container } from "typedi";
-import { STATUS_COLORS, captureRecoveredError } from "@statsify/logger";
+import {
+  type RequestOutcome,
+  STATUS_COLORS,
+  captureRecoveredError,
+  getRequestAttributes,
+} from "@statsify/logger";
 import { User } from "@statsify/schemas";
+import { analytics } from "@statsify/analytics";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
@@ -51,6 +57,7 @@ export class CommandListener extends AbstractCommandListener {
 
     if (!parentCommand) return;
 
+    const start = performance.now();
     const id = interaction.getUserId();
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
@@ -59,10 +66,12 @@ export class CommandListener extends AbstractCommandListener {
 
     const context = new CommandContext(this, interaction, data);
     let user: User | null = null;
+    let verified: boolean | undefined;
 
     try {
       user = await this.#apiService.getUser(id);
       context.setUser(user);
+      verified = Boolean(user?.uuid);
     } catch (error) {
       captureRecoveredError(error);
     }
@@ -74,13 +83,36 @@ export class CommandListener extends AbstractCommandListener {
 
     this.#apiService.incrementCommand(commandName);
 
-    return this.executeCommand({
-      commandName,
-      command,
-      context,
-      preconditions,
-      message: this.#getTipResponse(commandName, user),
-    });
+    let outcome: RequestOutcome = "error";
+
+    try {
+      await this.executeCommand({
+        commandName,
+        command,
+        context,
+        preconditions,
+        message: this.#getTipResponse(commandName, user),
+      });
+
+      outcome = getRequestAttributes()["statsify.outcome"] ?? "success";
+    } finally {
+      const attributes = getRequestAttributes();
+
+      analytics?.capture({
+        event: "command finished",
+        serverId: interaction.getGuildId(),
+        properties: {
+          command: commandName,
+          outcome,
+          duration_ms: Math.round(performance.now() - start),
+          locale: interaction.getLocale(),
+          discord_locale: attributes["discord.locale"],
+          message_reason: attributes["statsify.message.reason"],
+          tier: attributes["statsify.user.tier"],
+          verified,
+        },
+      });
+    }
   }
 
   #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {
