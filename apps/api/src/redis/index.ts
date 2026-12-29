@@ -6,10 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Logger } from "@statsify/logger";
 import { createClient } from "redis";
+import { rootLogger } from "../logger.ts";
 
-const logger = new Logger("Redis");
+const logger = rootLogger.child({ context: "Redis" });
 
 export type RedisClient = Awaited<ReturnType<typeof createRedisConnection>>;
 

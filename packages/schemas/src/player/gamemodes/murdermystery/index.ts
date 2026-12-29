@@ -30,7 +30,7 @@ export const MURDER_MYSTERY_MODES = new GameModes([
   { hypixel: "MURDER_INFECTION", formatted: "Infection" },
   { hypixel: "MURDER_ASSASSINS", formatted: "Assassins" },
   { hypixel: "MURDER_CLASSIC", formatted: "Classic" },
-] as const);
+]);
 
 export type MurderMysteryModes = ExtractGameModes<typeof MURDER_MYSTERY_MODES>;
 

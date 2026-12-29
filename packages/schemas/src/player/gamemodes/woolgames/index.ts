@@ -34,7 +34,7 @@ export const WOOLGAMES_MODES = new GameModes([
   },
   { api: "sheepwars", formatted: "Sheep Wars", hypixel: "sheep_wars_two_six" },
   { api: "captureTheWool", hypixel: "capture_the_wool_two_twenty" },
-] as const);
+]);
 
 export type WoolGamesModes = ExtractGameModes<typeof WOOLGAMES_MODES>;
 

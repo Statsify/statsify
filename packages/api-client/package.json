@@ -7,7 +7,7 @@
     "#responses": "./src/responses/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@orpc/client": "catalog:",
-    "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
     "@statsify/rendering": "workspace:^",
     "@statsify/schemas": "workspace:^",

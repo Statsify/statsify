@@ -37,8 +37,8 @@
     "guild-overall": "Vezi un rezumat al statisticilor guild-ului tău",
     "guild-top": "Vezi contribuitorii GEXP de top ai tăi",
     "help": "O descriere de bază a ceea ce Statsify face pentru tine şi serverul tău",
-    "session-command": "Vezi statisticile de misiuni pentru {{name}}",
-    "session-delete": "Resetează-ți statisticile sesiunii",
+    "session-command": "Vezi statisticile sesiunii tale pentru {{name}}",
+    "session-delete": "Șterge-ți statisticile sesiunii",
     "hypixel-command": "Vezi statisticile tale {{name}}",
     "invite": "Invită Statsify",
     "language": "Schimbă limba în care vezi răspunsurile",
@@ -47,7 +47,7 @@
     "rankings": "Vezi pozițiile dumneavoastră de top ale clasamentului",
     "rankings-command": "Vezi pozițiile tale din clasamentul {{name}}",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
-    "ratios-command": "Vizualizați repelele și estimările dumneavoastră {{name}}",
+    "ratios-command": "Vizualizați reperele și estimările dumneavoastră {{name}}",
     "server": "Vezi starea serverului de Minecraft",
     "skin": "Vezi skin-ul unei persoane pe Minecraft",
     "socials": "Vezi socialele conectate pe Hypixel ale unei persoane",
@@ -68,7 +68,7 @@
     "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Deconectează conturile tale Discord și Minecraft",
     "user": "View someone's Statsify user info",
-    "uuid": "Ia Minecraft UUID-ul al unei persoane",
+    "uuid": "Ia UUID-ul de Minecraft al unei persoane",
     "verify": "Conectează conturile tale Discord și Minecraft",
     "watchdog": "Vezi numărul de ban-uri de la Hypixel Watchdog",
     "reset-session": "Resetează-ți statisticile sesiunii"
@@ -76,7 +76,7 @@
   "config": {
     "badge": {
       "profile": "Așa va arăta insigna ta pe profilurile tale",
-      "reset": "$t(emojis:config.reset) Resetat cu succes insigna ta.",
+      "reset": "$t(emojis:config.reset) Insigna ta a fost resetată cu succes.",
       "set": "$t(emojis:config.success) S-a actualizat cu succes insigna.",
       "view": "$t(emojis:config.view) Insigna curentă:"
     },
@@ -90,12 +90,12 @@
     },
     "theme": {
       "profile": "Așa va arăta tema ta pe profilurile tale",
-      "set": "$t(emojis:config.success)A fost Actualizat cu succes tema.",
+      "set": "$t(emojis:config.success) Tema a fost actualizată cu succes.",
       "view": "$t(emojis:config.view) Tema curentă:"
     }
   },
   "cooldown": {
-    "description": "Aşteptaţi `{{time}}` înainte de a reutiliza `{{command}}`.\n\nAflaţi cum să reduceţi cooldown-ul [here](https://statsify.net/premium)",
+    "description": "Aşteptaţi `{{time}}` înainte de a reutiliza `{{command}}`.\n\nAflaţi cum să reduceţi cooldown-ul [aici](https://statsify.net/premium)",
     "title": "Cooldown activ"
   },
   "embeds": {
@@ -129,19 +129,19 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Numărul de jocuri Hypixel"
+      "title": "Numărul de jucători pe Hypixel"
     },
     "gtbhelper": {
       "title": "Soluții GTB posibile"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "Ai nevoie de ajutor? Intră pe serverul nostru de $t(socials.discord) și deschide un ticket ca să ne contactezi direct.",
       "games": {
         "description": "Statsify suportă majoritatea jocurilor oferite pe Hypixel. Pentru a verifica statisticile într-un joc rulează `/[game]`. De exemplu, puteţi rula `/bedwars` pentru a verifica statisticile BedWars.",
         "title": "Jocuri"
       },
       "session": {
-        "description": "Statsify vă permite să verificați statisticile ca și cum ați începe să redați astăzi prin `/session`. Cu `/reset session` poți reseta statisticile sesiunii și începe o nouă sesiune.",
+        "description": "Statsify vă permite să verificați statisticile ca și cum ați începe să jucați astăzi prin `/session`. Cu `/reset session` poți reseta statisticile sesiunii și începe o nouă sesiune.",
         "title": "Sesiuni"
       },
       "leaderboards": {
@@ -165,7 +165,7 @@
       "translators": "Traducători"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "Rețelele sociale ale jucătorului"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "Tag-ul `{{originalName}}` a fost redenumit în `{{newName}}`!",
         "title": "Successfully Renamed"
       }
     }
@@ -192,9 +192,9 @@
       "title": "Nivel Mai Mare Necesar"
     },
     "invalidGuild": {
-      "description_id": "Un guild cu id-ul `{{tag}}` nu a putut fi găsită!",
+      "description_id": "Un guild cu id-ul `{{tag}}` nu a putut fi găsit!",
       "description_name": "Un Guild cu numele de `{{tag}}` nu a putut fi găsit!",
-      "description_player": "Nu a putut fi găsit un Guild cu jucătorul `{{tag}}!",
+      "description_player": "Nu a putut fi găsit un Guild cu jucătorul `{{tag}}`!",
       "title": "Guild Invalid"
     },
     "invalidPlayer": {
@@ -205,7 +205,7 @@
     },
     "invalidSession": {
       "title": "Sesiune Invalidă",
-      "description": "**{{displayName}}** nu are nicio sesiune activă. Ei pot face o sesiune rulând `/session` în timp ce sunt verificați."
+      "description": "**{{displayName}}** nu are nicio sesiune activă. Poate face o sesiune rulând `/session` în timp ce este verificat."
     },
     "invalidSearch": {
       "description": "Nu ne-am putut da seama ce anume căutați!\nIntroduceți un nume de utilizator, uuid sau o mențiune discord.",
@@ -228,7 +228,7 @@
       "title": "Nu există date în Clasament la această poziție"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
+      "description": "Poziția din clasament pe care ai introdus-o nu este validă.",
       "title": "Poziție invalidă"
     },
     "leaderboardNotFound": {
@@ -236,15 +236,15 @@
       "title": "Clasamentul nu a fost găsit"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> nu este **verificat**. Pentru a le menționa, trebuie să execute `/verify` pentru a-și verifica contul.",
+      "description": "<@{{tag}}> nu este **verificat**. Pentru a-l menționa, trebuie să execute `/verify` pentru a-și verifica contul.",
       "title": "Lipsește Verificarea"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}> nu este **verificat**. Trebuie să execute `/verify` pentru a-și verifica contul.",
+      "description": "**{{displayName}}** nu este **verificat**. Trebuie să execute `/verify` pentru a-și verifica contul.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Pentru a putea rula comenzi fără a vă furniza numele de utilizator, trebuie să verificați. Pentru a verifica dacă executați și completați `/verify` și apoi încercați din nou.",
+      "description": "Pentru a putea rula comenzi fără a vă furniza numele de utilizator, trebuie să fiți verificat. Pentru a vă verifica, executați și completați `/verify` și apoi încercați din nou.",
       "title": "Lipsește Verificarea"
     },
     "noCape": {
@@ -253,14 +253,14 @@
     },
     "noGTBSolutions": {
       "description": "Nu am putut găsi nicio soluție pentru indiciul furnizat!",
-      "title": "Nu a fost găsită niciun indiciu pentru pentru Guess The Build"
+      "title": "Nu a fost găsită nicio soluție pentru Guess The Build"
     },
     "noRankings": {
       "description": "**{{displayName}}** nu are clasamente!",
       "title": "Niciun clasament"
     },
     "noStatus": {
-      "description": "** Statusul Hypixel al lui {{displayName}} nu a putut fi găsit!",
+      "description": "Statusul Hypixel al lui **{{displayName}}** nu a putut fi găsit!",
       "title": "Statusul nu a fost găsit"
     },
     "playerLeaderboardNotFound": {
@@ -272,8 +272,8 @@
       "title": "Guild invalid"
     },
     "premiumRequired": {
-      "description": "Vezi toate caracteristicile disponibile [here](https://statsify.net/premium).",
-      "preview": "Verificați toate caracteristicile disponibile [here](https://statsify.net/premium). Mai jos este o mică previzualizare a ce face/schimbă comenzile.",
+      "description": "Vezi toate caracteristicile disponibile [aici](https://statsify.net/premium).",
+      "preview": "Verificați toate caracteristicile disponibile [aici](https://statsify.net/premium). Mai jos este o mică previzualizare a ce face/schimbă comanda.",
       "title": "Statsify {{tier}} este necesar pentru a rula această comandă"
     },
     "staffOnly": {
@@ -282,8 +282,8 @@
       "title": "Numai Staff"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "Există deja un tag sau o comandă cu acest nume!",
+      "title": "Nume de tag deja folosit"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "Tip de fișier nesuportat"
     }
   },
-  "here": "Here",
+  "here": "Aici",
   "historical": {
     "newSession": "Statisticile sesiunii pentru **{{displayName}}** au fost verificate pentru prima dată pe Statsify.",
     "setSessionReset": "Statisticile sesiunii tale au fost resetate cu succes.",
-    "deleteSession": "Statisticile sesiunii tale au fost resetate cu succes."
+    "deleteSession": "Statisticile sesiunii tale au fost șterse cu succes."
   },
   "leaderboard": {
     "guildInput": {
@@ -327,11 +327,11 @@
   },
   "minecraft": {
     "available": "Disponibil",
-    "trimmedUUID": "UUID tridimensional",
+    "trimmedUUID": "UUID scurtat",
     "unavailable": "Indisponibil",
     "username": "Nume"
   },
-  "overall": "Overall",
+  "overall": "General",
   "players": "Jucători",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -346,23 +346,23 @@
     "bblr": "BBLR",
     "bedsBroken": "Paturi distruse",
     "bedsLost": "Paturi pierdute",
-    "bestRound": "Cea mai bună rundă",
+    "bestRound": "Rundă Maximă",
     "bestTime": "Cel mai bun timp",
-    "bestWinstreak": "Cel mai bun Winstreak",
+    "bestWinstreak": "Winstreak Maxim",
     "bigShot": "Big Shot-uri",
     "blocksBroken": "Blocuri sparte",
     "blocksPlaced": "Blocuri Puse",
-    "blocksRan": "Ran Blocuri",
+    "blocksRan": "Blocuri parcurse",
     "bombsDefused": "Bombe Dezamorsate",
     "bombsPlanted": "Bombe Plantate",
     "bounty": "Recompensă",
-    "bountyKills": "Omorături De Recompensă",
-    "bowHits": "Bow Hits",
+    "bountyKills": "Omoruri De Recompensă",
+    "bowHits": "Săgeți nimerite",
     "bowKills": "Ucideri cu arc",
-    "bowShots": "Bow Shots",
+    "bowShots": "Săgeți trase",
     "boxesPickedUp": "Cutii Colectate",
     "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridgingRecords": "Recorduri de Bridging",
     "bronzeTrophies": "Trofeuri de bronz",
     "candyFound": "Bomboane Găsite",
     "challenges": "Provocări",
@@ -374,11 +374,11 @@
     "damage": "Daune",
     "deaths": "Decese",
     "detectiveWins": "Câștiguri ca Detectiv",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "Diagonală lungă",
+    "diagonalMedium": "Diagonală medie",
+    "diagonalShort": "Diagonală scurtă",
     "diamonds": "Diamante",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "Uși deschise",
     "doublesWins": "Câștiguri în modul Duble",
     "eggsFound": "Ouă găsite",
     "emeralds": "Emeralde",
@@ -393,8 +393,8 @@
     "extraUltimates": "Ultimate extra",
     "fastestDetectiveWin": "Câștig cel mai rapid ca Detectiv",
     "fastestMurdererWin": "Cel mai rapid win ca Murderer",
-    "fastestWin": "Cel mai rapid câștig",
-    "fastestWoolCapture": "Cea mai rapidă capturare al lânei",
+    "fastestWin": "Cel mai rapid win",
+    "fastestWoolCapture": "Cea mai rapidă captură",
     "finalAssists": "Ucideri Finale Asistate",
     "finalDeaths": "Decese Finale",
     "finalKills": "Ucideri Finale",
@@ -424,38 +424,38 @@
       "daily": "Zilnic",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Dată",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "Acum {{days}} zile",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "GEXP pe jocuri",
       "guild": "Guild",
       "guildMaster": "Maestru al Guild-ului",
       "joinedAt": "S-a alăturat pe",
       "level": "Nivel Guild",
       "members": "Membrii Guild-ului",
-      "misc": "Miscellaneous",
+      "misc": "Diverse",
       "monthly": "Lunar",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Misiunile Guild-ului",
-      "rank": "Clasament Guild",
+      "rank": "Rang Guild",
       "scaledGexp": "GEXP dimensionat",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "Luna aceasta",
+      "thisWeek": "Săptămâna aceasta",
+      "today": "Azi",
       "weekly": "Săptămânal",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "Ieri"
     },
     "hat": "Pălărie",
     "heads": "Capete",
     "headsEaten": "Capete Mâncate",
     "headshotKills": "Ucideri în cap",
-    "headshots": "Șuturi în Cap",
+    "headshots": "Lovituri în Cap",
     "headstart": "Avans",
     "healing": "Vindecare",
     "heroKills": "Ucideri Erou",
-    "heroWins": "Eroul Câștigă",
+    "heroWins": "Câștiguri ca Erou",
     "hidden": "Ascuns",
-    "hiderWins": "Ascunzătorul Câștigă",
+    "hiderWins": "Câștiguri ca Ascunzător",
     "highestKillstreak": "Cel mai mare Killstreak",
     "highestScoreFinals": "Finale Record personal",
     "highestScoreQualifications": "Calificări Record personal",
@@ -481,14 +481,14 @@
     "lapsCompleted": "Tururi",
     "lastAction": "Ultima Acțiune",
     "lastActionTime": "Ultimul timp de acțiune",
-    "lastAliveGames": "Ultimele Timpuri în viață",
+    "lastAliveGames": "Ultimul rămas în viață",
     "lastGame": "Ultimul joc",
     "lastLogin": "Ultima conectare",
     "layers": "Straturi",
     "level": "Nivel",
     "levelsGained": "Nivele Obținute",
-    "lifetimeRenown": "Redenumire pe viață",
-    "loginTime": "Timp conectat",
+    "lifetimeRenown": "Renown total",
+    "loginTime": "Ora conectării",
     "logoutTime": "Timp de deconectare",
     "longestGame": "Cel mai lung meci",
     "lootChests": "Loot Cufere",
@@ -519,7 +519,7 @@
     "pingRange": "Interval Ping",
     "playtime": "Timpul de joacă",
     "points": "Puncte",
-    "poopCollected": "Căcat Colectat",
+    "poopCollected": "Caca Colectat",
     "powerKicks": "Lovituri cu putere",
     "powerupActivations": "Activări Powerup",
     "powerups": "Power-Up-uri",
@@ -537,13 +537,13 @@
     "ranksGifted": "Ranguri cadou",
     "rebelKills": "Uciderile ca Atacator",
     "renown": "Renown",
-    "rewardStreak": "Streak de Recompense",
+    "rewardStreak": "Streak Recompense",
     "roundWins": "Victorii Runde",
     "rune": "Rună",
     "score": "Scor",
     "seekerWins": "Câștiguri ca Căutător",
-    "shotAccuracy": "Precizia șuturilor",
-    "shotsFired": "Şuturi trase",
+    "shotAccuracy": "Precizia tragerii",
+    "shotsFired": "Focuri trase",
     "silver": "Argint",
     "silverTrophies": "Trofeuri de argint",
     "slumberTickets": "Tichete Slumber",
@@ -553,20 +553,20 @@
     "starsEarned": "Stele câștigate",
     "started": "Început",
     "status": "Stare",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "Dreaptă lungă",
+    "straightMedium": "Dreaptă medie",
+    "straightShort": "Dreaptă scurtă",
+    "successRate": "Rată de reușită",
+    "successes": "Reușite",
     "suicides": "Sinucideri",
     "superVotes": "Super voturi",
     "superluck": "Super-noroc",
     "support": "Asistență",
-    "survivals": "Survivals",
+    "survivals": "Supraviețuiri",
     "survivorWins": "Câștiguri ca Supraviețuitor",
     "tags": "Tag-uri",
     "tauntsUsed": "Taunturi utilizate",
-    "thrownKnifeKills": "Ucideri cu Cuțite Aruncate",
+    "thrownKnifeKills": "Ucideri cu Cuțit Aruncat",
     "title": "Titlu",
     "tokens": "Token-uri",
     "total": "Total",
@@ -584,17 +584,17 @@
     "vampires-killed": "Vampiri omorâți",
     "version": "Versiune",
     "votes": "Voturi",
-    "wallsFaced": "Pereți fațați",
+    "wallsFaced": "Pereți înfruntați",
     "wins": "Câștiguri",
     "winstreak": "Winstreak",
     "witherDamage": "Damage Wither",
-    "witherKills": "Omorături Wither",
+    "witherKills": "Omoruri Wither",
     "wlr": "WLR",
     "wool": "Lână",
     "woolCaptured": "Lână capturată",
     "woolPickedUp": "Lână ridicată",
     "woolPlaced": "Lână plasată",
-    "zombieKills": "Omorături Zombi",
+    "zombieKills": "Omoruri Zombi",
     "potionsBrewed": "Poţiuni preparate",
     "positions": "Poziții",
     "powerupsCollected": "Power-Up-uri Colectate",
@@ -606,9 +606,9 @@
     "fails": "Eșecuri",
     "mapsCompleted": "Hărţi finalizate",
     "arcadeWins": "Câștiguri Arcadă",
-    "spec": "Viteză",
+    "spec": "Spec",
     "capturePoints": "Puncte de Captură",
-    "defendPoints": "Apără Punctele",
+    "defendPoints": "Puncte apărate",
     "draws": "Egaluri",
     "sheepThrown": "Oi Aruncate",
     "sheepKilled": "Oi omorâte",
@@ -622,12 +622,12 @@
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Alătură-te serverului de discord **$t(socials.discord)** și obține **20% mai mic cooldown** $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) Click **[here](<https://statsify.net/invite>)** pentru a invita Statsify la propriul tău server!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** oferă caracteristici suplimentare precum insigne de profil personalizate. Găsiți lista completă de beneficii [here](<https://statsify.net/premium>)!",
+    "invite": "$t(emojis:socials.discord) Click **[aici](<https://statsify.net/invite>)** pentru a invita Statsify la propriul tău server!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** oferă caracteristici suplimentare precum insigne de profil personalizate. Găsiți lista completă de beneficii **[aici](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Vizualizați pozițiile tale de top în clasament cu **[Statsify Premium](<https://statsify.net/premium>)** folosind `/rankings`",
     "verify": "$t(emojis:check) Rulează `/verify` pentru a rula comenzi fără a vă pune numele de utilizator și de a primi **10% cooldown mai mic**",
     "resetSession": "$t(emojis:reset) Puteți **reseta** statisticile sesiunii cu '/reset session'.",
-    "sessions": "$t(emojis:reset) Urmărește progresia statului cu Sessions și `/session`."
+    "sessions": "$t(emojis:reset) Urmărește progresul statisticilor cu Sesiuni și `/session`."
   },
   "verification": {
     "invalidCode": {
@@ -640,7 +640,7 @@
       "steps": {
         "one": "Deschide **Minecraft** (`1.7.10` - `1.19.4`) și mergi la lista de servere",
         "two": "Conectați-vă la **`verify.statsify.net`** și copiați codul afișat",
-        "three": "Întoarce-ți vă la **Discord** și apăsați pe butonul de jos, apoi tastați codul"
+        "three": "Întoarceți-vă la **Discord** și apăsați pe butonul de jos, apoi tastați codul"
       },
       "modal": {
         "title": "Introduceți Codul tău de Verificare",

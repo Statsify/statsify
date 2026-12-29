@@ -1,4 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "vitest.config.ts"],
+  "references": [
+    { "path": "../.." },
+    { "path": "../api-client" },
+    { "path": "../assets" },
+    { "path": "../config" },
+    { "path": "../logger" },
+    { "path": "../schemas" },
+    { "path": "../util" }
+  ]
 }

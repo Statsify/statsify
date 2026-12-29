@@ -6,13 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import mongoose from "mongoose";
 import { AuthService } from "#auth";
 import { CommandsService } from "#commands";
 import { GuildLeaderboardService, GuildService } from "#guild";
 import { HypixelService } from "#hypixel";
-import { Logger } from "@statsify/logger";
 import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import { SessionService } from "#session";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
@@ -23,24 +21,7 @@ import { createApp } from "./app.ts";
 import { createRedisConnection } from "#redis";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
-
-const logger = new Logger("api");
-const handleError = logger.error.bind(logger);
-
-const sentryDsn = await config("sentry.apiDsn", { required: false });
-
-if (sentryDsn) {
-  Sentry.init({
-    dsn: sentryDsn,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: false, breadcrumbs: true }),
-      new Sentry.Integrations.Mongo({ useMongoose: true }),
-    ],
-    normalizeDepth: 3,
-    tracesSampleRate: await config("sentry.tracesSampleRate"),
-    environment: await config("environment"),
-  });
-}
+import { rootLogger } from "./logger.ts";
 
 const mediaRoot = await config("api.mediaRoot");
 
@@ -89,8 +70,8 @@ const host = "127.0.0.1";
 const port = await config("api.port");
 
 app.listen({ host, port }, () => {
-  logger.log(`Listening on http://${host}:${port}`);
+  rootLogger.info(`Listening on http://${host}:${port}`);
 });
 
-process.on("uncaughtException", handleError);
-process.on("unhandledRejection", handleError);
+process.on("uncaughtException", (error) => rootLogger.error(error));
+process.on("unhandledRejection", (reason) => rootLogger.error(reason));

@@ -8,13 +8,14 @@
 
 import { AuthRole } from "@statsify/contract";
 import { Key } from "@statsify/schemas";
-import { Logger } from "@statsify/logger";
 import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { createHash, randomUUID } from "node:crypto";
+import { rootLogger } from "../logger.ts";
+
+const logger = rootLogger.child({ context: "AuthGuard" });
 
 export class AuthService {
-  readonly #logger = new Logger("AuthGuard");
   readonly #redis: RedisClient;
 
   constructor(redis: RedisClient) {
@@ -49,7 +50,7 @@ export class AuthService {
     const resetTime = 60_000 - (time - window[0].score);
 
     if (weightedTotal > apiKeyLimit) {
-      this.#logger.warn(
+      logger.warn(
         `${name} has exceeded their request limit of ${apiKeyLimit} and has requested ${weightedTotal} times`
       );
 
