@@ -72,6 +72,6 @@ export {
   type LeaderboardFilter,
 } from "./inputs.ts";
 export * from "./errors.ts";
+export type { PremiumUpdate, PremiumUser } from "./routers/users.ts";
 export type { Leaderboard, LeaderboardItem, Ranking } from "./routers/leaderboards.ts";
 export { type HealthCheck, HealthStatus } from "./routers/home.ts";
-export type { PremiumUpdate, PremiumUser } from "./routers/users.ts";
