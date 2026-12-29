@@ -71,7 +71,7 @@ impl Selection {
   }
 }
 
-// Browsers reject a font whose cmap maps U+FFFF, and no text has noncharacters or controls.
+// Browsers reject a font whose cmap maps U+FFFF.
 fn is_text(character: char) -> bool {
   let codepoint = u32::from(character);
   let is_noncharacter = codepoint & 0xFFFE == 0xFFFE || (0xFDD0..=0xFDEF).contains(&codepoint);

@@ -24,7 +24,7 @@ use write_fonts::{FontBuilder, OffsetMarker};
 
 use crate::Result;
 use crate::glyph::{Glyph, UNITS_PER_PIXEL};
-use crate::outline::{Style, outline};
+use crate::outline::{Outline, Style, outline};
 
 const PIXEL: i16 = UNITS_PER_PIXEL as i16;
 const UNITS_PER_EM: u16 = 16 * PIXEL as u16;
@@ -128,30 +128,31 @@ impl Outlines {
     let (mut max_points, mut max_contours) = (0, 0);
 
     for glyph in &set.glyphs {
-      let outline = outline(glyph, style);
-      let advance = u16::try_from(outline.advance)?;
+      let Outline { contours, advance } = outline(glyph, style);
+      let advance = u16::try_from(advance)?;
 
-      if outline.contours.is_empty() {
+      if contours.is_empty() {
         builder.add_glyph(&glyf::Glyph::Empty)?;
         metrics.push(LongMetric::new(advance, 0));
         continue;
       }
 
-      let mut glyph = SimpleGlyph::default();
+      let mut simple_glyph = SimpleGlyph::default();
 
-      for points in &outline.contours {
-        glyph.contours.push(contour(points)?);
+      for points in &contours {
+        simple_glyph.contours.push(contour(points)?);
       }
 
-      glyph.recompute_bounding_box();
-      builder.add_glyph(&glyph)?;
+      simple_glyph.recompute_bounding_box();
+      builder.add_glyph(&simple_glyph)?;
 
-      let points = glyph.contours.iter().map(Contour::len).sum();
+      let bounds = simple_glyph.bbox;
+      let points = simple_glyph.contours.iter().map(Contour::len).sum();
       max_points = max_points.max(points);
-      max_contours = max_contours.max(glyph.contours.len());
+      max_contours = max_contours.max(contours.len());
 
-      metrics.push(LongMetric::new(advance, glyph.bbox.x_min));
-      font_bounds = Some(font_bounds.map_or(glyph.bbox, |all| all.union(glyph.bbox)));
+      metrics.push(LongMetric::new(advance, bounds.x_min));
+      font_bounds = Some(font_bounds.map_or(bounds, |all| all.union(bounds)));
     }
 
     let (glyf, loca, loca_format) = builder.build();
