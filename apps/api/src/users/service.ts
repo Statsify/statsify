@@ -71,16 +71,16 @@ export async function updatePremium(
   id: string,
   update: PremiumUpdate
 ): Promise<User> {
-  const fields = Object.entries(update);
-  const added = fields.filter(([, value]) => value);
-  const removed = fields.filter(([, value]) => !value).map(([field]) => [field, ""]);
+  const added: Record<string, unknown> = {};
+  const removed: Record<string, ""> = {};
+
+  for (const [field, value] of Object.entries(update)) {
+    if (value) added[field] = value;
+    else removed[field] = "";
+  }
 
   return ctx.users
-    .findOneAndUpdate(
-      { id },
-      { $set: Object.fromEntries(added), $unset: Object.fromEntries(removed) },
-      { upsert: true, new: true }
-    )
+    .findOneAndUpdate({ id }, { $set: added, $unset: removed }, { upsert: true, new: true })
     .lean()
     .exec();
 }
