@@ -16,9 +16,24 @@ import { fetch } from "undici";
 import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
-import { renderSkin } from "@statsify/skin-renderer";
+import { type Armor, type ArmorPiece, renderSkin } from "@statsify/skin-renderer";
+import type { ArmorInput, ArmorPieceInput, Skull, SkinRenderOptions } from "@statsify/contract";
+import { readFile } from "node:fs/promises";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
+
+const PRONE_POSE_YAW = -0.9;
+
+const UNDYED_LEATHER = 0xa0_65_40;
+
+const SKULL_TEXTURES: Record<Skull, string> = {
+  skeleton: "entity/skeleton/skeleton",
+  wither_skeleton: "entity/skeleton/wither_skeleton",
+  zombie: "entity/zombie/zombie",
+  creeper: "entity/creeper/creeper",
+};
+
+const readTexture = (name: string) => readFile(getMinecraftTexturePath(`textures/${name}.png`));
 
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
@@ -41,12 +56,34 @@ export class SkinService {
     return canvas.toBuffer("png");
   }
 
-  async getRender(uuid: string, extruded: boolean): Promise<Buffer> {
-    const skin = await this.getSkin(uuid);
-    const { skin: image } = await this.#resolveSkin(skin.skinUrl, skin.slim);
+  async getRender(
+    uuid: string,
+    extruded: boolean,
+    { yaw, pose, cape, armor = {} }: SkinRenderOptions
+  ): Promise<Buffer> {
+    const [skin, resolvedArmor] = await Promise.all([
+      this.getSkin(uuid),
+      this.#resolveArmor(armor),
+    ]);
+
+    const enchanted = Object.values(resolvedArmor).some((piece) => piece?.enchanted);
+
+    const [{ skin: image }, capeTexture, glint] = await Promise.all([
+      this.#resolveSkin(skin.skinUrl, skin.slim),
+      cape && skin.capeUrl ? this.#requestTexture(skin.capeUrl) : undefined,
+      enchanted ? readTexture("misc/enchanted_item_glint") : undefined,
+    ]);
+
     // This field is set by loadImage from `@statsify/rendering`
     const { _data: buffer } = image as unknown as { _data: Buffer };
-    return renderSkin(buffer, skin.slim ?? false, extruded);
+
+    return renderSkin(buffer, skin.slim ?? false, extruded, {
+      yaw: yaw ?? (pose === "swim" || pose === "fly" ? PRONE_POSE_YAW : undefined),
+      pose,
+      armor: resolvedArmor,
+      glint,
+      cape: capeTexture,
+    });
   }
 
   async getSkin(tag: string): Promise<Skin> {
@@ -95,12 +132,47 @@ export class SkinService {
     };
   }
 
+  async #resolveArmor(armor: ArmorInput): Promise<Armor> {
+    const [helmet, chestplate, leggings, boots] = await Promise.all([
+      this.#resolveHelmet(armor.helmet),
+      armor.chestplate && resolveArmorPiece(armor.chestplate, 1),
+      armor.leggings && resolveArmorPiece(armor.leggings, 2),
+      armor.boots && resolveArmorPiece(armor.boots, 1),
+    ]);
+
+    return { helmet, chestplate, leggings, boots };
+  }
+
+  async #resolveHelmet(helmet: ArmorInput["helmet"]): Promise<ArmorPiece | undefined> {
+    if (!helmet) return;
+
+    if ("head" in helmet) {
+      return this.#resolveHead(helmet.head).catch((error) => {
+        if (error instanceof ORPCError && error.code === "NOT_FOUND") return undefined;
+        throw error;
+      });
+    }
+
+    if ("skull" in helmet) {
+      const texture = await readTexture(SKULL_TEXTURES[helmet.skull]);
+      return { texture, enchanted: false, skull: true };
+    }
+
+    return resolveArmorPiece(helmet, 1);
+  }
+
+  async #resolveHead(hash: string): Promise<ArmorPiece> {
+    const texture = await this.#requestTexture(`https://textures.minecraft.net/texture/${hash}`);
+    return { texture, enchanted: false, skull: true };
+  }
+
   async #requestTexture(url: string) {
     const response = await fetch(url.replace(/^http:/, "https:"), {
       dispatcher: keepAliveAgent,
       signal: AbortSignal.timeout(IMAGE_DOWNLOAD_TIMEOUT),
     });
 
+    if (response.status === 404) throw new ORPCError("NOT_FOUND", { message: "texture" });
     if (!response.ok) throw new Error(`Fetching ${url} failed with status code ${response.status}`);
 
     return Buffer.from(await response.arrayBuffer());
@@ -135,6 +207,19 @@ export class SkinService {
 
     return new Skin(body);
   }
+}
+
+async function resolveArmorPiece(
+  { material, color = UNDYED_LEATHER, enchanted = false }: ArmorPieceInput,
+  layer: 1 | 2
+): Promise<ArmorPiece> {
+  const name = `models/armor/${material}_layer_${layer}`;
+
+  if (material !== "leather") return { texture: await readTexture(name), enchanted };
+
+  const [texture, overlay] = await Promise.all([readTexture(name), readTexture(`${name}_overlay`)]);
+
+  return { texture, enchanted, color, overlay };
 }
 
 interface MojangProfile {
