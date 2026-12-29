@@ -55,6 +55,7 @@ const EMOJI_HEIGHT = 9;
 const EMOJI_ASCENT = 8;
 
 const measureContext = createCanvas().getContext("2d");
+measureContext.fontSmoothing = false;
 const textEmojis = new Map<string, PixelEmoji>();
 
 interface Part {
@@ -130,7 +131,7 @@ export function fillText(
 function* measureRuns(
   ctx: CanvasRenderingContext2D,
   nodes: TextNode[],
-  family: string
+  asciiFamily: string
 ): Generator<Run> {
   for (const part of splitIntoParts(nodes)) {
     const { bold, italic, size } = part.node;
@@ -140,10 +141,11 @@ function* measureRuns(
       continue;
     }
 
+    const family = part.ascii ? asciiFamily : DEFAULT_FONT.family;
     ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
     ctx.direction = part.rightToLeft ? "rtl" : "ltr";
 
-    const text = part.ascii ? part.text : removeMissingGlyphs(ctx, part.text, family);
+    const text = part.ascii ? part.text : removeMissingGlyphs(ctx, part.text);
 
     if (!text) continue;
 
@@ -152,10 +154,10 @@ function* measureRuns(
 }
 
 // Skia draws a character the font lacks with a system font, at twice the text's height.
-function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string, family: string) {
+function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string) {
   const isInFont = (part: string) => {
     const { lines } = ctx.measureText(part);
-    return lines.every(({ runs }) => runs.every((run) => run.family === family));
+    return lines.every(({ runs }) => runs.every((run) => run.family === DEFAULT_FONT.family));
   };
 
   return isInFont(text) ? text : [...text].filter(isInFont).join("");

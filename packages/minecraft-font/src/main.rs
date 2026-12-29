@@ -7,14 +7,14 @@ mod textures;
 
 use std::fs;
 use std::path::PathBuf;
+use std::thread;
 
 use clap::Parser;
-use rayon::prelude::*;
 
 use crate::font::GlyphSet;
 use crate::outline::Style;
 use crate::packs::Packs;
-use crate::subsets::{Selection, Subset};
+use crate::subsets::Subset;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
@@ -27,18 +27,8 @@ struct Options {
     help = "Resource pack folder; later packs override earlier ones"
   )]
   packs: Vec<PathBuf>,
-  #[arg(
-    long,
-    help = "ascii.png layout, the bot's packages/rendering/positions.json"
-  )]
-  positions: PathBuf,
-  #[arg(
-    long,
-    value_delimiter = ',',
-    default_value = "latin",
-    help = "Subsets to include besides Hypixel symbols"
-  )]
-  subsets: Vec<Subset>,
+  #[arg(long, help = "Characters to include")]
+  subset: Subset,
   #[arg(long, default_value = "Minecraft", help = "Font family name")]
   family: String,
   #[arg(long, help = "Folder for the WOFF2 files")]
@@ -48,16 +38,11 @@ struct Options {
 fn main() -> Result<()> {
   let options = Options::parse();
   let packs = Packs(&options.packs);
-  let selection = Selection::new(&options.subsets);
-
-  let glyphs = textures::load(&packs, &fs::read(options.positions)?, |character| {
-    selection.contains(character)
-  })?;
-
+  let glyphs = textures::load(&packs, options.subset)?;
   let set = GlyphSet::new(&glyphs);
   fs::create_dir_all(&options.out)?;
 
-  Style::ALL.par_iter().try_for_each(|&style| -> Result<()> {
+  let write_font = |style| -> Result<()> {
     let font = font::build(&options.family, style, &set)?;
 
     let file_name = match style {
@@ -74,5 +59,10 @@ fn main() -> Result<()> {
     );
 
     Ok(())
+  };
+
+  thread::scope(|scope| {
+    let fonts = Style::ALL.map(|style| scope.spawn(move || write_font(style)));
+    fonts.into_iter().try_for_each(|font| font.join().unwrap())
   })
 }
