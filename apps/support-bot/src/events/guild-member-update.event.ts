@@ -69,6 +69,10 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
     const guildId = data.guild_id;
     if (guildId !== GUILD_ID) return;
 
+    await this.#premiumService.revertOnFailure(data.user.id, () => this.#updatePremium(data));
+  }
+
+  async #updatePremium(data: GatewayGuildMemberUpdateDispatchData) {
     const memberId = data.user.id;
 
     const currentTier = this.#premiumService.findTier(memberId);
@@ -137,7 +141,10 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
     const user = await this.#userService.removePatreon(memberId);
 
-    await this.#handlePremiumRemove(memberId, (user?.tier as PremiumTier) ?? UserTier.IRON);
+    await this.#handlePremiumRemove(
+      memberId,
+      this.#premiumService.findTier(memberId) ?? UserTier.IRON
+    );
     if (user?.serverBooster) await this.#handlePremiumAdd(memberId, UserTier.IRON);
   }
 

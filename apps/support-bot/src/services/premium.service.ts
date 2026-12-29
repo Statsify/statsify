@@ -59,6 +59,24 @@ export class PremiumService {
     this.serverBoosters.delete(memberId);
   }
 
+  async revertOnFailure(memberId: string, update: () => Promise<void>) {
+    const tier = this.findTier(memberId);
+    const isPatreon = this.patreons.has(memberId);
+    const isServerBooster = this.serverBoosters.has(memberId);
+
+    try {
+      await update();
+    } catch (error) {
+      await this.forget(memberId);
+
+      if (tier) this.setTier(memberId, tier);
+      if (isPatreon) this.patreons.add(memberId);
+      if (isServerBooster) this.serverBoosters.add(memberId);
+
+      throw error;
+    }
+  }
+
   findTier(memberId: string) {
     return PREMIUM_TIERS.find((tier) => this.tiers[tier].has(memberId));
   }
