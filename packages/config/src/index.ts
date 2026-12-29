@@ -178,7 +178,7 @@ export interface Config {
 
   apiClient: {
     /**
-     * The api key used by the Discord Bot and Support Bot to connect to the Statsify API
+     * The api key used by the Discord Bot, Support Bot and Verify Server to connect to the Statsify API
      */
     key: string;
     /**
