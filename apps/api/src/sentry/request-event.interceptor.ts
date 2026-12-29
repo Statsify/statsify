@@ -31,6 +31,8 @@ declare module "@statsify/logger" {
     "statsify.player.cache"?: "hit" | "live" | "fallback";
     "statsify.player.stale_ms"?: number;
     "statsify.guild.cache"?: "hit" | "live";
+    "statsify.leaderboard.field"?: string;
+    "statsify.leaderboard.position"?: number;
   }
 }
 
