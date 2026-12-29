@@ -4,6 +4,7 @@ use winit::dpi::PhysicalSize;
 use winit::window::Window;
 
 use super::backend::{Backend, OutputTexture};
+use crate::camera::{Camera, OrbitalCamera};
 use crate::error::Result as SkinRendererResult;
 
 pub struct WasmBackend {
@@ -16,6 +17,7 @@ pub struct WasmBackend {
   pub size: PhysicalSize<u32>,
 
   pub mouse_pressed: bool,
+  pub camera: Camera,
 }
 
 impl WasmBackend {
@@ -36,6 +38,11 @@ impl WasmBackend {
       window,
       size,
       mouse_pressed: false,
+      camera: Camera::Orbital(OrbitalCamera::new(
+        (0.0, 0.0, 0.0).into(),
+        size.width as f32,
+        size.height as f32,
+      )),
     })
   }
 }

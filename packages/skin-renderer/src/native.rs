@@ -21,6 +21,9 @@ lazy_static! {
 pub struct RenderOptions {
   pub armor: Option<Armor>,
   pub glint: Option<Uint8Array>,
+  pub cape: Option<Uint8Array>,
+  /// Camera angle around the player in radians, where 0 faces the front and π the back.
+  pub yaw: Option<f64>,
 }
 
 #[napi]
@@ -45,6 +48,7 @@ pub async fn render_skin(
   };
 
   let options = options.unwrap_or_default();
+  let yaw = options.yaw.map(|yaw| yaw as f32);
 
   let model = Model::load(
     renderer,
@@ -54,9 +58,10 @@ pub async fn render_skin(
     &ModelOptions {
       armor: options.armor.unwrap_or_default(),
       glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
     },
   )?;
-  let buffer = renderer.render(&model).await?;
+  let buffer = renderer.render(&model, yaw).await?;
 
   Ok(buffer.into())
 }

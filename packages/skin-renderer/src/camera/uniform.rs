@@ -20,18 +20,9 @@ pub struct CameraUniform {
 
 impl CameraUniform {
   pub fn new(camera: &Camera) -> Self {
-    let mut base = Self {
-      view_position: [0.0; 4],
-      view_proj: [[0.0; 4]; 4],
-    };
-
-    base.update_view_projection(camera);
-
-    base
-  }
-
-  pub fn update_view_projection(&mut self, camera: &Camera) {
-    self.view_position = camera.eye().to_homogeneous().into();
-    self.view_proj = (OPENGL_TO_WGPU_MATRIX * camera.view_projection_matrix()).into();
+    Self {
+      view_position: camera.eye().to_homogeneous().into(),
+      view_proj: (OPENGL_TO_WGPU_MATRIX * camera.view_projection_matrix()).into(),
+    }
   }
 }

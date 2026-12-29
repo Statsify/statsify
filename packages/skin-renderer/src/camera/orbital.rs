@@ -1,9 +1,10 @@
-use cgmath::{perspective, Deg, Matrix4, Point3, Vector3};
+use cgmath::{perspective, Angle, Deg, EuclideanSpace, InnerSpace, Matrix4, Point3, Vector3};
 
 use super::CameraBehavior;
 use crate::geometry::coordinate::Coordinate;
 
 const TWO_PI: f32 = std::f32::consts::PI * 2.0;
+const FIT_MARGIN: f32 = 4.0;
 
 #[derive(Debug)]
 pub struct OrbitalCamera {
@@ -70,6 +71,33 @@ impl OrbitalCamera {
       sensitivity: 1.0,
       zoom_sensitivity: 0.1,
     }
+  }
+
+  pub fn with_theta(mut self, theta: f32) -> Self {
+    self.update_theta(theta);
+    self
+  }
+
+  pub fn fitted(mut self, points: &[Vector3<f32>]) -> Self {
+    let back = self.eye().to_vec().normalize();
+    let right = Vector3::unit_y().cross(back).normalize();
+    let up = back.cross(right);
+
+    let half_fov_tan = Deg(self.fovy / 2.0).tan();
+    let half_height = half_fov_tan * (1.0 - 2.0 * FIT_MARGIN / self.height);
+    let half_width =
+      half_fov_tan * self.width / self.height * (1.0 - 2.0 * FIT_MARGIN / self.width);
+
+    self.radius = self.min_radius;
+
+    for point in points {
+      let across = point.dot(right).abs() / half_width;
+      let upward = point.dot(up).abs() / half_height;
+
+      self.radius = self.radius.max(point.dot(back) + across.max(upward));
+    }
+
+    self
   }
 
   fn update_radius(&mut self, radius: f32) {

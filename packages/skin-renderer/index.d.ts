@@ -37,6 +37,9 @@ export interface ArmorPiece {
 export interface RenderOptions {
   armor?: Armor
   glint?: Uint8Array
+  cape?: Uint8Array
+  /** Camera angle around the player in radians, where 0 faces the front and π the back. */
+  yaw?: number
 }
 
 export declare function renderSkin(skin: Uint8Array, slim: boolean, extruded: boolean, options?: RenderOptions | undefined | null): Promise<Buffer>
