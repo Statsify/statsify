@@ -72,7 +72,6 @@ export default {
   },
   posthog: {
     apiKey: "",
-    host: "https://eu.i.posthog.com",
     hashSecret: "",
   },
   environment: "dev",

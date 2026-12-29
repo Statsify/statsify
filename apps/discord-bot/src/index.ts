@@ -64,17 +64,13 @@ process.on("uncaughtException", (error) => logger.error(error));
 process.on("unhandledRejection", (reason) => logger.error(reason));
 
 if (analytics) {
-  try {
-    const application = parseDiscordResponse<APIApplication>(await rest.get("/applications/@me"));
+  const application = parseDiscordResponse<APIApplication>(await rest.get("/applications/@me"));
 
-    analytics.capture({
-      event: "bot started",
-      properties: {
-        server_count: application.approximate_guild_count,
-        user_install_count: application.approximate_user_install_count,
-      },
-    });
-  } catch (error) {
-    logger.error(error);
-  }
+  analytics.capture({
+    event: "bot started",
+    properties: {
+      server_count: application.approximate_guild_count,
+      user_install_count: application.approximate_user_install_count,
+    },
+  });
 }

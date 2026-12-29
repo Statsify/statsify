@@ -9,11 +9,32 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { config } from "@statsify/config";
 import { createHmac } from "node:crypto";
-import { createLogger } from "@statsify/logger";
+import { type RequestOutcome, createLogger } from "@statsify/logger";
 import { PostHog } from "posthog-node";
-import type { AnalyticsEvents } from "./events.ts";
+
+const EU_HOST = "https://eu.i.posthog.com";
 
 const logger = createLogger("@statsify/analytics");
+
+interface AnalyticsEvents {
+  "bot started": {
+    server_count?: number;
+    user_install_count?: number;
+  };
+  "command finished": {
+    command: string;
+    outcome: RequestOutcome;
+    duration_ms: number;
+    locale: string;
+    discord_locale?: string;
+    message_reason?: string;
+    tier?: string;
+    verified?: boolean;
+  };
+  "account verified": {
+    locale: string;
+  };
+}
 
 interface CaptureOptions<E extends keyof AnalyticsEvents> {
   event: E;
@@ -30,9 +51,7 @@ async function createAnalytics() {
 
   const hashSecret = (await config("posthog.hashSecret"))!;
 
-  const client = new PostHog(apiKey, {
-    host: await config("posthog.host", { default: "https://eu.i.posthog.com" }),
-  });
+  const client = new PostHog(apiKey, { host: EU_HOST });
 
   client.on("error", (error) => logger.warn(error));
 

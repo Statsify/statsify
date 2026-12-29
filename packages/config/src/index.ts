@@ -254,14 +254,9 @@ export interface Config {
 
   posthog?: {
     /**
-     * The PostHog project API key, nothing is sent to PostHog without it
+     * The API key of a PostHog project in the EU region, nothing is sent to PostHog without it
      */
     apiKey?: string;
-    /**
-     * The PostHog region to send events to
-     * @default https://eu.i.posthog.com
-     */
-    host?: string;
     /**
      * The secret used to hash server ids before they're sent, required with an API key.
      * Changing it makes every server count as new
