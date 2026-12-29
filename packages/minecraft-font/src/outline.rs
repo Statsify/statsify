@@ -1,6 +1,4 @@
-use crate::glyph::{
-  Bitmap, CELL_TOP, Glyph, HALF_PIXEL, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL,
-};
+use crate::glyph::{Bitmap, CELL_TOP, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL};
 
 const RIGHT: u8 = 1;
 const DOWN: u8 = 2;
@@ -47,9 +45,7 @@ impl Style {
 }
 
 pub fn outline(glyph: &Glyph, style: Style) -> Outline {
-  let texel = glyph.units_per_texel.min(HALF_PIXEL);
-  let factor = (glyph.units_per_texel / texel) as usize;
-  let copy_step = (HALF_PIXEL / texel) as usize;
+  let texel = glyph.units_per_texel;
   let last_copy = if style.is_bold() {
     (glyph.bold_offset / texel) as usize
   } else {
@@ -57,12 +53,8 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
   };
 
   let bitmap = &glyph.bitmap;
-  let upscaled = |x: usize, y: usize| bitmap.get((x / factor) as isize, (y / factor) as isize);
-  let (width, height) = (bitmap.width() * factor, bitmap.height() * factor);
-  let styled = Bitmap::from_fn(width + last_copy, height, |x, y| {
-    (0..=last_copy.min(x))
-      .step_by(copy_step)
-      .any(|copy| upscaled(x - copy, y))
+  let styled = Bitmap::from_fn(bitmap.width() + last_copy, bitmap.height(), |x, y| {
+    (0..=last_copy.min(x)).any(|copy| bitmap.get((x - copy) as isize, y as isize))
   });
 
   let shear = i32::from(style.is_italic());
@@ -184,6 +176,7 @@ fn trace(bitmap: &Bitmap) -> Vec<Vec<(i32, i32)>> {
 #[cfg(test)]
 mod tests {
   use super::*;
+  use crate::glyph::HALF_PIXEL;
 
   fn bitmap(rows: &[&str]) -> Bitmap {
     Bitmap::from_fn(rows[0].len(), rows.len(), |x, y| {

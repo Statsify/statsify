@@ -57,7 +57,7 @@ fn main() -> Result<()> {
     selection.contains(character)
   })?;
 
-  let set = GlyphSet::new(&glyphs)?;
+  let set = GlyphSet::new(&glyphs);
   fs::create_dir_all(&options.out)?;
 
   Style::ALL.par_iter().try_for_each(|&style| -> Result<()> {

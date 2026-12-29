@@ -68,7 +68,7 @@ pub struct GlyphSet<'a> {
 }
 
 impl<'a> GlyphSet<'a> {
-  pub fn new(source: &'a BTreeMap<char, Glyph>) -> Result<Self> {
+  pub fn new(source: &'a BTreeMap<char, Glyph>) -> Self {
     let mut ids = HashMap::new();
     let mut glyphs = Vec::new();
     let mut cmap = Vec::with_capacity(source.len());
@@ -82,17 +82,7 @@ impl<'a> GlyphSet<'a> {
       cmap.push((character, id));
     }
 
-    if glyphs.len() >= usize::from(u16::MAX) {
-      return Err(
-        format!(
-          "{} glyphs is over TrueType's limit; pick fewer subsets",
-          glyphs.len() + 1
-        )
-        .into(),
-      );
-    }
-
-    Ok(Self { glyphs, cmap })
+    Self { glyphs, cmap }
   }
 
   pub fn len(&self) -> usize {
@@ -110,22 +100,16 @@ impl<'a> GlyphSet<'a> {
     };
     let nukta = GlyphId16::try_from(nukta)?;
 
-    let mut sets = BTreeMap::<GlyphId16, Vec<Ligature>>::new();
+    let mut sets = BTreeMap::<GlyphId16, LigatureSet>::new();
     for (letter, consonant) in NUKTA_LETTERS {
       if let (Some(letter), Some(consonant)) = (self.find_id(letter), self.find_id(consonant)) {
-        sets
-          .entry(consonant.try_into()?)
-          .or_default()
-          .push(Ligature::new(letter.try_into()?, vec![nukta]));
+        let ligature = Ligature::new(letter.try_into()?, vec![nukta]);
+        sets.insert(consonant.try_into()?, LigatureSet::new(vec![ligature]));
       }
     }
 
-    if sets.is_empty() {
-      return Ok(None);
-    }
-
     let coverage = sets.keys().copied().collect();
-    let sets = sets.into_values().map(LigatureSet::new).collect();
+    let sets = sets.into_values().collect();
     Ok(Some(LigatureSubst::format_1(coverage, sets)))
   }
 }
@@ -316,8 +300,6 @@ fn maxp(outlines: &Outlines, set: &GlyphSet) -> Result<Maxp> {
 }
 
 fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
-  let bounds = outlines.font_bounds;
-
   let style_flags = match style {
     Style::Regular => SelectionFlags::REGULAR,
     Style::Bold => SelectionFlags::BOLD,
@@ -332,7 +314,6 @@ fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
   Ok(Os2 {
     x_avg_char_width: i16::try_from(outlines.average_advance())?,
     us_weight_class: if style.is_bold() { 700 } else { 400 },
-    us_width_class: 5,
     y_strikeout_size: PIXEL,
     y_strikeout_position: STRIKEOUT_TOP,
     ach_vend_id: Tag::new(b"NONE"),
@@ -341,9 +322,8 @@ fn os2(outlines: &Outlines, style: Style, set: &GlyphSet) -> Result<Os2> {
     us_last_char_index: to_bmp(last),
     s_typo_ascender: ASCENDER,
     s_typo_descender: DESCENDER,
-    s_typo_line_gap: 0,
-    us_win_ascent: bounds.y_max.max(ASCENDER) as u16,
-    us_win_descent: (-bounds.y_min).max(-DESCENDER) as u16,
+    us_win_ascent: ASCENDER as u16,
+    us_win_descent: -DESCENDER as u16,
     ul_code_page_range_1: Some(0),
     ul_code_page_range_2: Some(0),
     sx_height: Some(outlines.ink_top(set.find_id('x'))),
