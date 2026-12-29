@@ -240,12 +240,6 @@ mod tests {
     "#....#.", ".......", ".#..#..",
   ];
 
-  fn bitmap(rows: &[&str]) -> Bitmap {
-    Bitmap::from_fn(rows[0].len(), rows.len(), |x, y| {
-      rows[y].as_bytes()[x] == b'#'
-    })
-  }
-
   #[test]
   fn finds_only_an_empty_ring() {
     let ring = Ring {
@@ -253,17 +247,17 @@ mod tests {
       y: 6,
       width: 6,
     };
-    assert_eq!(Ring::find(&bitmap(&MAI_THO)), Some(ring));
+    assert_eq!(Ring::find(&Bitmap::from_rows(&MAI_THO)), Some(ring));
 
     let mut struck = MAI_THO;
     struck[8] = "######.";
-    assert_eq!(Ring::find(&bitmap(&struck)), None);
+    assert_eq!(Ring::find(&Bitmap::from_rows(&struck)), None);
   }
 
   #[test]
   fn hangs_a_mark_where_its_ring_was() {
     let glyph = Glyph {
-      bitmap: bitmap(&MAI_THO),
+      bitmap: Bitmap::from_rows(&MAI_THO),
       units_per_texel: HALF_PIXEL,
       advance: 9 * HALF_PIXEL,
       bold_offset: HALF_PIXEL,

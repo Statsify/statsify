@@ -34,6 +34,15 @@ impl Bitmap {
   }
 }
 
+#[cfg(test)]
+impl Bitmap {
+  pub fn from_rows(rows: &[&str]) -> Self {
+    Self::from_fn(rows[0].len(), rows.len(), |x, y| {
+      rows[y].as_bytes()[x] == b'#'
+    })
+  }
+}
+
 /// Lengths are in font units, `UNITS_PER_PIXEL` to a pixel of 8px-tall text.
 #[derive(PartialEq, Eq, Hash)]
 pub struct Glyph {
