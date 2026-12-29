@@ -422,11 +422,13 @@ export class SessionCommand {
 
     const pages: Page[] = displayedModes.map((mode, index) => {
       const submodes = filterSubmodes?.(player, mode) ?? mode.submodes;
+      const attributes = { "statsify.player": player.uuid, "statsify.mode": mode.api };
 
       if (submodes.length === 0)
         return {
           label: mode.formatted,
           emoji: modeEmojis[index],
+          attributes,
           generator: async (t) => {
             const background = await getBackground(...mapBackground(modes, mode.api));
 
@@ -465,6 +467,7 @@ export class SessionCommand {
       const subPages = submodes.map((submode, index): SubPage => ({
         label: submode.formatted,
         emoji: submodeEmojis[index],
+        attributes: { "statsify.submode": submode.api },
         generator: async (t) => {
           const background = await getBackground(
             ...mapBackground(
@@ -510,6 +513,7 @@ export class SessionCommand {
       return {
         label: mode.formatted,
         emoji: modeEmojis[index],
+        attributes,
         subPages,
       };
     });

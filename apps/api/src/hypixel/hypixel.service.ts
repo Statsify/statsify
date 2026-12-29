@@ -12,6 +12,7 @@ import { GameCounts, Guild, Player, RecentGame, Status, Watchdog } from "@statsi
 import type { APIData } from "@statsify/util";
 import { config } from "@statsify/config";
 import { rootLogger } from "../logger.ts";
+import { setRequestAttributes } from "@statsify/logger";
 
 export const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
 
@@ -120,6 +121,12 @@ export class HypixelService {
         dispatcher: keepAliveAgent,
         signal: AbortSignal.timeout(hypixelApiTimeout),
       });
+
+      const remaining = response.headers.get("ratelimit-remaining");
+
+      if (remaining !== null) {
+        setRequestAttributes({ "hypixel.ratelimit.remaining": Number(remaining) });
+      }
 
       if (!response.ok) throw new Error(`Request failed with status code ${response.status}`);
 

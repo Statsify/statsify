@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import {
   AbstractCommandListener,
   ApiService,
@@ -17,8 +16,8 @@ import {
   Interaction,
 } from "@statsify/discord";
 import { Container } from "typedi";
-import { STATUS_COLORS } from "@statsify/logger";
-import { User, UserTier } from "@statsify/schemas";
+import { STATUS_COLORS, captureRecoveredError } from "@statsify/logger";
+import { User } from "@statsify/schemas";
 import { formatTime } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
@@ -53,48 +52,35 @@ export class CommandListener extends AbstractCommandListener {
     if (!parentCommand) return;
 
     const id = interaction.getUserId();
-    const locale = interaction.getLocale();
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
-    return Sentry.withIsolationScope(() =>
-      Sentry.startSpan({ name: commandName, op: "command" }, async () => {
-        Sentry.setContext("command", {
-          command: commandName,
-          options: data.options,
-          guild: interaction.getGuildId() ?? null,
-        });
+    this.setCommandOptionsContext(command, data.options);
 
-        const user = await this.#apiService.getUser(id).catch(() => null);
+    const context = new CommandContext(this, interaction, data);
+    let user: User | null = null;
 
-        Sentry.setUser({
-          id,
-          locale,
-          uuid: user?.uuid ?? null,
-          tier: user?.tier ?? UserTier.NONE,
-          serverMember: user?.serverMember ?? false,
-          theme: user?.theme ?? null,
-        });
+    try {
+      user = await this.#apiService.getUser(id);
+      context.setUser(user);
+    } catch (error) {
+      captureRecoveredError(error);
+    }
 
-        const context = new CommandContext(this, interaction, data);
-        context.setUser(user);
+    const preconditions = [
+      this.tierPrecondition.bind(this, command, user),
+      this.#cooldownPrecondition.bind(this, parentCommand, user, id),
+    ];
 
-        const preconditions = [
-          this.tierPrecondition.bind(this, command, user),
-          this.#cooldownPrecondition.bind(this, parentCommand, user, id),
-        ];
+    this.#apiService.incrementCommand(commandName);
 
-        this.#apiService.incrementCommand(commandName);
-
-        return this.executeCommand({
-          commandName,
-          command,
-          context,
-          preconditions,
-          message: this.#getTipResponse(commandName, user),
-        });
-      })
-    );
+    return this.executeCommand({
+      commandName,
+      command,
+      context,
+      preconditions,
+      message: this.#getTipResponse(commandName, user),
+    });
   }
 
   #cooldownPrecondition(command: CommandResolvable, user: User | null, userId: string) {

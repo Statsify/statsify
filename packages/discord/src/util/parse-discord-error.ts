@@ -13,6 +13,7 @@ export class DiscordAPIError extends Error {
 
   constructor(message: string, code: number) {
     super(message);
+    this.name = "DiscordAPIError";
     this.code = code;
   }
 }

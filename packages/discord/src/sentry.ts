@@ -6,8 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { config } from "@statsify/config";
 import { sentryOptions } from "@statsify/logger/sentry";
 import type { NodeOptions } from "@sentry/node";
+
+const PRODUCTION_SKIN_API_URL = "https://api.statsify.net/";
 
 const INTERACTION_TOKEN = /(?<=\/(?:interactions|webhooks)\/\d+\/)[^/?]+/;
 
@@ -17,6 +20,9 @@ export const discordSentryOptions = async (
   app: "discordBot" | "supportBot"
 ): Promise<NodeOptions> => ({
   ...(await sentryOptions(app)),
+  tracePropagationTargets: [await config("apiClient.route"), PRODUCTION_SKIN_API_URL].map(
+    (url) => new RegExp(`^${RegExp.escape(url)}`)
+  ),
   beforeSendSpan: (span) => {
     for (const key of ["url.full", "url.path"]) {
       const value = span.attributes[key];

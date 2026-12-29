@@ -14,6 +14,8 @@ import {
 } from "@statsify/discord";
 import { ApiService } from "@statsify/api-client";
 import { RestClient, WebsocketShard } from "tiny-discord";
+import type { User } from "@statsify/schemas";
+import { captureRecoveredError } from "@statsify/logger";
 import { config } from "@statsify/config";
 
 const applicationId = await config("supportBot.applicationId");
@@ -58,10 +60,17 @@ export class CommandListener extends AbstractCommandListener {
 
     const [command, data, commandName] = this.getCommandAndData(parentCommand, parentData);
 
-    const user = await this.#apiService.getUser(id).catch(() => null);
+    this.setCommandOptionsContext(command, data.options);
 
     const context = new CommandContext(this, interaction, data);
-    context.setUser(user);
+    let user: User | null = null;
+
+    try {
+      user = await this.#apiService.getUser(id);
+      context.setUser(user);
+    } catch (error) {
+      captureRecoveredError(error);
+    }
 
     const preconditions = [this.tierPrecondition.bind(this, command, user)];
 

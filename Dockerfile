@@ -138,5 +138,5 @@ CMD ["node", "--run", "start"]
 FROM api AS leaderboard-limiting
 COPY --from=supercronic /supercronic /usr/local/bin/supercronic
 COPY <<EOF crontab
-*/10 * * * * node src/leaderboards/limit-redis.ts
+*/10 * * * * node --run limit-redis
 EOF
