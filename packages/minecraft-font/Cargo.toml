@@ -14,6 +14,3 @@ unicode-properties = { version = "0.1.5", default-features = false, features = [
 ] }
 woofwoof = "1.0.2"
 write-fonts = { version = "0.56.0", features = ["read"] }
-
-[profile.release]
-lto = true

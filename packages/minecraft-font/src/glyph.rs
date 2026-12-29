@@ -1,10 +1,5 @@
 pub const UNITS_PER_PIXEL: i32 = 128;
 pub const HALF_PIXEL: i32 = UNITS_PER_PIXEL / 2;
-pub const CELL_TOP: i32 = 7 * UNITS_PER_PIXEL;
-
-// Minecraft shears italic quads 1px right at the cell's top and 1px left at its bottom.
-pub const SHEAR_ORIGIN: i32 = 3 * UNITS_PER_PIXEL;
-pub const SHEAR_RUN_PER_RISE: i32 = 4;
 
 #[derive(Clone, Default, PartialEq, Eq, Hash)]
 pub struct Bitmap {
@@ -34,12 +29,8 @@ impl Bitmap {
     self.height
   }
 
-  pub fn get(&self, x: isize, y: isize) -> bool {
-    x >= 0
-      && y >= 0
-      && (x as usize) < self.width
-      && (y as usize) < self.height
-      && self.pixels[y as usize * self.width + x as usize]
+  pub fn get(&self, x: usize, y: usize) -> bool {
+    x < self.width && y < self.height && self.pixels[y * self.width + x]
   }
 }
 

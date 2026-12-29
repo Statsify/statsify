@@ -206,14 +206,14 @@ impl Ring {
     let dots = self.dots();
     (self.y..self.y + RING_HEIGHT)
       .flat_map(|y| (self.x..self.x + self.width).map(move |x| (x, y)))
-      .all(|(x, y)| bitmap.get(x as isize, y as isize) == dots.contains(&(x, y)))
+      .all(|(x, y)| bitmap.get(x, y) == dots.contains(&(x, y)))
   }
 
   /// `start` is the texel column of the cell the glyph's bitmap starts at.
   fn into_mark(self, glyph: Glyph, start: u32) -> Glyph {
     let dots = self.dots();
     let bitmap = Bitmap::from_fn(glyph.bitmap.width(), glyph.bitmap.height(), |x, y| {
-      glyph.bitmap.get(x as isize, y as isize) && !dots.contains(&(x, y))
+      glyph.bitmap.get(x, y) && !dots.contains(&(x, y))
     });
     // Ends the ring's cell 1px before the pen, where the previous glyph's ink ends.
     let cell_end = start as usize + 2 * self.x + self.width;

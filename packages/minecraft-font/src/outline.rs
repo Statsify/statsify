@@ -1,12 +1,13 @@
-use crate::glyph::{Bitmap, CELL_TOP, Glyph, SHEAR_ORIGIN, SHEAR_RUN_PER_RISE, UNITS_PER_PIXEL};
+use crate::glyph::{Bitmap, Glyph, UNITS_PER_PIXEL};
 
-const RIGHT: u8 = 1;
-const DOWN: u8 = 2;
-const LEFT: u8 = 4;
-const UP: u8 = 8;
+const CELL_TOP: i32 = 7 * UNITS_PER_PIXEL;
+
+// Minecraft shears italic quads 1px right at the cell's top and 1px left at its bottom.
+const SHEAR_ORIGIN: i32 = 3 * UNITS_PER_PIXEL;
+const SHEAR_RUN_PER_RISE: i32 = 4;
 
 pub struct Outline {
-  pub contours: Vec<Vec<(i32, i32)>>,
+  pub contours: Vec<[(i32, i32); 4]>,
   pub advance: i32,
 }
 
@@ -54,7 +55,7 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
 
   let bitmap = &glyph.bitmap;
   let styled = Bitmap::from_fn(bitmap.width() + last_copy, bitmap.height(), |x, y| {
-    (0..=last_copy.min(x)).any(|copy| bitmap.get((x - copy) as isize, y as isize))
+    (0..=last_copy.min(x)).any(|copy| bitmap.get(x - copy, y))
   });
 
   let shear = i32::from(style.is_italic());
@@ -66,111 +67,40 @@ pub fn outline(glyph: &Glyph, style: Style) -> Outline {
     (left + x * texel + slant, y)
   };
 
-  let mut contours = Vec::new();
-
-  for contour in trace(&styled) {
-    contours.push(contour.into_iter().map(to_font_units).collect());
-  }
+  let rectangles = split_into_rectangles(&styled).into_iter();
+  let contours = rectangles.map(|corners| corners.map(to_font_units));
 
   let is_widened = style.is_bold() && glyph.hang.is_none();
 
   Outline {
-    contours,
+    contours: contours.collect(),
     advance: glyph.advance + i32::from(is_widened) * UNITS_PER_PIXEL,
   }
 }
 
-fn clockwise(direction: u8) -> u8 {
-  if direction == UP {
-    RIGHT
-  } else {
-    direction << 1
-  }
-}
+fn split_into_rectangles(bitmap: &Bitmap) -> Vec<[(i32, i32); 4]> {
+  let mut rectangles = Vec::new();
 
-fn counter_clockwise(direction: u8) -> u8 {
-  if direction == RIGHT {
-    UP
-  } else {
-    direction >> 1
-  }
-}
+  for y in 0..bitmap.height() {
+    let mut x = 0;
 
-fn trace(bitmap: &Bitmap) -> Vec<Vec<(i32, i32)>> {
-  let (width, height) = (bitmap.width(), bitmap.height());
-  let columns = width + 1;
-  let mut edges = vec![0u8; columns * (height + 1)];
+    while x < bitmap.width() {
+      let start = x;
 
-  for y in 0..height {
-    for x in 0..width {
-      let (ix, iy) = (x as isize, y as isize);
-
-      if !bitmap.get(ix, iy) {
-        continue;
+      while bitmap.get(x, y) {
+        x += 1;
       }
 
-      if !bitmap.get(ix, iy - 1) {
-        edges[y * columns + x] |= RIGHT;
+      if x > start {
+        let (left, right, top) = (start as i32, x as i32, y as i32);
+        rectangles.push([(right, top), (right, top + 1), (left, top + 1), (left, top)]);
       }
 
-      if !bitmap.get(ix + 1, iy) {
-        edges[y * columns + x + 1] |= DOWN;
-      }
-
-      if !bitmap.get(ix, iy + 1) {
-        edges[(y + 1) * columns + x + 1] |= LEFT;
-      }
-
-      if !bitmap.get(ix - 1, iy) {
-        edges[(y + 1) * columns + x] |= UP;
-      }
+      x += 1;
     }
   }
 
-  let mut contours = Vec::new();
-
-  for start in 0..edges.len() {
-    while edges[start] != 0 {
-      let start_direction = 1 << edges[start].trailing_zeros();
-      let mut vertex = start;
-      let mut direction = start_direction;
-      let mut points = Vec::new();
-
-      loop {
-        edges[vertex] &= !direction;
-
-        vertex = match direction {
-          RIGHT => vertex + 1,
-          DOWN => vertex + columns,
-          LEFT => vertex - 1,
-          _ => vertex - columns,
-        };
-
-        let next = [
-          clockwise(direction),
-          direction,
-          counter_clockwise(direction),
-        ]
-        .into_iter()
-        .find(|&next| edges[vertex] & next != 0 || (vertex == start && next == start_direction))
-        .expect("every traced edge continues");
-
-        if next != direction {
-          points.push(((vertex % columns) as i32, (vertex / columns) as i32));
-        }
-
-        if vertex == start && next == start_direction {
-          break;
-        }
-
-        direction = next;
-      }
-
-      contours.push(points);
-    }
-  }
-
-  contours
+  rectangles
 }
 
 #[cfg(test)]
@@ -185,33 +115,12 @@ mod tests {
   }
 
   #[test]
-  fn traces_a_square_clockwise() {
+  fn splits_each_row_at_its_gaps() {
     assert_eq!(
-      trace(&bitmap(&["##", "##"])),
-      vec![vec![(2, 0), (2, 2), (0, 2), (0, 0)]]
-    );
-  }
-
-  #[test]
-  fn traces_holes_counter_clockwise() {
-    let contours = trace(&bitmap(&["###", "#.#", "###"]));
-    assert_eq!(
-      contours,
-      vec![
-        vec![(3, 0), (3, 3), (0, 3), (0, 0)],
-        vec![(1, 2), (2, 2), (2, 1), (1, 1)]
-      ]
-    );
-  }
-
-  #[test]
-  fn keeps_diagonal_pixels_apart() {
-    let contours = trace(&bitmap(&["#.", ".#"]));
-    assert_eq!(
-      contours,
-      vec![
-        vec![(1, 0), (1, 1), (0, 1), (0, 0)],
-        vec![(2, 1), (2, 2), (1, 2), (1, 1)]
+      split_into_rectangles(&bitmap(&["##.#", "...."])),
+      [
+        [(2, 0), (2, 1), (0, 1), (0, 0)],
+        [(4, 0), (4, 1), (3, 1), (3, 0)]
       ]
     );
   }
@@ -231,7 +140,7 @@ mod tests {
     let outline = outline(&texel(UNITS_PER_PIXEL, UNITS_PER_PIXEL), Style::Italic);
     assert_eq!(
       outline.contours,
-      vec![vec![(256, 896), (224, 768), (96, 768), (128, 896)]]
+      [[(256, 896), (224, 768), (96, 768), (128, 896)]]
     );
   }
 
@@ -242,7 +151,7 @@ mod tests {
       let right = HALF_PIXEL + bold_offset;
       assert_eq!(
         outline.contours,
-        vec![vec![(right, 896), (right, 832), (0, 832), (0, 896)]]
+        [[(right, 896), (right, 832), (0, 832), (0, 896)]]
       );
       assert_eq!(outline.advance, 3 * UNITS_PER_PIXEL);
     }
