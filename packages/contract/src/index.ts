@@ -36,6 +36,8 @@ export {
   type SkinRenderOptions,
   type Skull,
   type SmashRenderInput,
+  type WarlordsMountId,
+  type WarlordsMountRenderInput,
   type WarlordsRenderInput,
   type WarlordsTeam,
   type WarlordsWeaponRenderInput,
