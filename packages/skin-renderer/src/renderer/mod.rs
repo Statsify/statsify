@@ -396,7 +396,7 @@ impl SkinRenderer<native::NativeBackend> {
     Self::create(backend).await
   }
 
-  pub async fn render(&self, model: &Model, yaw: Option<f32>) -> Result<SkinRender> {
+  pub fn render(&self, model: &Model, yaw: Option<f32>) -> Result<SkinRender> {
     let camera = OrbitalCamera::new(
       (0.0, 0.0, 0.0).into(),
       self.config.width as f32,
@@ -411,6 +411,6 @@ impl SkinRenderer<native::NativeBackend> {
     let camera = Camera::Orbital(camera.fitted(model.points()));
 
     let (encoder, _) = self.render_sync(model, &camera);
-    self.backend.handle_encoder_after_render(encoder).await
+    self.backend.handle_encoder_after_render(encoder)
   }
 }
