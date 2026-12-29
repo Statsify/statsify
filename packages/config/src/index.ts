@@ -252,6 +252,24 @@ export interface Config {
     discordBotProfileSessionSampleRate?: number;
   };
 
+  posthog?: {
+    /**
+     * The PostHog project API key, nothing is sent to PostHog without it
+     */
+    apiKey?: string;
+    /**
+     * The PostHog region to send events to
+     * @default https://eu.i.posthog.com
+     */
+    host?: string;
+    /**
+     * The secret used to hash server ids before they're sent, required with an API key.
+     * Changing it makes every server count as new
+     * @example openssl rand -hex 32
+     */
+    hashSecret?: string;
+  };
+
   /**
    * The current environment the bot is running in
    * @example dev

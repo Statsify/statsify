@@ -33,6 +33,8 @@ export const getLocalizeFunction = (locale: string): LocalizeFunction => {
   return t as LocalizeFunction;
 };
 
+export const LOCALE_KEYS = getLocalizeFunction("cimode");
+
 export type LocalizationString = string | number | ((t: LocalizeFunction) => string);
 
 const shouldTranslate = (str: LocalizationString): boolean => {

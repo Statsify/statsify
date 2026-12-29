@@ -1,0 +1,18 @@
+{
+  "name": "@statsify/analytics",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "oxlint",
+    "lint:ci": "oxlint --format=github",
+    "fmt": "oxfmt",
+    "fmt:ci": "oxfmt --check"
+  },
+  "dependencies": {
+    "@statsify/config": "workspace:^",
+    "@statsify/logger": "workspace:^",
+    "posthog-node": "^6.13.5"
+  }
+}

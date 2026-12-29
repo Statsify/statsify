@@ -11,17 +11,15 @@ import {
   ButtonBuilder,
   EmbedBuilder,
   IMessage,
+  LOCALE_KEYS,
   LocalizationString,
   Message,
-  getLocalizeFunction,
   translateField,
 } from "#messages";
 import { STATUS_COLORS } from "@statsify/logger";
 import { getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { InteractionAttachment } from "#interaction";
-
-const LOCALE_KEYS = getLocalizeFunction("cimode");
 
 interface ErrorMessageOptions {
   color?: number;
