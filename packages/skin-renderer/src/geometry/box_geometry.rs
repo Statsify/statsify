@@ -9,7 +9,7 @@ pub struct BoxGeometry {
   pub position: Vector3<f32>,
   pub dimensions: Vector3<f32>,
   pub texture_region: TextureRegion,
-  pub rotation: Option<Rotation>,
+  pub rotation: Rotation,
   pub inflation: f32,
 }
 
@@ -21,9 +21,7 @@ impl BoxGeometry {
     Orientation::iter()
       .for_each(|face| geometry.combine(prism.vertices(&face, &self.texture_region)));
 
-    if let Some(rotation) = self.rotation {
-      geometry.rotate_around(rotation);
-    }
+    geometry.rotate_around(self.rotation);
 
     geometry
   }

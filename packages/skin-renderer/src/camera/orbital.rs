@@ -5,6 +5,7 @@ use crate::geometry::coordinate::Coordinate;
 
 const TWO_PI: f32 = std::f32::consts::PI * 2.0;
 const FIT_MARGIN: f32 = 4.0;
+const FIT_ROUNDS: usize = 3;
 
 #[derive(Debug)]
 pub struct OrbitalCamera {
@@ -79,7 +80,7 @@ impl OrbitalCamera {
   }
 
   pub fn fitted(mut self, points: &[Vector3<f32>]) -> Self {
-    let back = self.eye().to_vec().normalize();
+    let back = (self.eye() - self.target).normalize();
     let right = Vector3::unit_y().cross(back).normalize();
     let up = back.cross(right);
 
@@ -90,11 +91,35 @@ impl OrbitalCamera {
 
     self.radius = self.min_radius;
 
-    for point in points {
-      let across = point.dot(right).abs() / half_width;
-      let upward = point.dot(up).abs() / half_height;
+    for _ in 0..FIT_ROUNDS {
+      let target = self.target.to_vec();
 
-      self.radius = self.radius.max(point.dot(back) + across.max(upward));
+      for axis in [right, up] {
+        let mut low = f32::MAX;
+        let mut high = f32::MIN;
+
+        for point in points {
+          let point = point - target;
+          let offset = point.dot(axis) / (self.radius - point.dot(back));
+
+          low = low.min(offset);
+          high = high.max(offset);
+        }
+
+        self.target += axis * self.radius * (low + high) / 2.0;
+      }
+
+      let centered_target = self.target.to_vec();
+
+      self.radius = self.min_radius;
+
+      for point in points {
+        let point = point - centered_target;
+        let across = point.dot(right).abs() / half_width;
+        let upward = point.dot(up).abs() / half_height;
+
+        self.radius = self.radius.max(point.dot(back) + across.max(upward));
+      }
     }
 
     self
@@ -119,7 +144,7 @@ impl CameraBehavior for OrbitalCamera {
     let y = self.radius * self.phi.cos();
     let z = self.radius * self.phi.sin() * self.theta.cos();
 
-    Point3::new(x, y, z)
+    self.target + Vector3::new(x, y, z)
   }
 
   fn view_projection_matrix(&self) -> Matrix4<f32> {

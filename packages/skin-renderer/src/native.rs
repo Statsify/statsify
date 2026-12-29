@@ -5,6 +5,7 @@ use napi_derive::napi;
 
 use crate::armor::Armor;
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
+use crate::pose::Pose;
 use crate::renderer::native::NativeBackend;
 use crate::renderer::SkinRenderer;
 
@@ -24,6 +25,7 @@ pub struct RenderOptions {
   pub cape: Option<Uint8Array>,
   /// Camera angle around the player in radians, where 0 faces the front and π the back.
   pub yaw: Option<f64>,
+  pub pose: Option<Pose>,
 }
 
 #[napi]
@@ -59,6 +61,7 @@ pub async fn render_skin(
       armor: options.armor.unwrap_or_default(),
       glint: options.glint.as_deref(),
       cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
     },
   )?;
   let buffer = renderer.render(&model, yaw).await?;

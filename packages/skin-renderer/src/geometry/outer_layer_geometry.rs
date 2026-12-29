@@ -15,7 +15,7 @@ pub struct OuterLayerGeometry<'a> {
 
   pub texture_region: TextureRegion,
 
-  pub rotation: Option<Rotation>,
+  pub rotation: Rotation,
   pub extrude: bool,
 }
 
@@ -25,9 +25,7 @@ impl<'a> OuterLayerGeometry<'a> {
 
     Orientation::iter().for_each(|face| geometry.combine(self.extrude_face(face)));
 
-    if let Some(rotation) = self.rotation {
-      geometry.rotate_around(rotation);
-    }
+    geometry.rotate_around(self.rotation);
 
     geometry
   }

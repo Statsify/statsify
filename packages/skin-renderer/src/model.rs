@@ -9,6 +9,7 @@ use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, Textu
 use crate::instance::InstanceRaw;
 use crate::material::Material;
 use crate::mesh::{DrawMesh, Mesh};
+use crate::pose::{PartPose, Pose};
 use crate::renderer::{Backend, SkinRenderer};
 use crate::skin_loader::load_skin_from_memory;
 
@@ -43,7 +44,7 @@ const STANDING_CAPE_ANGLE: f32 = 6.0;
 struct Placement {
   position: Vector3<f32>,
   dimensions: Vector3<f32>,
-  rotation: Option<Rotation>,
+  rotation: Rotation,
 }
 
 #[derive(EnumIter, Clone, Copy)]
@@ -57,7 +58,7 @@ pub enum Part {
 }
 
 impl Part {
-  fn placement(self, arm_width: f32) -> Placement {
+  fn placement(self, arm_width: f32, pose: Pose) -> Placement {
     let side = match self {
       Part::RightArm | Part::RightLeg => -1.0,
       _ => 1.0,
@@ -90,18 +91,19 @@ impl Part {
       ),
     };
 
-    let quaternion = match self {
-      Part::Body => None,
-      _ => Some(Quaternion::from_angle_z(Deg(rest_angle))),
-    };
+    let PartPose { rotation, offset } = pose.part(self);
+    let position = position + offset;
+    let quaternion = Quaternion::from_angle_z(Deg(rest_angle + rotation.z))
+      * Quaternion::from_angle_y(Deg(rotation.y))
+      * Quaternion::from_angle_x(Deg(rotation.x));
 
     Placement {
       position,
       dimensions,
-      rotation: quaternion.map(|quaternion| Rotation {
+      rotation: Rotation {
         quaternion,
         pivot: position + Vector3::unit_y() * pivot_height,
-      }),
+      },
     }
   }
 
@@ -136,12 +138,13 @@ impl Part {
     piece: &ArmorPiece,
     inflation: f32,
     layout_size: Coordinate<u32>,
+    pose: Pose,
   ) -> Geometry {
     let Placement {
       position,
       dimensions,
       rotation,
-    } = self.placement(ModelKind::Classic.arm_width());
+    } = self.placement(ModelKind::Classic.arm_width(), pose);
 
     let armor_box = |texture_region, inflation| {
       BoxGeometry {
@@ -251,9 +254,7 @@ impl<'a> BodyPart<'a> {
         }
         .create();
         // In Minecraft the outer layer is scaled up 12.5%
-        let center = rotation.map_or(position, |rotation| {
-          rotation.quaternion.rotate_vector(position - rotation.pivot) + rotation.pivot
-        });
+        let center = rotation.quaternion.rotate_vector(position - rotation.pivot) + rotation.pivot;
         layer.scale_around(1.125, center);
         layer
       }
@@ -277,14 +278,17 @@ pub struct Model {
   meshes: Vec<Mesh>,
   attachments: Vec<Attachment>,
   glint: Option<Material>,
+  pose: Pose,
   points: Vec<Vector3<f32>>,
 }
 
-fn mesh_with_points(
+fn posed_mesh(
   device: &wgpu::Device,
-  geometry: Geometry,
+  pose: Pose,
+  mut geometry: Geometry,
   points: &mut Vec<Vector3<f32>>,
 ) -> Mesh {
+  pose.place(&mut geometry);
   points.extend(
     geometry
       .vertices
@@ -299,6 +303,7 @@ pub struct ModelOptions<'a> {
   pub armor: Armor,
   pub glint: Option<&'a [u8]>,
   pub cape: Option<&'a [u8]>,
+  pub pose: Pose,
 }
 
 impl Model {
@@ -310,6 +315,7 @@ impl Model {
     options: &ModelOptions,
   ) -> Result<Self> {
     let armor = &options.armor;
+    let pose = options.pose;
     let arm_width = kind.arm_width();
     let image = load_skin_from_memory(skin)?;
 
@@ -318,7 +324,7 @@ impl Model {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
         BodyPart {
-          placement: part.placement(arm_width),
+          placement: part.placement(arm_width, pose),
           image: &image,
           layer1_location,
           layer2_location,
@@ -336,7 +342,7 @@ impl Model {
     let meshes = inner_geometries
       .into_iter()
       .chain(outer_geometries)
-      .map(|geometry| mesh_with_points(renderer.device(), geometry, &mut points))
+      .map(|geometry| posed_mesh(renderer.device(), pose, geometry, &mut points))
       .collect();
 
     let mut model = Self {
@@ -344,6 +350,7 @@ impl Model {
       meshes,
       attachments: vec![],
       glint: None,
+      pose,
       points,
     };
 
@@ -376,7 +383,7 @@ impl Model {
       let mut geometry = Geometry::new(vec![], vec![]);
 
       for part in parts {
-        geometry.combine(part.armor_geometry(piece, inflation, layout_size));
+        geometry.combine(part.armor_geometry(piece, inflation, layout_size, self.pose));
       }
 
       self.attach(renderer, &texture, geometry, piece.enchanted);
@@ -395,7 +402,7 @@ impl Model {
     cape: &RgbaImage,
     chestplate: bool,
   ) {
-    let body = Part::Body.placement(ModelKind::Classic.arm_width());
+    let body = Part::Body.placement(ModelKind::Classic.arm_width(), Pose::Standing);
 
     let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
     let top = body.position.y + body.dimensions.y / 2.0 + lift;
@@ -414,18 +421,21 @@ impl Model {
         texture_size: CAPE_SIZE,
         mirror: false,
       },
-      rotation: Some(Rotation {
+      rotation: Rotation {
         quaternion: facing_back,
         pivot: position,
-      }),
+      },
       inflation: 0.0,
     }
     .create();
 
+    let PartPose { rotation, offset } = self.pose.cape();
+
     geometry.rotate_around(Rotation {
-      quaternion: Quaternion::from_angle_x(Deg(STANDING_CAPE_ANGLE)),
+      quaternion: Quaternion::from_angle_x(Deg(STANDING_CAPE_ANGLE + rotation.x)),
       pivot: Vector3::new(0.0, top, back),
     });
+    geometry.translate(offset);
 
     self.attach(renderer, cape, geometry, false);
   }
@@ -439,7 +449,7 @@ impl Model {
   ) {
     self.attachments.push(Attachment {
       material: renderer.material(image),
-      mesh: mesh_with_points(renderer.device(), geometry, &mut self.points),
+      mesh: posed_mesh(renderer.device(), self.pose, geometry, &mut self.points),
       enchanted,
     });
   }
