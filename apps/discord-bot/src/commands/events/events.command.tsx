@@ -15,11 +15,12 @@ import {
 } from "@statsify/discord";
 import { EVENT_TYPES, GENERAL_MODES } from "@statsify/schemas";
 import { EventsProfile } from "./events.profile.js";
-import { all } from "better-all";
 import { arrayGroup } from "@statsify/util";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { mapBackground } from "#constants";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.events"), args: [PlayerArgument] })
@@ -33,22 +34,14 @@ export class EventsCommand {
   async run(context: CommandContext) {
     const user = context.getUser();
     const t = context.t();
-    const tag = context.option<string>("player");
 
-    const apiService = this.#apiService;
-    const { player, logo, skin, badge } = await all({
-      player: () => apiService.getPlayer(tag, user),
-      async uuid() {
-        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
-      },
-      logo: () => getLogo(user),
-      async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
-      },
-      async badge() {
-        return apiService.getUserBadge(await this.$.uuid);
-      },
-    });
+    const { player, logo, skin, badge } = await all(
+      playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayer(context.option("player"), user)
+      )
+    );
 
     return scrollingPagination(
       context,

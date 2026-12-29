@@ -77,14 +77,15 @@ import { VampireZProfile } from "../vampirez/vampirez.profile.js";
 import { WallsProfile } from "../walls/walls.profile.js";
 import { WarlordsProfile } from "../warlords/warlords.profile.js";
 import { WoolGamesProfile } from "../woolgames/woolgames.profile.js";
-import { all } from "better-all";
 import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { fromUnixTime } from "date-fns";
 import { getArcadeModeEmojis, getArcadeSubModeEmojis } from "../arcade/arcade.command.js";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getDuelsModeEmojis } from "../duels/duels.command.js";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 import type { BaseProfileProps, ModeEmoji } from "#commands/base.hypixel-command";
 import type { HistoricalTimeData } from "#components";
@@ -395,22 +396,14 @@ export class SessionCommand {
     ): ModeEmoji[];
   }) {
     const user = context.getUser();
-    const tag = context.option<string>("player");
 
-    const apiService = this.#apiService;
-    const { player, logo, skin, badge } = await all({
-      player: () => apiService.getPlayerSession(tag, user?.uuid, user),
-      async uuid() {
-        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
-      },
-      logo: () => getLogo(user),
-      async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
-      },
-      async badge() {
-        return apiService.getUserBadge(await this.$.uuid);
-      },
-    });
+    const { player, logo, skin, badge } = await all(
+      playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayerSession(context.option("player"), user?.uuid, user)
+      )
+    );
 
     const allModes = modes.getModes();
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;

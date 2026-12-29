@@ -46,10 +46,11 @@ import {
 import { Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
-import { all } from "better-all";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 const args = [PlayerArgument];
@@ -184,22 +185,13 @@ export class RatiosCommand {
     filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[]
   ) {
     const user = context.getUser();
-    const tag = context.option<string>("player");
-
-    const apiService = this.#apiService;
-    const { player, logo, skin, badge } = await all({
-      player: () => apiService.getPlayer(tag, user),
-      async uuid() {
-        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
-      },
-      logo: () => getLogo(user),
-      async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
-      },
-      async badge() {
-        return apiService.getUserBadge(await this.$.uuid);
-      },
-    });
+    const { player, logo, skin, badge } = await all(
+      playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayer(context.option("player"), user)
+      )
+    );
 
     const key = MODES_TO_API.get(modes);
 

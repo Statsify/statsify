@@ -9,9 +9,10 @@
 import { ApiService, Command, CommandContext, IMessage, PlayerArgument } from "@statsify/discord";
 import { StatusProfile } from "./status.profile.js";
 import { all } from "better-all";
-import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
+import { getAllGameIcons, getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { mapGameIdToBackground } from "#constants";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({
@@ -29,23 +30,22 @@ export class StatusCommand {
   async run(context: CommandContext): Promise<IMessage> {
     const t = context.t();
     const user = context.getUser();
-    const tag = context.option<string>("player");
 
-    const apiService = this.#apiService;
-    const { status, logo, skin, badge, background, gameIcons } = await all({
-      status: () => apiService.getStatus(tag, user),
-      async uuid() {
-        return apiService.selfUuid(tag, user) ?? (await this.$.status).uuid;
-      },
-      logo: () => getLogo(user),
-      async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.status);
-      },
-      async badge() {
-        return apiService.getUserBadge(await this.$.uuid);
-      },
+    const {
+      player: status,
+      logo,
+      skin,
+      badge,
+      background,
+      gameIcons,
+    } = await all({
+      ...playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getStatus(context.option("player"), user)
+      ),
       async background() {
-        return getBackground(...mapGameIdToBackground((await this.$.status).game.id ?? "LIMBO"));
+        return getBackground(...mapGameIdToBackground((await this.$.player).game.id ?? "LIMBO"));
       },
       gameIcons: () => getAllGameIcons(),
     });

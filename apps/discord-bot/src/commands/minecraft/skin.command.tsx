@@ -15,7 +15,6 @@ import {
   MojangPlayerArgument,
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
-import { all } from "better-all";
 import { createCanvas } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.skin"), args: [MojangPlayerArgument] })
@@ -28,22 +27,13 @@ export class SkinCommand {
 
   async run(context: CommandContext): Promise<IMessage> {
     const user = context.getUser();
-    const tag = context.option<string>("player");
 
-    const apiService = this.#apiService;
-    const selfUuid = apiService.selfUuid(tag, user);
+    const player = await this.#apiService.getPlayerSkinTextures(
+      context.option<string>("player"),
+      user
+    );
 
-    const { player, skin } = await all({
-      player: () => apiService.getPlayerSkinTextures(tag, user),
-      async skin() {
-        return apiService.getPlayerSkin(
-          selfUuid ?? (await this.$.player).uuid,
-          user,
-          this.$.player
-        );
-      },
-    });
-
+    const skin = await this.#apiService.getPlayerSkin(player.uuid, user);
     const canvas = createCanvas(skin.width, skin.height);
     canvas.getContext("2d").drawImage(skin, 0, 0);
 

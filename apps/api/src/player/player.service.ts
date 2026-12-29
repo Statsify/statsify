@@ -154,19 +154,10 @@ export class PlayerService {
     const flatPlayer = flatten(player);
     const serializedPlayer = serialize<Player>(Player, flatPlayer);
 
-    // Mongoose doesn't cast update pipelines
-    const document = new this.#playerModel(unflatten(serializedPlayer), null, {
-      skipId: true,
-    }).toObject();
-
-    delete document.guildId;
-
     const promises = [
-      this.#playerModel.collection.updateOne(
-        { uuid: player.uuid },
-        [{ $replaceWith: { $mergeObjects: [{ $literal: document }, { guildId: "$guildId" }] } }],
-        { upsert: true }
-      ),
+      this.#playerModel
+        .replaceOne({ uuid: player.uuid }, unflatten(serializedPlayer), { upsert: true })
+        .exec(),
       this.#playerLeaderboardService.addLeaderboards(Player, flatPlayer, "uuid", false),
     ];
 

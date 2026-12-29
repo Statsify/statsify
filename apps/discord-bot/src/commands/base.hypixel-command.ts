@@ -18,11 +18,12 @@ import {
   SubPage,
 } from "@statsify/discord";
 import { Container } from "typedi";
-import { all } from "better-all";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 import type {
   ApiModeFromGameModes,
@@ -57,7 +58,7 @@ export interface ProfileData<T extends GamesWithBackgrounds, K = never> {
 export type ModeEmoji = LocalizationString | false | undefined;
 
 export interface BaseHypixelCommand<T extends GamesWithBackgrounds, K = never> {
-  getPreProfileData?(uuid: string): K | Promise<K>;
+  getPreProfileData?(player: Player): K | Promise<K>;
   filterModes?(player: Player, modes: GameModeWithSubModes<T>[]): GameModeWithSubModes<T>[];
   filterSubmodes?(
     player: Player,
@@ -88,26 +89,16 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
 
   async run(context: CommandContext) {
     const user = context.getUser();
-    const tag = context.option<string>("player");
 
-    const { apiService } = this;
-    const getPreProfileData = this.getPreProfileData?.bind(this);
+    const tasks = playerTasks(
+      this.apiService,
+      context,
+      this.apiService.getPlayer(context.option("player"), user)
+    );
 
     const { player, logo, skin, badge, data } = await all({
-      player: () => apiService.getPlayer(tag, user),
-      async uuid() {
-        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
-      },
-      logo: () => getLogo(user),
-      async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.player);
-      },
-      async badge() {
-        return apiService.getUserBadge(await this.$.uuid);
-      },
-      async data() {
-        return (await getPreProfileData?.(await this.$.uuid)) as K;
-      },
+      ...tasks,
+      data: async () => (await this.getPreProfileData?.(await tasks.player())) as K,
     });
 
     const allModes = this.modes.getModes();

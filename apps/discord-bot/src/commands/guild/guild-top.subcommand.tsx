@@ -46,8 +46,9 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const [guild, logo, background] = await Promise.all([
-      this.getGuild(context),
+    const guild = await this.getGuild(context);
+
+    const [logo, background] = await Promise.all([
       getLogo(user),
       getBackground("hypixel", "overall"),
     ]);

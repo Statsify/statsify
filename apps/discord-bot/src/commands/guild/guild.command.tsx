@@ -26,6 +26,7 @@ import { GuildTopSubCommand } from "./guild-top.subcommand.js";
 import { all } from "better-all";
 import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.guild") })
@@ -39,26 +40,19 @@ export class GuildCommand extends GuildTopSubCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const { apiService } = this;
-    const { guild, guildMaster, gameIcons, guildRanking, skin, logo, background } = await all({
-      guild: () => this.getGuild(context),
-      async guildMaster() {
-        const guildMaster = (await this.$.guild).members.find((m) => GuildMember.isGuildMaster(m));
+    const guild = await this.getGuild(context);
 
-        if (!guildMaster) throw new ErrorMessage("errors.unknown");
+    const guildMaster = guild.members.find((m) => GuildMember.isGuildMaster(m));
 
-        return guildMaster;
-      },
-      gameIcons: () => getAllGameIcons(),
-      async guildRanking() {
-        return apiService.getGuildRankings(["exp"], (await this.$.guild).id);
-      },
-      async skin() {
-        return apiService.getPlayerHead((await this.$.guildMaster).uuid, 16);
-      },
-      logo: () => getLogo(user),
-      background: () => getBackground("hypixel", "overall"),
-    });
+    if (!guildMaster) throw new ErrorMessage("errors.unknown");
+
+    const [gameIcons, guildRanking, skin, logo, background] = await Promise.all([
+      getAllGameIcons(),
+      this.apiService.getGuildRankings(["exp"], guild.id),
+      this.apiService.getPlayerHead(guildMaster.uuid, 16),
+      getLogo(user),
+      getBackground("hypixel", "overall"),
+    ]);
 
     const ranking = guildRanking[0]?.rank;
 
@@ -99,8 +93,9 @@ export class GuildCommand extends GuildTopSubCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const [guild, logo, background] = await Promise.all([
-      this.getGuild(context),
+    const guild = await this.getGuild(context);
+
+    const [logo, background] = await Promise.all([
       getLogo(user),
       getBackground("hypixel", "overall"),
     ]);
@@ -126,25 +121,13 @@ export class GuildCommand extends GuildTopSubCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const tag = context.option<string>("player");
-
     const { apiService } = this;
     const { player, guild, skin, badge, logo, background } = await all({
-      player: () => apiService.getPlayer(tag, user),
-      async uuid() {
-        return apiService.selfUuid(tag, user) ?? (await this.$.player).uuid;
-      },
+      ...playerTasks(apiService, context, apiService.getPlayer(context.option("player"), user)),
       async guild() {
         const { guildId, uuid } = await this.$.player;
         return apiService.getGuild(guildId || uuid, guildId ? GuildQuery.ID : GuildQuery.PLAYER);
       },
-      async skin() {
-        return apiService.getPlayerSkin(await this.$.uuid, user, this.$.guild);
-      },
-      async badge() {
-        return apiService.getUserBadge(await this.$.uuid);
-      },
-      logo: () => getLogo(user),
       background: () => getBackground("hypixel", "overall"),
     });
 
