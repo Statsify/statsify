@@ -126,6 +126,7 @@ export class GuildMemberUpdateEventListener extends AbstractEventListener<Gatewa
 
   async #loadPremium() {
     const users = await this.#userService.findAllPremium();
+
     if (this.#loadedPremium) return;
 
     for (const user of users) {
