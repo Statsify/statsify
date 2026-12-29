@@ -45,6 +45,7 @@ const GRADIENT_BANDS = [
 ];
 
 const measureContext = createCanvas().getContext("2d");
+measureContext.fontSmoothing = false;
 
 interface Run {
   node: TextNode;
