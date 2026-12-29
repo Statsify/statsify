@@ -18,12 +18,12 @@ export async function getOrCreateVerifyCode(
 ): Promise<ActiveVerifyCode> {
   const newCode = await generateCode(ctx);
 
-  const { code, expireAt } = await ctx.verifyCodes
+  const { code, expireAt: createdAt } = await ctx.verifyCodes
     .findOneAndUpdate({ uuid }, { $setOnInsert: { code: newCode } }, { upsert: true, new: true })
     .lean()
     .exec();
 
-  return { code, expiresAt: addSeconds(expireAt, VERIFY_CODE_LIFETIME_SECONDS).getTime() };
+  return { code, expiresAt: addSeconds(createdAt, VERIFY_CODE_LIFETIME_SECONDS).getTime() };
 }
 
 const createCode = () => randomInt(1000, 10_000).toString();
