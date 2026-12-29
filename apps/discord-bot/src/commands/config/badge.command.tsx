@@ -54,7 +54,7 @@ export class BadgeCommand {
   }
 
   @SubCommand({
-    description: (t) => t("commands.badge-image"),
+    description: (t) => t("commands.badge-set"),
     tier: UserTier.GOLD,
     preview: "badge.png",
     args: [new FileArgument("badge", true)],
