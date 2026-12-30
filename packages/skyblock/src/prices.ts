@@ -109,7 +109,6 @@ export async function buildPriceMap(
   for await (const page of pages) {
     asOf ??= page.lastUpdated;
 
-    // One auction can show up on two pages when they shift during a pull.
     for (const auction of page.auctions) {
       if (!auction.bin || seen.has(auction.uuid)) continue;
       seen.add(auction.uuid);

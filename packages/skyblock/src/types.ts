@@ -55,7 +55,6 @@ export interface Level {
   progress: number;
 }
 
-// Prices are per unit.
 export type PriceEntry =
   | { coins: number; source: "bin" }
   | { coins: number; source: "bazaar"; buy: number }
