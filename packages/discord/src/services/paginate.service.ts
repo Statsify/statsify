@@ -7,7 +7,6 @@
  */
 
 import { ButtonStyle } from "discord-api-types/v10";
-import { Canvas } from "skia-canvas";
 
 import {
   ActionRowBuilder,
@@ -23,7 +22,7 @@ import {
 import { Interaction } from "#interaction";
 import type { AbstractCommandListener, CommandContext, InteractionHook } from "#command";
 
-type PaginateInteractionContent = IMessage | Message | EmbedBuilder | Canvas;
+type PaginateInteractionContent = IMessage | Message | EmbedBuilder;
 
 type PaginateInteractionContentGenerator = (
   t: LocalizeFunction
@@ -66,7 +65,7 @@ export async function paginate(context: CommandContext, pages: Page[], timeout =
       content = await page.generator(t);
     }
 
-    const message = await contentToMessage(content);
+    const message = contentToMessage(content);
     cache.set(pageId, message);
 
     return message;
@@ -180,7 +179,7 @@ export async function scrollingPagination(
     if (cache.has(index)) return cache.get(index)!;
 
     const content = await pages[index](t);
-    const message = await contentToMessage(content);
+    const message = contentToMessage(content);
     cache.set(index, message);
 
     return message;
@@ -245,20 +244,9 @@ export async function scrollingPagination(
   return message;
 }
 
-async function contentToMessage(content: PaginateInteractionContent): Promise<Message> {
+function contentToMessage(content: PaginateInteractionContent): Message {
   if (content instanceof Message) return content;
   if (content instanceof EmbedBuilder) return new Message({ embeds: [content] });
-  if (content instanceof Canvas)
-    return new Message({
-      files: [
-        {
-          name: "image.png",
-          data: await content.toBuffer("png"),
-          type: "image/png",
-        },
-      ],
-      attachments: [],
-    });
 
   return new Message(content);
 }
