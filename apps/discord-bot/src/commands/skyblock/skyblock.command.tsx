@@ -17,7 +17,9 @@ import {
   SubCommand,
   type SubPage,
   paginate,
+  scrollingPagination,
 } from "@statsify/discord";
+import { AUCTIONS_PER_PAGE, SkyBlockAuctionsProfile } from "./auctions.profile.js";
 import { Container } from "typedi";
 import {
   SKYBLOCK_CARDS,
@@ -35,7 +37,7 @@ import { SkyBlockBingoProfile } from "./bingo.profile.js";
 import { SkyBlockCalendarProfile } from "./calendar.profile.js";
 import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
 import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
-import { SkyBlockRanksProfile } from "./ranks.profile.js";
+import { arrayGroup } from "@statsify/util";
 import { getItemIcon } from "./icons.js";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -283,29 +285,6 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
-    description: (t) => t("commands.skyblock-ranks"),
-    args: [PlayerArgument],
-    group: "more",
-  })
-  async ranks(context: CommandContext): Promise<IMessage> {
-    const user = context.getUser();
-    const t = context.t();
-    const ranks = await this.#apiService.getSkyBlockRankings(context.option("player"), user);
-
-    const header = await this.#getHeader(ranks.uuid, user);
-
-    return toReply(
-      <SkyBlockRanksProfile
-        ranks={ranks}
-        {...header}
-        t={t}
-        title={getSkyBlockHeading(t("skyblock.titles.ranks"))}
-      />,
-      user
-    );
-  }
-
-  @SubCommand({
     description: (t) => t("commands.skyblock-calendar"),
     group: "more",
   })
@@ -354,6 +333,40 @@ export class SkyBlockCommand {
         title={`${getSkyBlockHeading(t("skyblock.titles.bingo"))} §r(§e${bingo.name}§r)`}
       />,
       user
+    );
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-auctions"),
+    args: [PlayerArgument],
+  })
+  async auctions(context: CommandContext) {
+    const user = context.getUser();
+    const auctions = await this.#apiService.getSkyBlockAuctions(context.option("player"), user);
+    const { listings } = auctions;
+
+    const header = await this.#getHeader(auctions.uuid, user);
+    const now = Date.now();
+    const pages = listings.length > 0 ? arrayGroup(listings, AUCTIONS_PER_PAGE) : [listings];
+
+    return scrollingPagination(
+      context,
+      pages.map((shown) => async (t) => {
+        const icons = await loadItemIcons(shown, this.#loadHead);
+
+        return render(
+          <SkyBlockAuctionsProfile
+            auctions={auctions}
+            shown={shown}
+            icons={icons}
+            now={now}
+            {...header}
+            t={t}
+            title={getSkyBlockHeading(t("skyblock.titles.auctions"))}
+          />,
+          getTheme(user)
+        );
+      })
     );
   }
 

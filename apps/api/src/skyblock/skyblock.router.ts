@@ -42,6 +42,11 @@ export const skyblockRouter = authed.skyblock.router({
     bingo: await context.skyblockService.getBingo(player),
   })),
 
+  auctions: authed.skyblock.auctions.handler(async ({ input: { player }, context }) => ({
+    success: true,
+    auctions: await context.skyblockService.getAuctions(player),
+  })),
+
   head: authed.skyblock.head.handler(async ({ input: { hash }, context }) => {
     const head = await context.skyblockHeadsService.getHead(hash);
     if (!head) throw new SkyBlockNotFoundException("head");

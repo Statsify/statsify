@@ -15,6 +15,7 @@ import {
   CHALLENGE_MODES,
   COPS_AND_CRIMS_MODES,
   DUELS_MODES,
+  FormattedGame,
   GENERAL_MODES,
   GameModes,
   MEGAWALLS_MODES,
@@ -54,10 +55,14 @@ import { ButtonStyle } from "discord-api-types/v10";
 import { type GamesWithBackgrounds, mapBackground } from "#constants";
 import { RankingsProfile } from "./rankings.profile.js";
 import { arrayGroup } from "@statsify/util";
+import { formatProfileName } from "@statsify/skyblock";
 import { games } from "./games.js";
 import { getBackground, getLogo } from "@statsify/assets";
+import { getSkyBlockBackground } from "../skyblock/cards.js";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
+import type { Image } from "skia-canvas";
+import type { PostLeaderboardRankingsResponse } from "@statsify/api-client";
 
 const fields = getLeaderboardFields(Player).map(([key]) => key);
 
@@ -66,6 +71,13 @@ const options: Partial<SubCommandOptions> = {
   tier: UserTier.IRON,
   preview: "rankings.png",
 };
+
+interface RankingsPages {
+  player: Player;
+  rankings: PostLeaderboardRankingsResponse[];
+  loadBackground: () => Promise<Image>;
+  game?: string;
+}
 
 @Command({
   description: (t) => t("commands.rankings"),
@@ -220,6 +232,29 @@ export class RankingsCommand {
 
   @SubCommand({
     ...options,
+    description: (t) => t("commands.rankings-skyblock"),
+  })
+  async skyblock(context: CommandContext) {
+    const player = await this.#apiService.getPlayer(context.option("player"), context.getUser());
+    const { profiles, rankings } = await this.#apiService.getSkyBlockRankings(player.uuid);
+
+    const profileNames = new Map(
+      profiles.map((profile) => [profile.profileId, formatProfileName(profile)])
+    );
+
+    return this.#paginate(context, {
+      player,
+      rankings: rankings.map((ranking) => ({
+        ...ranking,
+        name: `${ranking.name} §7(${profileNames.get(ranking.profileId)}§7)`,
+      })),
+      loadBackground: getSkyBlockBackground,
+      game: FormattedGame.SKYBLOCK,
+    });
+  }
+
+  @SubCommand({
+    ...options,
     description: (t) => t("commands.rankings-skywars"),
   })
   skywars(context: CommandContext) {
@@ -306,10 +341,7 @@ export class RankingsCommand {
     game: keyof PlayerStats | "all",
     modes: GameModes<T>
   ) {
-    const user = context.getUser();
-    const t = context.t();
-
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
+    const player = await this.#apiService.getPlayer(context.option("player"), context.getUser());
 
     const isGameNotAll = game !== "all";
 
@@ -318,6 +350,21 @@ export class RankingsCommand {
       : fields;
 
     const rankings = await this.#apiService.getPlayerRankings(filteredFields, player.uuid);
+
+    return this.#paginate(context, {
+      player,
+      rankings,
+      loadBackground: () => getBackground(...mapBackground(modes, modes.getApiModes()[0])),
+      game: isGameNotAll ? games.find((g) => g.key === game)?.formatted : undefined,
+    });
+  }
+
+  async #paginate(
+    context: CommandContext,
+    { player, rankings, loadBackground, game }: RankingsPages
+  ) {
+    const user = context.getUser();
+    const t = context.t();
 
     if (rankings.length === 0)
       throw new ErrorMessage(
@@ -332,15 +379,13 @@ export class RankingsCommand {
       this.#apiService.getPlayerSkin(player.uuid, user),
       this.#apiService.getUserBadge(player.uuid),
       getLogo(user),
-      getBackground(...mapBackground(modes, modes.getApiModes()[0])),
+      loadBackground(),
     ]);
 
     const groups = arrayGroup(
       rankings.sort((a, b) => a.rank - b.rank),
       10
     );
-
-    const formattedGame = isGameNotAll ? games.find((g) => g.key === game)?.formatted : undefined;
 
     return scrollingPagination(
       context,
@@ -356,7 +401,7 @@ export class RankingsCommand {
               skin={skin}
               t={t}
               user={user}
-              game={formattedGame}
+              game={game}
             />,
             getTheme(user)
           )

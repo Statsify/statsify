@@ -225,6 +225,10 @@ export class ApiService extends StatsifyApiService {
     return this.#getSkyBlockPlayer(tag, user, (input) => super.getSkyBlockBingo(input));
   }
 
+  override getSkyBlockAuctions(tag: string, user: User | null = null) {
+    return this.#getSkyBlockPlayer(tag, user, (input) => super.getSkyBlockAuctions(input));
+  }
+
   override getSkyBlockRankings(tag: string, user: User | null = null) {
     return this.#getSkyBlockPlayer(tag, user, (input) => super.getSkyBlockRankings(input));
   }

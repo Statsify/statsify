@@ -8,6 +8,7 @@
 
 import { SuccessResponse } from "./success.response.ts";
 import type {
+  AuctionListing,
   BingoView,
   ItemMatch,
   MayorView,
@@ -35,4 +36,8 @@ export class GetSkyBlockMayorResponse extends SuccessResponse {
 
 export class GetSkyBlockBingoResponse extends SuccessResponse {
   bingo: PlayerRef & BingoView;
+}
+
+export class GetSkyBlockAuctionsResponse extends SuccessResponse {
+  auctions: PlayerRef & { listings: AuctionListing[] };
 }

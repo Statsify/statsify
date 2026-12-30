@@ -192,6 +192,14 @@ export class HypixelService {
     return catchNotFound(request.then(({ events }): APIData => ({ events })));
   }
 
+  async getSkyBlockAuctions(uuid: string) {
+    const { auctions } = await this.#getSkyBlock<{ auctions: APIData[] }>("/v2/skyblock/auction", {
+      params: { player: uuid },
+    });
+
+    return auctions;
+  }
+
   getSkyBlockBazaar() {
     return this.#getSkyBlock<APIData>("/v2/skyblock/bazaar", { keyless: true });
   }

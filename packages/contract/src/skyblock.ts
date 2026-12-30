@@ -14,6 +14,7 @@ import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import type {
+  GetSkyBlockAuctionsResponse,
   GetSkyBlockBingoResponse,
   GetSkyBlockItemsResponse,
   GetSkyBlockMayorResponse,
@@ -68,6 +69,12 @@ export const skyblock = {
     .meta(authMeta({ role: AuthRole.WORKER, weight: 2 }))
     .input(PlayerInput)
     .output(type<GetSkyBlockBingoResponse>()),
+
+  auctions: oc
+    .meta(openapi({ method: "GET", path: "/skyblock/auctions" }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 2 }))
+    .input(PlayerInput)
+    .output(type<GetSkyBlockAuctionsResponse>()),
 
   head: oc
     .meta(openapi({ method: "GET", path: "/skyblock/head" }))

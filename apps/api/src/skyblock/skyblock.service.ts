@@ -34,6 +34,7 @@ import {
   hasMuseum,
   isMember,
   selectProfile,
+  toAuctionListings,
   toBingoView,
   toMemberStats,
 } from "@statsify/skyblock";
@@ -41,6 +42,7 @@ import { type ReturnModelType, getModelForClass, type types } from "@typegoose/t
 import { gunzipJson, gzipJson } from "./zip.ts";
 import { rootLogger } from "../logger.ts";
 import type {
+  AuctionListing,
   BingoView,
   MemberStatsView,
   MemberView,
@@ -58,7 +60,7 @@ import type { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderb
 const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
-const BINGO_CACHE_SECONDS = 300;
+const RESPONSE_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
 const SECTION_VERSION = 8;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
@@ -249,12 +251,23 @@ export class SkyBlockService {
     const { uuid, displayName } = await this.#getPlayer(tag, CacheLevel.CACHE_ONLY);
     const [resource, bingo] = await Promise.all([
       this.#resourcesService.getBingo(),
-      this.#getPlayerBingo(uuid),
+      this.#getCachedResponse(`skyblock:bingo:${uuid}`, () =>
+        this.#hypixelService.getSkyBlockBingo(uuid)
+      ),
     ]);
 
     if (!resource) throw new SkyBlockUnavailableException("hypixel");
 
     return { uuid, displayName, ...toBingoView(resource, bingo) };
+  }
+
+  async getAuctions(tag: string): Promise<PlayerRef & { listings: AuctionListing[] }> {
+    const { uuid, displayName } = await this.#getPlayer(tag, CacheLevel.CACHE_ONLY);
+    const auctions = await this.#getCachedResponse(`skyblock:auctions:${uuid}`, () =>
+      this.#hypixelService.getSkyBlockAuctions(uuid)
+    );
+
+    return { uuid, displayName, listings: toAuctionListings(auctions, Date.now()) };
   }
 
   async #getMarket(needs: Set<SectionNeed>): Promise<Partial<Market>> {
@@ -288,18 +301,17 @@ export class SkyBlockService {
     return { player, profiles, fetchedAt, newlyStored };
   }
 
-  async #getPlayerBingo(uuid: string) {
-    const key = `skyblock:bingo:${uuid}`;
+  async #getCachedResponse<T>(key: string, fetch: () => Promise<T>): Promise<T> {
     const cached = await this.#buffers.get(key);
 
-    if (cached) return gunzipJson<APIData | null>(cached);
+    if (cached) return gunzipJson<T>(cached);
 
-    const bingo = await this.#hypixelService.getSkyBlockBingo(uuid).catch(rethrowUnavailable);
-    await this.#redis.set(key, await gzipJson(bingo), {
-      expiration: { type: "EX", value: BINGO_CACHE_SECONDS },
+    const response = await fetch().catch(rethrowUnavailable);
+    await this.#redis.set(key, await gzipJson(response), {
+      expiration: { type: "EX", value: RESPONSE_CACHE_SECONDS },
     });
 
-    return bingo;
+    return response;
   }
 
   async #getPlayer(tag: string, cache: CacheLevel): Promise<SkyBlockPlayer> {

@@ -17,6 +17,7 @@ import {
   GetPlayerSearchResponse,
   GetSessionResponse,
   GetSkinTexturesResponse,
+  GetSkyBlockAuctionsResponse,
   GetSkyBlockBingoResponse,
   GetSkyBlockItemsResponse,
   GetSkyBlockMayorResponse,
@@ -169,6 +170,16 @@ export class ApiService {
     return this.#requestKey<GetSkyBlockBingoResponse, "bingo">(
       "/skyblock/bingo",
       "bingo",
+      { player },
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockAuctions(player: string) {
+    return this.#requestKey<GetSkyBlockAuctionsResponse, "auctions">(
+      "/skyblock/auctions",
+      "auctions",
       { player },
       "GET",
       { timeout: SKYBLOCK_REQUEST_TIMEOUT }
