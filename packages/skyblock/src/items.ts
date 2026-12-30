@@ -61,6 +61,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
       requirements: item.requirements
         ?.filter(({ type }: APIData) => CHECKED_REQUIREMENTS.includes(type))
         .map(toItemRequirement),
+      color: item.color,
       skin: item.skin && getSkinHash(item.skin.value),
       riftOnly: item.origin === "RIFT" && !item.rift_transferrable ? true : undefined,
       soulbound: item.soulbound ? true : undefined,

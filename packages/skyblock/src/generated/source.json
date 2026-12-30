@@ -1,4 +1,8 @@
 {
+  "minecraftData": {
+    "repo": "https://github.com/PrismarineJS/minecraft-data",
+    "sha": "15411f050f040e4c5df09352a75a9912ad8c3eeb"
+  },
   "repo": "https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO",
   "sha": "4ac32841f986084a168defe645e62a09edaadd38",
   "skills": {
