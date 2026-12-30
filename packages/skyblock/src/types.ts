@@ -8,7 +8,7 @@
 
 import type { BankTier } from "./profiles.ts";
 import type { MemberView } from "./sections/index.ts";
-import type { PlayerSkyBlock } from "@statsify/schemas";
+import type { PlayerSkyBlock, SkyBlockStatsRow } from "@statsify/schemas";
 
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
@@ -38,7 +38,7 @@ export type Rarity = (typeof RARITIES)[number];
 export const isRarity = (value: string): value is Rarity =>
   (RARITIES as readonly string[]).includes(value);
 
-export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
+export type GameMode = SkyBlockStatsRow["gameMode"];
 
 export interface PlayerRef {
   uuid: string;

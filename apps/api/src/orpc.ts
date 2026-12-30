@@ -18,6 +18,7 @@ import type { SessionService } from "#session";
 import type { SkinService } from "#skin";
 import type {
   SkyBlockHeadsService,
+  SkyBlockLeaderboardService,
   SkyBlockPricesService,
   SkyBlockSearchService,
   SkyBlockService,
@@ -40,6 +41,7 @@ export interface Services {
   skinService: SkinService;
   skyblockService: SkyBlockService;
   skyblockHeadsService: SkyBlockHeadsService;
+  skyblockLeaderboardService: SkyBlockLeaderboardService;
   skyblockPricesService: SkyBlockPricesService;
   skyblockSearchService: SkyBlockSearchService;
   userService: UserService;

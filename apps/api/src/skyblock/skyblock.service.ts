@@ -14,24 +14,31 @@ import {
 } from "@statsify/api-client";
 import { FAILURE_BACKOFF } from "./skyblock-copies.service.ts";
 import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
-import { ALL_SECTIONS } from "@statsify/skyblock/networth";
+import { ALL_SECTIONS, getNetworthTotals } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
 import {
   type PlayerSkyBlock,
   SkyBlockGarden,
   SkyBlockMuseum,
   SkyBlockProfiles,
+  type SkyBlockStatsRow,
+  skyblockStatsId,
 } from "@statsify/schemas";
 import {
+  MEMBER_STATS_SECTIONS,
+  getGameMode,
   getProfileDetails,
   getProfileSummaries,
   hasMuseum,
+  isMember,
   selectProfile,
+  toMemberStats,
 } from "@statsify/skyblock";
 import { type ReturnModelType, getModelForClass, type types } from "@typegoose/typegoose";
 import { gunzipJson, gzipJson } from "./zip.ts";
 import { rootLogger } from "../logger.ts";
 import type {
+  MemberStatsView,
   MemberView,
   PlayerRef,
   ProfileSummary,
@@ -43,18 +50,21 @@ import type {
 import type { APIData } from "@statsify/util";
 import type { PlayerService } from "#player";
 import type { SkyBlockPricesService } from "./skyblock-prices.service.ts";
+import type { SkyBlockLeaderboardService } from "./leaderboards/skyblock-leaderboard.service.ts";
 
 const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 7;
+const SECTION_VERSION = 8;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const STORED_COPIES = ["museum", "garden"] as const;
 
 type StoredCopy = (typeof STORED_COPIES)[number];
 
 const logger = rootLogger.child({ context: "SkyBlockService" });
+
+const isRanked = (rank = "DEFAULT") => rank !== "DEFAULT";
 
 interface SkyBlockPlayer extends PlayerRef {
   ranked: boolean;
@@ -100,7 +110,26 @@ interface StoredResponse {
 const readStored = async <T>({ data, fetchedAt }: StoredResponse) => ({
   value: await gunzipJson<T>(data),
   fetchedAt,
+  newlyStored: false,
 });
+
+async function getStatsRow(input: SectionInput): Promise<SkyBlockStatsRow> {
+  const networth = await getNetworthTotals(input);
+  const sections = await Promise.all(
+    MEMBER_STATS_SECTIONS.map(
+      async (name) => [name, await ALL_SECTIONS[name].compute(input)] as const
+    )
+  );
+  const view = Object.fromEntries(sections) as MemberStatsView;
+
+  return {
+    uuid: input.uuid,
+    profileId: input.profile.profile_id,
+    cuteName: input.profile.cute_name,
+    gameMode: getGameMode(input.profile),
+    boards: toMemberStats(input, view, networth),
+  };
+}
 
 export class SkyBlockService {
   readonly #profilesModel = getModelForClass(SkyBlockProfiles);
@@ -119,6 +148,7 @@ export class SkyBlockService {
   readonly #playerService: PlayerService;
   readonly #hypixelService: HypixelService;
   readonly #pricesService: SkyBlockPricesService;
+  readonly #leaderboardService: SkyBlockLeaderboardService;
   readonly #redis: RedisClient;
   readonly #buffers: BufferRedisClient;
 
@@ -126,11 +156,13 @@ export class SkyBlockService {
     playerService: PlayerService,
     hypixelService: HypixelService,
     pricesService: SkyBlockPricesService,
+    leaderboardService: SkyBlockLeaderboardService,
     redis: RedisClient
   ) {
     this.#playerService = playerService;
     this.#hypixelService = hypixelService;
     this.#pricesService = pricesService;
+    this.#leaderboardService = leaderboardService;
     this.#redis = redis;
     this.#buffers = withBuffers(redis);
   }
@@ -142,52 +174,64 @@ export class SkyBlockService {
     profileName?: string
   ): Promise<SkyBlockProfileView> {
     const needs = new Set(sections.flatMap((name) => ALL_SECTIONS[name].needs));
-    const [{ player, profiles, fetchedAt }, market] = await Promise.all([
+    const [{ player, profiles, fetchedAt, newlyStored }, market] = await Promise.all([
       this.#getPlayerProfiles(tag, cache),
       this.#getMarket(needs),
     ]);
 
     const { uuid, displayName, ranked, skyblock } = player;
     const summaries = getProfileSummaries(profiles, uuid);
-    const summary = selectProfile(summaries, profileName);
 
-    if (!summary) {
-      throw new SkyBlockNotFoundException(profileName === undefined ? "skyblock" : "profile");
+    try {
+      const summary = selectProfile(summaries, profileName);
+
+      if (!summary) {
+        throw new SkyBlockNotFoundException(profileName === undefined ? "skyblock" : "profile");
+      }
+
+      if (!isLoaded(market, needs)) {
+        throw new SkyBlockUnavailableException("market");
+      }
+
+      const profile = profiles.find(({ profile_id }) => profile_id === summary.id)!;
+      const { museum, garden } = await this.#getStoredCopies(summary, sections, cache);
+
+      if (!newlyStored && museum?.newlyStored) {
+        void this.#rankFromNewestCopy(profile).catch((error) => logger.error(error));
+      }
+
+      const input: SectionInput = {
+        uuid,
+        profile,
+        member: profile.members[uuid],
+        museum: museum?.value?.[uuid],
+        garden: garden?.value,
+        ranked,
+        ...market,
+      };
+
+      const copyTimes = { museum: museum?.fetchedAt, garden: garden?.fetchedAt };
+      const computed = await Promise.all(
+        sections.map(
+          async (name) => [name, await this.#getSection(name, input, fetchedAt, copyTimes)] as const
+        )
+      );
+
+      return {
+        uuid,
+        displayName,
+        ...summary,
+        ...getProfileDetails(profile, uuid),
+        profiles: summaries,
+        player: skyblock,
+        member: Object.fromEntries(computed),
+      };
+    } finally {
+      // Ranking reads the museum that #getStoredCopies may have just stored.
+      if (newlyStored) {
+        void this.#rankMembers(uuid, profiles).catch((error) => logger.error(error));
+      }
     }
-
-    if (!isLoaded(market, needs)) {
-      throw new SkyBlockUnavailableException("market");
-    }
-
-    const profile = profiles.find(({ profile_id }) => profile_id === summary.id)!;
-    const { museum, garden } = await this.#getStoredCopies(summary, sections, cache);
-
-    const input: SectionInput = {
-      uuid,
-      profile,
-      member: profile.members[uuid],
-      museum: museum?.value?.[uuid],
-      garden: garden?.value,
-      ranked,
-      ...market,
-    };
-
-    const copyTimes = { museum: museum?.fetchedAt, garden: garden?.fetchedAt };
-    const computed = await Promise.all(
-      sections.map(
-        async (name) => [name, await this.#getSection(name, input, fetchedAt, copyTimes)] as const
-      )
-    );
-
-    return {
-      uuid,
-      displayName,
-      ...summary,
-      ...getProfileDetails(profile, uuid),
-      profiles: summaries,
-      player: skyblock,
-      member: Object.fromEntries(computed),
-    };
   }
 
   async #getMarket(needs: Set<SectionNeed>): Promise<Partial<Market>> {
@@ -211,9 +255,14 @@ export class SkyBlockService {
       fetch
     );
 
-    if (!stored?.value) throw new SkyBlockNotFoundException("skyblock");
+    if (!stored?.value) {
+      if (stored?.newlyStored) await this.#leaderboardService.removePlayer(uuid);
+      throw new SkyBlockNotFoundException("skyblock");
+    }
 
-    return { player, profiles: stored.value, fetchedAt: stored.fetchedAt };
+    const { value: profiles, fetchedAt, newlyStored } = stored;
+
+    return { player, profiles, fetchedAt, newlyStored };
   }
 
   async #getPlayer(tag: string, cache: CacheLevel): Promise<SkyBlockPlayer> {
@@ -225,9 +274,102 @@ export class SkyBlockService {
 
     if (!player) throw new PlayerNotFoundException();
 
-    const { uuid, displayName, rank = "DEFAULT", skyblock } = player;
+    const { uuid, displayName, rank, skyblock } = player;
 
-    return { uuid, displayName, ranked: rank !== "DEFAULT", skyblock };
+    return { uuid, displayName, ranked: isRanked(rank), skyblock };
+  }
+
+  async #rankFromNewestCopy({ profile_id: profileId, members }: APIData) {
+    const newestFirst = await this.#profilesModel
+      .find({ uuid: { $in: Object.keys(members) } })
+      .sort({ fetchedAt: -1 })
+      .exec();
+
+    // A member whose newer copy doesn't list the profile has left it.
+    const leftUuids: string[] = [];
+
+    for (const copy of newestFirst) {
+      // oxlint-disable-next-line no-await-in-loop -- reads older copies only if needed
+      const { value: profiles } = await readStored<APIData[] | null>(copy);
+
+      if (profiles?.some((profile) => profile.profile_id === profileId)) {
+        return this.#rankMembers(copy.uuid, profiles, profileId, leftUuids);
+      }
+
+      leftUuids.push(copy.uuid);
+    }
+  }
+
+  async #rankMembers(
+    uuid: string,
+    profiles: APIData[],
+    profileId?: string,
+    leftUuids: string[] = []
+  ) {
+    const profilesToRank = profileId
+      ? profiles.filter((profile) => profile.profile_id === profileId)
+      : profiles;
+
+    const items = await this.#pricesService.getItems();
+    const prices = items && (await this.#pricesService.getPriceMap(items));
+
+    if (!prices) return;
+
+    const [players, museums] = await Promise.all([
+      this.#playerService.getKnownPlayers(
+        profilesToRank.flatMap((profile) => Object.keys(profile.members))
+      ),
+      Promise.all(
+        profilesToRank.map((profile) =>
+          this.#getStoredCopy("museum", profile.profile_id, CacheLevel.CACHE_ONLY)
+        )
+      ),
+    ]);
+
+    const inputs: SectionInput[] = [];
+    const leftMemberIds: string[] = [];
+
+    for (const [index, profile] of profilesToRank.entries()) {
+      for (const memberUuid of Object.keys(profile.members)) {
+        if (!isMember(profile, memberUuid) || leftUuids.includes(memberUuid)) {
+          leftMemberIds.push(skyblockStatsId(memberUuid, profile.profile_id));
+          continue;
+        }
+
+        const player = players.get(memberUuid);
+
+        if (!player) continue;
+
+        inputs.push({
+          uuid: memberUuid,
+          profile,
+          member: profile.members[memberUuid],
+          museum: museums[index]?.value?.[memberUuid],
+          prices,
+          items: items.parsed,
+          rawItems: items.raw,
+          ranked: isRanked(player.rank),
+        });
+      }
+    }
+
+    const rows: SkyBlockStatsRow[] = [];
+
+    for (const input of inputs) {
+      try {
+        // oxlint-disable-next-line no-await-in-loop -- prices one member at a time
+        rows.push(await getStatsRow(input));
+      } catch (error) {
+        logger.error(error);
+      }
+    }
+
+    await this.#leaderboardService.addMembers(
+      uuid,
+      profiles.map((profile) => profile.profile_id),
+      rows,
+      leftMemberIds
+    );
   }
 
   async #getStoredCopies(summary: ProfileSummary, sections: SkyBlockSection[], cache: CacheLevel) {
@@ -287,7 +429,7 @@ export class SkyBlockService {
         await model.replaceOne(filter, { ...filter, fetchedAt, data }, { upsert: true });
       }
 
-      return { value, fetchedAt };
+      return { value, fetchedAt, newlyStored: data !== undefined };
     } catch (error) {
       if (!(error instanceof HypixelUnavailableError)) throw error;
 
