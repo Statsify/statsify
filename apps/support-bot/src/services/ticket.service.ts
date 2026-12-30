@@ -29,20 +29,20 @@ import {
 import { CommandListener } from "#lib";
 import { Inject, Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
-import { Ticket } from "@statsify/schemas";
+import { type Ticket, TicketSchema } from "@statsify/schemas";
 import { config } from "@statsify/config";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import type { Model } from "mongoose";
 
 @Service()
 export class TicketService {
   readonly #channelService: ChannelService;
   readonly #messageService: MessageService;
-  readonly #ticketModel: ReturnModelType<typeof Ticket>;
+  readonly #ticketModel: Model<Ticket>;
 
   constructor(
     channelService: ChannelService,
     messageService: MessageService,
-    @Inject(() => Ticket) ticketModel: ReturnModelType<typeof Ticket>
+    @Inject(TicketSchema.name) ticketModel: Model<Ticket>
   ) {
     this.#channelService = channelService;
     this.#messageService = messageService;

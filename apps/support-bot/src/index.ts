@@ -14,13 +14,10 @@ import { GatewayIntentBits } from "discord-api-types/v10";
 import { RestClient, WebsocketShard } from "tiny-discord";
 import { config } from "@statsify/config";
 import { join } from "node:path";
-import { setGlobalOptions } from "@typegoose/typegoose";
 import "reflect-metadata";
 import { rootLogger } from "./logger.js";
 
 const directory = import.meta.dirname;
-
-setGlobalOptions({ schemaOptions: { _id: false } });
 
 const rest = new RestClient({ token: await config("supportBot.token") });
 Container.set(RestClient, rest);

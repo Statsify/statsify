@@ -7,7 +7,7 @@
  */
 
 import { CacheInput, leaderboardField, leaderboardFields } from "./inputs.ts";
-import { Guild } from "@statsify/schemas";
+import { type Guild, GuildSchema } from "@statsify/schemas";
 import type { LeaderboardResponse } from "./responses.ts";
 import { GuildQuery } from "@statsify/api-client";
 import { authMeta } from "./auth.ts";
@@ -41,7 +41,7 @@ export const guild = {
     .meta(authMeta({ weight: 10 }))
     .input(
       z.object({
-        field: leaderboardField(Guild),
+        field: leaderboardField(GuildSchema),
         page: z.coerce.number().int().min(0).default(0),
         position: z.coerce.number().int().min(1).optional(),
         guild: z.string().min(3).max(32).nullish(),
@@ -52,6 +52,6 @@ export const guild = {
   rankings: oc
     .meta(openapi({ method: "POST", path: "/guild/leaderboards/rankings", successStatus: 201 }))
     .meta(authMeta({ weight: 3 }))
-    .input(z.object({ fields: leaderboardFields(Guild), id: z.string().length(24) }))
+    .input(z.object({ fields: leaderboardFields(GuildSchema), id: z.string().length(24) }))
     .output(type<PostLeaderboardRankingsResponse[]>()),
 };
