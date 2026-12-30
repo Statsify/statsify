@@ -137,20 +137,22 @@ function getTopItems(networth: NetworthResult, items: ItemsResource) {
   return mostValuable.map((priced) => toNetworthItem(priced, items));
 }
 
-// The library skips empty museum slots, and sacks and essence with an amount of 0.
 function countUnpricedItems(parsed: Items, unstacked: NetworthResult, items: ItemsResource) {
   const isSellable = (id: string) => id !== "SKYBLOCK_MENU" && !items.items[id]?.soulbound;
 
-  const priceable = Object.values(parsed)
-    .flat()
-    .filter((item: APIData) => Object.keys(item).length > 0)
-    .filter((item: APIData) => !("amount" in item) || item.amount > 0);
-  const sellable = priceable.filter((item: APIData) =>
-    isSellable(item.tag?.ExtraAttributes?.id ?? item.id)
-  );
+  let sellableCount = 0;
+
+  for (const item of Object.values(parsed).flat() as APIData[]) {
+    const isEmptyMuseumSlot = Object.keys(item).length === 0;
+    const isUsedUp = "amount" in item && !(item.amount > 0);
+
+    if (isEmptyMuseumSlot || isUsedUp) continue;
+    if (isSellable(item.tag?.ExtraAttributes?.id ?? item.id)) sellableCount++;
+  }
+
   const priced = getPricedItems(unstacked).filter(({ id }) => isSellable(id));
 
-  return sellable.length - priced.length;
+  return sellableCount - priced.length;
 }
 
 function getCategoryTotals({ types }: NetworthResult) {
@@ -165,7 +167,6 @@ function getCategoryTotals({ types }: NetworthResult) {
 
 let networthItemsUpdated: number | undefined;
 
-// Our patch stops the library fetching the items resource itself.
 function setNetworthItems(resource: APIData) {
   if (networthItemsUpdated === resource.lastUpdated) return;
   setItems(resource.items);

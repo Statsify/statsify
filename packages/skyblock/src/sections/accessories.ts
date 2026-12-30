@@ -282,7 +282,7 @@ async function getMissingAccessories(
   return missing;
 }
 
-// The steps come sorted best first, and a tier lists every tier above it.
+// The steps come sorted best first.
 function keepBestPerChain(sorted: MissingAccessory[]) {
   const best: MissingAccessory[] = [];
 

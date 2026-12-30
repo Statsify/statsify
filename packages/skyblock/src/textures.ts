@@ -13,8 +13,6 @@ import type { APIData } from "@statsify/util";
 const MATERIAL_IDS: Record<string, number> = {
   BOOK: 340,
   COMPASS: 345,
-  DISPENSER: 23,
-  DROPPER: 158,
   ENCHANTED_BOOK: 403,
   GOLD_BARDING: 418,
   GOLD_NUGGET: 371,
