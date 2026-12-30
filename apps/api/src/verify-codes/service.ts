@@ -26,7 +26,7 @@ export async function getOrCreateVerifyCode(
     .multi()
     .get(playerKey(uuid))
     .pExpireTime(playerKey(uuid))
-    .execTyped();
+    .execAsPipelineTyped();
 
   if (code) return { code, expiresAt };
 
