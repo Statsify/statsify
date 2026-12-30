@@ -269,7 +269,7 @@
     },
     "playerNotInGuild": {
       "description": "**{{displayName}}** no está en un gremio!",
-      "title": "Gremio inválido "
+      "title": "Gremio inválido"
     },
     "premiumRequired": {
       "description": "Echa un vistazo a todas las características disponibles [aquí](https://statsify.net/premium).",
@@ -481,7 +481,7 @@
     "lapsCompleted": "Vueltas",
     "lastAction": "Última acción",
     "lastActionTime": "Última vez conectado",
-    "lastAliveGames": "Veces al ser el último vivo ",
+    "lastAliveGames": "Veces al ser el último vivo",
     "lastGame": "Último Juego",
     "lastLogin": "Última conexión",
     "layers": "Capas",
