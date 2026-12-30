@@ -10,6 +10,7 @@ import accessories from "./generated/accessories.json" with { type: "json" };
 import bestiary from "./generated/bestiary.json" with { type: "json" };
 import essenceTextures from "./generated/essence-textures.json" with { type: "json" };
 import essenceShops from "./generated/essenceshops.json" with { type: "json" };
+import garden from "./generated/garden.json" with { type: "json" };
 import hoppity from "./generated/hoppity.json" with { type: "json" };
 import hotfLayout from "./generated/hotflayout.json" with { type: "json" };
 import hotmLayout from "./generated/hotmlayout.json" with { type: "json" };
@@ -101,4 +102,13 @@ export interface BestiaryFamily {
 export const BESTIARY = bestiary as {
   brackets: Record<string, number[]>;
   pages: { category?: string; name: string; families: BestiaryFamily[] }[];
+};
+
+// Crop milestones are keyed by the API's crop id, upgrades by level count.
+export const GARDEN = garden as {
+  gardenExp: number[];
+  cropMilestones: Record<string, number[]>;
+  plots: number;
+  cropUpgrades: number;
+  composterUpgrades: Record<string, number>;
 };

@@ -33,9 +33,11 @@ export {
   type DungeonGrade,
 } from "./sections/dungeons.ts";
 export { TROPHY_TIERS, type FishingSection, type TrophyHunterRank } from "./sections/fishing.ts";
+export type { GearSection } from "./sections/gear.ts";
 export { WHISPERS, type Whisper } from "./sections/hotf.ts";
 export { POWDERS, type Powder } from "./sections/hotm.ts";
 export type { JacobBracket } from "./sections/jacob.ts";
+export { RIFT_TOTALS } from "./sections/rift.ts";
 export type { TreeNode } from "./skill-tree.ts";
 export { SKILLS, type Skill } from "./sections/skills.ts";
 export type { PetView } from "./sections/pets.ts";

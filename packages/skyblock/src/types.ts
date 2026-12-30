@@ -45,6 +45,8 @@ export interface PlayerRef {
   displayName: string;
 }
 
+export const MUSEUM_MILESTONES = 40;
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
@@ -77,6 +79,8 @@ export interface SkyBlockProfileView<Member = Partial<MemberView>>
   member: Member;
   player: PlayerSkyBlock;
 }
+
+export type Slots = (ItemView | null)[];
 
 export interface Level {
   level: number;
@@ -139,6 +143,7 @@ export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runi
 
 export interface ItemView {
   id: string;
+  name: string;
   rarity?: Rarity;
   texture: ItemTexture;
   // An accessory's enrichment is its stat id.
@@ -154,6 +159,7 @@ export type ItemRequirement =
   | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
 
 export interface ItemsResource {
+  museum: Record<string, { category: string; xp: number; upgrade?: string }>;
   items: Record<
     string,
     {
