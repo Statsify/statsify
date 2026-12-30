@@ -33,6 +33,8 @@ const LEVEL_COLORS = [
   { req: 480, color: "§4" },
 ];
 
+const getLevelColor = (level: number) => LEVEL_COLORS.findLast(({ req }) => level >= req)!.color;
+
 const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
 
 export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
@@ -83,7 +85,8 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     gameMode: getGameMode(profile),
     selected: profile.selected ?? false,
     level,
-    levelColor: LEVEL_COLORS.findLast(({ req }) => level >= req)!.color,
+    levelColor: getLevelColor(level),
+    nextLevelColor: getLevelColor(level + 1),
     xp,
     newProfile: isNewProfile(member),
     purse: member.currencies?.coin_purse ?? 0,

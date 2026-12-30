@@ -50,6 +50,7 @@ export interface ProfileSummary {
   selected: boolean;
   level: number;
   levelColor: string;
+  nextLevelColor: string;
   xp: number;
   newProfile: boolean;
   purse: number;
