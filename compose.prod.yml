@@ -4,8 +4,9 @@ configs:
   redis:
     content: &redis-conf |
       bind 127.0.0.1 -::1
-      save 1800 1
       maxmemory 20gb
+      appendonly yes
+      save 86400 1
 
 services:
   mongo:
