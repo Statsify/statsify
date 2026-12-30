@@ -127,6 +127,36 @@ export function hasDungeonStats(lore: string[]) {
   );
 }
 
+const GRANT_TERM = /^(?:([+-][\d,.]+)[^\s\w%]? )?(?:[^\s\w] )?([A-Z][\w']*(?: [A-Z][\w']*)*)$/;
+
+// An attribute's level I lore can grant stats, as in "Grants +0.5 Magic Find."
+export function readAttributeGrants(lore: string[]) {
+  const lines = lore.slice(1).map((line) => removeFormatting(normalizeItemText(line)).trim());
+  const end = lines.findIndex((line) => line.endsWith(".")) + 1;
+  const sentence = lines.slice(0, end).join(" ").replaceAll(/\s+/g, " ");
+  // A "which" clause only describes the stat.
+  const list = /^Grants (.+?)(?: which [^.]+)?\.$/.exec(sentence)?.[1];
+
+  if (!list) return;
+
+  const grants: StatValue[] = [];
+  // One amount covers the stats after it, as in "+1 ☘ Mining, ☘ Farming".
+  let value: number | undefined;
+
+  for (const term of list.split(/,? and |, /)) {
+    const [, amount, name] = GRANT_TERM.exec(term) ?? [];
+
+    if (amount) value = parseAmount(amount);
+    const stat = name && parseStatName(name);
+
+    // A conditional grant, like one against some mobs, gives no stats.
+    if (!stat || value === undefined) return;
+    grants.push({ stat, value });
+  }
+
+  return grants;
+}
+
 const CONDITION = /\b(?:against|while|when)\b/;
 
 const LEADING_STAT_NAME = /^[A-Z][\w']*(?: [A-Z][\w']*)*/;
@@ -276,6 +306,39 @@ if (import.meta.vitest) {
     it("should skip a bonus against some mobs", () => {
       const lore = ["§7Kill Spiders to accumulate defense against them", "§7Piece Bonus: §a+215❈"];
       expect(parsePieceBonuses(lore)).toEqual([]);
+    });
+  });
+
+  suite("readAttributeGrants", () => {
+    it("should give each stat in the list the amount before it", () => {
+      const ultimateDna = [
+        "§6Ultimate DNA I",
+        "§7Grants §6+1 \uE053 Mining Fortune§7, §6\uE051",
+        "§6Farming Fortune§7, and §6\uE054 Foraging",
+        "§6Fortune§7.",
+        "",
+      ];
+      expect(readAttributeGrants(ultimateDna)).toEqual([
+        { stat: "mining_fortune", value: 1 },
+        { stat: "farming_fortune", value: 1 },
+        { stat: "foraging_fortune", value: 1 },
+      ]);
+    });
+
+    it("should skip a grant against some mobs or one that isn't a stat", () => {
+      const blazingResistance = [
+        "§6Blazing Resistance I",
+        "§7Grants §a+4 \uE008 Defense §7against §4\uE07C",
+        "§4Infernal §7mobs.",
+      ];
+      expect(readAttributeGrants(blazingResistance)).toBeUndefined();
+      expect(
+        readAttributeGrants([
+          "§6Accessory Size I",
+          "§7Grants §a+1 §7extra §aAccessory Bag",
+          "§7slots.",
+        ])
+      ).toBeUndefined();
     });
   });
 
