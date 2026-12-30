@@ -23,11 +23,22 @@
     {
       "description": "Keep the Dockerfile's versions in the same update as package.json",
       "matchPackageNames": ["node"],
-      "groupName": "node"
+      "groupName": "node",
+      "overrideDatasource": "docker"
     },
     {
-      "matchPackageNames": ["pnpm", "ghcr.io/pnpm/pnpm"],
+      "description": "Keep the Dockerfile's Rust in the same update as rust-toolchain.toml",
+      "matchPackageNames": ["rust"],
+      "groupName": "rust"
+    },
+    {
+      "matchPackageNames": ["pnpm"],
       "groupName": "pnpm"
+    },
+    {
+      "description": "Update the Dockerfile's pnpm from npm instead",
+      "matchPackageNames": ["ghcr.io/pnpm/pnpm"],
+      "enabled": false
     },
     {
       "matchPackageNames": ["turbo"],

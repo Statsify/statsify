@@ -1,9 +1,18 @@
 {
   "$schema": "https://turborepo.org/schema.json",
-  "globalDependencies": ["tsconfig.base.json", ".swcrc", "Cargo.toml", "Cargo.lock"],
+  "globalDependencies": [
+    "tsconfig.base.json",
+    ".swcrc",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml"
+  ],
   "ui": "tui",
   "futureFlags": {
-    "pruneIncludesGlobalFiles": true
+    "affectedUsingTaskInputs": true,
+    "pruneIncludesGlobalFiles": true,
+    "experimentalCargoWorkspaces": true,
+    "experimentalTaskCommand": true
   },
   "globalPassThroughEnv": [
     "RUSTUP_HOME",
@@ -16,7 +25,8 @@
       "outputs": ["dist/**", ".next/**"],
       "dependsOn": ["^build"]
     },
-    "@statsify/skin-renderer#build:napi": {
+    "statsify-skin-renderer#build": {
+      "command": ["pnpm", "build:napi"],
       "outputs": ["*.node", "index.cjs", "index.d.ts"]
     },
     "@statsify/skin-renderer#build:wasm": {
@@ -24,7 +34,7 @@
     },
     "api#build": {
       "outputs": ["dist/**"],
-      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+      "dependsOn": ["^build", "statsify-skin-renderer#build"]
     },
     "typecheck": {
       "outputs": [".tsbuild/**"],
@@ -40,18 +50,25 @@
     },
     "lint": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
       "dependsOn": []
     },
     "lint:ci": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
       "dependsOn": []
+    },
+    "statsify-rust#lint:ci": {
+      "dependsOn": ["statsify-rust#lint"]
     },
     "fmt": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxfmtrc.jsonc", "$TURBO_ROOT$/rustfmt.toml"],
       "dependsOn": []
     },
     "fmt:ci": {
       "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxfmtrc.jsonc", "$TURBO_ROOT$/rustfmt.toml"],
       "dependsOn": []
     }
   }

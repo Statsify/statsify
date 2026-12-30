@@ -1,11 +1,11 @@
-# renovate: datasource=docker depName=ghcr.io/pnpm/pnpm
+# renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=12.26.0
 # renovate: datasource=docker depName=node
 ARG NODE_VERSION=26.15.0
 # renovate: datasource=npm depName=turbo
 ARG TURBO_VERSION=2.11.17
 # renovate: datasource=docker depName=rust
-ARG RUST_VERSION=1.99
+ARG RUST_VERSION=1.99.1
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
 ARG SUPERCRONIC_AMD64_TAG=v0.2.52
 ARG SUPERCRONIC_AMD64_SHA256=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f
@@ -18,10 +18,12 @@ FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 # install rust
 FROM rust:${RUST_VERSION}-slim-bookworm AS base
 ARG NODE_VERSION
+ARG RUST_VERSION
 ARG TURBO_VERSION
 
 # set rust env
 ENV RUSTUP_HOME="/usr/local/rustup"
+ENV RUSTUP_TOOLCHAIN="${RUST_VERSION}"
 ENV CARGO_HOME="/usr/local/cargo"
 ENV CARGO_TARGET_DIR="/app/target"
 
@@ -46,6 +48,8 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
+    --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
     cd /src && \
     turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
 
