@@ -238,7 +238,9 @@ export class RatiosCommand {
       },
     }));
 
-    return paginate(context, pages);
+    const message = await paginate(context, pages);
+
+    return { ...message, ...this.#apiService.hypixelBusyNotice(player) };
   }
 
   #getModeStats(game: PlayerStats[keyof PlayerStats], mode: GameModeWithSubModes<any>) {

@@ -46,12 +46,10 @@ export class AvailableCommand {
       return { embeds: [base] };
     }
 
-    const uuid = await this.#apiService
-      .getPlayerSkinTextures(name.trim())
-      .then((player) => player.uuid.replaceAll("-", ""))
-      .catch(() => undefined);
+    const owner = await this.#apiService.getUsernameOwner(name);
 
-    if (uuid) {
+    if (owner) {
+      const uuid = owner.uuid.replaceAll("-", "");
       const head = await minecraftHeadAttachment(this.#apiService, uuid);
 
       base

@@ -8,6 +8,7 @@
 
 import type { APIData } from "@statsify/util";
 import type { Image } from "skia-canvas";
+import { MOJANG_REQUEST_TIMEOUT, type PlayerService } from "#player";
 import { ORPCError } from "@orpc/server";
 import { PlayerNotFoundException } from "@statsify/api-client";
 import { Skin } from "@statsify/schemas";
@@ -18,10 +19,13 @@ import { keepAliveAgent } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
 
-const MOJANG_REQUEST_TIMEOUT = 5_000;
-
 export class SkinService {
+  readonly #playerService: PlayerService;
   readonly #skinModel = getModelForClass(Skin);
+
+  constructor(playerService: PlayerService) {
+    this.#playerService = playerService;
+  }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
@@ -64,7 +68,7 @@ export class SkinService {
       return cachedSkin;
     }
 
-    const uuid = isUsername ? await this.#getUuid(tag) : tag;
+    const uuid = isUsername ? await this.#playerService.getUuid(tag) : tag;
 
     const skin = await this.#requestSkin(uuid).catch((error) => {
       if (cachedSkin) return cachedSkin;
@@ -106,19 +110,6 @@ export class SkinService {
     return Buffer.from(await response.arrayBuffer());
   }
 
-  async #getUuid(username: string): Promise<string> {
-    const response = await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`, {
-      dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(MOJANG_REQUEST_TIMEOUT),
-    });
-
-    if (response.status === 404) throw new PlayerNotFoundException();
-    if (!response.ok) throw new ORPCError("INTERNAL_SERVER_ERROR");
-
-    const body = (await response.json()) as MojangProfile;
-    return body.id;
-  }
-
   async #requestSkin(uuid: string) {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
@@ -135,11 +126,4 @@ export class SkinService {
 
     return new Skin(body);
   }
-}
-
-interface MojangProfile {
-  id: string;
-  name: string;
-  legacy?: true;
-  demo?: true;
 }

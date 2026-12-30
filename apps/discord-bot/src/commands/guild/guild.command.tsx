@@ -66,7 +66,7 @@ export class GuildCommand extends GuildTopSubCommand {
       gameIcons,
     };
 
-    return paginate(context, [
+    const message = await paginate(context, [
       {
         label: t("overall"),
         generator: () => render(<GuildProfile {...props} page="overall" />, getTheme(user)),
@@ -84,6 +84,8 @@ export class GuildCommand extends GuildTopSubCommand {
         generator: () => render(<GuildProfile {...props} page="misc" />, getTheme(user)),
       },
     ]);
+
+    return { ...message, ...this.apiService.hypixelBusyNotice(guild) };
   }
 
   @SubCommand({ description: (t) => t("commands.guild-list"), args: GuildArgument })
@@ -110,6 +112,7 @@ export class GuildCommand extends GuildTopSubCommand {
     const buffer = await canvas.toBuffer("png");
 
     return {
+      ...this.apiService.hypixelBusyNotice(guild),
       files: [{ name: "guild-list.png", data: buffer, type: "image/png" }],
     };
   }
@@ -147,6 +150,7 @@ export class GuildCommand extends GuildTopSubCommand {
     const buffer = await canvas.toBuffer("png");
 
     return {
+      ...this.apiService.hypixelBusyNotice(guild),
       files: [{ name: "guild-member.png", data: buffer, type: "image/png" }],
     };
   }

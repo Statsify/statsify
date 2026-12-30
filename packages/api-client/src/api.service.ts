@@ -72,11 +72,13 @@ export class ApiService {
     this.#apiKey = apiKey;
   }
 
-  getCachedPlayer(tag: string, cache: CacheLevel) {
-    return this.#requestKey<GetPlayerResponse, "player">("/player", "player", {
-      player: tag,
-      cache,
-    });
+  async getCachedPlayer(tag: string, cache: CacheLevel) {
+    const { player, hypixelUnavailable, cachedAt } = await this.#request<GetPlayerResponse>(
+      "/player",
+      { player: tag, cache }
+    );
+
+    return Object.assign(player, { hypixelUnavailable, cachedAt });
   }
 
   deletePlayer(tag: string) {
@@ -119,11 +121,13 @@ export class ApiService {
     });
   }
 
-  getGuild(tag: string, type: GuildQuery) {
-    return this.#requestKey<GetGuildResponse, "guild">("/guild", "guild", {
-      guild: tag,
-      type,
-    });
+  async getGuild(tag: string, type: GuildQuery) {
+    const { guild, hypixelUnavailable, cachedAt } = await this.#request<GetGuildResponse>(
+      "/guild",
+      { guild: tag, type }
+    );
+
+    return Object.assign(guild, { hypixelUnavailable, cachedAt });
   }
 
   getGuildLeaderboard(
@@ -184,11 +188,13 @@ export class ApiService {
     });
   }
 
-  getPlayerSession(tag: string, userUuid?: string) {
-    return this.#requestKey<GetSessionResponse, "player">("/session", "player", {
+  async getPlayerSession(tag: string, userUuid?: string) {
+    const { player, hypixelUnavailable } = await this.#request<GetSessionResponse>("/session", {
       player: tag,
       userUuid,
     });
+
+    return Object.assign(player, { hypixelUnavailable });
   }
 
   resetPlayerSession(tag: string) {

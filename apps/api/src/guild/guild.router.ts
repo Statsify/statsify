@@ -6,17 +6,20 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { GUILD_CACHE_DURATION } from "./guild.service.ts";
 import { Guild } from "@statsify/schemas";
 import { LeaderboardQuery } from "@statsify/api-client";
 import { authed } from "../orpc.ts";
 
 export const guildRouter = authed.guild.router({
   get: authed.guild.get.handler(async ({ input: { guild: tag, type, cache }, context }) => {
-    const guild = await context.guildService.get(tag, type, cache);
+    const { guild, hypixelUnavailable } = await context.guildService.get(tag, type, cache);
 
     return {
       success: !!guild,
       guild,
+      hypixelUnavailable,
+      cachedAt: guild.expiresAt - GUILD_CACHE_DURATION,
     };
   }),
 

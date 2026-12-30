@@ -12,15 +12,14 @@ import { authMeta } from "./auth.ts";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { GetPlayerResponse, SuccessResponse } from "@statsify/api-client";
-import type { Player } from "@statsify/schemas";
+import type { GetPlayerResponse, GetSessionResponse, SuccessResponse } from "@statsify/api-client";
 
 export const session = {
   get: oc
     .meta(openapi({ method: "GET", path: "/session" }))
     .meta(authMeta({ weight: 2 }))
     .input(PlayerInput.extend({ userUuid: z.string().optional() }))
-    .output(type<{ success: boolean; player: Player | null }>()),
+    .output(type<GetSessionResponse>()),
 
   reset: oc
     .meta(openapi({ method: "PATCH", path: "/session", inputStructure: "detailed" }))
