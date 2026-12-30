@@ -258,9 +258,11 @@ export const SKYBLOCK_CARDS = {
 
 export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 
+export const getSkyBlockHeading = (title: string) => `§l${FormattedGame.SKYBLOCK} §f${title}`;
+
 export function getSkyBlockTitle(t: LocalizeFunction, profile: ProfileSummary, card: SkyBlockCard) {
   return {
-    title: `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}`,
+    title: getSkyBlockHeading(card.title(t)),
     subtitle: `§r(${formatProfileName(profile)}§r)`,
   };
 }
