@@ -30,11 +30,6 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
-      - name: Install Rust
-        run: |
-          rustup toolchain install --no-self-update
-          rustup component add clippy rustfmt
-
       - name: Turbo cache
         id: turbo-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6

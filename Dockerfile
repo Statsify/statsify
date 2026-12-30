@@ -18,10 +18,12 @@ FROM ghcr.io/pnpm/pnpm:${PNPM_VERSION} AS pnpm-bin
 # install rust
 FROM rust:${RUST_VERSION}-slim-bookworm AS base
 ARG NODE_VERSION
+ARG RUST_VERSION
 ARG TURBO_VERSION
 
 # set rust env
 ENV RUSTUP_HOME="/usr/local/rustup"
+ENV RUSTUP_TOOLCHAIN="${RUST_VERSION}"
 ENV CARGO_HOME="/usr/local/cargo"
 ENV CARGO_TARGET_DIR="/app/target"
 
