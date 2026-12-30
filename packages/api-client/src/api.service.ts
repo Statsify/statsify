@@ -171,10 +171,11 @@ export class ApiService {
     });
   }
 
-  getPlayerSkin(uuid: string, user: User | null) {
+  getPlayerSkin(uuid: string, user: User | null, armor: object = {}) {
     const route = User.hasExtrudedSkins(user) ? "skin/extruded" : "skin";
     return this.#requestImage(isProduction ? `https://api.statsify.net/${route}` : `/${route}`, {
       uuid,
+      armor: Object.keys(armor).length > 0 ? JSON.stringify(armor) : undefined,
     });
   }
 
