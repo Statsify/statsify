@@ -47,6 +47,10 @@
         "groupName": "oxc"
       },
       {
+        "matchPackageNames": ["typescript"],
+        "groupName": "typescript"
+      },
+      {
         "matchPackageNames": ["mongoose", "@typegoose/typegoose"],
         "matchUpdateTypes": ["major"],
         "groupName": "mongoose"
