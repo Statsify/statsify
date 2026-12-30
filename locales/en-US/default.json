@@ -618,7 +618,62 @@
     "airTime": "Air Time",
     "potionsSplashed": "Potions Splashed",
     "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "grenadeKills": "Grenade Kills",
+    "fishing": {
+      "activeRod": "Active Rod",
+      "activeTrail": "Active Trail",
+      "catches": "Catches",
+      "catchTypes": {
+        "creature": "Creatures",
+        "fish": "Fish",
+        "junk": "Junk",
+        "mythical": "Mythicals",
+        "plant": "Plants",
+        "treasure": "Treasure"
+      },
+      "enchants": {
+        "collector": "Collector",
+        "dumpsterDiver": "Dumpster Diver",
+        "herbivore": "Herbivore",
+        "luck": "Luck",
+        "lure": "Lure",
+        "mythicalHook": "Mythical Hook",
+        "neptunesFury": "Neptune's Fury",
+        "vulcansBlessing": "Vulcan's Blessing"
+      },
+      "environmentBreakdown": "Environment Breakdown",
+      "environments": {
+        "ice": "Ice",
+        "lava": "Lava",
+        "water": "Water"
+      },
+      "fireproofing": {
+        "flame": "Flame",
+        "scales": "Scales",
+        "sealant": "Sealant",
+        "title": "Fireproofing"
+      },
+      "lifetimeCatches": "Lifetime Catches",
+      "maxed": "Maxed",
+      "maxWeight": "Max Weight",
+      "overviewTitle": "Stats",
+      "page": "Page {{page}} / {{pages}}",
+      "pages": {
+        "mythicals": "Mythicals",
+        "overview": "Overview"
+      },
+      "rarities": {
+        "common": "Common",
+        "rare": "Rare",
+        "ultra_rare": "Ultra Rare",
+        "uncommon": "Uncommon"
+      },
+      "rarity": "Rarity",
+      "rodPerks": "Rod Perks",
+      "share": "Share",
+      "specialFish": "Special Fish",
+      "totalCatches": "Total Catches"
+    }
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) Join our **$t(socials.discord)** and get **20% lower cooldowns** $t(emojis:heart)",
