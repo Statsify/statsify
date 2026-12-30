@@ -7,7 +7,8 @@
  */
 
 import { Card } from "./components/Card.js";
-import { type SidebarItem, Table } from "#components";
+import { Progression } from "@statsify/schemas";
+import { type SidebarItem, Table, formatProgression } from "#components";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
@@ -21,9 +22,17 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
       : { value: t(Math.floor(profile.bank)), color: "§6" };
   const networthHidden = networth!.noInventory && !profile.newProfile;
 
+  const { xpCurrent, xpForNext } = level!;
+  const currentLevel = `§8[${profile.levelColor}${profile.level}§8]`;
+  const description = `§7${t("stats.level")}: ${currentLevel}\n${formatProgression({
+    t,
+    label: t("skyblock.xp"),
+    progression: new Progression(xpCurrent, xpForNext!),
+    currentLevel,
+    nextLevel: `§8[${profile.nextLevelColor}${profile.level + 1}§8]`,
+  })}`;
+
   const sidebar: SidebarItem[] = [
-    [t("skyblock.level"), t(profile.level), profile.levelColor],
-    [t("skyblock.xp"), t(level!.xp), "§3"],
     [t("skyblock.purse"), t(Math.floor(profile.purse)), "§6"],
     [t("skyblock.bank"), bank.value, bank.color],
   ];
@@ -32,7 +41,7 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
     sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§6"]);
 
   return (
-    <Card {...card} name={profile.displayName} sidebar={sidebar}>
+    <Card {...card} name={profile.displayName} sidebar={sidebar} description={description}>
       <Table.table>
         <Table.tr>
           <Table.td

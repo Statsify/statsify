@@ -399,7 +399,6 @@
     "hotmLevel": "HOTM Level",
     "itemsAndBankHidden": "The Inventory and Banking APIs are off, so most items and the bank aren't counted.",
     "itemsHidden": "The Inventory API is off for this profile, so most items aren't counted.",
-    "level": "SkyBlock Level",
     "listings": "BIN Listings",
     "loadout": "Loadout",
     "loadoutOf": "{{selected}} of {{total}}",

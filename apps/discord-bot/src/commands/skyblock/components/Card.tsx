@@ -18,12 +18,14 @@ export interface CardProps extends Pick<
 > {
   name: string;
   sidebar?: SidebarItem[];
+  description?: string;
   children: JSX.Children;
 }
 
 export const Card = ({
   name,
   sidebar = [],
+  description,
   title,
   skin,
   badge,
@@ -33,7 +35,15 @@ export const Card = ({
   children,
 }: CardProps) => (
   <Container background={background}>
-    <Header skin={skin} name={name} badge={badge} sidebar={sidebar} title={title} time="LIVE" />
+    <Header
+      skin={skin}
+      name={name}
+      badge={badge}
+      sidebar={sidebar}
+      title={title}
+      description={description}
+      time="LIVE"
+    />
     <>{children}</>
     <Footer logo={logo} user={user} />
   </Container>
