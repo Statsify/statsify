@@ -37,6 +37,9 @@ export function toItemView(item: APIData): ItemView {
   };
 }
 
+// The resource writes some names like "%%red%%Volcanic Rock".
+const COLOR_MARKUP = /%%\w+%%/g;
+
 const CHECKED_REQUIREMENTS = ["SLAYER", "HEART_OF_THE_MOUNTAIN"];
 
 const toItemRequirement = ({ type, slayer_boss_type, level, tier }: APIData): ItemRequirement =>
@@ -50,7 +53,7 @@ export function parseItemsResource(raw: APIData): ItemsResource {
     const tier = item.tier ?? "COMMON";
 
     items[item.id] = {
-      name: item.name,
+      name: item.name.replaceAll(COLOR_MARKUP, ""),
       material: item.material,
       durability: item.durability,
       tier: tier === "SUPREME" ? "DIVINE" : RARITIES.find((rarity) => rarity === tier),

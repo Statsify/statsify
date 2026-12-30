@@ -13,6 +13,7 @@ import { hypixelResources } from "./hypixel-resources.ts";
 import { player } from "./player.ts";
 import { session } from "./session.ts";
 import { skin } from "./skin.ts";
+import { skyblock } from "./skyblock.ts";
 import { user } from "./user.ts";
 import { home } from "./home.ts";
 
@@ -24,6 +25,7 @@ export const contract = {
   player,
   session,
   skin,
+  skyblock,
   user,
   home,
 };
