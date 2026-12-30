@@ -151,6 +151,14 @@ export class SkyBlockCommand {
     );
   }
 
+  @SubCommand({
+    description: (t) => t("commands.skyblock-price"),
+    args: [new ItemArgument()],
+  })
+  bazaar(context: CommandContext) {
+    return this.price(context);
+  }
+
   async #run(context: CommandContext, name: SkyBlockCardName) {
     const card: SkyBlockCard = SKYBLOCK_CARDS[name];
     const { sections, profile: cardProfile } = card;
