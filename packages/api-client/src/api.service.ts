@@ -17,6 +17,9 @@ import {
   GetPlayerSearchResponse,
   GetSessionResponse,
   GetSkinTexturesResponse,
+  GetSkyBlockItemsResponse,
+  GetSkyBlockPriceResponse,
+  GetSkyBlockProfileResponse,
   GetStatusResponse,
   GetUserResponse,
   GetWatchdogResponse,
@@ -28,6 +31,7 @@ import {
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
+import type { SkyBlockSection } from "@statsify/skyblock";
 import { loadImage } from "@statsify/rendering";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
@@ -38,7 +42,11 @@ interface ExtraData {
   headers?: Record<string, string>;
   body?: Record<string, any> | Buffer;
   responseType?: "json" | "arraybuffer";
+  timeout?: number;
 }
+
+const REQUEST_TIMEOUT = 10_000;
+const SKYBLOCK_REQUEST_TIMEOUT = 30_000;
 
 export class ApiRequestError extends Error {
   readonly response?: { status: number; data: unknown };
@@ -115,6 +123,37 @@ export class ApiService {
 
   getPlayerAutocomplete(query: string) {
     return this.#requestKey<GetPlayerSearchResponse, "players">("/player/search", "players", {
+      query,
+    });
+  }
+
+  getCachedSkyBlockProfile(
+    tag: string,
+    sections: SkyBlockSection[],
+    cache: CacheLevel,
+    profile?: string
+  ) {
+    return this.#requestKey<GetSkyBlockProfileResponse, "profile">(
+      "/skyblock/profile",
+      "profile",
+      { player: tag, profile, sections: sections.join(","), cache },
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockPrice(item: string) {
+    return this.#requestKey<GetSkyBlockPriceResponse, "price">(
+      "/skyblock/price",
+      "price",
+      { item },
+      "GET",
+      { timeout: SKYBLOCK_REQUEST_TIMEOUT }
+    );
+  }
+
+  getSkyBlockItems(query: string) {
+    return this.#requestKey<GetSkyBlockItemsResponse, "items">("/skyblock/items", "items", {
       query,
     });
   }
@@ -272,9 +311,10 @@ export class ApiService {
     url: string,
     key: K,
     params?: Record<string, unknown>,
-    method: Method = "GET"
+    method: Method = "GET",
+    extra?: ExtraData
   ) {
-    const data = await this.#request<T>(url, params, method);
+    const data = await this.#request<T>(url, params, method, extra);
 
     if (data[key] === undefined || data[key] === null) {
       throw new Error(`Key not found: ${String(key)}`);
@@ -287,7 +327,7 @@ export class ApiService {
     url: string,
     params: Record<string, unknown> | undefined,
     method: Method = "GET",
-    { body, headers, responseType = "json" }: ExtraData = {}
+    { body, headers, responseType = "json", timeout = REQUEST_TIMEOUT }: ExtraData = {}
   ): Promise<T> {
     const baseUrl = this.#apiRoute.endsWith("/") ? this.#apiRoute : `${this.#apiRoute}/`;
     const requestUrl = new URL(url.replace(/^\//, ""), baseUrl);
@@ -314,7 +354,7 @@ export class ApiService {
       },
       body: isJson ? JSON.stringify(body) : body && new Uint8Array(body),
       dispatcher: keepAliveAgent,
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(timeout),
     }).catch((error) => {
       throw toRequestError(error);
     });

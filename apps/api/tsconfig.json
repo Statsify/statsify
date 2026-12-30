@@ -12,6 +12,7 @@
     { "path": "../../packages/logger" },
     { "path": "../../packages/rendering" },
     { "path": "../../packages/schemas" },
+    { "path": "../../packages/skyblock" },
     { "path": "../../packages/util" }
   ]
 }
