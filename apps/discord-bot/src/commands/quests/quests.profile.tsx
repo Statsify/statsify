@@ -247,7 +247,7 @@ export const QuestsProfile = ({
   const sidebar: SidebarItem[] = [[t("stats.total"), t(quests.total), "§b"]];
 
   if (api !== "overall") {
-    sidebar.push([t("stats.game-total", { game: formatted }), t(quests[period][api].total), "§a"]);
+    sidebar.push([t("stats.gameTotal"), t(quests[period][api].total), "§a"]);
   }
 
   const title =
