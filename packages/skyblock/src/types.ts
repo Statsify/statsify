@@ -57,7 +57,7 @@ export interface Level {
 
 // Prices are per unit.
 export type PriceEntry =
-  | { coins: number; source: "bin"; listings: number }
+  | { coins: number; source: "bin" }
   | { coins: number; source: "bazaar"; buy: number }
   | { coins: number; source: "npc" };
 
@@ -67,12 +67,8 @@ export interface PriceMap {
 }
 
 interface BazaarProduct {
-  instantBuy?: number;
-  instantSell?: number;
   buyPrice: number;
   sellPrice: number;
-  buyMovingWeek: number;
-  sellMovingWeek: number;
 }
 
 export type Bazaar = Record<string, BazaarProduct>;
