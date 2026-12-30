@@ -8,8 +8,7 @@
 
 import { Card, HiddenCard } from "./components/Card.js";
 import { type SidebarItem, Table } from "#components";
-import { GridRows } from "./components/ItemGrid.js";
-import { LevelBar } from "./components/LevelBar.js";
+import { type LevelBarProps, LevelBarRows } from "./components/LevelBar.js";
 import { SKILLS, type Skill } from "@statsify/skyblock";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
@@ -46,14 +45,24 @@ export const SkyBlockSkillsProfile = ({ profile, t, ...card }: SkyBlockProfilePr
 
   const sidebar: SidebarItem[] = [[t("skyblock.skillAverage"), t(skills.average), "§a"]];
 
-  const cells = SKILLS.map((name) => (
-    <LevelBar title={prettify(name)} level={skills.skills[name]} color={SKILL_COLORS[name]} t={t} />
-  ));
+  const bars = SKILLS.map((name): LevelBarProps => {
+    const level = skills.skills[name];
+    const maxed = level.xpForNext === undefined;
+    const xp = t(Math.floor(level.xpCurrent));
+
+    return {
+      title: prettify(name),
+      level,
+      color: SKILL_COLORS[name],
+      t,
+      notes: maxed && level.xpCurrent > 0 ? [`§7${t("skyblock.xpPastMax", { xp })}`] : [],
+    };
+  });
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
       <Table.table>
-        <GridRows columns={4}>{cells}</GridRows>
+        <LevelBarRows bars={bars} columns={3} />
       </Table.table>
     </Card>
   );
