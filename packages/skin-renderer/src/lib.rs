@@ -12,6 +12,8 @@ mod material;
 mod mesh;
 mod model;
 #[cfg(not(target_arch = "wasm32"))]
+mod mount;
+#[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod pose;
 mod renderer;

@@ -22,6 +22,26 @@ export const skinRouter = authed.skin.router({
       png(await context.skinService.getRender(uuid, true, options))
   ),
 
+  kart: authed.skin.kart.handler(async ({ input, context }) =>
+    png(await context.skinService.getKartRender(input))
+  ),
+
+  warlords: authed.skin.warlords.handler(async ({ input, context }) =>
+    png(await context.skinService.getWarlordsRender(input))
+  ),
+
+  warlordsWeapon: authed.skin.warlordsWeapon.handler(async ({ input, context }) =>
+    png(await context.skinService.getWarlordsWeaponRender(input))
+  ),
+
+  warlordsMount: authed.skin.warlordsMount.handler(async ({ input, context }) =>
+    png(await context.skinService.getWarlordsMountRender(input))
+  ),
+
+  smash: authed.skin.smash.handler(async ({ input, context }) =>
+    png(await context.skinService.getSmashRender(input))
+  ),
+
   textures: authed.skin.textures.handler(async ({ input: { player }, context }) => {
     const skin = await context.skinService.getSkin(player);
     return { success: !!skin, skin };
