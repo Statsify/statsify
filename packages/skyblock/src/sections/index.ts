@@ -12,7 +12,8 @@ import { getHotm, type HotmSection } from "./hotm.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
-import type { ItemsResource } from "#types";
+import { toSkyBlockLevel } from "#leveling";
+import type { ItemsResource, Level } from "#types";
 import type { APIData } from "@statsify/util";
 
 type SectionNeed = "items";
@@ -31,6 +32,7 @@ export interface MemberView {
   hotm?: HotmSection;
   dungeons?: DungeonsSection;
   slayers?: SlayersSection;
+  level?: Level;
 }
 
 interface Section<K extends keyof MemberView> {
@@ -45,6 +47,10 @@ export const SECTIONS: { [K in keyof MemberView]-?: Section<K> } = {
   },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
+  level: {
+    needs: [],
+    compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
+  },
   pets: {
     needs: [],
     compute: async ({ member, items }) => getPets(member, items),

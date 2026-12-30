@@ -7,7 +7,7 @@
  */
 
 import { LEVELING } from "#data";
-import { SKYBLOCK_XP_PER_LEVEL } from "#leveling";
+import { toSkyBlockLevel } from "#leveling";
 import { minecraftColors, type APIData } from "@statsify/util";
 import type { GameMode, ProfileSummary } from "#types";
 
@@ -43,7 +43,7 @@ function isNewProfile(member: APIData) {
 export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
-  const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
+  const { level } = toSkyBlockLevel(xp);
 
   return {
     id: profile.profile_id,

@@ -11,9 +11,9 @@ import { type Level, RARITIES, type Rarity } from "#types";
 import { add } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
-export const SKYBLOCK_XP_PER_LEVEL = 100;
+const SKYBLOCK_XP_PER_LEVEL = 100;
 
-export const PET_RARITIES = RARITIES.slice(0, 6);
+const PET_RARITIES = RARITIES.slice(0, 6);
 
 const COSTS_TO_LEVEL_100 = 99;
 
@@ -59,6 +59,21 @@ export const getFractionalLevel = ({ level, progress, xpForNext }: Level) =>
 
 export const toLevelCosts = (thresholds: number[]) =>
   thresholds.map((threshold, i) => threshold - (thresholds[i - 1] ?? 0));
+
+// SkyBlock levels have no cap, and maxLevel is the next one.
+export function toSkyBlockLevel(xp: number): Level {
+  const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
+  const xpCurrent = xp % SKYBLOCK_XP_PER_LEVEL;
+
+  return {
+    level,
+    maxLevel: level + 1,
+    xp,
+    xpCurrent,
+    xpForNext: SKYBLOCK_XP_PER_LEVEL,
+    progress: xpCurrent / SKYBLOCK_XP_PER_LEVEL,
+  };
+}
 
 export function getBoostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
