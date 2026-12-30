@@ -39,7 +39,7 @@ export interface ItemGridEntry {
 
 export interface ItemGridProps {
   items: ItemGridEntry[];
-  icons: ItemIcons;
+  icons?: ItemIcons;
   columns?: number;
   stacked?: boolean;
   padLastRow?: boolean;
@@ -47,7 +47,7 @@ export interface ItemGridProps {
 
 interface ItemCellProps {
   item: ItemGridEntry;
-  icons: ItemIcons;
+  icons?: ItemIcons;
   stacked: boolean;
 }
 
@@ -56,8 +56,8 @@ const ItemCell = ({ item, icons, stacked }: ItemCellProps) => {
 
   return (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
-      <ItemSlot icon={texture && icons.get(texture)} />
-      <If condition={badge && icons.get(badge)}>
+      <If condition={icons}>{(icons) => <ItemSlot icon={texture && icons.get(texture)} />}</If>
+      <If condition={badge && icons?.get(badge)}>
         {(image) => <img image={image} width={16} height={16} margin={{ left: -14, top: 18 }} />}
       </If>
       {stacked ? (
