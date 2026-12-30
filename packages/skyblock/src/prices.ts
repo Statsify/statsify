@@ -50,7 +50,6 @@ function getBinPrice(prices: number[]) {
 
 const COMBINED_BOOK = /^(ENCHANTMENT_.+_)([2-5])$/;
 
-// Two books of a level combine into one of the next, up to level V.
 function getSellPrice(id: string, bazaar: Bazaar): number {
   const { sellPrice, buyPrice } = bazaar[id];
   const book = COMBINED_BOOK.exec(id);
