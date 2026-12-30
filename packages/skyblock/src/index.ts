@@ -7,6 +7,7 @@
  */
 
 export * from "./types.ts";
+export { TEXTURE_PATHS } from "./data.ts";
 export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
 export { describeKey, labelVariants } from "./price-keys.ts";
 export { getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
