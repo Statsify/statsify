@@ -16,6 +16,7 @@ import {
   IMessage,
   LocalizeFunction,
   SubCommand,
+  UnverifiedError,
 } from "@statsify/discord";
 import { type Canvas, Image } from "skia-canvas";
 import { DemoProfile } from "./demo.profile.js";
@@ -66,7 +67,7 @@ export class BadgeCommand {
     const user = context.getUser();
     const t = context.t();
 
-    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+    if (!user?.uuid) throw new UnverifiedError("verification.requiredVerification");
 
     switch (mode) {
       case "view": {

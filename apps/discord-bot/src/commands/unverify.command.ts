@@ -11,9 +11,9 @@ import {
   Command,
   CommandContext,
   EmbedBuilder,
-  ErrorMessage,
   IMessage,
   MemberService,
+  UnverifiedError,
 } from "@statsify/discord";
 import { STATUS_COLORS } from "@statsify/logger";
 import { config } from "@statsify/config";
@@ -35,7 +35,7 @@ export class UnverifyCommand {
     const userId = context.getInteraction().getUserId();
     const user = context.getUser();
 
-    if (!user?.uuid) throw new ErrorMessage("verification.notVerified");
+    if (!user?.uuid) throw new UnverifiedError("verification.notVerified");
 
     await this.#apiService.unverifyUser(userId);
 

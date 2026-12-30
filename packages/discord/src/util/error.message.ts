@@ -66,3 +66,5 @@ export class ErrorMessage extends Message {
     super(data);
   }
 }
+
+export class UnverifiedError extends ErrorMessage {}

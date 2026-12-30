@@ -13,7 +13,7 @@ import {
   InteractionResponseType,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
-import { ErrorMessage } from "#util/error.message";
+import { ErrorMessage, UnverifiedError } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
 import { User, UserTier } from "@statsify/schemas";
@@ -153,6 +153,9 @@ export abstract class AbstractCommandListener {
         content: response?.content ?? tip?.content,
       });
     } catch (err) {
+      if (err instanceof UnverifiedError && !context.hasLoadedUser())
+        return context.reply(new ErrorMessage("errors.unknown"));
+
       if (err instanceof Message) return context.reply(err);
 
       this.logger.error(`An error occurred when running "${commandName}"`);
@@ -162,7 +165,7 @@ export abstract class AbstractCommandListener {
 
   protected tierPrecondition(command: CommandResolvable, user: User | null) {
     if (!command.tier) return;
-    if (!user) throw new ErrorMessage("errors.missingSelfVerification");
+    if (!user) throw new UnverifiedError("errors.missingSelfVerification");
 
     if ((user.tier ?? UserTier.NONE) < command.tier) {
       const tierName = User.getTierName(command.tier).toLowerCase();
