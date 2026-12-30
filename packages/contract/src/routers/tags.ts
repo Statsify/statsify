@@ -16,7 +16,7 @@ import type { Tag } from "@statsify/schemas";
 
 const admin = authed({ weight: 1, role: AuthRole.ADMIN });
 
-const TagParams = z.object({ name: z.string() });
+const TagParams = z.object({ name: z.string().toLowerCase() });
 
 export const tags = {
   list: admin.meta(openapi({ method: "GET", path: "/tags" })).output(type<Tag[]>()),

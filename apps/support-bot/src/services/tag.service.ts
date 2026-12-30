@@ -99,7 +99,7 @@ export class TagService {
     if (definedError?.code === TagNotFoundError.code) throw new ErrorMessage("errors.tagNotFound");
     if (error) throw error;
 
-    listener.removeCommand(name);
+    listener.removeCommand(tag.name);
 
     await this.#commandPoster.delete(
       tag.id,
