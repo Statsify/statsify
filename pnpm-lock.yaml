@@ -713,6 +713,8 @@ importers:
         specifier: workspace:^
         version: link:../util
 
+  packages/minecraft-models: {}
+
   packages/rendering:
     dependencies:
       '@sentry/node':
@@ -750,6 +752,12 @@ importers:
         version: 4.4.0
 
   packages/skin-renderer: {}
+
+  packages/textures:
+    devDependencies:
+      '@statsify/minecraft-models':
+        specifier: workspace:^
+        version: link:../minecraft-models
 
   packages/util: {}
 
