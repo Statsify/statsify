@@ -17,8 +17,6 @@ jobs:
     name: CI
     runs-on: ubuntu-latest
     env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
       TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
       TURBO_TELEMETRY_DISABLED: 1
     steps:
@@ -36,6 +34,16 @@ jobs:
         run: |
           rustup toolchain install --no-self-update
           rustup component add clippy rustfmt
+
+      - name: Turbo cache
+        id: turbo-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .turbo
+          key: turbo-${{ github.job }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ github.job }}-${{ github.ref_name }}-
+            turbo-${{ github.job }}-main-
 
       - name: Install dependencies
         id: install
