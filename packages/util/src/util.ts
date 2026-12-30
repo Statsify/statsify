@@ -105,10 +105,12 @@ const HOURS = 24;
 const MONTHS = 30;
 const YEARS = 12;
 
+const DEFAULT_TIME_ENTRIES = 2;
+
 // Format milliseconds to a human readable string
 export const formatTime = (
   timeMs: number,
-  { short = true, entries = 2 }: FormatTimeOptions = {}
+  { short = true, entries = DEFAULT_TIME_ENTRIES }: FormatTimeOptions = {}
 ): string => {
   if (timeMs < MS) return `${timeMs}${short ? "ms" : " milliseconds"}`;
 
@@ -142,6 +144,123 @@ export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} 
 
 export const formatRaceTime = (timeMs: number) => `${(timeMs / 1000).toFixed(3)}s`;
 
+const NUMBER_SUFFIX_EXPONENTS: Record<string, number> = { k: 3, m: 6, b: 9 };
+
+const normalizeNumber = (input: string) => {
+  const number = input.replaceAll(/[\s'’]/g, "");
+  const lastSeparatorIndex = Math.max(number.lastIndexOf("."), number.lastIndexOf(","));
+
+  if (lastSeparatorIndex === -1) return number;
+
+  const separator = number[lastSeparatorIndex];
+  const isOnlySeparatorKind = !number.includes(separator === "." ? "," : ".");
+  const isRepeated = number.indexOf(separator) !== lastSeparatorIndex;
+
+  const isThousands = /^[1-9]\d{0,2}[.,]\d{3}$/.test(number);
+
+  if (isOnlySeparatorKind && (isRepeated || isThousands)) return number.replaceAll(separator, "");
+
+  const integer = number.slice(0, lastSeparatorIndex).replaceAll(/[.,]/g, "");
+
+  return `${integer}.${number.slice(lastSeparatorIndex + 1)}`;
+};
+
+const DOT_DECIMAL_REGEX = /^\d*\.\d+$/;
+
+const normalizeAmount = (input: string) =>
+  DOT_DECIMAL_REGEX.test(input) ? input : normalizeNumber(input);
+
+export const parseNumber = (input: string) => {
+  const suffix = /[kmb]$/.exec(input)?.[0];
+  const number = suffix ? normalizeAmount(input.slice(0, -1)) : normalizeNumber(input);
+
+  if (!/^\d*\.?\d+$/.test(number)) return Number.NaN;
+
+  return Number(`${number}e${suffix ? NUMBER_SUFFIX_EXPONENTS[suffix] : 0}`);
+};
+
+const TIME_UNITS = [
+  { size: 1, names: ["ms", "millisecond", "milliseconds"] },
+  { size: MS, names: ["s", "sec", "secs", "second", "seconds"] },
+  { size: MS * SECONDS, names: ["m", "min", "mins", "minute", "minutes"] },
+  { size: MS * SECONDS * MINUTES, names: ["h", "hr", "hrs", "hour", "hours"] },
+  { size: MS * SECONDS * MINUTES * HOURS, names: ["d", "day", "days"] },
+  { size: MS * SECONDS * MINUTES * HOURS * MONTHS, names: ["mo", "month", "months"] },
+  {
+    size: MS * SECONDS * MINUTES * HOURS * MONTHS * YEARS,
+    names: ["y", "yr", "yrs", "year", "years"],
+  },
+] as const;
+
+const TIME_UNIT_SIZES: Record<string, number> = Object.fromEntries(
+  TIME_UNITS.flatMap(({ size, names }) => names.map((name) => [name, size] as const))
+);
+
+const CLOCK_TIME_REGEX = /^(?:\d+:)*\d*[.,]?\d+$/;
+const TIME_PART_REGEX = new RegExp(
+  String.raw`(\.?(?:\d+[.,])*\d+)\s*(${Object.keys(TIME_UNIT_SIZES).join("|")})(?![a-z])`,
+  "g"
+);
+const TIME_PART_SEPARATOR_REGEX = /^[\s,]*$/;
+
+export const parseTime = (input: string) => {
+  if (CLOCK_TIME_REGEX.test(input)) {
+    const seconds = input
+      .replace(",", ".")
+      .split(":")
+      .reduce((total, part) => total * 60 + Number(part), 0);
+
+    return Math.round(seconds * MS);
+  }
+
+  const parts = [...input.matchAll(TIME_PART_REGEX)];
+  const rest = input.replaceAll(TIME_PART_REGEX, "");
+
+  if (parts.length === 0 || !TIME_PART_SEPARATOR_REGEX.test(rest)) return Number.NaN;
+
+  const time = parts.reduce(
+    (total, [, number, unit]) => total + Number(normalizeAmount(number)) * TIME_UNIT_SIZES[unit],
+    0
+  );
+
+  return Math.round(time);
+};
+
+export const getTimePrecision = (timeMs: number) => {
+  let remaining = timeMs;
+
+  const units = TIME_UNITS.toReversed().filter(({ size }) => {
+    const isShown = remaining >= size;
+    remaining %= size;
+    return isShown;
+  });
+
+  return units.length === DEFAULT_TIME_ENTRIES ? units.at(-1)!.size : 1;
+};
+
+const LEVEL_DECORATION_REGEX = /[[\]\p{S}\p{M}]/gu;
+
+// The search only works if `getLevel` never drops as the exp rises
+export const createLevelParser = (getLevel: (exp: number) => number) => (input: string) => {
+  const level = parseNumber(input.replaceAll(LEVEL_DECORATION_REGEX, ""));
+  let low = 0;
+  let high = Number.MAX_SAFE_INTEGER;
+
+  if (Number.isNaN(level) || getLevel(high) < level) return Number.NaN;
+
+  const isWholeLevel = Number.isInteger(level);
+
+  while (low < high) {
+    const mid = low + Math.floor((high - low) / 2);
+    const midLevel = getLevel(mid);
+
+    if ((isWholeLevel ? Math.floor(midLevel) : midLevel) <= level) low = mid + 1;
+    else high = mid;
+  }
+
+  return low - 1;
+};
+
 export const formatRecordTime = (timeMs: number) => (timeMs ? formatTime(timeMs) : "N/A");
 
 export const abbreviationNumber = (num: number, decimals = 2): [num: number, suffix: string] => {
@@ -153,6 +272,11 @@ export const abbreviationNumber = (num: number, decimals = 2): [num: number, suf
     abbreviation[base],
   ];
 };
+
+export const MIN_ABBREVIATED_NUMBER = 1_000_000;
+
+export const getNumberPrecision = (number: number) =>
+  number < MIN_ABBREVIATED_NUMBER ? 1 : 1000 ** Math.floor(Math.log10(number) / 3) / 100;
 
 export const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];
@@ -307,6 +431,86 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+  });
+
+  suite("parseNumber", () => {
+    it("should read shortened numbers", () => {
+      expect(parseNumber("1.5k")).toBe(1500);
+      expect(parseNumber("10 k")).toBe(10_000);
+      expect(parseNumber("4.02k")).toBe(4020);
+      expect(parseNumber("1,50m")).toBe(1_500_000);
+      expect(parseNumber("1.234m")).toBe(1_234_000);
+      expect(parseNumber("1,500k")).toBe(1_500_000);
+    });
+
+    it("should read numbers the way every locale prints them", () => {
+      expect(parseNumber("10,000")).toBe(10_000);
+      expect(parseNumber("10.000")).toBe(10_000);
+      expect(parseNumber("10 000")).toBe(10_000);
+      expect(parseNumber("1.234.567")).toBe(1_234_567);
+      expect(parseNumber("2,50")).toBe(2.5);
+      expect(parseNumber("0.125")).toBe(0.125);
+      expect(parseNumber("0,125")).toBe(0.125);
+      expect(parseNumber("1.234,5")).toBe(1234.5);
+      expect(parseNumber("1,234.5")).toBe(1234.5);
+    });
+
+    it("should return NaN for unreadable input", () => {
+      expect(parseNumber("wins")).toBeNaN();
+      expect(parseNumber("1e5")).toBeNaN();
+      expect(parseNumber("10abc")).toBeNaN();
+      expect(parseNumber("k")).toBeNaN();
+      expect(parseNumber("")).toBeNaN();
+    });
+  });
+
+  suite("parseTime", () => {
+    it("should read clock times", () => {
+      expect(parseTime("1:23.45")).toBe(83_450);
+      expect(parseTime("1:23,45")).toBe(83_450);
+      expect(parseTime("1:23,450")).toBe(83_450);
+    });
+
+    it("should read time units by name", () => {
+      expect(parseTime("5d, 3h")).toBe(442_800_000);
+      expect(parseTime("2 hours")).toBe(7_200_000);
+      expect(parseTime("5min")).toBe(300_000);
+      expect(parseTime("100 milliseconds")).toBe(100);
+      expect(parseTime("1 hour 30 minutes")).toBe(5_400_000);
+      expect(parseTime("1hr")).toBe(3_600_000);
+    });
+
+    it("should read three digits after a comma as thousands", () => {
+      expect(parseTime("83.450s")).toBe(83_450);
+      expect(parseTime("83,450s")).toBe(83_450_000);
+      expect(parseTime("0,125s")).toBe(125);
+      expect(parseTime("1,500h")).toBe(5_400_000_000);
+    });
+
+    it("should return NaN for unreadable input", () => {
+      expect(parseTime("1:23s")).toBeNaN();
+      expect(parseTime("1h30")).toBeNaN();
+      expect(parseTime("5 parsecs")).toBeNaN();
+      expect(parseTime("")).toBeNaN();
+    });
+  });
+
+  suite("createLevelParser", () => {
+    const parseLevel = createLevelParser((exp) => Math.min(Math.floor(exp / 50) / 2, 50));
+
+    it("should return the highest exp at a level", () => {
+      expect(parseLevel("5")).toBe(599);
+      expect(parseLevel("2.5")).toBe(299);
+      expect(parseLevel("49✫")).toBe(4999);
+      expect(parseLevel("[49✫]")).toBe(4999);
+      expect(parseLevel("49⭐️")).toBe(4999);
+      expect(parseLevel("50")).toBeGreaterThan(5000);
+    });
+
+    it("should return NaN past the max level or for unreadable input", () => {
+      expect(parseLevel("51")).toBeNaN();
+      expect(parseLevel("level")).toBeNaN();
     });
   });
 }

@@ -9,7 +9,7 @@
 import Backend from "i18next-fs-backend";
 import i18next from "i18next";
 import { Service } from "typedi";
-import { abbreviationNumber } from "@statsify/util";
+import { MIN_ABBREVIATED_NUMBER, abbreviationNumber } from "@statsify/util";
 import { readdir } from "node:fs/promises";
 
 const DEFAULT_LANGUAGE = "en-US";
@@ -75,10 +75,11 @@ function getNumberFormat(lng: string | undefined, digits: number) {
 }
 
 function formatNumber(value: number, lng: string | undefined): string {
-  const hasDecimals = value >= 1_000_000 || !Number.isInteger(value);
+  const isAbbreviated = value >= MIN_ABBREVIATED_NUMBER;
+  const hasDecimals = isAbbreviated || !Number.isInteger(value);
   const numberFormat = getNumberFormat(lng, hasDecimals ? 2 : 0);
 
-  if (value >= 1_000_000) {
+  if (isAbbreviated) {
     const [number, suffix] = abbreviationNumber(value);
     return `${numberFormat.format(number)}${suffix}`;
   }

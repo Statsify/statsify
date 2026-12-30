@@ -22,7 +22,7 @@ import { ProgressionSchema, progression } from "#progression";
 import { add } from "@statsify/math";
 import { formats } from "#definition/format";
 import { type NumberSchema, s } from "#definition/s";
-import type { APIData } from "@statsify/util";
+import { type APIData, createLevelParser } from "@statsify/util";
 
 export const PIT_MODES = new GameModes([{ api: "overall" }, { hypixel: "PIT", formatted: "Pit" }]);
 
@@ -61,7 +61,10 @@ const mysticsEnchanted = (name: string) =>
 export const PitSchema = s
   .object({
     exp() {
-      return ExpSchema.format({ format: formatLevel }).leaderboard({
+      return ExpSchema.format({
+        format: formatLevel,
+        parse: createLevelParser(getPrestige),
+      }).leaderboard({
         fieldName: "Level",
         hidden: true,
         additionalFields: [this.kills, this.playtime],

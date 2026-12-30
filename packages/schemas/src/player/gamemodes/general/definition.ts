@@ -11,7 +11,7 @@ import { type NumberSchema, s } from "#definition/s";
 import { ExpSchema } from "../common.ts";
 import { type ExtractGameModes, FormattedGame, GameModes } from "#game";
 import { ProgressionSchema, progression } from "#progression";
-import { type APIData, prettify } from "@statsify/util";
+import { type APIData, createLevelParser, prettify } from "@statsify/util";
 import { getNetworkLevel } from "./util.ts";
 
 export const GENERAL_MODES = new GameModes([{ api: "overall" }]);
@@ -248,7 +248,7 @@ export const GeneralSchema = s
     networkExp(): NumberSchema {
       return s
         .number()
-        .format({ format: getNetworkLevel })
+        .format({ format: getNetworkLevel, parse: createLevelParser(getNetworkLevel) })
         .leaderboard({
           fieldName: "Network Level",
           hidden: true,

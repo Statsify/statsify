@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, findScoreIndex } from "@statsify/util";
+import { type APIData, createLevelParser, findScoreIndex } from "@statsify/util";
 import { ColorSchema } from "../color.definition.ts";
 import { FormattedGame, type GameCode, GameCodeMapping, type GameId, GameIdMapping } from "#game";
 import { type NumberSchema, type Ref, s } from "#definition/s";
@@ -205,6 +205,7 @@ export const GuildSchema = s.model("Guild", {
     return s
       .number()
       .color("§2")
+      .format({ format: (exp) => exp, parse: createLevelParser((exp) => getLevel(exp).level) })
       .leaderboard({ fieldName: "Level", hidden: true, additionalFields: [this.level], limit });
   },
   level() {
