@@ -24,23 +24,16 @@ import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import { tips } from "../tips.js";
-import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 
 const isDevelopment = (await config("environment")) === "dev";
-const applicationId = await config("discordBot.applicationId");
-const port = await config("discordBot.port", { required: false });
 
 export class CommandListener extends AbstractCommandListener {
   #cooldowns: Map<string, Map<string, number>>;
   readonly #apiService: ApiService;
   static #instance: CommandListener;
 
-  private constructor(
-    client: WebsocketShard | InteractionServer,
-    rest: RestClient,
-    commands: Map<string, CommandResolvable>
-  ) {
-    super(client as InteractionServer, rest, commands, applicationId, port!);
+  private constructor(commands: Map<string, CommandResolvable>) {
+    super(commands);
 
     this.#apiService = Container.get(ApiService);
     this.#cooldowns = new Map();
@@ -163,12 +156,8 @@ export class CommandListener extends AbstractCommandListener {
     return tip.message;
   }
 
-  static create(
-    client: WebsocketShard | InteractionServer,
-    rest: RestClient,
-    commands: Map<string, CommandResolvable>
-  ) {
-    CommandListener.#instance = new CommandListener(client, rest, commands);
+  static create(commands: Map<string, CommandResolvable>) {
+    CommandListener.#instance = new CommandListener(commands);
     return CommandListener.#instance;
   }
 

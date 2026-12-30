@@ -7,26 +7,24 @@
  */
 
 import {
-  type APIUser,
+  type APIInteractionResponse,
   ApplicationCommandOptionType,
-  GatewayDispatchEvents,
   InteractionResponseType,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
-import { Interaction, type InteractionAttachment } from "#interaction";
+import type { Interaction, InteractionAttachment } from "#interaction";
 import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
-import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 import { rootLogger } from "../logger.js";
 import type { Logger } from "@statsify/logger";
 
 export type InteractionHook = (
   interaction: Interaction
-) => InteractionServer.InteractionReply | undefined | Promise<any>;
+) => APIInteractionResponse | undefined | Promise<any>;
 
 export type CommandPrecondition = () => void;
 
@@ -41,45 +39,11 @@ export interface ExecuteCommandOptions {
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
   protected readonly logger: Logger = rootLogger.child({ context: "CommandListener" });
-  #client: WebsocketShard | InteractionServer;
-  #rest: RestClient;
   protected commands: Map<string, CommandResolvable>;
-  #applicationId: string;
-  #port?: number;
 
-  protected constructor(
-    client: InteractionServer,
-    rest: RestClient,
-    commands: Map<string, CommandResolvable>,
-    applicationId: string,
-    port: number
-  );
-  protected constructor(
-    client: WebsocketShard,
-    rest: RestClient,
-    commands: Map<string, CommandResolvable>,
-    applicationId: string
-  );
-  protected constructor(
-    client: WebsocketShard | InteractionServer,
-    rest: RestClient,
-    commands: Map<string, CommandResolvable>,
-    applicationId: string,
-    port?: number
-  ) {
-    this.#client = client;
-    this.#rest = rest;
+  protected constructor(commands: Map<string, CommandResolvable>) {
     this.commands = commands;
-    this.#applicationId = applicationId;
-    this.#port = port;
-
     this.hooks = new Map();
-
-    if (port) {
-      this.#handleInteractionServer(this.#client as InteractionServer);
-    } else {
-      this.#handleWebsocketShard(this.#client as WebsocketShard);
-    }
   }
 
   addHook(id: string, hook: InteractionHook) {
@@ -90,14 +54,8 @@ export abstract class AbstractCommandListener {
     this.hooks.delete(id);
   }
 
-  listen() {
-    if (this.#port !== undefined) {
-      this.logger.info(`Listening with InteractionServer on port ${this.#port}`);
-      return (this.#client as InteractionServer).listen(this.#port as number);
-    }
-
-    this.logger.info("Connecting to gateway with WebsocketShard");
-    return (this.#client as WebsocketShard).connect();
+  async onInteraction(interaction: Interaction) {
+    await interaction.reply(await this.#getResponse(interaction));
   }
 
   protected getCommandAndData(
@@ -227,7 +185,7 @@ export abstract class AbstractCommandListener {
     }
   }
 
-  protected onMessageComponent(interaction: Interaction): InteractionServer.InteractionReply {
+  protected onMessageComponent(interaction: Interaction): APIInteractionResponse {
     const hook = this.hooks.get(interaction.getCustomId());
 
     const res = hook?.(interaction);
@@ -237,15 +195,13 @@ export abstract class AbstractCommandListener {
     return { type: InteractionResponseType.DeferredMessageUpdate };
   }
 
-  protected onModal(interaction: Interaction): InteractionServer.InteractionReply {
+  protected onModal(interaction: Interaction): APIInteractionResponse {
     // Currently the message component handler is the same implementation as the modal handler
     return this.onMessageComponent(interaction);
   }
 
-  protected async onAutocomplete(
-    interaction: Interaction
-  ): Promise<InteractionServer.InteractionReply> {
-    const defaultResponse = {
+  protected async onAutocomplete(interaction: Interaction): Promise<APIInteractionResponse> {
+    const defaultResponse: APIInteractionResponse = {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
       data: { choices: [] },
     };
@@ -273,7 +229,7 @@ export abstract class AbstractCommandListener {
     };
   }
 
-  async #onInteraction(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
+  async #getResponse(interaction: Interaction): Promise<APIInteractionResponse> {
     if (interaction.isCommandInteraction()) {
       this.onCommand(interaction);
       return { type: InteractionResponseType.DeferredChannelMessageWithSource };
@@ -284,54 +240,6 @@ export abstract class AbstractCommandListener {
     if (interaction.isModalInteraction()) return this.onModal(interaction);
 
     return { type: InteractionResponseType.Pong };
-  }
-
-  #handleInteractionServer(client: InteractionServer) {
-    client.on("error", (err) => {
-      this.logger.error(err);
-    });
-
-    client.on("interaction", async (event) => {
-      const interaction = new Interaction(
-        this.#rest,
-        event.interaction,
-        this.#applicationId,
-        (response) => event.reply(response)
-      );
-
-      try {
-        const response = await this.#onInteraction(interaction);
-        await interaction.reply(response);
-      } finally {
-        if (!event.response.writableEnded) {
-          event.response.statusCode = 500;
-          event.response.end();
-        }
-      }
-    });
-  }
-
-  #handleWebsocketShard(client: WebsocketShard) {
-    client.on("ready", (event) => {
-      if (event.type === "resume") return;
-      const data = event.data as WebsocketShard.ShardReady;
-      const user = data.user as APIUser;
-
-      this.logger.info(`Connected to gateway with WebsocketShard on ${user.username}`);
-    });
-
-    client.on("event", async (event) => {
-      if (event.t !== GatewayDispatchEvents.InteractionCreate) return;
-
-      const interaction = new Interaction(
-        this.#rest,
-        event.d as InteractionServer.InteractionData,
-        this.#applicationId
-      );
-
-      const response = await this.#onInteraction(interaction);
-      interaction.reply(response);
-    });
   }
 
   protected abstract onCommand(interaction: Interaction): Promise<void> | void;
