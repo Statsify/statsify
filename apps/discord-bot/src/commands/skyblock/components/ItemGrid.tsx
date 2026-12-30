@@ -7,7 +7,7 @@
  */
 
 import { type ItemIcons, ItemSlot } from "./ItemSlot.js";
-import { Table } from "#components";
+import { If, Table } from "#components";
 import { arrayGroup } from "@statsify/util";
 import { useChildren } from "@statsify/rendering";
 import type { ItemTexture } from "@statsify/skyblock";
@@ -32,6 +32,7 @@ export const GridRows = ({ columns, padLastRow = false, children }: GridRowsProp
 
 export interface ItemGridEntry {
   texture?: ItemTexture;
+  badge?: ItemTexture;
   name: string;
   value: string;
 }
@@ -51,11 +52,14 @@ interface ItemCellProps {
 }
 
 const ItemCell = ({ item, icons, stacked }: ItemCellProps) => {
-  const { texture, name, value } = item;
+  const { texture, badge, name, value } = item;
 
   return (
     <box width="100%" padding={{ left: 8, right: 8, top: 4, bottom: 4 }}>
       <ItemSlot icon={texture && icons.get(texture)} />
+      <If condition={badge && icons.get(badge)}>
+        {(image) => <img image={image} width={16} height={16} margin={{ left: -14, top: 18 }} />}
+      </If>
       {stacked ? (
         <>
           <div direction="column" margin={{ left: 8, right: 4 }}>

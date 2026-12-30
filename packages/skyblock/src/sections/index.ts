@@ -63,8 +63,8 @@ export const SECTIONS: {
     compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
   },
   pets: {
-    needs: [],
-    compute: async ({ member, items }) => getPets(member, items),
+    needs: ["items"],
+    compute: async ({ member, items }) => getPets(member, items!),
   },
   skills: {
     needs: [],

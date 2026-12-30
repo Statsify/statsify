@@ -13,7 +13,7 @@ import {
   type ItemsResource,
   type Rarity,
 } from "#types";
-import { getSkinHash } from "#textures";
+import { getItemTexture, getSkinHash } from "#textures";
 import { removeFormatting, type APIData } from "@statsify/util";
 
 const RARITY_NAMES = RARITIES.map((rarity) => rarity.replace("_", " "));
@@ -34,6 +34,8 @@ export function toItemView(item: APIData): ItemView {
   return {
     id,
     rarity: getLoreRarity(lore),
+    texture: getItemTexture(item),
+    enrichment: attributes.talisman_enrichment,
   };
 }
 
