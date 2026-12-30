@@ -350,7 +350,7 @@ const formatGuildAchievement = (achievement: Progression, t: LocalizeFunction) =
 
 const GuildMiscPage = ({ guild, t }: GuildMiscPageProps) => {
   const { achievements } = guild;
-  const ranksGroups = arrayGroup(guild.ranks, 3);
+  const ranksGroups = arrayGroup(guild.ranks, 2);
 
   return (
     <>
