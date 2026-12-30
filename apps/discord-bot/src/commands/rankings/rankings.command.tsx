@@ -53,7 +53,7 @@ import {
 import { ButtonStyle } from "discord-api-types/v10";
 import { type GamesWithBackgrounds, mapBackground } from "#constants";
 import { RankingsProfile } from "./rankings.profile.js";
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 import { games } from "./games.js";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";

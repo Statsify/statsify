@@ -18,7 +18,7 @@ import {
 } from "#prefixes";
 import { Progression } from "#progression";
 import { deepAdd } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const ARENA_BRAWL_MODES = new GameModes([
   { api: "overall" },

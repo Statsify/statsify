@@ -19,7 +19,7 @@ import {
 import { Container } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
-import { formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/format";
 import { config } from "@statsify/config";
 import { getAssetPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";

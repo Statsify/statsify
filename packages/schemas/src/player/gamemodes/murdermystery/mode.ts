@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime, prettify } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { formatTime, prettify } from "@statsify/format";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 import { ratio } from "@statsify/math";

@@ -11,7 +11,7 @@ import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandResolvable } from "./command.resolvable.js";
-import type { Constructor } from "@statsify/util";
+import type { Constructor } from "@statsify/schemas";
 import { scanCommands } from "./command.builder.js";
 import { pathToFileURL } from "node:url";
 import { rootLogger } from "../logger.js";

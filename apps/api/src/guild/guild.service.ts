@@ -12,11 +12,10 @@ import {
   GuildQuery,
   PlayerNotFoundException,
 } from "@statsify/api-client";
-import { Guild, GuildMember, Player, deserialize, serialize } from "@statsify/schemas";
+import { Guild, GuildMember, Player, deserialize, flatten, serialize } from "@statsify/schemas";
 import { GuildLeaderboardService } from "./leaderboards/guild-leaderboard.service.ts";
 import { HypixelService } from "#hypixel";
 import { PlayerService } from "#player";
-import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 import { rootLogger } from "../logger.ts";
 

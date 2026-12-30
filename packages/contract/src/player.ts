@@ -14,7 +14,7 @@ import {
   leaderboardField,
   leaderboardFields,
 } from "./inputs.ts";
-import { Player } from "@statsify/schemas";
+import { type Flatten, Player } from "@statsify/schemas";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
@@ -26,7 +26,6 @@ import type {
   PostLeaderboardRankingsResponse,
 } from "@statsify/api-client";
 import type { LeaderboardResponse } from "./responses.ts";
-import type { Flatten } from "@statsify/util";
 
 export const player = {
   get: oc

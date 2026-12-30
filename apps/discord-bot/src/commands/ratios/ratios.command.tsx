@@ -13,6 +13,7 @@ import {
   BLITZSG_MODES,
   BlitzSGKit,
   COPS_AND_CRIMS_MODES,
+  Constructor,
   DUELS_MODES,
   type GameModeWithSubModes,
   type GameModes,
@@ -43,7 +44,7 @@ import {
   PlayerArgument,
   SubCommand,
 } from "@statsify/discord";
-import { Constructor, prettify } from "@statsify/util";
+import { prettify } from "@statsify/format";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";

@@ -24,7 +24,7 @@ import {
 import { Color, User } from "@statsify/schemas";
 import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting } from "@statsify/format";
 import { config } from "@statsify/config";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";

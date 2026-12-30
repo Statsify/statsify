@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { findScoreIndex } from "@statsify/util";
+import { findScoreIndex } from "#find-score";
 
 export const titleScores = [
   { req: 0, title: "Hiker" },

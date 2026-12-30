@@ -4,5 +4,5 @@
     "verbatimModuleSyntax": true
   },
   "include": ["src"],
-  "references": [{ "path": "../api-client" }, { "path": "../schemas" }, { "path": "../util" }]
+  "references": [{ "path": "../api-client" }, { "path": "../schemas" }]
 }

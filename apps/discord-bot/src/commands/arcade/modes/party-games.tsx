@@ -8,7 +8,7 @@
 
 import { Historical, Table } from "#components";
 import { ProfileTime } from "#commands/base.hypixel-command";
-import { formatRaceTime } from "@statsify/util";
+import { formatRaceTime } from "@statsify/format";
 import type { ArcadeModes, PartyGames, SubModeForMode } from "@statsify/schemas";
 import type { LocalizeFunction } from "@statsify/discord";
 

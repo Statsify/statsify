@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, type UnwrapConstructor, removeFormatting } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { removeFormatting } from "@statsify/format";
 import {
   ArcadeQuests,
   ArenaBrawlQuests,
@@ -130,16 +131,16 @@ export class Quests {
   // TODO: add monthlyTotal
 
   @Field({ type: () => OverallQuests, leaderboard: { fieldName: "" } })
-  overall: UnwrapConstructor<typeof OverallQuests>;
+  overall: InstanceType<typeof OverallQuests>;
 
   @Field({ type: () => MonthlyQuests })
-  monthly: UnwrapConstructor<typeof MonthlyQuests>;
+  monthly: InstanceType<typeof MonthlyQuests>;
 
   @Field({ type: () => WeeklyQuests })
-  weekly: UnwrapConstructor<typeof WeeklyQuests>;
+  weekly: InstanceType<typeof WeeklyQuests>;
 
   @Field({ type: () => DailyQuests })
-  daily: UnwrapConstructor<typeof DailyQuests>;
+  daily: InstanceType<typeof DailyQuests>;
 
   constructor(quests: APIData) {
     this.overall = new OverallQuests(quests);

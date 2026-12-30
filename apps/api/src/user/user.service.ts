@@ -7,8 +7,7 @@
  */
 
 import { ORPCError } from "@orpc/server";
-import { User, VerifyCode } from "@statsify/schemas";
-import { flatten } from "@statsify/util";
+import { User, VerifyCode, flatten } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
 import { getModelForClass } from "@typegoose/typegoose";

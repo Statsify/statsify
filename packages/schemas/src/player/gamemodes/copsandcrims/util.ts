@@ -7,7 +7,8 @@
  */
 
 import { cycleColors } from "#prefixes";
-import { findScore, minecraftColors } from "@statsify/util";
+import { findScore } from "#find-score";
+import { minecraftColors } from "@statsify/format";
 
 const MAX_LEVEL = 50;
 const INDIVIDUAL_LEVEL_REQUIREMENTS = [

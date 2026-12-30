@@ -7,9 +7,8 @@
  */
 
 import { CacheLevel } from "@statsify/api-client";
-import { getLeaderboardFields } from "@statsify/schemas";
+import { type Constructor, getLeaderboardFields } from "@statsify/schemas";
 import { z } from "zod";
-import type { Constructor } from "@statsify/util";
 
 export const PlayerInput = z.object({
   player: z.string().min(1).max(36).meta({

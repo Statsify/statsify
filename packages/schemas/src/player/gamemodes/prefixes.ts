@@ -7,7 +7,8 @@
  */
 
 import { Progression } from "#progression";
-import { abbreviationNumber, findScoreIndex } from "@statsify/util";
+import { abbreviationNumber } from "@statsify/format";
+import { findScoreIndex } from "#find-score";
 
 type Requirement = { req: number };
 

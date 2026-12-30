@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, type SidebarItem, Table } from "#components";
 import { type BedWarsModes, FormattedGame, type GameMode } from "@statsify/schemas";
-import { formatRaceTime } from "@statsify/util";
+import { formatRaceTime } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 interface BedWarsPracticeProfileProps extends BaseProfileProps {

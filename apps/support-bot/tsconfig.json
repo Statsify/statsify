@@ -9,9 +9,9 @@
     { "path": "../../packages/assets" },
     { "path": "../../packages/config" },
     { "path": "../../packages/discord" },
+    { "path": "../../packages/format" },
     { "path": "../../packages/logger" },
     { "path": "../../packages/rendering" },
-    { "path": "../../packages/schemas" },
-    { "path": "../../packages/util" }
+    { "path": "../../packages/schemas" }
   ]
 }

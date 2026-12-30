@@ -15,7 +15,7 @@ import {
 } from "@statsify/schemas";
 import { LocalizeFunction } from "@statsify/discord";
 import { Table } from "#components";
-import { arrayGroup, formatTime } from "@statsify/util";
+import { arrayGroup, formatTime } from "@statsify/format";
 
 interface DisastersTableProps {
   stats: Disasters;

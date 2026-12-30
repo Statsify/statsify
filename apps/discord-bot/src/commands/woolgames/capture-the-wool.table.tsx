@@ -7,7 +7,7 @@
  */
 
 import { Historical, If, Table } from "#components";
-import { formatTime } from "@statsify/util";
+import { formatTime } from "@statsify/format";
 import type { CaptureTheWool } from "@statsify/schemas";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { ProfileTime } from "#commands/base.hypixel-command";

@@ -9,7 +9,7 @@
 import Backend from "i18next-fs-backend";
 import i18next from "i18next";
 import { Service } from "typedi";
-import { abbreviationNumber } from "@statsify/util";
+import { abbreviationNumber } from "@statsify/format";
 import { readdir } from "node:fs/promises";
 
 const DEFAULT_LANGUAGE = "en-US";

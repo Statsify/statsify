@@ -11,7 +11,6 @@
     { "path": "../../packages/contract" },
     { "path": "../../packages/logger" },
     { "path": "../../packages/rendering" },
-    { "path": "../../packages/schemas" },
-    { "path": "../../packages/util" }
+    { "path": "../../packages/schemas" }
   ]
 }

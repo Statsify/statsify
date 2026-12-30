@@ -13,7 +13,7 @@ import {
   FormattedGame,
   getLeaderboardFields,
 } from "@statsify/schemas";
-import { arrayGroup, prettify } from "@statsify/util";
+import { arrayGroup, prettify } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 const challengeFields = getLeaderboardFields(BedWarsModeChallenges).filter(

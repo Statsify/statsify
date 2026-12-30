@@ -36,7 +36,7 @@ import {
 } from "./gamemodes/index.js";
 import { Field } from "#metadata";
 import { FormattedGame } from "#game";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class PlayerStats {
   @Field({ leaderboard: { fieldName: `${FormattedGame.ARCADE} -` } })

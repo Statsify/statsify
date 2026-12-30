@@ -23,7 +23,7 @@ import {
 } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const DUELS_MODES = new GameModes([
   {

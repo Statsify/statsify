@@ -7,8 +7,8 @@
  */
 
 import type { BasePropOptions } from "@typegoose/typegoose/lib/types.js";
-import type { Constructor } from "@statsify/util";
 import type {
+  Constructor,
   HistoricalEnabledMetadata,
   LeaderboardEnabledMetadata,
   StoreMetadata,

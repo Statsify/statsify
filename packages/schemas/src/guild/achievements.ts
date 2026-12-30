@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, findScoreIndex } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { findScoreIndex } from "#find-score";
 import { Field } from "#metadata";
 import { Progression } from "#progression";
 

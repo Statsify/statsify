@@ -6,7 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatRaceTime, formatTime } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { formatRaceTime, formatTime } from "@statsify/format";
 import {
   EasterSimulator,
   GrinchSimulator,

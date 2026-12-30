@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { Game } from "#game";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class RecentGame {
   @Field({ store: { store: false } })

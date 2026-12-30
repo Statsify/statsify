@@ -8,8 +8,7 @@
 
 import { CacheLevel, PlayerNotFoundException } from "@statsify/api-client";
 import { type LeaderboardAdditionalStats, LeaderboardService } from "#leaderboards";
-import { Player } from "@statsify/schemas";
-import { flatten } from "@statsify/util";
+import { Player, flatten } from "@statsify/schemas";
 import { getModelForClass } from "@typegoose/typegoose";
 import type { PlayerService } from "#player";
 import type { RedisClient } from "#redis";

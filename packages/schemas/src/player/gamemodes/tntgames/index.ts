@@ -9,7 +9,7 @@
 import { BowSpleef, PVPRun, TNTRun, TNTTag, Wizards } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const TNT_GAMES_MODES = new GameModes([
   { api: "overall" },

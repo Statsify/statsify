@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { FormattedGame, GameCodeMapping } from "#game";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 const limit = 100_000;
 const fieldName = "GEXP";

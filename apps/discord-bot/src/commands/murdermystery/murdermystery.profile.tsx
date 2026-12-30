@@ -8,7 +8,7 @@
 
 import { Container, Footer, Header, Historical, SidebarItem, Table } from "#components";
 import { FormattedGame, type GameMode, MurderMysteryModes } from "@statsify/schemas";
-import { formatRecordTime } from "@statsify/util";
+import { formatRecordTime } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 export interface MurderMysteryProfileProps extends BaseProfileProps {

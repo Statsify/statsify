@@ -12,9 +12,15 @@ import {
   SessionNotFoundException,
 } from "@statsify/api-client";
 import { ORPCError } from "@orpc/server";
-import { Player, User, createHistoricalPlayer, deserialize, serialize } from "@statsify/schemas";
+import {
+  Player,
+  User,
+  createHistoricalPlayer,
+  deserialize,
+  flatten,
+  serialize,
+} from "@statsify/schemas";
 import { PlayerService } from "#player";
-import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 
 class Session extends Player {}

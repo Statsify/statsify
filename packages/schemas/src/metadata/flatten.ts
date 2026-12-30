@@ -6,31 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { isObject } from "./util.ts";
-import type { APIData } from "./types.ts";
+import { isObject } from "@statsify/math";
+import type { APIData } from "#api-data";
 
 export type Flatten<T> = Record<string | keyof T, any>;
-
-export type DeepFlatten<T> =
-  {
-    [K in keyof T]-?: (
-      x: NonNullable<T[K]> extends infer V
-        ? V extends object
-          ? V extends readonly any[]
-            ? Pick<T, K>
-            : DeepFlatten<V> extends infer FV
-              ? {
-                  [
-                    P in keyof FV as `${Extract<K, string | number>}.${Extract<P, string | number>}`
-                  ]: FV[P];
-                }
-              : never
-          : Pick<T, K>
-        : never
-    ) => void;
-  } extends Record<keyof T, (y: infer O) => void>
-    ? { [K in keyof O]: O[K] }
-    : never;
 
 /**
  *
@@ -55,6 +34,36 @@ export const flatten = <T>(data: T, prefix = "", dest: APIData = {}): Flatten<T>
   return dest as Flatten<T>;
 };
 
+/**
+ *
+ * @param data The object to be unflattened
+ * @example ```ts
+ * unflatten({ 'stats.bedwars.wins': 1 }); // { stats: { bedwars: { wins: 1 } } }
+ * ```
+ */
+export const unflatten = <T>(instance: Flatten<T>): T => {
+  const result: APIData = {};
+  const obj = instance as APIData;
+
+  for (const key of Object.keys(obj)) {
+    if (key.includes(".")) {
+      const path = key.split(".");
+      const x = path.pop();
+
+      const body = path.reduce((cur, p) => {
+        if (!(p in cur)) cur[p] = {};
+        return cur[p];
+      }, result);
+
+      body[x ?? ""] = obj[key];
+    } else {
+      result[key] = obj[key];
+    }
+  }
+
+  return result as T;
+};
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
@@ -67,6 +76,17 @@ if (import.meta.vitest) {
         "a.b.d": 2,
       });
       expect(flatten({ a: [{ b: { c: 1 } }] })).toMatchObject({ a: [{ b: { c: 1 } }] });
+    });
+  });
+
+  suite("unflatten", () => {
+    it("should unflatten objects", () => {
+      expect(unflatten({ a: 1 })).toMatchObject({ a: 1 });
+      expect(unflatten({ "a.b.c": 1 })).toMatchObject({ a: { b: { c: 1 } } });
+      expect(unflatten({ "a.b.c": 1, "a.b.d": 2 })).toMatchObject({
+        a: { b: { c: 1, d: 2 } },
+      });
+      expect(unflatten({ a: [{ b: { c: 1 } }] })).toMatchObject({ a: [{ b: { c: 1 } }] });
     });
   });
 }

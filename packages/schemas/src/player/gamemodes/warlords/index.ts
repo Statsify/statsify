@@ -19,7 +19,7 @@ import { Progression } from "#progression";
 import { WarlordsCaptureTheFlag, WarlordsDomination, WarlordsTeamDeathmatch } from "./mode.js";
 import { WarlordsMage, WarlordsPaladin, WarlordsShaman, WarlordsWarrior } from "./class.js";
 import { add, ratio, sub } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export const WARLORDS_MODES = new GameModes([
   { api: "overall" },

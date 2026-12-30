@@ -9,7 +9,7 @@
 import { BlitzSG, BlitzSGKit, BlitzSGModes, FormattedGame, type GameMode } from "@statsify/schemas";
 import { Container, Footer, Header, SidebarItem, Table, formatProgression } from "#components";
 import { LocalizeFunction } from "@statsify/discord";
-import { formatTime, prettify, romanNumeral } from "@statsify/util";
+import { formatTime, prettify, romanNumeral } from "@statsify/format";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
 
 interface OverallBlitzSGTableProps {

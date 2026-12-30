@@ -15,7 +15,7 @@ import {
 } from "@statsify/discord";
 import { EVENT_TYPES, GENERAL_MODES } from "@statsify/schemas";
 import { EventsProfile } from "./events.profile.js";
-import { arrayGroup } from "@statsify/util";
+import { arrayGroup } from "@statsify/format";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { mapBackground } from "#constants";

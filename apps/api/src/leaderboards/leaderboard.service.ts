@@ -7,8 +7,9 @@
  */
 
 import * as Sentry from "@sentry/node";
-import type { Constructor, Flatten } from "@statsify/util";
 import {
+  type Constructor,
+  type Flatten,
   HYPIXEL_TIME_ZONE,
   type LeaderboardEnabledMetadata,
   getLeaderboardField,

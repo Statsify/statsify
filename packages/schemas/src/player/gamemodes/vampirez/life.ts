@@ -11,7 +11,7 @@ import { Progression } from "#progression";
 import { createPrefixProgression, defaultPrefix, getFormattedPrefix } from "#prefixes";
 import { humanPrefixes, vampirePrefixes } from "./prefixes.js";
 import { ratio } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class VampireZHuman {
   @Field({ leaderboard: { fieldName: "Vampires Killed" } })

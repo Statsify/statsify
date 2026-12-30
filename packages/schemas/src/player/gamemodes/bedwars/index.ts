@@ -24,7 +24,8 @@ import {
   SCHEME_MAP,
   STAR_MAP,
 } from "./util.js";
-import { findScore, type APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
+import { findScore } from "#find-score";
 
 export const BEDWARS_MODES = new GameModes([
   { api: "overall" },

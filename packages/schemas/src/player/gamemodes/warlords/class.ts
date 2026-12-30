@@ -8,7 +8,7 @@
 
 import { Field } from "#metadata";
 import { add } from "@statsify/math";
-import type { APIData } from "@statsify/util";
+import type { APIData } from "#api-data";
 
 export class WarlordsSpecification {
   @Field()

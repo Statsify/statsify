@@ -17,7 +17,7 @@ import {
 import { FormattedGame, GameId, GamePlayers } from "@statsify/schemas";
 import { STATUS_COLORS } from "@statsify/logger";
 import { mapGame } from "#constants";
-import { removeFormatting } from "@statsify/util";
+import { removeFormatting } from "@statsify/format";
 
 @Command({
   description: (t) => t("commands.game-counts"),
