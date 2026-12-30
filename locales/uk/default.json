@@ -184,7 +184,7 @@
       "title": "Повідомлення надто довге"
     },
     "guildLeaderboardNotFound": {
-      "description": "Ми не змогли знайти гільдію, яку ви шукали!",
+      "description": "Ми не змогли знайти `гільдію`, яку ви шукали!",
       "title": "Недійсна гільдія"
     },
     "higherTierRequiredForIcon": {
