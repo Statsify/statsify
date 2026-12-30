@@ -1,0 +1,128 @@
+use image::{Rgba, RgbaImage};
+use serde_json::Value;
+
+use crate::pack::namespaced;
+use crate::textures::texture;
+use crate::{Error, ItemStack, PackStack, PotionEffect, Result};
+
+/// 26.3's colors for the effects 1.8 items can carry.
+const EFFECT_COLORS: [(&str, u32); 23] = [
+  ("minecraft:speed", 0x33ebff),
+  ("minecraft:slowness", 0x8bafe0),
+  ("minecraft:haste", 0xd9c043),
+  ("minecraft:mining_fatigue", 0x4a4217),
+  ("minecraft:strength", 0xffc700),
+  ("minecraft:instant_health", 0xf82423),
+  ("minecraft:instant_damage", 0xa9656a),
+  ("minecraft:jump_boost", 0xfdff84),
+  ("minecraft:nausea", 0x551d4a),
+  ("minecraft:regeneration", 0xcd5cab),
+  ("minecraft:resistance", 0x9146f0),
+  ("minecraft:fire_resistance", 0xff9900),
+  ("minecraft:water_breathing", 0x98dac0),
+  ("minecraft:invisibility", 0xf6f6f6),
+  ("minecraft:blindness", 0x1f1f23),
+  ("minecraft:night_vision", 0xc2ff66),
+  ("minecraft:hunger", 0x587653),
+  ("minecraft:weakness", 0x484d48),
+  ("minecraft:poison", 0x87a363),
+  ("minecraft:wither", 0x736156),
+  ("minecraft:health_boost", 0xf87d23),
+  ("minecraft:absorption", 0x2552a5),
+  ("minecraft:saturation", 0xf82423),
+];
+
+#[derive(Clone, Debug)]
+pub(crate) enum TintSource {
+  Constant(u32),
+  Dye(u32),
+  Potion(u32),
+  Grass { temperature: f64, downfall: f64 },
+}
+
+impl TintSource {
+  pub(crate) fn parse(tint: &Value) -> std::result::Result<Self, String> {
+    let kind = tint.get("type").and_then(Value::as_str).map(namespaced);
+    let color = |key: &str| {
+      tint
+        .get(key)
+        .and_then(Value::as_i64)
+        .map(|color| color as u32 & 0xffffff)
+        .ok_or_else(|| format!("a tint's {key} isn't a color"))
+    };
+
+    Ok(match kind.as_deref() {
+      Some("minecraft:constant") => Self::Constant(color("value")?),
+      Some("minecraft:dye") => Self::Dye(color("default")?),
+      Some("minecraft:potion") => Self::Potion(color("default")?),
+      Some("minecraft:firework") => Self::Constant(color("default")?),
+      Some("minecraft:grass") => {
+        let number = |key: &str| {
+          tint
+            .get(key)
+            .and_then(Value::as_f64)
+            .ok_or_else(|| format!("a grass tint's {key} isn't a number"))
+        };
+
+        Self::Grass {
+          temperature: number("temperature")?,
+          downfall: number("downfall")?,
+        }
+      }
+      _ => return Err(format!("unknown tint {tint}")),
+    })
+  }
+
+  pub(crate) fn color(&self, stack: &PackStack, item: &ItemStack) -> Result<u32> {
+    Ok(match *self {
+      Self::Constant(color) => color,
+      Self::Dye(default) => item.color.unwrap_or(default),
+      Self::Potion(default) => match item.effects.as_deref() {
+        Some(effects) if !effects.is_empty() => potion_color(effects)?,
+        _ => default,
+      },
+      Self::Grass {
+        temperature,
+        downfall,
+      } => grass_color(&texture(stack, "colormap/grass")?, temperature, downfall)?,
+    })
+  }
+}
+
+fn potion_color(effects: &[PotionEffect]) -> Result<u32> {
+  let mut sums = [0.0; 3];
+  let mut total = 0.0;
+
+  for effect in effects {
+    let id = namespaced(&effect.id);
+    let (_, color) = EFFECT_COLORS
+      .iter()
+      .find(|(name, _)| *name == id)
+      .ok_or_else(|| Error::UnknownColor(effect.id.clone()))?;
+
+    let weight = f64::from(effect.amplifier.unwrap_or(0)) + 1.0;
+
+    for (channel, sum) in sums.iter_mut().enumerate() {
+      *sum += f64::from(color >> (16 - 8 * channel) & 0xff) * weight;
+    }
+
+    total += weight;
+  }
+
+  let [red, green, blue] = sums.map(|sum| (sum / total).round() as u32);
+  Ok(red << 16 | green << 8 | blue)
+}
+
+fn grass_color(colormap: &RgbaImage, temperature: f64, downfall: f64) -> Result<u32> {
+  let x = ((1.0 - temperature) * 255.0).floor();
+  let y = ((1.0 - downfall * temperature) * 255.0).floor();
+
+  match colormap.get_pixel_checked(x as u32, y as u32) {
+    Some(&Rgba([red, green, blue, _])) if x >= 0.0 && y >= 0.0 => {
+      Ok(u32::from_be_bytes([0, red, green, blue]))
+    }
+    _ => Err(Error::UnknownColor(format!(
+      "grass at temperature {temperature} and downfall {downfall}"
+    ))),
+  }
+}
