@@ -16,6 +16,8 @@ import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
 
 const REPO = "NotEnoughUpdates/NotEnoughUpdates-REPO";
+// The last commit before NEU-REPO removed sblevels.json.
+const NEU_BEFORE_REMOVAL = "5a5e9866a8578c8a36891acc508fc1e46e41eb31";
 const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
 const SYNC_TIMEOUT = 60_000;
 
@@ -33,8 +35,13 @@ async function fetchOk(url: string) {
   return response;
 }
 
+const fetchJson = async (url: string) => (await fetchOk(url)).json();
+
 const readJson = async (path: string): Promise<APIData> =>
   JSON.parse(await readFile(join(dir, path), "utf8"));
+
+const readRemovedJson = (path: string): Promise<APIData> =>
+  fetchJson(`https://raw.githubusercontent.com/${REPO}/${NEU_BEFORE_REMOVAL}/${path}`);
 
 const sortKeys = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sortKeys);
@@ -57,7 +64,7 @@ async function readLeveling(skills: APIData) {
     toLevelCosts(skills[skill].levels.map(({ totalExpRequired }: APIData) => totalExpRequired));
 
   const leveling = await readJson("constants/leveling.json");
-  const { sblevel_colours } = await readJson("constants/sblevels.json");
+  const { sblevel_colours } = await readRemovedJson("constants/sblevels.json");
   const slayerXp = leveling.slayer_xp;
 
   return {
@@ -138,6 +145,19 @@ function readAccessoryItems(items: APIData[]) {
   return accessories;
 }
 
+// The wiki links these accessories, and NEU doesn't.
+const MISSING_FAMILIES = [
+  [
+    "FISH_AFFINITY_TALISMAN",
+    "FISH_AFFINITY_RING",
+    "FISH_AFFINITY_ARTIFACT",
+    "FISH_AFFINITY_RELIC",
+    "FISH_AFFINITY_HEIRLOOM",
+  ],
+  ["HASTE_TALISMAN", "HASTE_RING", "HASTE_ARTIFACT"],
+  ["WOLF_TALISMAN", "WOLF_RING", "WOLF_ARTIFACT"],
+];
+
 async function readAccessories(items: APIData[]) {
   const accessories = readAccessoryItems(items);
   const misc = await readJson("constants/misc.json");
@@ -150,8 +170,13 @@ async function readAccessories(items: APIData[]) {
   }
 
   // talisman_upgrades misses some steps, like Pesthunter Artifact to Relic.
-  for (const [parent, children] of Object.entries<string[]>(parents)) {
-    const family = [parent, ...children].filter((id) => accessories.has(id));
+  const families = Object.entries<string[]>(parents).map(([parent, children]) => [
+    parent,
+    ...children,
+  ]);
+
+  for (const ids of [...families, ...MISSING_FAMILIES]) {
+    const family = ids.filter((id) => accessories.has(id));
 
     for (const id of family) {
       const { rank } = accessories.get(id)!;
@@ -167,6 +192,7 @@ async function readAccessories(items: APIData[]) {
     const from = accessories.get(id);
     const to = accessories.get(upgrade);
 
+    // NEU still lists the anniversary hats, which are helmets since 0.27.3.
     if (!from || !to || from.apiId === to.apiId) continue;
     // NEU lists a few lower tiers as upgrades, like Powder of the Many.
     if (to.rank < from.rank) continue;
@@ -184,7 +210,7 @@ async function readAccessories(items: APIData[]) {
 try {
   const [archive, { skills, version: skillsVersion }] = await Promise.all([
     fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
-    fetchOk(HYPIXEL_SKILLS).then((response) => response.json()),
+    fetchJson(HYPIXEL_SKILLS),
   ]);
   await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await archive.arrayBuffer()));
   execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], { cwd: dir });
@@ -211,7 +237,7 @@ try {
     ),
     writeFile(
       new URL("NOTICE.md", out),
-      `The skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+      `The skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}. The level colors in leveling.json are derived from it at ${NEU_BEFORE_REMOVAL}, before it removed them. All of it is under NEU-REPO's MIT license:\n\n${license}`
     ),
   ]);
 

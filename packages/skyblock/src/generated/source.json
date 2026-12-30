@@ -1,8 +1,8 @@
 {
   "repo": "https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO",
-  "sha": "5a5e9866a8578c8a36891acc508fc1e46e41eb31",
+  "sha": "4ac32841f986084a168defe645e62a09edaadd38",
   "skills": {
     "url": "https://api.hypixel.net/v2/resources/skyblock/skills",
-    "version": "0.27.2.21"
+    "version": "0.28.0.2"
   }
 }
