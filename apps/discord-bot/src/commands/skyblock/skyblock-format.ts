@@ -46,3 +46,6 @@ export const formatMarketNote = (
 
 export const formatFraction = (t: LocalizeFunction, value: number, max: number, color = "") =>
   `${t(value)}§7/${color}${t(max)}`;
+
+export const formatProgress = (t: LocalizeFunction, value: number, max: number) =>
+  `${value >= max ? "§6" : "§e"}${formatFraction(t, value, max)}`;
