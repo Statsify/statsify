@@ -1,9 +1,11 @@
 name: statsify
 
-x-redis-conf: &redis-conf |
-  bind 127.0.0.1 -::1
-  save 1800 1
-  maxmemory 20gb
+configs:
+  redis:
+    content: &redis-conf |
+      bind 127.0.0.1 -::1
+      save 1800 1
+      maxmemory 20gb
 
 services:
   mongo:
@@ -43,7 +45,7 @@ services:
     configs:
       - source: redis
         target: /usr/local/etc/redis/redis.conf
-    # Compose doesn't recreate a container when only a config's content changes
+    # Compose doesn't recreate a container when only a config's content changes (docker/compose#11900)
     labels:
       statsify.redis-conf: *redis-conf
     volumes:
@@ -189,10 +191,6 @@ services:
 
 volumes:
   media:
-
-configs:
-  redis:
-    content: *redis-conf
 
 secrets:
   config:
