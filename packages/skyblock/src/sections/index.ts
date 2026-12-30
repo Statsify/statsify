@@ -13,7 +13,7 @@ import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getExperiments, type ExperimentsSection } from "./experiments.ts";
 import { getFishing, type FishingSection } from "./fishing.ts";
 import { getGarden, type GardenSection } from "./garden.ts";
-import { getGear, type GearSection } from "./gear.ts";
+import { getArmor, getGear, type GearSection, type SkinArmor } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
 import { getJacob, type JacobSection } from "./jacob.ts";
@@ -50,6 +50,7 @@ export interface SectionInput extends MemberInput, NeedInputs {}
 
 export interface MemberView {
   accessories: AccessoriesSection | null;
+  armor: SkinArmor | null;
   skills: SkillsSection | null;
   pets: PetsSection;
   missingPets: MissingPetsSection;
@@ -91,6 +92,7 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
     compute: async ({ profile, member, items, prices }) =>
       getAccessories(member, items, prices, hasMarket(profile)),
   }),
+  armor: defineSection({ needs: [], compute: async ({ member }) => getArmor(member) }),
   chocolate: defineSection({
     needs: [],
     compute: async ({ member }) => getChocolate(member),
