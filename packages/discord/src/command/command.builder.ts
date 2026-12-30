@@ -19,6 +19,8 @@ export function scanCommands<T extends object>(target: T, constructor: Construct
     throw new Error(`Command metadata not found on ${constructor.name}`);
   }
 
+  if (commandMetadata.slashCommand === false) return;
+
   const commandResolvable = new CommandResolvable(commandMetadata, target);
 
   const subcommandMetadata = Reflect.getMetadata("statsify:subcommand", target) as Record<
@@ -58,6 +60,14 @@ export function scanCommands<T extends object>(target: T, constructor: Construct
   return commandResolvable;
 }
 
+export function scanContextMenu<T extends object>(target: T, constructor: Constructor<T>) {
+  const metadata = Reflect.getMetadata("statsify:command", constructor) as CommandMetadata;
+
+  if (!metadata.contextMenu) return;
+
+  return new CommandResolvable(metadata, target).asContextMenu(metadata.contextMenu);
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
@@ -84,7 +94,7 @@ if (import.meta.vitest) {
       @Command({ description: "test" })
       class TestCommand {}
 
-      expect(scanCommands(new TestCommand(), TestCommand).toJSON()).toEqual({
+      expect(scanCommands(new TestCommand(), TestCommand)?.toJSON()).toEqual({
         name: "test",
         description: "test",
         description_localizations: {},
@@ -104,7 +114,7 @@ if (import.meta.vitest) {
         }
       }
 
-      expect(scanCommands(new TestCommand(), TestCommand).toJSON()).toEqual({
+      expect(scanCommands(new TestCommand(), TestCommand)?.toJSON()).toEqual({
         name: "test",
         description: "test",
         description_localizations: {},
@@ -144,7 +154,7 @@ if (import.meta.vitest) {
         }
       }
 
-      expect(scanCommands(new TestCommand(), TestCommand).toJSON()).toEqual({
+      expect(scanCommands(new TestCommand(), TestCommand)?.toJSON()).toEqual({
         name: "test",
         description: "test",
         type: ApplicationCommandType.ChatInput,
@@ -214,7 +224,7 @@ if (import.meta.vitest) {
       @Command({ description: "test", args: [Arg] })
       class TestCommand {}
 
-      expect(scanCommands(new TestCommand(), TestCommand).toJSON()).toEqual({
+      expect(scanCommands(new TestCommand(), TestCommand)?.toJSON()).toEqual({
         name: "test",
         description: "test",
         description_localizations: {},
@@ -248,8 +258,8 @@ if (import.meta.vitest) {
       class NewCommand {}
 
       expect(
-        scanCommands(new NewCommand(), NewCommand).equals(
-          scanCommands(new OldCommand(), OldCommand)
+        scanCommands(new NewCommand(), NewCommand)?.equals(
+          scanCommands(new OldCommand(), OldCommand)!
         )
       ).toBe(false);
     });
