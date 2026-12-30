@@ -626,7 +626,7 @@
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** oferă caracteristici suplimentare precum insigne de profil personalizate. Găsiți lista completă de beneficii **[aici](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Vizualizați pozițiile tale de top în clasament cu **[Statsify Premium](<https://statsify.net/premium>)** folosind `/rankings`",
     "verify": "$t(emojis:check) Rulează `/verify` pentru a rula comenzi fără a vă pune numele de utilizator și de a primi **10% cooldown mai mic**",
-    "resetSession": "$t(emojis:reset) Puteți **reseta** statisticile sesiunii cu '/reset session'.",
+    "resetSession": "$t(emojis:reset) Puteți **reseta** statisticile sesiunii cu `/reset session`.",
     "sessions": "$t(emojis:reset) Urmărește progresul statisticilor cu Sesiuni și `/session`."
   },
   "verification": {
