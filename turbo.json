@@ -9,6 +9,7 @@
   ],
   "ui": "tui",
   "futureFlags": {
+    "affectedUsingTaskInputs": true,
     "pruneIncludesGlobalFiles": true,
     "experimentalCargoWorkspaces": true,
     "experimentalTaskCommand": true

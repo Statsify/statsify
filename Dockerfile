@@ -49,7 +49,7 @@ RUN --mount=type=bind,target=/src,rw \
     --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
     cd /src && \
-    turbo prune api discord-bot support-bot verify-server statsify-skin-renderer --docker --out-dir /pruned
+    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
 
 FROM base AS deps
 WORKDIR /app
