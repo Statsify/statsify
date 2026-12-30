@@ -13,12 +13,13 @@ export const skinRouter = authed.skin.router({
     png(await context.skinService.getHead(uuid, size))
   ),
 
-  render: authed.skin.render.handler(async ({ input: { uuid }, context }) =>
-    png(await context.skinService.getRender(uuid, false))
+  render: authed.skin.render.handler(async ({ input: { uuid, ...options }, context }) =>
+    png(await context.skinService.getRender(uuid, false, options))
   ),
 
-  extrudedRender: authed.skin.extrudedRender.handler(async ({ input: { uuid }, context }) =>
-    png(await context.skinService.getRender(uuid, true))
+  extrudedRender: authed.skin.extrudedRender.handler(
+    async ({ input: { uuid, ...options }, context }) =>
+      png(await context.skinService.getRender(uuid, true, options))
   ),
 
   textures: authed.skin.textures.handler(async ({ input: { player }, context }) => {
