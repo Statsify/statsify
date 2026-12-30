@@ -23,6 +23,7 @@ import { getPets, type PetsSection } from "./pets.ts";
 import { getRift, type RiftSection } from "./rift.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
+import { getStats, type StatsSection } from "./stats.ts";
 import { hasMarket } from "../profiles.ts";
 import { toSkyBlockLevel } from "#leveling";
 import type { ItemsResource, Level, PriceMap } from "#types";
@@ -62,6 +63,7 @@ export interface MemberView {
   experiments?: ExperimentsSection | null;
   rift?: RiftSection | null;
   misc?: MiscSection;
+  stats?: StatsSection;
 }
 
 export interface Section<K extends keyof MemberView> {
@@ -117,6 +119,10 @@ export const SECTIONS: {
     compute: async ({ profile, member }) => getSkills(profile, member),
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
+  stats: {
+    needs: ["items"],
+    compute: async ({ profile, member, items }) => getStats(profile, member, items!),
+  },
 };
 
 export type SkyBlockSection = keyof MemberView;
