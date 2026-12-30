@@ -10,7 +10,6 @@ import { FormattedGame } from "@statsify/schemas";
 import { SkyBlockAccessoriesProfile } from "./accessories.profile.js";
 import { SkyBlockDungeonsProfile } from "./dungeons.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
-import { SkyBlockLevelProfile } from "./level.profile.js";
 import { SkyBlockNetworthProfile } from "./networth.profile.js";
 import { SkyBlockPetsProfile, getTopPets } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
@@ -70,7 +69,7 @@ export interface SkyBlockCard {
 export const SKYBLOCK_CARDS = {
   profile: {
     title: (t) => t("skyblock.titles.profile"),
-    sections: ["skills", "dungeons", "slayers", "accessories", "networth"],
+    sections: ["level", "skills", "dungeons", "slayers", "accessories", "networth"],
     profile: SkyBlockSummaryProfile,
   },
   networth: {
@@ -119,11 +118,6 @@ export const SKYBLOCK_CARDS = {
     sections: ["accessories"],
     icons: ({ accessories }) => accessories?.missing,
     profile: SkyBlockAccessoriesProfile,
-  },
-  level: {
-    title: (t) => t("skyblock.titles.level"),
-    sections: ["level"],
-    profile: SkyBlockLevelProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
 

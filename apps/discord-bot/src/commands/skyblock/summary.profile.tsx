@@ -11,7 +11,7 @@ import { type SidebarItem, Table } from "#components";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
-  const { skills, dungeons, slayers, accessories, networth } = profile.member;
+  const { level, skills, dungeons, slayers, accessories, networth } = profile.member;
 
   const missing = (color: string) =>
     profile.newProfile ? { value: t(0), color } : { value: t("skyblock.apiOff"), color: "§c" };
@@ -23,6 +23,7 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.level"), t(profile.level), profile.levelColor],
+    [t("skyblock.xp"), t(level!.xp), "§3"],
     [t("skyblock.purse"), t(Math.floor(profile.purse)), "§6"],
     [t("skyblock.bank"), bank.value, bank.color],
   ];
