@@ -52,7 +52,6 @@
       },
       {
         "matchPackageNames": ["mongoose", "@typegoose/typegoose"],
-        "matchUpdateTypes": ["major"],
         "groupName": "mongoose"
       },
       {
