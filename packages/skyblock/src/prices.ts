@@ -7,15 +7,24 @@
  */
 
 import { decodeInventory } from "#nbt";
-import { listingKey } from "#price-keys";
-import type { Bazaar, ItemsResource, PriceEntry, PriceMap } from "#types";
+import { describeKey, getOwn, listingKey } from "#price-keys";
+import type { Bazaar, ItemsResource, PriceEntry, PriceMap, PriceView } from "#types";
 import type { APIData } from "@statsify/util";
 
 export function parseBazaar(raw: APIData): Bazaar {
   const bazaar: Bazaar = {};
 
-  for (const [id, { quick_status }] of Object.entries<APIData>(raw.products)) {
-    bazaar[id] = { buyPrice: quick_status.buyPrice, sellPrice: quick_status.sellPrice };
+  for (const [id, product] of Object.entries<APIData>(raw.products)) {
+    const { buy_summary, sell_summary, quick_status } = product;
+
+    bazaar[id] = {
+      instantBuy: buy_summary[0]?.pricePerUnit,
+      instantSell: sell_summary[0]?.pricePerUnit,
+      buyPrice: quick_status.buyPrice,
+      sellPrice: quick_status.sellPrice,
+      buyMovingWeek: quick_status.buyMovingWeek,
+      sellMovingWeek: quick_status.sellMovingWeek,
+    };
   }
 
   return bazaar;
@@ -78,7 +87,12 @@ function getPriceEntries(bins: Map<string, number[]>, bazaar: Bazaar, items: Ite
   for (const [key, prices] of bins) {
     if (prices.length < MIN_BIN_LISTINGS) continue;
     const coins = atLeastNpc(key, getBinPrice(prices));
-    entries[key] = { coins, source: "bin" };
+    entries[key] = {
+      coins,
+      source: "bin",
+      lowest: Math.min(...prices),
+      listings: prices.length,
+    };
   }
 
   for (const [id, { buyPrice }] of Object.entries(bazaar)) {
@@ -127,6 +141,24 @@ export async function buildPriceMap(
   return { asOf, entries: getPriceEntries(bins, bazaar, items) };
 }
 
+export function toPriceView(
+  id: string,
+  map: PriceMap,
+  bazaar: Bazaar,
+  items: ItemsResource
+): PriceView | undefined {
+  const described = describeKey(id, items);
+  const entry = getOwn(map.entries, id);
+  const lowestBin =
+    entry?.source === "bin" ? { coins: entry.lowest, listings: entry.listings } : undefined;
+  const product = getOwn(bazaar, id);
+  const npc = getOwn(items.items, id)?.npcPrice;
+
+  if (!described || !(product || lowestBin || npc)) return;
+
+  return { ...described, bazaar: product, lowestBin, npc, asOf: map.asOf };
+}
+
 export function getItemCost(entry?: PriceEntry): number | undefined {
   if (entry?.source === "bin") return entry.coins;
   if (entry?.source === "bazaar" && entry.buy > 0) return entry.buy;
@@ -147,12 +179,14 @@ if (import.meta.vitest) {
   });
 
   suite("getSellPrice", () => {
+    const unsold = { buyPrice: 0, buyMovingWeek: 1, sellMovingWeek: 1 };
+
     it("should price a book under the level below at two of that level", () => {
       const bazaar: Bazaar = {
-        ENCHANTMENT_FEAST_1: { sellPrice: 100, buyPrice: 0 },
-        ENCHANTMENT_FEAST_2: { sellPrice: 40, buyPrice: 0 },
-        ENCHANTMENT_FEAST_3: { sellPrice: 0.1, buyPrice: 300 },
-        ENCHANTMENT_FEAST_4: { sellPrice: 350, buyPrice: 0 },
+        ENCHANTMENT_FEAST_1: { ...unsold, sellPrice: 100 },
+        ENCHANTMENT_FEAST_2: { ...unsold, sellPrice: 40 },
+        ENCHANTMENT_FEAST_3: { ...unsold, sellPrice: 0.1, buyPrice: 300 },
+        ENCHANTMENT_FEAST_4: { ...unsold, sellPrice: 350 },
       };
 
       expect(getSellPrice("ENCHANTMENT_FEAST_2", bazaar)).toBe(200);
@@ -162,10 +196,10 @@ if (import.meta.vitest) {
 
     it("should leave books nobody buys and levels past V alone", () => {
       const bazaar: Bazaar = {
-        ENCHANTMENT_CHAMPION_1: { sellPrice: 100, buyPrice: 0 },
-        ENCHANTMENT_CHAMPION_2: { sellPrice: 0, buyPrice: 0 },
-        ENCHANTMENT_SMITE_5: { sellPrice: 100, buyPrice: 0 },
-        ENCHANTMENT_SMITE_6: { sellPrice: 40, buyPrice: 0 },
+        ENCHANTMENT_CHAMPION_1: { ...unsold, sellPrice: 100 },
+        ENCHANTMENT_CHAMPION_2: { ...unsold, sellPrice: 0 },
+        ENCHANTMENT_SMITE_5: { ...unsold, sellPrice: 100 },
+        ENCHANTMENT_SMITE_6: { ...unsold, sellPrice: 40 },
       };
 
       expect(getSellPrice("ENCHANTMENT_CHAMPION_2", bazaar)).toBe(0);
@@ -181,10 +215,11 @@ if (import.meta.vitest) {
         ["HILT_OF_REVELATIONS", [129_999, 140_000]],
         ["ENCHANTED_DIAMOND", [5]],
       ]);
+      const status = { buyMovingWeek: 1, sellMovingWeek: 1 };
       const bazaar: Bazaar = {
-        ENCHANTED_DIAMOND: { sellPrice: 1700, buyPrice: 2000 },
-        LOW_BID: { sellPrice: 10, buyPrice: 2000 },
-        UNSOLD: { sellPrice: 0, buyPrice: 0 },
+        ENCHANTED_DIAMOND: { sellPrice: 1700, buyPrice: 2000, ...status },
+        LOW_BID: { sellPrice: 10, buyPrice: 2000, ...status },
+        UNSOLD: { sellPrice: 0, buyPrice: 0, ...status },
       };
       const items: ItemsResource = {
         items: {
@@ -200,8 +235,8 @@ if (import.meta.vitest) {
       };
 
       expect(getPriceEntries(bins, bazaar, items)).toEqual({
-        TERMINATOR: { coins: 500, source: "bin" },
-        HILT_OF_REVELATIONS: { coins: 150_000, source: "bin" },
+        TERMINATOR: { coins: 500, source: "bin", lowest: 500, listings: 2 },
+        HILT_OF_REVELATIONS: { coins: 150_000, source: "bin", lowest: 129_999, listings: 2 },
         HYPERION: { coins: 100, source: "npc" },
         ENCHANTED_DIAMOND: { coins: 1700, source: "bazaar", buy: 2000 },
         LOW_BID: { coins: 50, source: "bazaar", buy: 2000 },

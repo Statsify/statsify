@@ -1,0 +1,308 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import {
+  CacheLevel,
+  PlayerNotFoundException,
+  SkyBlockNotFoundException,
+  SkyBlockUnavailableException,
+} from "@statsify/api-client";
+import { FAILURE_BACKOFF, type SkyBlockPricesService } from "./skyblock-prices.service.ts";
+import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
+import { ALL_SECTIONS } from "@statsify/skyblock/networth";
+import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
+import { SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
+import { getProfileSummaries, hasMuseum, selectProfile } from "@statsify/skyblock";
+import { type ReturnModelType, getModelForClass, type types } from "@typegoose/typegoose";
+import { gunzipJson, gzipJson } from "./zip.ts";
+import { rootLogger } from "../logger.ts";
+import type {
+  MemberView,
+  PlayerRef,
+  SectionInput,
+  SectionNeed,
+  SkyBlockProfileView,
+  SkyBlockSection,
+} from "@statsify/skyblock";
+import type { APIData } from "@statsify/util";
+import type { PlayerService } from "#player";
+
+const STORED_MAX_AGE = 300_000;
+const LIVE_MAX_AGE = 60_000;
+const SECTION_CACHE_SECONDS = 300;
+// Bump it when a section's shape changes.
+const SECTION_VERSION = 1;
+const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
+
+const logger = rootLogger.child({ context: "SkyBlockService" });
+
+function isFresh(fetchedAt: number, cache: CacheLevel) {
+  if (cache === CacheLevel.CACHE_ONLY) return true;
+
+  const maxAge = cache === CacheLevel.LIVE ? LIVE_MAX_AGE : STORED_MAX_AGE;
+
+  return Date.now() - fetchedAt < maxAge;
+}
+
+function toUnavailable(error: HypixelUnavailableError) {
+  if (error instanceof HypixelThrottledError) {
+    return new SkyBlockUnavailableException("throttled", error.retryAfter);
+  }
+
+  return new SkyBlockUnavailableException("hypixel");
+}
+
+const getFailureKey = (key: string) => `skyblock:failed:${key}`;
+
+interface StoredFailure {
+  throttled: boolean;
+  retryAt?: number;
+}
+
+interface StoredResponse {
+  fetchedAt: number;
+  data: Buffer;
+}
+
+const readStored = async <T>({ data, fetchedAt }: StoredResponse) => ({
+  value: await gunzipJson<T>(data),
+  fetchedAt,
+});
+
+export class SkyBlockService {
+  readonly #profilesModel = getModelForClass(SkyBlockProfiles);
+  readonly #museumModel = getModelForClass(SkyBlockMuseum);
+
+  readonly #playerService: PlayerService;
+  readonly #hypixelService: HypixelService;
+  readonly #pricesService: SkyBlockPricesService;
+  readonly #redis: RedisClient;
+  readonly #buffers: BufferRedisClient;
+
+  constructor(
+    playerService: PlayerService,
+    hypixelService: HypixelService,
+    pricesService: SkyBlockPricesService,
+    redis: RedisClient
+  ) {
+    this.#playerService = playerService;
+    this.#hypixelService = hypixelService;
+    this.#pricesService = pricesService;
+    this.#redis = redis;
+    this.#buffers = withBuffers(redis);
+  }
+
+  async getProfile(
+    tag: string,
+    sections: SkyBlockSection[],
+    cache: CacheLevel,
+    profileName?: string
+  ): Promise<SkyBlockProfileView> {
+    const needs = new Set(sections.flatMap((name) => ALL_SECTIONS[name].needs));
+    const [{ player, profiles, fetchedAt }, { items, prices }] = await Promise.all([
+      this.#getPlayerProfiles(tag, cache),
+      this.#getMarket(needs),
+    ]);
+
+    const { uuid } = player;
+    const summaries = getProfileSummaries(profiles, uuid);
+    const summary = selectProfile(summaries, profileName);
+
+    if (!summary) {
+      throw new SkyBlockNotFoundException(profileName === undefined ? "skyblock" : "profile");
+    }
+
+    if ((needs.has("prices") && !prices) || (needs.has("items") && !items)) {
+      throw new SkyBlockUnavailableException("market");
+    }
+
+    const profile = profiles.find(({ profile_id }) => profile_id === summary.id)!;
+    const museum =
+      needs.has("museum") && hasMuseum(profile)
+        ? await this.#getMuseum(profile.profile_id, cache)
+        : undefined;
+
+    const input: SectionInput = {
+      uuid,
+      profile,
+      member: profile.members[uuid],
+      museum: museum?.value?.[uuid],
+      prices,
+      items: items?.parsed,
+      rawItems: items?.raw,
+    };
+
+    const computed = await Promise.all(
+      sections.map(
+        async (name) =>
+          [name, await this.#getSection(name, input, fetchedAt, museum?.fetchedAt)] as const
+      )
+    );
+
+    return {
+      ...player,
+      ...summary,
+      profiles: summaries,
+      member: Object.fromEntries(computed),
+    };
+  }
+
+  async #getMarket(needs: Set<SectionNeed>) {
+    const items = needs.has("items") ? await this.#pricesService.getItems() : undefined;
+    const prices =
+      items && needs.has("prices") ? await this.#pricesService.getPriceMap(items) : undefined;
+
+    return { items, prices };
+  }
+
+  async #getPlayerProfiles(tag: string, cache: CacheLevel) {
+    const player = await this.#getPlayer(tag);
+    const { uuid } = player;
+    const fetch = () => this.#hypixelService.getSkyBlockProfiles(uuid);
+    const stored = await this.#getStored(
+      this.#profilesModel,
+      { uuid },
+      `profiles:${uuid}`,
+      cache,
+      fetch
+    );
+
+    if (!stored?.value) throw new SkyBlockNotFoundException("skyblock");
+
+    return { player, profiles: stored.value, fetchedAt: stored.fetchedAt };
+  }
+
+  async #getPlayer(tag: string): Promise<PlayerRef> {
+    const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
+      uuid: true,
+      displayName: true,
+    });
+
+    if (!player) throw new PlayerNotFoundException();
+
+    const { uuid, displayName } = player;
+
+    return { uuid, displayName };
+  }
+
+  #getMuseum(profileId: string, cache: CacheLevel) {
+    const fetch = async (): Promise<APIData> =>
+      (await this.#hypixelService.getSkyBlockMuseum(profileId)).members;
+
+    return this.#getStored(this.#museumModel, { profileId }, `museum:${profileId}`, cache, fetch);
+  }
+
+  async #getStored<C extends types.AnyParamConstructor<StoredResponse>, T>(
+    model: ReturnModelType<C>,
+    filter: Partial<InstanceType<C>>,
+    key: string,
+    cache: CacheLevel,
+    fetch: () => Promise<T>
+  ) {
+    const stored = await model.findOne(filter).exec();
+
+    if (stored && isFresh(stored.fetchedAt, cache)) return readStored<T>(stored);
+    if (cache === CacheLevel.CACHE_ONLY) return;
+
+    const failure = await this.#getRecentFailure(key);
+
+    if (failure) {
+      if (!stored) throw toUnavailable(failure);
+
+      logger.warn(
+        { key, storedAt: stored.fetchedAt },
+        "Serving a stored copy, since a refetch failed under a minute ago"
+      );
+
+      return readStored<T>(stored);
+    }
+
+    try {
+      const value = await fetch();
+      const fetchedAt = Date.now();
+
+      const data = await this.#compress(value, key);
+
+      if (data) {
+        await model.replaceOne(filter, { ...filter, fetchedAt, data }, { upsert: true });
+      }
+
+      return { value, fetchedAt };
+    } catch (error) {
+      if (!(error instanceof HypixelUnavailableError)) throw error;
+
+      await this.#recordFailure(key, error, stored?.fetchedAt);
+      if (!stored) throw toUnavailable(error);
+
+      return readStored<T>(stored);
+    }
+  }
+
+  async #getRecentFailure(key: string) {
+    const failure = await this.#redis.get(getFailureKey(key));
+
+    if (failure === null) return;
+
+    const { throttled, retryAt }: StoredFailure = JSON.parse(failure);
+
+    if (!throttled) return new HypixelUnavailableError("a refetch failed under a minute ago");
+
+    return new HypixelThrottledError(
+      retryAt === undefined ? undefined : Math.max(0, retryAt - Date.now())
+    );
+  }
+
+  async #recordFailure(key: string, error: HypixelUnavailableError, storedAt?: number) {
+    const throttled = error instanceof HypixelThrottledError;
+    const retryAfter = throttled ? error.retryAfter : undefined;
+    const failure: StoredFailure = {
+      throttled,
+      retryAt: retryAfter === undefined ? undefined : Date.now() + retryAfter,
+    };
+    await this.#redis.set(getFailureKey(key), JSON.stringify(failure), {
+      expiration: { type: "PX", value: FAILURE_BACKOFF },
+    });
+
+    logger.warn({ err: error, key, storedAt }, "Couldn't refetch from Hypixel");
+  }
+
+  async #compress(response: unknown, key: string) {
+    const data = await gzipJson(response);
+
+    if (data.length > MAX_DOCUMENT_BYTES) {
+      logger.warn({ key, bytes: data.length }, "Not storing a SkyBlock response this large");
+      return;
+    }
+
+    return data;
+  }
+
+  async #getSection(
+    name: SkyBlockSection,
+    input: SectionInput,
+    fetchedAt: number,
+    museumFetchedAt = 0
+  ) {
+    const section = ALL_SECTIONS[name];
+    const version = section.needs.includes("museum")
+      ? `${fetchedAt}:${museumFetchedAt}`
+      : fetchedAt;
+    const key = `skyblock:section:v${SECTION_VERSION}:${input.uuid}:${input.profile.profile_id}:${name}:${version}`;
+
+    const cached = await this.#buffers.get(key);
+
+    if (cached) return gunzipJson<MemberView[SkyBlockSection]>(cached);
+
+    const computed = await section.compute(input);
+    await this.#redis.set(key, await gzipJson(computed), {
+      expiration: { type: "EX", value: SECTION_CACHE_SECONDS },
+    });
+
+    return computed;
+  }
+}
