@@ -55,8 +55,10 @@ import { type GamesWithBackgrounds, mapBackground } from "#constants";
 import { RankingsProfile } from "./rankings.profile.js";
 import { arrayGroup } from "@statsify/util";
 import { games } from "./games.js";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 const fields = getLeaderboardFields(Player).map(([key]) => key);
@@ -309,15 +311,20 @@ export class RankingsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
-
     const isGameNotAll = game !== "all";
 
     const filteredFields = isGameNotAll
       ? fields.filter((f) => f.startsWith(`stats.${game}`))
       : fields;
 
-    const rankings = await this.#apiService.getPlayerRankings(filteredFields, player.uuid);
+    const apiService = this.#apiService;
+    const { player, rankings, skin, badge, logo, background } = await all({
+      ...playerTasks(apiService, context, apiService.getPlayer(context.option("player"), user)),
+      async rankings() {
+        return apiService.getPlayerRankings(filteredFields, (await this.$.player).uuid);
+      },
+      background: () => getBackground(...mapBackground(modes, modes.getApiModes()[0])),
+    });
 
     if (rankings.length === 0)
       throw new ErrorMessage(
@@ -327,13 +334,6 @@ export class RankingsCommand {
             displayName: this.#apiService.emojiDisplayName(t, player.displayName),
           })
       );
-
-    const [skin, badge, logo, background] = await Promise.all([
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-      getLogo(user),
-      getBackground(...mapBackground(modes, modes.getApiModes()[0])),
-    ]);
 
     const groups = arrayGroup(
       rankings.sort((a, b) => a.rank - b.rank),

@@ -8,9 +8,11 @@
 
 import { ApiService, Command, CommandContext, IMessage, PlayerArgument } from "@statsify/discord";
 import { StatusProfile } from "./status.profile.js";
-import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getAllGameIcons, getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { mapGameIdToBackground } from "#constants";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({
@@ -29,15 +31,24 @@ export class StatusCommand {
     const t = context.t();
     const user = context.getUser();
 
-    const status = await this.#apiService.getStatus(context.option("player"), user);
-
-    const [logo, skin, badge, background, gameIcons] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(status.uuid, user),
-      this.#apiService.getUserBadge(status.uuid),
-      getBackground(...mapGameIdToBackground(status.game.id ?? "LIMBO")),
-      getAllGameIcons(),
-    ]);
+    const {
+      player: status,
+      logo,
+      skin,
+      badge,
+      background,
+      gameIcons,
+    } = await all({
+      ...playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getStatus(context.option("player"), user)
+      ),
+      async background() {
+        return getBackground(...mapGameIdToBackground((await this.$.player).game.id ?? "LIMBO"));
+      },
+      gameIcons: () => getAllGameIcons(),
+    });
 
     const canvas = render(
       <StatusProfile

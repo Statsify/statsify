@@ -20,8 +20,10 @@ import {
 import { Container } from "typedi";
 import { GamesWithBackgrounds, mapBackground } from "#constants";
 import { HistoricalTimeData } from "#components";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 import type {
   ApiModeFromGameModes,
@@ -88,15 +90,16 @@ export abstract class BaseHypixelCommand<T extends GamesWithBackgrounds, K = nev
   async run(context: CommandContext) {
     const user = context.getUser();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user);
+    const tasks = playerTasks(
+      this.apiService,
+      context,
+      this.apiService.getPlayer(context.option("player"), user)
+    );
 
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
-    ]);
-
-    const data = (await this.getPreProfileData?.(player)) as K;
+    const { player, logo, skin, badge, data } = await all({
+      ...tasks,
+      data: async () => (await this.getPreProfileData?.(await tasks.player())) as K,
+    });
 
     const allModes = this.modes.getModes();
     const filteredModes = this.filterModes?.(player, allModes) ?? allModes;

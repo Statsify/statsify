@@ -17,9 +17,11 @@ import {
 } from "@statsify/discord";
 import { QUEST_MODES, QuestTime } from "@statsify/schemas";
 import { QuestProfileProps, QuestsProfile } from "./quests.profile.js";
+import { all } from "better-all";
 import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { mapBackground } from "#constants";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.quests") })
@@ -71,16 +73,16 @@ export class QuestsCommand {
   async #run(context: CommandContext, time: QuestTime) {
     const user = context.getUser();
 
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
-
-    const [logo, skin, badge, gameIcons, verifiedLogo, crossLogo] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-      getAllGameIcons(),
-      getLogo("verified", 28),
-      getLogo("cross", 28),
-    ]);
+    const { player, logo, skin, badge, gameIcons, verifiedLogo, crossLogo } = await all({
+      ...playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayer(context.option("player"), user)
+      ),
+      gameIcons: () => getAllGameIcons(),
+      verifiedLogo: () => getLogo("verified", 28),
+      crossLogo: () => getLogo("cross", 28),
+    });
 
     const { quests } = player.stats;
     let modes = this.#modes.getModes();

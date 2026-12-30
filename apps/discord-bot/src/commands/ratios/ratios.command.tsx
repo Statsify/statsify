@@ -47,8 +47,10 @@ import { Constructor, prettify } from "@statsify/util";
 import { GamesWithBackgrounds, MODES_TO_API, MODES_TO_FORMATTED, mapBackground } from "#constants";
 import { RatiosProfile, RatiosProfileProps } from "./ratios.profile.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 const args = [PlayerArgument];
@@ -183,13 +185,13 @@ export class RatiosCommand {
     filterModes?: (player: Player, modes: GameModeWithSubModes<T>[]) => GameModeWithSubModes<T>[]
   ) {
     const user = context.getUser();
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
-
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-    ]);
+    const { player, logo, skin, badge } = await all(
+      playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayer(context.option("player"), user)
+      )
+    );
 
     const key = MODES_TO_API.get(modes);
 

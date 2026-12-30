@@ -81,9 +81,11 @@ import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { fromUnixTime } from "date-fns";
 import { getArcadeModeEmojis, getArcadeSubModeEmojis } from "../arcade/arcade.command.js";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getDuelsModeEmojis } from "../duels/duels.command.js";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 import type { BaseProfileProps, ModeEmoji } from "#commands/base.hypixel-command";
 import type { HistoricalTimeData } from "#components";
@@ -395,17 +397,13 @@ export class SessionCommand {
   }) {
     const user = context.getUser();
 
-    const player = await this.#apiService.getPlayerSession(
-      context.option("player"),
-      user?.uuid,
-      user
+    const { player, logo, skin, badge } = await all(
+      playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayerSession(context.option("player"), user?.uuid, user)
+      )
     );
-
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-    ]);
 
     const allModes = modes.getModes();
     const displayedModes = filterModes ? filterModes(player, allModes) : allModes;

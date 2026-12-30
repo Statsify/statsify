@@ -23,8 +23,10 @@ import { GuildMemberProfile } from "./guild-member.profile.js";
 import { GuildProfile, GuildProfileProps } from "./guild.profile.js";
 import { GuildQuery } from "@statsify/api-client";
 import { GuildTopSubCommand } from "./guild-top.subcommand.js";
+import { all } from "better-all";
 import { getAllGameIcons, getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.guild") })
@@ -119,19 +121,15 @@ export class GuildCommand extends GuildTopSubCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.apiService.getPlayer(context.option("player"), user);
-
-    const guild = await this.apiService.getGuild(
-      player.guildId || player.uuid,
-      player.guildId ? GuildQuery.ID : GuildQuery.PLAYER
-    );
-
-    const [skin, badge, logo, background] = await Promise.all([
-      this.apiService.getPlayerSkin(player.uuid, user),
-      this.apiService.getUserBadge(player.uuid),
-      getLogo(user),
-      getBackground("hypixel", "overall"),
-    ]);
+    const { apiService } = this;
+    const { player, guild, skin, badge, logo, background } = await all({
+      ...playerTasks(apiService, context, apiService.getPlayer(context.option("player"), user)),
+      async guild() {
+        const { guildId, uuid } = await this.$.player;
+        return apiService.getGuild(guildId || uuid, guildId ? GuildQuery.ID : GuildQuery.PLAYER);
+      },
+      background: () => getBackground("hypixel", "overall"),
+    });
 
     const canvas = render(
       <GuildMemberProfile

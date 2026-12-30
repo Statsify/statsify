@@ -16,9 +16,11 @@ import {
 import { EVENT_TYPES, GENERAL_MODES } from "@statsify/schemas";
 import { EventsProfile } from "./events.profile.js";
 import { arrayGroup } from "@statsify/util";
-import { getBackground, getLogo } from "@statsify/assets";
+import { all } from "better-all";
+import { getBackground } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { mapBackground } from "#constants";
+import { playerTasks } from "#lib/player-tasks";
 import { render } from "@statsify/rendering";
 
 @Command({ description: (t) => t("commands.events"), args: [PlayerArgument] })
@@ -33,13 +35,13 @@ export class EventsCommand {
     const user = context.getUser();
     const t = context.t();
 
-    const player = await this.#apiService.getPlayer(context.option("player"), user);
-
-    const [logo, skin, badge] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(player.uuid, user),
-      this.#apiService.getUserBadge(player.uuid),
-    ]);
+    const { player, logo, skin, badge } = await all(
+      playerTasks(
+        this.#apiService,
+        context,
+        this.#apiService.getPlayer(context.option("player"), user)
+      )
+    );
 
     return scrollingPagination(
       context,
