@@ -14,7 +14,7 @@ import type { SkyBlockProfileProps } from "../skyblock.command.js";
 
 export interface CardProps extends Pick<
   SkyBlockProfileProps,
-  "title" | "skin" | "badge" | "background" | "logo" | "user"
+  "title" | "subtitle" | "skin" | "badge" | "background" | "logo" | "user"
 > {
   name: string;
   sidebar?: SidebarItem[];
@@ -27,6 +27,7 @@ export const Card = ({
   sidebar = [],
   description,
   title,
+  subtitle,
   skin,
   badge,
   background,
@@ -41,6 +42,7 @@ export const Card = ({
       badge={badge}
       sidebar={sidebar}
       title={title}
+      subtitle={subtitle}
       description={description}
       time="LIVE"
     />

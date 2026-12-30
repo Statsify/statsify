@@ -9,6 +9,9 @@
 import { Card } from "./components/Card.js";
 import { Progression } from "@statsify/schemas";
 import { type SidebarItem, Table, formatProgression } from "#components";
+import { format } from "date-fns";
+import { formatFraction } from "./skyblock-format.js";
+import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
@@ -19,7 +22,10 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
   const bank =
     profile.bank === undefined
       ? missing("§6")
-      : { value: t(Math.floor(profile.bank)), color: "§6" };
+      : {
+          value: formatFraction(t, Math.floor(profile.bank), profile.bankLimit, "§6"),
+          color: "§6",
+        };
   const networthHidden = networth!.noInventory && !profile.newProfile;
 
   const { xpCurrent, xpForNext } = level!;
@@ -37,8 +43,26 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
     [t("skyblock.bank"), bank.value, bank.color],
   ];
 
-  if (profile.personalBank !== undefined)
-    sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§6"]);
+  const { personalBank, personalBankLimit } = profile;
+
+  if (personalBank !== undefined && personalBankLimit !== undefined) {
+    sidebar.push([
+      t("skyblock.personalBank"),
+      formatFraction(t, Math.floor(personalBank), personalBankLimit, "§6"),
+      "§6",
+    ]);
+  }
+
+  sidebar.push([t("skyblock.bankTier"), prettify(profile.bankTier), "§6"]);
+
+  const { firstJoin = 0, maxFairySouls = 0 } = profile;
+  const joined = firstJoin > 0 ? format(firstJoin, "MM/dd/yy") : t("skyblock.none");
+
+  const { current, left, invited } = profile.members;
+  const coop = [t(current)];
+
+  if (left > 0) coop.push(`§7${t("skyblock.membersLeft", { count: left })}`);
+  if (invited > 0) coop.push(`§7${t("skyblock.membersInvited", { count: invited })}`);
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar} description={description}>
@@ -81,7 +105,19 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
               ? { value: t(accessories.accessoryPower), color: "§d" }
               : missing("§d"))}
           />
-          <Table.td title={t("skyblock.fairySouls")} value={t(profile.fairySouls)} color="§d" />
+          <Table.td
+            title={t("skyblock.fairySouls")}
+            value={
+              maxFairySouls > 0
+                ? formatFraction(t, profile.fairySouls, maxFairySouls)
+                : t(profile.fairySouls)
+            }
+            color="§d"
+          />
+        </Table.tr>
+        <Table.tr>
+          <Table.td title={t("skyblock.firstJoin")} value={joined} color="§b" />
+          <Table.td title={t("skyblock.coopMembers")} value={coop.join(" §8• ")} color="§e" />
         </Table.tr>
       </Table.table>
     </Card>

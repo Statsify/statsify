@@ -23,7 +23,7 @@ import { getJacob, type JacobSection } from "./jacob.ts";
 import { getMinions, type MinionsSection } from "./minions.ts";
 import { getMisc, type MiscSection } from "./misc.ts";
 import { getMuseum, type MuseumView } from "./museum.ts";
-import { getPets, type PetsSection } from "./pets.ts";
+import { getMissingPets, getPets, type MissingPetsSection, type PetsSection } from "./pets.ts";
 import { getRift, type RiftSection } from "./rift.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
@@ -45,12 +45,14 @@ export interface SectionInput {
   prices?: PriceMap;
   items?: ItemsResource;
   rawItems?: APIData;
+  ranked?: boolean;
 }
 
 export interface MemberView {
   accessories?: AccessoriesSection | null;
   skills?: SkillsSection | null;
   pets?: PetsSection;
+  missingPets?: MissingPetsSection;
   hotm?: HotmSection;
   dungeons?: DungeonsSection;
   slayers?: SlayersSection;
@@ -126,6 +128,11 @@ export const SECTIONS: {
     compute: async ({ profile, items }) => getMinions(profile, items!),
   },
   misc: { needs: [], compute: async ({ member }) => getMisc(member) },
+  missingPets: {
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, prices, items }) =>
+      getMissingPets(member, prices!, items!, hasMarket(profile)),
+  },
   museum: {
     needs: ["items", "museum"],
     compute: async ({ items, museum }) => getMuseum(museum, items!),
@@ -137,7 +144,7 @@ export const SECTIONS: {
   rift: { needs: [], compute: async ({ member }) => getRift(member) },
   skills: {
     needs: [],
-    compute: async ({ profile, member }) => getSkills(profile, member),
+    compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
   },
   slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
   stats: {

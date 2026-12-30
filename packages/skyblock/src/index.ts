@@ -10,7 +10,7 @@ export * from "./types.ts";
 export { TEXTURE_PATHS } from "./data.ts";
 export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
 export { describeKey, labelVariants } from "./price-keys.ts";
-export { getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
+export { getProfileDetails, getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
 export {
   SKYBLOCK_SECTIONS,
@@ -20,14 +20,19 @@ export {
   type SkyBlockSection,
 } from "./sections/index.ts";
 export { COLLECTION_CATEGORIES, type CollectionView } from "./sections/collections.ts";
-export type { DojoTest, Faction } from "./sections/crimson.ts";
+export type { DojoBelt, DojoGrade, DojoTest, Faction, ReputationRank } from "./sections/crimson.ts";
 export {
   DUNGEON_CLASSES,
   type DungeonClass,
   type DungeonFloor,
   type DungeonGrade,
 } from "./sections/dungeons.ts";
-export { TROPHY_TIERS, type FishingSection } from "./sections/fishing.ts";
+export {
+  TROPHY_TIERS,
+  type FishingSection,
+  type TrophyFish,
+  type TrophyHunterRank,
+} from "./sections/fishing.ts";
 export type { GardenCrop } from "./sections/garden.ts";
 export type { GearSection } from "./sections/gear.ts";
 export { WHISPERS, type Whisper } from "./sections/hotf.ts";
@@ -37,4 +42,4 @@ export { RIFT_TOTALS } from "./sections/rift.ts";
 export type { TreeNode } from "./skill-tree.ts";
 export { SKILLS, type Skill } from "./sections/skills.ts";
 export type { PetView } from "./sections/pets.ts";
-export type { MissingAccessory } from "./sections/accessories.ts";
+export type { MissingAccessory, NextTier } from "./sections/accessories.ts";

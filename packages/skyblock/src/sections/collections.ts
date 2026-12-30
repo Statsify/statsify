@@ -11,7 +11,7 @@ import { add } from "@statsify/math";
 import { countTiersReached } from "#leveling";
 import { getCoopMembers } from "../profiles.ts";
 import { getResourceTexture } from "#textures";
-import type { ItemTexture, ItemsResource } from "#types";
+import { type ItemTexture, type ItemsResource, KUUDRA_TIERS } from "#types";
 import type { APIData } from "@statsify/util";
 
 export const COLLECTION_CATEGORIES = COLLECTIONS.map(({ id }) => id);
@@ -23,15 +23,33 @@ export interface CollectionsSection {
   maxed: number;
   total: number;
   memberHidden: boolean;
+  bossCollections: number;
 }
 
 export interface CollectionView {
   id: string;
   name: string;
   texture?: ItemTexture;
-  amount: number;
+  // The amount is missing with the Collections API off.
+  amount?: number;
   tier: number;
   maxTier: number;
+}
+
+const BOSS_FLOORS = ["1", "2", "3", "4", "5", "6", "7"];
+
+function countBossCollections(member: APIData) {
+  const types = member.dungeons?.dungeon_types;
+  const kuudra = member.nether_island_player_data?.kuudra_completed_tiers ?? {};
+
+  const floors = BOSS_FLOORS.filter(
+    (floor) =>
+      (types?.catacombs?.tier_completions?.[floor] ?? 0) > 0 ||
+      (types?.master_catacombs?.tier_completions?.[floor] ?? 0) > 0
+  );
+  const kuudraStarted = KUUDRA_TIERS.some((tier) => (kuudra[tier] ?? 0) > 0);
+
+  return floors.length + Number(kuudraStarted);
 }
 
 // Each entry is "<collection>_<tier>", and one found at no tier yet is -1.
@@ -53,7 +71,9 @@ export function getCollections(
   member: APIData,
   items: ItemsResource
 ): CollectionsSection | null {
-  if (!member.collection) return null;
+  const unlocked = member.player_data?.unlocked_coll_tiers;
+
+  if (!member.collection && !unlocked) return null;
 
   const members = getCoopMembers(profile);
   const counted = members.filter((other) => other.collection);
@@ -62,24 +82,23 @@ export function getCollections(
     ({ collection, player_data }) => !collection && player_data?.unlocked_coll_tiers?.length > 0
   );
   // A hidden member can leave the sum under a tier already unlocked.
-  const unlocked = memberHidden ? member.player_data?.unlocked_coll_tiers : undefined;
-  const reached = getUnlockedTiers(unlocked ?? []);
+  const reached = getUnlockedTiers(memberHidden ? (unlocked ?? []) : []);
 
-  const getView = ({ id, name, tiers }: Collection) => {
+  const getView = ({ id, name, tiers }: Collection): CollectionView => {
     const item = items.items[id];
-    const amount = add(...counted.map((other) => other.collection?.[id]));
+    const texture = item && getResourceTexture(item);
     // Unlocked tiers can go past the resource's last one (Redstone 16 of 9).
     const unlockedTier = Math.min(reached.get(id) ?? 0, tiers.length);
+
+    // With the Collections API off, only the unlocked tiers come.
+    if (!member.collection) {
+      return { id, name, texture, tier: unlockedTier, maxTier: tiers.length };
+    }
+
+    const amount = add(...counted.map((other) => other.collection[id]));
     const tier = Math.max(countTiersReached(amount, tiers), unlockedTier);
 
-    return {
-      id,
-      name,
-      texture: item && getResourceTexture(item),
-      amount,
-      tier,
-      maxTier: tiers.length,
-    };
+    return { id, name, texture, amount, tier, maxTier: tiers.length };
   };
 
   const categories = COLLECTIONS.map(({ id, items }) => ({ id, items: items.map(getView) }));
@@ -91,6 +110,7 @@ export function getCollections(
     maxed: all.filter(({ tier, maxTier }) => tier === maxTier).length,
     total: all.length,
     memberHidden,
+    bossCollections: countBossCollections(member),
   };
 }
 

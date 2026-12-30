@@ -109,9 +109,19 @@ export const SKYBLOCK_CARDS = {
   },
   pets: {
     title: (t) => t("skyblock.titles.pets"),
-    sections: ["pets"],
-    icons: getPetItems,
-    profile: SkyBlockPetsProfile,
+    sections: ["pets", "missingPets"],
+    profile: [
+      {
+        label: (t) => t("skyblock.pets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="owned" />,
+        icons: getPetItems,
+      },
+      {
+        label: (t) => t("skyblock.missingPets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="missing" />,
+        icons: ({ missingPets }) => missingPets!.pets,
+      },
+    ],
   },
   hotm: {
     title: (t) => t("skyblock.titles.hotm"),
@@ -145,7 +155,8 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.accessories"),
         profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
-        icons: ({ accessories }) => accessories?.missing,
+        icons: ({ accessories }) =>
+          accessories ? [...accessories.nextTiers, ...accessories.missing] : [],
       },
       {
         label: (t) => t("skyblock.inactive"),
@@ -167,6 +178,10 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.trophyFish"),
         profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
+      },
+      {
+        label: (t) => t("skyblock.trophyFrogs"),
+        profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFrogs" />,
       },
       {
         label: (t) => t("skyblock.seaCreatures"),
@@ -278,7 +293,11 @@ export function getSkyBlockTitle(
 ) {
   const cuteName = FORMATTED_PROFILES[profile.cuteName] ?? profile.cuteName;
   const { badge } = GAME_MODES[profile.gameMode];
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${cuteName}${badge}§r)`;
+
+  return {
+    title: `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}`,
+    subtitle: `§r(${cuteName}${badge}§r)`,
+  };
 }
 
 export function getSkyBlockBackground() {

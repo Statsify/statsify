@@ -8,6 +8,7 @@
 
 import {
   type Item,
+  ItemNetworthCalculator,
   type Items,
   type NetworthResult,
   ProfileNetworthCalculator,
@@ -17,6 +18,7 @@ import {
 import { ESSENCE_TEXTURES } from "#data";
 import { add } from "@statsify/math";
 import { getBoostedRarity } from "#leveling";
+import { decodeInventory } from "#nbt";
 import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
 import { MIDAS_WEAPONS } from "#price-keys";
 import { normalizeItemText } from "#lore";
@@ -171,6 +173,31 @@ function getCategoryTotals({ types }: NetworthResult) {
   return totals;
 }
 
+async function getInventoryTotal(blob: APIData, prices: Record<string, number>) {
+  // The item calculator throws on an item without ExtraAttributes.
+  const items = decodeInventory(blob).filter(
+    (item): item is APIData => item?.tag?.ExtraAttributes !== undefined
+  );
+  const priced = await Promise.all(
+    items.map((item) =>
+      new ItemNetworthCalculator(item).getNetworth({ prices, onlyNetworth: true })
+    )
+  );
+
+  return add(...priced.map(({ price }) => Math.max(price, 0)));
+}
+
+async function getRiftTotals(member: APIData, prices: Record<string, number>) {
+  const inventory = member.rift?.inventory?.inv_contents;
+  const enderChest = member.rift?.inventory?.ender_chest_contents;
+  const totals: Record<string, number> = {};
+
+  if (inventory) totals.rift_inventory = await getInventoryTotal(inventory, prices);
+  if (enderChest) totals.rift_ender_chest = await getInventoryTotal(enderChest, prices);
+
+  return totals;
+}
+
 let networthItemsUpdated: number | undefined;
 
 function setNetworthItems(resource: APIData) {
@@ -191,10 +218,11 @@ const NETWORTH: Section<"networth"> = {
       profile.banking?.balance ?? 0
     );
     const options = { prices: toNetworthPrices(prices!) };
-    const [total, unstacked, nonCosmetic] = await Promise.all([
+    const [total, unstacked, nonCosmetic, riftTotals] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
       calculator.getNetworth({ ...options, stackItems: false }),
       calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true }),
+      getRiftTotals(member, options.prices),
     ]);
 
     return {
@@ -204,7 +232,7 @@ const NETWORTH: Section<"networth"> = {
       nonCosmetic: nonCosmetic.networth,
       noInventory: total.noInventory,
       pricesAsOf: prices!.asOf,
-      categories: getCategoryTotals(total),
+      categories: { ...getCategoryTotals(total), ...riftTotals },
       topItems: getTopItems(total, items!),
       unpricedCount: countUnpricedItems(parsed, unstacked, items!),
     };

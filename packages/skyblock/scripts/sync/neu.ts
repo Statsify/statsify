@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { KUUDRA_TIERS, type PowerStat, type StatValue } from "#types";
+import { KUUDRA_TIERS, type StatValue, type Stats } from "#types";
 import { normalizeItemText, parseStatName, parseStatRewards, readAttributeGrants } from "#lore";
 import { readNeuStats, sumStatValues } from "./stats.ts";
 import { removeFormatting, type APIData } from "@statsify/util";
@@ -450,15 +450,19 @@ export function readGarden(garden: APIData) {
 }
 
 // A heading's stats run until the next empty line.
-function readPowerStats(lore: string[], headingAt: number): PowerStat[] {
-  return lore.slice(headingAt + 1, lore.indexOf("", headingAt)).map((line) => {
-    const [, color, value, name] = /^(§.)([+-][\d.]+)\S* (.+)$/.exec(line)!;
-    const id = parseStatName(name);
+function readPowerStats(lore: string[], headingAt: number) {
+  const stats: Stats = {};
 
-    if (!id) throw new Error(`unknown power stone stat ${name}`);
+  for (const line of lore.slice(headingAt + 1, lore.indexOf("", headingAt))) {
+    const [, value, name] = /^§.([+-][\d.]+)\S* (.+)$/.exec(line)!;
+    const stat = parseStatName(name);
 
-    return { id, name, color, value: Number(value) };
-  });
+    if (!stat) throw new Error(`unknown power stone stat ${name}`);
+
+    stats[stat] = Number(value);
+  }
+
+  return stats;
 }
 
 function readPowerStone(lore: string[]) {
@@ -473,7 +477,7 @@ function readPowerStone(lore: string[]) {
   const power = {
     accessoryPower: Number(/\d+/.exec(text[statsAt])![0]),
     stats: readPowerStats(lore, statsAt),
-    bonus: bonusAt === -1 ? [] : readPowerStats(lore, bonusAt),
+    bonus: bonusAt === -1 ? {} : readPowerStats(lore, bonusAt),
   };
 
   return [name.toLowerCase().replaceAll(" ", "_"), power] as const;

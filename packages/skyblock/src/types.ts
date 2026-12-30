@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { BankTier } from "./profiles.ts";
 import type { MemberView } from "./sections/index.ts";
+import type { PlayerSkyBlock } from "@statsify/schemas";
 
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
@@ -39,6 +41,8 @@ export interface PlayerRef {
   displayName: string;
 }
 
+export const MUSEUM_MILESTONES = 40;
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
@@ -55,9 +59,19 @@ export interface ProfileSummary {
   fairySouls: number;
 }
 
-export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
+export interface ProfileDetails {
+  members: { current: number; left: number; invited: number };
+  bankTier: BankTier;
+  bankLimit: number;
+  personalBankLimit?: number;
+  firstJoin?: number;
+  maxFairySouls?: number;
+}
+
+export interface SkyBlockProfileView extends PlayerRef, ProfileSummary, ProfileDetails {
   profiles: ProfileSummary[];
   member: MemberView;
+  player: PlayerSkyBlock;
 }
 
 export type Slots = (ItemView | null)[];
@@ -240,6 +254,8 @@ export interface StatValue {
   value: number;
 }
 
+export const PET_SKIN_PREFIX = "PET_SKIN_";
+
 export type PriceEntry =
   | { coins: number; source: "bin"; lowest: number; listings: number }
   | { coins: number; source: "bazaar"; buy: number }
@@ -261,12 +277,7 @@ interface BazaarProduct {
 
 export type Bazaar = Record<string, BazaarProduct>;
 
-export interface PowerStat {
-  id: PlayerStat;
-  name: string;
-  color: string;
-  value: number;
-}
+export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
 
 export interface ItemView {
   id: string;
@@ -286,7 +297,7 @@ export type ItemRequirement =
   | { type: "HEART_OF_THE_MOUNTAIN"; tier: number };
 
 export interface ItemsResource {
-  museum: Record<string, string>;
+  museum: Record<string, { category: string; xp: number; upgrade?: string }>;
   items: Record<
     string,
     {

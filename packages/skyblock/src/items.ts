@@ -18,6 +18,7 @@ import { getItemTexture, getSkinHash } from "#textures";
 import { decodeInventory } from "#nbt";
 import { normalizeItemText } from "#lore";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { setImmediate } from "node:timers/promises";
 
 const RARITY_NAMES = new Map<string, Rarity>([
   ...RARITIES.map((rarity) => [rarity.replace("_", " "), rarity] as const),
@@ -33,6 +34,16 @@ export const getRarityLine = (lore: string[]) =>
 function getLoreRarity(lore: string[]): Rarity | undefined {
   const name = RARITY_LINE.exec(getRarityLine(lore))?.[1];
   return name === undefined ? undefined : RARITY_NAMES.get(name);
+}
+
+// A slot named for one gem holds its quality, while COMBAT_0 names its gem
+// in COMBAT_0_gem.
+export function countPerfectGems(slots: APIData = {}) {
+  return Object.entries<APIData>(slots).filter(([key, value]) => {
+    if (key === "unlocked_slots" || key.endsWith("_gem")) return false;
+    const quality = typeof value === "string" ? value : value?.quality;
+    return quality === "PERFECT";
+  }).length;
 }
 
 export function toItemView(item: APIData): ItemView {
@@ -53,6 +64,26 @@ export function decodeSlots(blob: APIData): Slots {
   return decodeInventory(blob).map((item) => item && toItemView(item));
 }
 
+export async function* decodeContainers({ inventory }: APIData) {
+  const blobs = [
+    inventory?.inv_contents,
+    inventory?.ender_chest_contents,
+    ...Object.values(inventory?.backpack_contents ?? {}),
+    inventory?.personal_vault_contents,
+  ];
+
+  for (const blob of blobs) {
+    if (!blob) continue;
+
+    // oxlint-disable-next-line no-await-in-loop -- decodes one blob per turn of the event loop
+    await setImmediate();
+
+    for (const item of decodeInventory(blob)) {
+      if (item) yield item;
+    }
+  }
+}
+
 // The resource writes some names like "%%red%%Volcanic Rock".
 const COLOR_MARKUP = /%%\w+%%/g;
 
@@ -67,9 +98,22 @@ function parseMuseumEntries(rawItems: APIData[]): ItemsResource["museum"] {
 
   for (const { id, museum_data: data } of rawItems) {
     if (!data?.category) continue;
-    museum[id] = data.category;
 
-    for (const set of Object.keys(data.armor_set_donation_xp ?? {})) museum[set] = data.category;
+    const { category, parent } = data;
+
+    if (data.donation_xp !== undefined) {
+      museum[id] = { category, xp: data.donation_xp, upgrade: parent?.[id] };
+    }
+
+    // Sponge's equipment gives a point less than its armor, with no upgrade.
+    for (const [set, xp] of Object.entries<number>(data.armor_set_donation_xp ?? {})) {
+      const seen = museum[set];
+      museum[set] = {
+        category,
+        xp: Math.max(xp, seen?.xp ?? 0),
+        upgrade: parent?.[set] ?? seen?.upgrade,
+      };
+    }
   }
 
   return museum;
@@ -123,6 +167,56 @@ if (import.meta.vitest) {
     it("should skip lore with no rarity", () => {
       expect(getLoreRarity(["§7A rare find"])).toBeUndefined();
       expect(getLoreRarity([])).toBeUndefined();
+    });
+  });
+
+  suite("countPerfectGems", () => {
+    it("should count a gem slot's quality and a mixed slot's", () => {
+      expect(
+        countPerfectGems({
+          unlocked_slots: ["JADE_0", "COMBAT_0", "COMBAT_1"],
+          RUBY_0: "FINE",
+          JADE_0: { uuid: "x", quality: "PERFECT" },
+          COMBAT_0: "PERFECT",
+          COMBAT_0_gem: "SAPPHIRE",
+        })
+      ).toBe(2);
+    });
+
+    it("should skip unlocked slots with nothing in them", () => {
+      expect(countPerfectGems({ unlocked_slots: ["RUBY_0"] })).toBe(0);
+    });
+  });
+
+  suite("parseItemsResource", () => {
+    it("should keep an armor set's most XP and its upgrade, in either order", () => {
+      const belt = {
+        id: "SPONGE_BELT",
+        name: "",
+        material: "",
+        museum_data: {
+          category: "FISHING",
+          armor_set_donation_xp: { SPONGE: 5 },
+        },
+      };
+      const helmet = {
+        id: "SPONGE_HELMET",
+        name: "",
+        material: "",
+        museum_data: {
+          category: "FISHING",
+          armor_set_donation_xp: { SPONGE: 6 },
+          parent: { SPONGE: "SHARK_SCALE" },
+        },
+      };
+      const sponge = { category: "FISHING", xp: 6, upgrade: "SHARK_SCALE" };
+
+      for (const items of [
+        [belt, helmet],
+        [helmet, belt],
+      ]) {
+        expect(parseItemsResource({ lastUpdated: 0, items }).museum.SPONGE).toEqual(sponge);
+      }
     });
   });
 }
