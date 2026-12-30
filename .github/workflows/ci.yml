@@ -37,16 +37,6 @@ jobs:
           rustup toolchain install --no-self-update
           rustup component add clippy rustfmt
 
-      - name: Cache Rust builds
-        id: rust-cache
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Skip the turbo cache on a Rust cache miss
-        if: ${{ github.ref == 'refs/heads/main' && steps.rust-cache.outputs.cache-hit != 'true' }}
-        run: echo "TURBO_FORCE=true" >> "$GITHUB_ENV"
-
       - name: Install dependencies
         id: install
         run: pnpm install --frozen-lockfile

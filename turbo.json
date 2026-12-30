@@ -9,7 +9,9 @@
   ],
   "ui": "tui",
   "futureFlags": {
-    "pruneIncludesGlobalFiles": true
+    "pruneIncludesGlobalFiles": true,
+    "experimentalCargoWorkspaces": true,
+    "experimentalTaskCommand": true
   },
   "globalPassThroughEnv": [
     "RUSTUP_HOME",
@@ -22,7 +24,8 @@
       "outputs": ["dist/**", ".next/**"],
       "dependsOn": ["^build"]
     },
-    "@statsify/skin-renderer#build:napi": {
+    "statsify-skin-renderer#build": {
+      "command": ["pnpm", "build:napi"],
       "outputs": ["*.node", "index.cjs", "index.d.ts"]
     },
     "@statsify/skin-renderer#build:wasm": {
@@ -30,7 +33,7 @@
     },
     "api#build": {
       "outputs": ["dist/**"],
-      "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
+      "dependsOn": ["^build", "statsify-skin-renderer#build"]
     },
     "typecheck": {
       "outputs": [".tsbuild/**"],
@@ -53,6 +56,9 @@
       "outputs": [],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.jsonc"],
       "dependsOn": []
+    },
+    "statsify-rust#lint:ci": {
+      "dependsOn": ["statsify-rust#lint"]
     },
     "fmt": {
       "outputs": [],
