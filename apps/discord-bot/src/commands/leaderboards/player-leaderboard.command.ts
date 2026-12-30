@@ -299,6 +299,7 @@ export class PlayerLeaderboardCommand extends BaseLeaderboardCommand {
       getLeaderboard,
       type: "player",
       getLeaderboardDataIcon: (id) => this.#apiService.getPlayerHead(id, 24),
+      getUser: (id) => this.#apiService.getUser(id),
     });
   }
 }
