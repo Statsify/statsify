@@ -42,8 +42,7 @@ async function importEvent(file: string): Promise<AbstractEventListener<any>[]> 
         const instance = Container.get<AbstractEventListener<any>>(constructor);
         return instance;
       } catch (err) {
-        logger.error(`Failed to load event in ${file} with import ${key}`);
-        logger.error(err);
+        logger.error({ err, file, exportName: key }, "Failed to load event");
         return null;
       }
     })

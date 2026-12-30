@@ -50,8 +50,7 @@ async function importCommand(file: string) {
 
         return scanCommands(instance, constructor);
       } catch (err) {
-        logger.error(`Failed to load command in ${file} with import ${key}`);
-        logger.error(err);
+        logger.error({ err, file, exportName: key }, "Failed to load command");
         return undefined;
       }
     });

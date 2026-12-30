@@ -54,7 +54,7 @@ export class MessageCreateEventListener extends AbstractEventListener<GatewayDis
       .catch(() => null);
 
     if (!player) {
-      logger.error(`Could not get player for ${user.id} | ${user.uuid}`);
+      logger.error({ userId, uuid: user.uuid }, "Could not get player");
       return;
     }
 
