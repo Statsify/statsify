@@ -71,6 +71,11 @@ pub(crate) fn draw_over(canvas: &mut RgbaImage, sprite: &RgbaImage) {
   }
 }
 
+pub(crate) fn rgb(color: u32) -> Rgba<u8> {
+  let [red, green, blue] = channels(color);
+  Rgba([red, green, blue, u8::MAX])
+}
+
 fn over(above: Rgba<u8>, below: Rgba<u8>) -> Rgba<u8> {
   match (above[3], below[3]) {
     (u8::MAX, _) | (_, 0) if above[3] > 0 => return above,

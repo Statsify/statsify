@@ -1,16 +1,17 @@
+#[cfg(not(target_arch = "wasm32"))]
 use napi_derive::napi;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-#[napi(object)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(not(target_arch = "wasm32"), napi(object))]
+#[derive(Clone, Debug, Default, Deserialize)]
 pub struct PotionEffect {
   pub id: String,
   pub amplifier: Option<u32>,
 }
 
-#[napi(string_enum = "snake_case")]
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[cfg_attr(not(target_arch = "wasm32"), napi(string_enum = "snake_case"))]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DyeColor {
   White,
@@ -54,22 +55,25 @@ impl DyeColor {
   }
 }
 
-#[napi(object)]
-#[derive(Clone, Debug)]
+#[cfg_attr(not(target_arch = "wasm32"), napi(object))]
+#[derive(Clone, Debug, Deserialize)]
 pub struct BannerLayer {
   pub pattern: String,
   pub color: DyeColor,
 }
 
-#[napi(object)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(not(target_arch = "wasm32"), napi(object))]
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ItemStack {
   pub id: String,
   /// The item model definition to draw instead of the id's.
   pub item_model: Option<String>,
   /// Hypixel's 1.8.9 items carry this as `ExtraAttributes`.
-  #[napi(ts_type = "Record<string, unknown>")]
+  #[cfg_attr(not(target_arch = "wasm32"), napi(ts_type = "Record<string, unknown>"))]
   pub custom_data: Option<Map<String, Value>>,
+  /// Text the page writes over the slot.
+  pub count: Option<u32>,
   pub damage: Option<i32>,
   pub color: Option<u32>,
   pub effects: Option<Vec<PotionEffect>>,
@@ -78,4 +82,16 @@ pub struct ItemStack {
   pub skin: Option<String>,
   /// A banner's, bottom layer first.
   pub patterns: Option<Vec<BannerLayer>>,
+  pub name: Option<String>,
+  pub lore: Option<Vec<String>>,
+  pub tooltip: Option<Vec<String>>,
+  pub unbreakable: Option<bool>,
+  /// 1.8's `HideFlags`.
+  pub hide_flags: Option<u32>,
+}
+
+impl ItemStack {
+  pub(crate) fn model_id(&self) -> &str {
+    self.item_model.as_deref().unwrap_or(&self.id)
+  }
 }
