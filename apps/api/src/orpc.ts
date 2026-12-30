@@ -13,6 +13,7 @@ import type { CommandsService } from "#commands";
 import type { GuildLeaderboardService, GuildService } from "#guild";
 import type { HypixelService } from "#hypixel";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { LinkedRolesService } from "#linked-roles";
 import type { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#player";
 import type { SessionService } from "#session";
 import type { SkinService } from "#skin";
@@ -27,6 +28,7 @@ export interface Services {
   guildService: GuildService;
   guildLeaderboardService: GuildLeaderboardService;
   hypixelService: HypixelService;
+  linkedRolesService: LinkedRolesService;
   playerService: PlayerService;
   playerLeaderboardService: PlayerLeaderboardService;
   playerSearchService: PlayerSearchService;
