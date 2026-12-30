@@ -7,7 +7,7 @@
  */
 
 import { Card, EmptyCard } from "./components/Card.js";
-import { type SidebarItem, Table } from "#components";
+import { If, type SidebarItem, Table } from "#components";
 import { Empty } from "./components/Empty.js";
 import { ItemGrid } from "./components/ItemGrid.js";
 import { MEDAL_COLORS } from "./skyblock-format.js";
@@ -19,7 +19,7 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 const SEA_CREATURES_SHOWN = 24;
 
 interface SkyBlockFishingProfileProps extends SkyBlockProfileProps {
-  page: "trophyFish" | "seaCreatures";
+  page: keyof typeof TABLES;
 }
 
 export const SkyBlockFishingProfile = ({
@@ -52,13 +52,11 @@ export const SkyBlockFishingProfile = ({
     ],
   ];
 
+  const PageTable = TABLES[page];
+
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar}>
-      {page === "trophyFish" ? (
-        <TrophyFishTable fishing={fishing} t={t} />
-      ) : (
-        <SeaCreatureTable fishing={fishing} t={t} />
-      )}
+      <PageTable fishing={fishing} t={t} />
     </Card>
   );
 };
@@ -103,6 +101,34 @@ const TrophyFishTable = ({ fishing, t }: FishingTableProps) => {
   );
 };
 
+const TrophyFrogTable = ({ fishing, t }: FishingTableProps) => {
+  const frogs = fishing.trophyFrogs.map(({ name, tiers }) => ({
+    name: `${TROPHY_TIERS.some((tier) => tiers[tier]) ? "§f" : "§8"}${name}`,
+    value: TROPHY_TIERS.map(
+      (tier) => `${tiers[tier] ? MEDAL_COLORS[tier] : "§8"}${prettify(tier)}`
+    ).join(" §8• "),
+  }));
+
+  return (
+    <Table.table>
+      <If condition={fishing.trophyFrogsCaught !== undefined}>
+        {() => (
+          <Table.tr>
+            <Table.td
+              title={t("skyblock.trophyFrogsCaught")}
+              value={t(fishing.trophyFrogsCaught!)}
+              color="§a"
+            />
+          </Table.tr>
+        )}
+      </If>
+      <Table.ts title={`§a${t("skyblock.trophyFrogs")}`}>
+        <ItemGrid items={frogs} columns={3} stacked />
+      </Table.ts>
+    </Table.table>
+  );
+};
+
 const SeaCreatureTable = ({ fishing, t }: FishingTableProps) => {
   const creatures = fishing.seaCreatures
     .slice(0, SEA_CREATURES_SHOWN)
@@ -111,4 +137,10 @@ const SeaCreatureTable = ({ fishing, t }: FishingTableProps) => {
   if (creatures.length === 0) return <Empty text={t("skyblock.noSeaCreatures")} />;
 
   return <ItemGrid items={creatures} columns={3} padLastRow />;
+};
+
+const TABLES = {
+  trophyFish: TrophyFishTable,
+  trophyFrogs: TrophyFrogTable,
+  seaCreatures: SeaCreatureTable,
 };

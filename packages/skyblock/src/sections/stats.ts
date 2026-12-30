@@ -6,14 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import {
-  ATTRIBUTE_SHARDS,
-  HOTF_LAYOUT,
-  HOTM_LAYOUT,
-  PET_ITEMS,
-  PET_STATS,
-  STAT_TABLES,
-} from "#data";
+import { ATTRIBUTE_SHARDS, HOTF_LAYOUT, HOTM_LAYOUT, STAT_TABLES } from "#data";
 import {
   type ItemsResource,
   PLAYER_STATS,
@@ -33,14 +26,21 @@ import {
   getSelectedPowerStats,
   readBag,
 } from "./accessories.ts";
-import { hasDungeonStats, normalizeItemText, parsePieceBonuses, parseStatLine } from "#lore";
+import {
+  hasDungeonStats,
+  normalizeItemText,
+  parsePieceBonuses,
+  parseStatLine,
+  scaleStats,
+  sumStats,
+} from "#lore";
 import { decodeInventory } from "#nbt";
 import { toItemView } from "#items";
 import { getAttributeLevel } from "./attributes.ts";
 import { getCatacombsLevel } from "./dungeons.ts";
 import { getHotf } from "./hotf.ts";
 import { getHotm } from "./hotm.ts";
-import { getPets, type PetView } from "./pets.ts";
+import { getPets } from "./pets.ts";
 import { isWeapon } from "./gear.ts";
 import { toSkyBlockLevel } from "#leveling";
 import type { APIData } from "@statsify/util";
@@ -63,25 +63,10 @@ const STAT_SLAYERS = SLAYER_BOSSES.filter(
   (boss): boss is Exclude<SlayerBoss, "vampire"> => boss !== "vampire"
 );
 
-function sumStats(all: Iterable<Stats>): Stats {
-  const sum: Stats = {};
-
-  for (const stats of all) {
-    for (const [stat, value] of Object.entries(stats) as [PlayerStat, number][]) {
-      sum[stat] = add(sum[stat] ?? 0, value);
-    }
-  }
-
-  return sum;
-}
-
 const sumValues = (values: StatValue[]) =>
   sumStats(values.map(({ stat, value }) => ({ [stat]: value })));
 
 const sumLevels = (levels: Stats[], level: number) => sumStats(levels.slice(0, level));
-
-const scaleStats = (stats: Stats, factor: number): Stats =>
-  Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
 const getLore = (item: APIData): string[] => (item.tag?.display?.Lore ?? []).map(normalizeItemText);
 
@@ -114,12 +99,11 @@ function getAccessoryStats(
 
   const held = getHeldAccessories(inventoryItems, items, bag.owned);
   const accessories = getHighestTiers([...bag.active, ...held]);
-  const selected = member.accessory_bag_storage?.selected_power;
-  const power = getSelectedPowerStats(selected, bag.accessoryPower) ?? [];
+  const power = member.accessory_bag_storage?.selected_power;
 
   return [
     getLoreStats(accessories.map(({ nbt }) => nbt)),
-    sumValues(power.map(({ id, value }) => ({ stat: id, value }))),
+    getSelectedPowerStats(power, bag.accessoryPower) ?? {},
   ];
 }
 
@@ -143,31 +127,6 @@ const getTuningStats = (points: APIData) => {
 
   return stats;
 };
-
-function getPetStats(pet: PetView | undefined): Stats | undefined {
-  if (!pet) return undefined;
-
-  const table = PET_STATS[pet.type]?.[pet.rarity];
-  const item = pet.heldItem ? PET_ITEMS[pet.heldItem] : undefined;
-  const [from, to] = table?.levels ?? [1, 100];
-  const progress = (Math.min(pet.level.level, to) - from) / (to - from);
-
-  // A dragon below its table's first level is an egg with no stats.
-  const keys = pet.level.level < from ? [] : Object.keys({ ...table?.first, ...table?.last });
-
-  const own = keys.map((key) => {
-    const stat = key as PlayerStat;
-    const first = table?.first[stat] ?? 0;
-    const last = table?.last[stat] ?? 0;
-    const percent = (item?.allPetStats ?? 0) + (item?.petStats?.[stat] ?? 0);
-
-    return {
-      [stat]: (first + (last - first) * progress) * (1 + percent / 100),
-    };
-  });
-
-  return sumStats([...own, item?.stats ?? {}]);
-}
 
 const ESSENCE_PERKS: Record<string, Stats> = {
   permanent_health: { health: 2 },
@@ -478,7 +437,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     getLoreStats(gear),
     ...getAccessoryStats(member, items, inventoryItems),
     getTuningStats(member.accessory_bag_storage?.tuning?.slot_0 ?? {}),
-    getPetStats(pets.active) ?? {},
+    pets.activeStats ?? {},
     { magic_find: getPetScoreMagicFind(pets.score) },
     skills ? getSkillStats(skills) : {},
     ...getSlayerStats(member),

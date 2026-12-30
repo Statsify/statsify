@@ -25,7 +25,7 @@ import { readStats } from "./sync/stats.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { RARITIES } from "#types";
+import { PET_SKIN_PREFIX, RARITIES } from "#types";
 import { getBestiaryBoards, getCollectionBoards } from "../src/sections/member-stats.ts";
 import { prettify, removeFormatting, type APIData } from "@statsify/util";
 import { tmpdir } from "node:os";
@@ -172,20 +172,27 @@ async function readPets(items: APIData[]) {
 function readPetTextures(items: APIData[]) {
   const pets: Record<string, Record<string, string>> = {};
   const skins: Record<string, string> = {};
+  const skinColors: Record<string, string> = {};
 
-  for (const { internalname, nbttag } of items) {
+  for (const { internalname, nbttag, displayname } of items) {
     // A pet's internal name is "<TYPE>;<index in RARITIES>".
     const pet = nbttag.includes("petInfo") ? /^(.+);(\d)$/.exec(internalname) : null;
     const hash = pet && skullHash(nbttag);
 
     if (pet && hash) (pets[pet[1]] ??= {})[RARITIES[Number(pet[2])]] = hash;
 
-    const skin = internalname.startsWith("PET_SKIN_") && skullHash(nbttag);
+    const skin = internalname.startsWith(PET_SKIN_PREFIX) && skullHash(nbttag);
 
-    if (skin) skins[internalname.slice("PET_SKIN_".length)] = skin;
+    if (!skin) continue;
+
+    const id = internalname.slice(PET_SKIN_PREFIX.length);
+    skins[id] = skin;
+    const color = /^§./.exec(displayname)?.[0];
+
+    if (color) skinColors[id] = color;
   }
 
-  return { pets, skins };
+  return { pets, skins, skinColors };
 }
 
 const readEssenceTextures = (items: APIData[]) =>

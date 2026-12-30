@@ -30,7 +30,8 @@ export interface CollectionView {
   id: string;
   name: string;
   texture?: ItemTexture;
-  amount: number;
+  // The amount is missing with the Collections API off.
+  amount?: number;
   tier: number;
   maxTier: number;
 }
@@ -70,7 +71,9 @@ export function getCollections(
   member: APIData,
   items: ItemsResource
 ): CollectionsSection | null {
-  if (!member.collection) return null;
+  const unlocked = member.player_data?.unlocked_coll_tiers;
+
+  if (!member.collection && !unlocked) return null;
 
   const members = getCoopMembers(profile);
   const counted = members.filter((other) => other.collection);
@@ -79,24 +82,23 @@ export function getCollections(
     ({ collection, player_data }) => !collection && player_data?.unlocked_coll_tiers?.length > 0
   );
   // A hidden member can leave the sum under a tier already unlocked.
-  const unlocked = memberHidden ? member.player_data?.unlocked_coll_tiers : undefined;
-  const reached = getUnlockedTiers(unlocked ?? []);
+  const reached = getUnlockedTiers(memberHidden ? (unlocked ?? []) : []);
 
-  const getView = ({ id, name, tiers }: Collection) => {
+  const getView = ({ id, name, tiers }: Collection): CollectionView => {
     const item = items.items[id];
-    const amount = add(...counted.map((other) => other.collection?.[id]));
+    const texture = item && getResourceTexture(item);
     // Unlocked tiers can go past the resource's last one (Redstone 16 of 9).
     const unlockedTier = Math.min(reached.get(id) ?? 0, tiers.length);
+
+    // With the Collections API off, only the unlocked tiers come.
+    if (!member.collection) {
+      return { id, name, texture, tier: unlockedTier, maxTier: tiers.length };
+    }
+
+    const amount = add(...counted.map((other) => other.collection[id]));
     const tier = Math.max(countTiersReached(amount, tiers), unlockedTier);
 
-    return {
-      id,
-      name,
-      texture: item && getResourceTexture(item),
-      amount,
-      tier,
-      maxTier: tiers.length,
-    };
+    return { id, name, texture, amount, tier, maxTier: tiers.length };
   };
 
   const categories = COLLECTIONS.map(({ id, items }) => ({ id, items: items.map(getView) }));
