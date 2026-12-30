@@ -1,4 +1,8 @@
 {
+  "collections": {
+    "url": "https://api.hypixel.net/v2/resources/skyblock/collections",
+    "version": "0.28.0.2"
+  },
   "repo": "https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO",
   "sha": "ac01500ee3e51691b5de136768edfd2aa11437b4",
   "skills": {

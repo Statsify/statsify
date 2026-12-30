@@ -63,13 +63,14 @@ export const EmptyCard = ({ text, ...card }: EmptyCardProps) => (
 
 interface HiddenCardProps extends Omit<CardProps, "name" | "children"> {
   profile: Pick<SkyBlockProfileView, "displayName" | "newProfile">;
-  setting: "inventory" | "skills";
+  setting: "collections" | "inventory" | "skills";
   empty: string;
   t: LocalizeFunction;
 }
 
 export const HiddenCard = ({ profile, setting, empty, t, ...card }: HiddenCardProps) => {
   const settings: Record<HiddenCardProps["setting"], string> = {
+    collections: t("skyblock.apiSettings.collections"),
     inventory: t("skyblock.apiSettings.inventory"),
     skills: t("skyblock.apiSettings.skills"),
   };

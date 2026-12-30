@@ -35,12 +35,14 @@ const WEAPON_LIMIT = 4;
 // The rarity line ends with the item type, as in "EPIC BOW".
 const WEAPON_LINE = /\b(?:SWORD|LONGSWORD|BOW|GAUNTLET|WAND)$/;
 
+export const isWeapon = (item: APIData) =>
+  WEAPON_LINE.test(getRarityLine(item.tag?.display?.Lore ?? []));
+
 async function getWeapons(member: APIData) {
   const weapons: ItemView[] = [];
 
   for await (const item of decodeContainers(member)) {
-    const rarityLine = getRarityLine(item.tag?.display?.Lore ?? []);
-    if (WEAPON_LINE.test(rarityLine)) weapons.push(toItemView(item));
+    if (isWeapon(item)) weapons.push(toItemView(item));
   }
 
   return weapons;

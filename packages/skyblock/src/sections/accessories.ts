@@ -6,9 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { ACCESSORY_UPGRADES, IGNORED_ACCESSORIES, POWERS } from "#data";
+import { ACCESSORY_UPGRADES, ATTRIBUTE_SHARDS, IGNORED_ACCESSORIES, POWERS } from "#data";
 import { add } from "@statsify/math";
 import { decodeInventory } from "#nbt";
+import { getAttributeLevel } from "./attributes.ts";
 import { getHotmLevel } from "./hotm.ts";
 import { getItemCost } from "#prices";
 import { getSlayerLevel } from "./slayers.ts";
@@ -34,6 +35,7 @@ export interface AccessoriesSection {
   selectedPower?: string;
   powerStats?: Stats;
   tuningPoints: number;
+  tuningTotal?: number;
   enrichments: number;
   unenriched: number;
   recombobulated: number;
@@ -230,7 +232,7 @@ const LEARNED_POWERS: Record<string, Stats> = {
   },
 };
 
-function getSelectedPowerStats(
+export function getSelectedPowerStats(
   power: string | undefined,
   accessoryPower: number
 ): Stats | undefined {
@@ -289,7 +291,7 @@ function groupCopies(inactive: InactiveItem[], items: ItemsResource) {
   return [...groups.values()];
 }
 
-function readBag(member: APIData, items: ItemsResource): Bag | null {
+export function readBag(member: APIData, items: ItemsResource): Bag | null {
   const blob = member.inventory?.bag_contents?.talisman_bag;
 
   if (!blob) return null;
@@ -345,6 +347,39 @@ function readBag(member: APIData, items: ItemsResource): Bag | null {
     counted,
     contacts,
   };
+}
+
+// An accessory in the inventory gives its stats but no accessory power.
+export function getHeldAccessories(
+  inventory: (APIData | null)[],
+  items: ItemsResource,
+  owned: Set<string>
+) {
+  const held = new Map<string, BagItem>();
+
+  for (const nbt of inventory) {
+    if (!nbt) continue;
+
+    const view = toItemView(nbt);
+
+    if (held.has(view.id) || owned.has(view.id)) continue;
+
+    const resource = items.items[view.id];
+
+    if (resource && isBagAccessory(view.id, resource)) held.set(view.id, { ...view, nbt });
+  }
+
+  return [...held.values()];
+}
+
+// Of two variants that replace each other, the first one listed counts.
+export function getHighestTiers(accessories: BagItem[]) {
+  const ids = accessories.map(({ id }) => id);
+
+  return accessories.filter(({ id }, index) => {
+    const upgrades = getUpgrades(id).filter((upgrade) => ids.includes(upgrade));
+    return upgrades.every((upgrade) => isVariant(id, upgrade) && ids.indexOf(upgrade) > index);
+  });
 }
 
 type StoredAccessories = Map<string, { rarity?: Rarity; power: number }>;
@@ -525,6 +560,11 @@ function keepBestPerChain(sorted: MissingAccessory[]) {
   return best;
 }
 
+const TUNING_BOX = ATTRIBUTE_SHARDS.shards.find(({ attribute }) => attribute === "tuning_box")!;
+const MAX_TUNING_BOX = ATTRIBUTE_SHARDS.levels[TUNING_BOX.rarity].length;
+const MAX_TUNING_BOX_POINTS = 13;
+const ACCESSORY_POWER_PER_TUNING_POINT = 10;
+
 // Upgrades can link a chain's tiers and variants in any order.
 function countChains(ids: string[]) {
   const roots = new Map(ids.map((id) => [id, id]));
@@ -537,6 +577,26 @@ function countChains(ids: string[]) {
   }
 
   return new Set(ids.map(getRoot)).size;
+}
+
+function getTuningTotal(
+  member: APIData,
+  accessoryPower: number,
+  enrichments: number,
+  spent: number
+) {
+  const box = getAttributeLevel(TUNING_BOX, member);
+
+  if (box > 0 && box < MAX_TUNING_BOX) return;
+
+  const total = add(
+    Math.floor(accessoryPower / ACCESSORY_POWER_PER_TUNING_POINT),
+    enrichments,
+    box === 0 ? 0 : MAX_TUNING_BOX_POINTS,
+    member.accessory_bag_storage?.liquid_tuning_consumed
+  );
+
+  return total < spent ? undefined : total;
 }
 
 export async function getAccessories(
@@ -560,14 +620,17 @@ export async function getAccessories(
   const missing = keepBestPerChain(ranked);
   const storage = member.accessory_bag_storage;
   const selectedPower = storage?.selected_power;
+  const tuningPoints = add(...Object.values<number>(storage?.tuning?.slot_0 ?? {}));
+  const enrichments = bag.active.filter((view) => view.enrichment).length;
   const listed = Object.keys(items.items).filter((id) => isBagAccessory(id, items.items[id]));
 
   return {
     accessoryPower: bag.accessoryPower,
     selectedPower: selectedPower === "none" ? undefined : selectedPower,
     powerStats: getSelectedPowerStats(selectedPower, bag.accessoryPower),
-    tuningPoints: add(...Object.values<number>(storage?.tuning?.slot_0 ?? {})),
-    enrichments: bag.active.filter((view) => view.enrichment).length,
+    tuningPoints,
+    tuningTotal: getTuningTotal(member, bag.accessoryPower, enrichments, tuningPoints),
+    enrichments,
     unenriched: bag.active.filter(
       ({ rarity, enrichment }) => rarity && !enrichment && ENRICHABLE_RARITIES.includes(rarity)
     ).length,

@@ -6,9 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { PLAYER_STATS, type PlayerStat, type Stats } from "#types";
+import { PLAYER_STATS, type PlayerStat, type StatValue, type Stats } from "#types";
+import { prettify, removeFormatting } from "@statsify/util";
 import { add } from "@statsify/math";
-import { prettify } from "@statsify/util";
 
 // The 1.8 font lacks the stat glyphs from Hypixel's pack.
 const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
@@ -29,7 +29,7 @@ const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
   health: ["\uE010", "❤"],
   healthRegen: ["\uE011", "❣"],
   heatResistance: ["\uE012", "♨"],
-  petLuck: ["\uE013", "♣"],
+  petGrowth: ["\uE013", "♣"],
   mending: ["\uE014", "☄"],
   miningSpeed: ["\uE015", "⸕"],
   miningSpread: ["\uE016", "▚"],
@@ -84,7 +84,14 @@ export function normalizeItemText(text: string) {
     .replaceAll(UNMAPPED_GLYPH, "");
 }
 
-const STAT_NAMES = new Map<string, PlayerStat>(PLAYER_STATS.map(({ id }) => [prettify(id), id]));
+const STAT_NAMES = new Map<string, PlayerStat>();
+
+for (const stat of PLAYER_STATS) {
+  STAT_NAMES.set(prettify(stat.id), stat.id);
+  if (!("aliases" in stat)) continue;
+
+  for (const alias of stat.aliases) STAT_NAMES.set(alias, stat.id);
+}
 
 export const parseStatName = (name: string) => STAT_NAMES.get(name);
 
@@ -103,8 +110,145 @@ export function sumStats(all: Iterable<Stats>): Stats {
 export const scaleStats = (stats: Stats, factor: number): Stats =>
   Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
+const parseAmount = (text: string) => Number(text.replaceAll(",", ""));
+
+const STAT_LINE = /^([A-Z][\w' ]*): ([+-][\d,.]+)%?(?: |$)/;
+
+const PIECE_BONUS = /^Piece Bonus: \+([\d,.]+)(\S+)$/;
+
+const STAT_REWARD =
+  /([+-][\d,.]+)(?:➜([\d,.]+))?%?[^\s\w]*(?: [^\s\w])? ([A-Z][\w']*(?: [A-Z][\w']*)*)/g;
+
+// The total before the brackets counts the reforge, gems and enchantments.
+export function parseStatLine(line: string): StatValue | undefined {
+  const match = STAT_LINE.exec(removeFormatting(line));
+
+  if (!match) return undefined;
+
+  const stat = parseStatName(match[1]);
+
+  return stat && { stat, value: parseAmount(match[2]) };
+}
+
+const DUNGEON_VALUE = "§8(+";
+
+// Outside a dungeon, a dungeon item's stat lines end with its higher value inside one.
+export function hasDungeonStats(lore: string[]) {
+  const stats = lore.filter((line) => parseStatLine(line));
+
+  return (
+    stats.length > 0 &&
+    removeFormatting(lore.at(-1)!).includes(" DUNGEON ") &&
+    !stats.some((line) => line.includes(DUNGEON_VALUE))
+  );
+}
+
+const GRANT_TERM = /^(?:([+-][\d,.]+)[^\s\w%]? )?(?:[^\s\w] )?([A-Z][\w']*(?: [A-Z][\w']*)*)$/;
+
+// An attribute's level I lore can grant stats, as in "Grants +0.5 Magic Find."
+export function readAttributeGrants(lore: string[]) {
+  const lines = lore.slice(1).map((line) => removeFormatting(normalizeItemText(line)).trim());
+  const end = lines.findIndex((line) => line.endsWith(".")) + 1;
+  const sentence = lines.slice(0, end).join(" ").replaceAll(/\s+/g, " ");
+  // A "which" clause only describes the stat.
+  const list = /^Grants (.+?)(?: which [^.]+)?\.$/.exec(sentence)?.[1];
+
+  if (!list) return;
+
+  const grants: StatValue[] = [];
+  // One amount covers the stats after it, as in "+1 ☘ Mining, ☘ Farming".
+  let value: number | undefined;
+
+  for (const term of list.split(/,? and |, /)) {
+    const match = GRANT_TERM.exec(term);
+
+    if (!match) return;
+
+    const [, amount, name] = match;
+
+    if (amount) value = parseAmount(amount);
+
+    const stat = parseStatName(name);
+
+    // A conditional grant, like one against some mobs, gives no stats.
+    if (!stat || value === undefined) return;
+    grants.push({ stat, value });
+  }
+
+  return grants;
+}
+
+const CONDITION = /\b(?:against|while|when)\b/;
+
+const LEADING_STAT_NAME = /^[A-Z][\w']*(?: [A-Z][\w']*)*/;
+
+// A bonus line names its stat only by symbol, after a description that names it.
+function parsePieceBonus(line: string, description: string): StatValue | undefined {
+  const match = PIECE_BONUS.exec(line);
+
+  if (!match || CONDITION.test(description)) return undefined;
+
+  const [, amount, symbol] = match;
+  const afterSymbol = description.split(`${symbol} `)[1] ?? "";
+  const name = LEADING_STAT_NAME.exec(afterSymbol)?.[0] ?? "";
+  const stat = parseStatName(name);
+
+  return stat && { stat, value: parseAmount(amount) };
+}
+
+export function parsePieceBonuses(lore: string[]): StatValue[] {
+  const bonuses: StatValue[] = [];
+  let description: string[] = [];
+
+  for (const formatted of lore) {
+    const line = removeFormatting(formatted);
+
+    if (!line.startsWith("Piece Bonus:")) {
+      description.push(line);
+      continue;
+    }
+
+    const bonus = parsePieceBonus(line, description.join(" "));
+
+    if (bonus) bonuses.push(bonus);
+    description = [];
+  }
+
+  return bonuses;
+}
+
+// A running total like "+56➜60 ☘ Farming Fortune" gives what the step adds.
+export function parseStatRewards(text: string): StatValue[] {
+  const rewards: StatValue[] = [];
+
+  for (const [, from, to, name] of removeFormatting(text).matchAll(STAT_REWARD)) {
+    const stat = parseStatName(name);
+
+    if (!stat) continue;
+
+    const value = to === undefined ? parseAmount(from) : parseAmount(to) - parseAmount(from);
+    rewards.push({ stat, value });
+  }
+
+  return rewards;
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
+
+  suite("hasDungeonStats", () => {
+    const rarity = "§6§lLEGENDARY DUNGEON BOOTS";
+
+    it("should find a dungeon item without its gray dungeon value", () => {
+      expect(hasDungeonStats(["§7Health: §c+2,008.3 §e(+60)", "", rarity])).toBe(true);
+      expect(hasDungeonStats(["§7Health: §c+316.5 §e(+60) §8(+1,932.8)", "", rarity])).toBe(false);
+    });
+
+    it("should skip an item with no stats or not from dungeons", () => {
+      expect(hasDungeonStats(["§7Stuff", rarity])).toBe(false);
+      expect(hasDungeonStats(["§7Health: §c+380.96 §e(+60)", "§6§lLEGENDARY BOOTS"])).toBe(false);
+    });
+  });
 
   suite("normalizeItemText", () => {
     it("should draw stat glyphs as their 1.8 symbols", () => {
@@ -133,6 +277,108 @@ if (import.meta.vitest) {
         "§d§l§r §d§lMYTHIC ACCESSORY §r§d§l"
       );
       expect(normalizeItemText("§6§LEPIC §9§KX§9 Shard")).toBe("§6§LEPIC §r§9§9 Shard");
+    });
+  });
+
+  suite("parseStatLine", () => {
+    it("should read the item's total for the stat", () => {
+      expect(parseStatLine("§7Health: §c+125")).toEqual({
+        stat: "health",
+        value: 125,
+      });
+      expect(parseStatLine("§7Intelligence: §b+1,124 §9(+100) §d(+24)")).toEqual({
+        stat: "intelligence",
+        value: 1124,
+      });
+      expect(parseStatLine("§7Speed: §c-5")).toEqual({
+        stat: "speed",
+        value: -5,
+      });
+    });
+
+    it("should read percents and older names", () => {
+      expect(parseStatLine("§7Sea Creature Chance: §3+0.25% §9(+0.25%)")).toEqual({
+        stat: "sea_creature_chance",
+        value: 0.25,
+      });
+      expect(parseStatLine("§7Bonus Attack Speed: §c+3%")).toEqual({
+        stat: "attack_speed",
+        value: 3,
+      });
+    });
+
+    it("should skip stats a player doesn't have and other lines", () => {
+      expect(parseStatLine("§7Damage: §c+120")).toBeUndefined();
+      expect(parseStatLine("§7Grants §c+5❤ Health §7and §a+2❈ Defense§7.")).toBeUndefined();
+    });
+  });
+
+  suite("parsePieceBonuses", () => {
+    it("should name the stat from the bonus's description", () => {
+      const salesperson = [
+        "§7Piece Bonus: §6Salesperson",
+        "§7Complete Garden Visitor Offers to",
+        "§7gain §6☘ Farming Fortune§7.",
+        "§7Piece Bonus: §6+15☘",
+      ];
+      expect(parsePieceBonuses(salesperson)).toEqual([{ stat: "farming_fortune", value: 15 }]);
+    });
+
+    it("should skip a bonus against some mobs", () => {
+      const lore = ["§7Kill Spiders to accumulate defense against them", "§7Piece Bonus: §a+215❈"];
+      expect(parsePieceBonuses(lore)).toEqual([]);
+    });
+  });
+
+  suite("readAttributeGrants", () => {
+    it("should give each stat in the list the amount before it", () => {
+      const ultimateDna = [
+        "§6Ultimate DNA I",
+        "§7Grants §6+1 \uE053 Mining Fortune§7, §6\uE051",
+        "§6Farming Fortune§7, and §6\uE054 Foraging",
+        "§6Fortune§7.",
+        "",
+      ];
+      expect(readAttributeGrants(ultimateDna)).toEqual([
+        { stat: "mining_fortune", value: 1 },
+        { stat: "farming_fortune", value: 1 },
+        { stat: "foraging_fortune", value: 1 },
+      ]);
+    });
+
+    it("should skip a grant against some mobs or one that isn't a stat", () => {
+      const blazingResistance = [
+        "§6Blazing Resistance I",
+        "§7Grants §a+4 \uE008 Defense §7against §4\uE07C",
+        "§4Infernal §7mobs.",
+      ];
+      expect(readAttributeGrants(blazingResistance)).toBeUndefined();
+      expect(
+        readAttributeGrants([
+          "§6Accessory Size I",
+          "§7Grants §a+1 §7extra §aAccessory Bag",
+          "§7slots.",
+        ])
+      ).toBeUndefined();
+    });
+  });
+
+  suite("parseStatRewards", () => {
+    it("should read every stat in the text", () => {
+      expect(parseStatRewards("§7Grants §c+30❁ Strength§7 and §f+20✦ Speed§7.")).toEqual([
+        { stat: "strength", value: 30 },
+        { stat: "speed", value: 20 },
+      ]);
+      expect(parseStatRewards("+0.5%☣ Crit Chance")).toEqual([{ stat: "crit_chance", value: 0.5 }]);
+    });
+
+    it("should give what a running total's step adds", () => {
+      const text = "Farmhand XV   Grants +56➜60 ☘ Farming Fortune, which increases";
+      expect(parseStatRewards(text)).toEqual([{ stat: "farming_fortune", value: 4 }]);
+    });
+
+    it("should skip rewards that aren't stats", () => {
+      expect(parseStatRewards("+100 Coins")).toEqual([]);
     });
   });
 }
