@@ -47,6 +47,10 @@
         "groupName": "oxc"
       },
       {
+        "matchPackageNames": ["typescript"],
+        "groupName": "typescript"
+      },
+      {
         "description": "oRPC's packages release together, and its betas can break between versions",
         "matchPackageNames": ["@orpc/**"],
         "groupName": "orpc",

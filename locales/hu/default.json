@@ -244,7 +244,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Fiókod igazolása után a játékosneved elhagyásával is futtathatsz parancsokat. Az igazoláshoz használd a /verify parancsot, majd próbáld újra.",
+      "description": "Fiókod igazolása után a játékosneved elhagyásával is futtathatsz parancsokat. Az igazoláshoz használd a `/verify` parancsot, majd próbáld újra.",
       "title": "Hiányzó Igazolás"
     },
     "noCape": {
@@ -626,7 +626,7 @@
     "premium": "$t(emojis:logos.gold) **[Statsify Prémium](<https://statsify.net/premium>)** új funkciókat nyújt a felhasználóknak, mint például egyéni profil ikonok. Az összes előnyről találhatsz egy listát **[itt](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Nézd meg a toplistás pozícióidat **[Statsify Premium](<https://statsify.net/premium>)**-mal a `/rankings` használatával",
     "verify": "$t(emojis:check) Használd a `/verify` parancsot, hogy a későbbiekben ne kelljen beírni a játékosneved és **10%-al kevesebb várakozási időd** legyen",
-    "resetSession": "$t(emojis:reset) A munkamenet statisztikáid visszaállíthatod a `/reset session` paranccsal.",
+    "resetSession": "$t(emojis:reset) A munkamenet statisztikáid **visszaállíthatod** a `/reset session` paranccsal.",
     "sessions": "$t(emojis:reset) Kövesd a statisztikáid fejlődését a Munkamenetek segítségével és a `/session` paranccsal."
   },
   "verification": {

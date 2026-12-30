@@ -208,7 +208,7 @@
       "description": "**{{displayName}}** nemá žádné aktivní období. Může ho začít příkazem `/session`, pokud má ověřený účet."
     },
     "invalidSearch": {
-      "description": "Nemohli jsme nalézt to, co hledáš! Napiš jméno, uuid nebo někoho označ.",
+      "description": "Nemohli jsme nalézt to, co hledáš!\nNapiš jméno, uuid nebo někoho označ.",
       "title": "Neplatné hledání"
     },
     "invalidServer": {

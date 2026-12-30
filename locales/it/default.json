@@ -61,7 +61,7 @@
     "theme-boxes": "Cambia l'aspetto delle caselle profilo",
     "theme-font": "Cambia il tipo di carattere dei profili",
     "theme-footer-icon": "Cambia l'icona a piè di pagina del tuo profilo",
-    "theme-footer-message": "Cambia il tuo messaggio a piè di pagina del tuo profilo.",
+    "theme-footer-message": "Cambia il tuo messaggio a piè di pagina del tuo profilo. Crea sfumature su https://rgb.birdflop.com.",
     "theme-footer-reset": "Ripristina il piè di pagina del tuo profilo",
     "theme-palette": "Cambia la tavolozza dei colori dei profili",
     "theme-view": "Visualizza il tema attuale del tuo profilo",
@@ -248,7 +248,7 @@
       "title": "Verifica mancante"
     },
     "noCape": {
-      "description": "{{username}} non ha mantelli!",
+      "description": "**{{username}}** non ha mantelli!",
       "title": "Mantello mancante"
     },
     "noGTBSolutions": {

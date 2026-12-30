@@ -86,7 +86,7 @@
       "set": "$t(emojis:config.success) Đã thành công cập nhật chân trang của bạn."
     },
     "language": {
-      "description": "$t(emojis:config.success) Đã thành công cập nhật ngôn ngữ của bạn thành {{locale}}."
+      "description": "$t(emojis:config.success) Đã thành công cập nhật ngôn ngữ của bạn thành `{{locale}}`."
     },
     "theme": {
       "profile": "Đây sẽ là chủ đề mà bạn thấy trên hồ sơ của bạn",
