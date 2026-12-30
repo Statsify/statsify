@@ -6,13 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { User } from "@statsify/schemas";
+import { User, UserTier } from "@statsify/schemas";
 import { flatten } from "@statsify/util";
 import { config } from "@statsify/config";
 import { getLogoPath } from "@statsify/assets";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import {
   UserSearchBy,
+  type PremiumUpdate,
+  type PremiumUser,
   type UserInput,
   VerifyBy,
   type VerifyInput,
@@ -54,6 +56,33 @@ export async function updateUser(
     .exec();
 
   return nullableToResult(user, () => new UserNotFoundError());
+}
+
+export async function getPremiumUsers(ctx: AppContext): Promise<PremiumUser[]> {
+  return ctx.users
+    .find({ tier: { $gte: UserTier.IRON, $lte: UserTier.NETHERITE } })
+    .select({ id: true, tier: true, serverBooster: true, patreon: true })
+    .lean()
+    .exec();
+}
+
+export async function updatePremium(
+  ctx: AppContext,
+  id: string,
+  update: PremiumUpdate
+): Promise<User> {
+  const added: Record<string, unknown> = {};
+  const removed: Record<string, ""> = {};
+
+  for (const [field, value] of Object.entries(update)) {
+    if (value) added[field] = value;
+    else removed[field] = "";
+  }
+
+  return ctx.users
+    .findOneAndUpdate({ id }, { $set: added, $unset: removed }, { upsert: true, new: true })
+    .lean()
+    .exec();
 }
 
 const badgePathForId = (id: string) => `${mediaRoute}/badges/${id}.png`;

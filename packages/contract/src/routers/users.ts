@@ -7,16 +7,26 @@
  */
 
 import { AuthRole, authed } from "../auth.ts";
-import { UserInputSchema, VerifyInputSchema } from "../inputs.ts";
+import { DiscordIdSchema, UserInputSchema, VerifyInputSchema } from "../inputs.ts";
 import { type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
 import { z } from "zod";
-import type { User } from "@statsify/schemas";
+import { type User, UserTier } from "@statsify/schemas";
 import { BadgeNotFoundError, UserNotFoundError, VerifyCodeNotFoundError } from "../errors.ts";
 
 const admin = authed({ role: AuthRole.ADMIN, weight: 1 });
 
 const UserParams = z.object({ slug: UserInputSchema });
+
+const PremiumUpdateSchema = z.object({
+  tier: z.enum(UserTier).nullable().optional(),
+  patreon: z.boolean().optional(),
+  serverBooster: z.boolean().optional(),
+});
+
+export type PremiumUpdate = z.infer<typeof PremiumUpdateSchema>;
+
+export type PremiumUser = Pick<User, "id" | "tier" | "patreon" | "serverBooster">;
 
 export const users = {
   get: admin
@@ -57,6 +67,15 @@ export const users = {
     .errors({
       [UserNotFoundError.code]: UserNotFoundError,
     }),
+
+  premium: admin
+    .meta(openapi({ method: "GET", path: "/users/premium" }))
+    .output(type<PremiumUser[]>()),
+
+  updatePremium: admin
+    .meta(openapi({ method: "PATCH", path: "/users/{id}/premium" }))
+    .input(z.object({ params: z.object({ id: DiscordIdSchema }), body: PremiumUpdateSchema }))
+    .output(type<User>()),
 
   badge: admin
     .meta(openapi({ method: "GET", path: "/users/{slug}/badge" }))

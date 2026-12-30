@@ -17,29 +17,28 @@ import {
   UserArgument,
 } from "@statsify/discord";
 import { CommandListener } from "#lib";
-import { Inject, Service } from "typedi";
+import { Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
-import { Tag } from "@statsify/schemas";
+import { TagNotFoundError } from "@statsify/contract";
+import { client } from "@statsify/api-client";
 import { config } from "@statsify/config";
-import type { ReturnModelType } from "@typegoose/typegoose";
+import type { Tag } from "@statsify/schemas";
 
 const TAG_NAME_REGEX = /^[\da-z_-]{1,32}$/;
 
 @Service()
 export class TagService {
   readonly #commandPoster: CommandPoster;
-  readonly #tagModel: ReturnModelType<typeof Tag>;
 
-  constructor(
-    commandPoster: CommandPoster,
-    @Inject(() => Tag) tagModel: ReturnModelType<typeof Tag>
-  ) {
+  constructor(commandPoster: CommandPoster) {
     this.#commandPoster = commandPoster;
-    this.#tagModel = tagModel;
   }
 
   async fetch() {
-    const tags = await this.#tagModel.find().lean().exec();
+    const [error, tags] = await client.tags.list({});
+
+    if (error) throw error;
+
     const commands = tags.map(this.createCommand);
     return commands;
   }
@@ -60,10 +59,12 @@ export class TagService {
       await config("supportBot.guild")
     );
 
-    await this.#tagModel
-      .replaceOne({ name }, { id, ...tag }, { upsert: true })
-      .lean()
-      .exec();
+    const [error] = await client.tags.save({
+      params: { name },
+      body: { id, content, attachment },
+    });
+
+    if (error) throw error;
 
     return command;
   }
@@ -101,11 +102,12 @@ export class TagService {
   async delete(name: string) {
     const listener = CommandListener.getInstance();
 
-    const tag = await this.#tagModel.findOneAndDelete().where("name").equals(name).lean().exec();
+    const [error, tag, definedError] = await client.tags.delete({ params: { name } });
 
-    if (!tag) throw new ErrorMessage("errors.tagNotFound");
+    if (definedError?.code === TagNotFoundError.code) throw new ErrorMessage("errors.tagNotFound");
+    if (error) throw error;
 
-    listener.removeCommand(name);
+    listener.removeCommand(tag.name);
 
     await this.#commandPoster.delete(
       tag.id,
@@ -117,9 +119,10 @@ export class TagService {
   async rename(originalName: string, newName: string) {
     this.#validateName(newName);
 
-    const tag = await this.#tagModel.findOne().where("name").equals(originalName).lean().exec();
+    const [error, tag, definedError] = await client.tags.get({ params: { name: originalName } });
 
-    if (!tag) throw new ErrorMessage("errors.tagNotFound");
+    if (definedError?.code === TagNotFoundError.code) throw new ErrorMessage("errors.tagNotFound");
+    if (error) throw error;
 
     await this.delete(originalName);
     await this.create(newName, tag.content, tag.attachment);

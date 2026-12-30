@@ -16,6 +16,8 @@ import { players } from "./routers/players.ts";
 import { search } from "./routers/search.ts";
 import { sessions } from "./routers/sessions.ts";
 import { skins } from "./routers/skins.ts";
+import { tags } from "./routers/tags.ts";
+import { tickets } from "./routers/tickets.ts";
 import { users } from "./routers/users.ts";
 import { GuildInputSchema, LeaderboardFilterSchema, PlayerInputSchema } from "./inputs.ts";
 import {
@@ -46,6 +48,8 @@ export const contract = {
   search,
   sessions,
   skins,
+  tags,
+  tickets,
   users,
 };
 
@@ -54,6 +58,7 @@ export {
   UserSearchBy,
   GuildSearchBy,
   PlayerSearchBy,
+  TicketSearchBy,
   VerifyBy,
   LeaderboardFilterBy,
   HypixelUsernameSchema,
@@ -62,9 +67,11 @@ export {
   type PlayerInput,
   type GuildInput,
   type HydratedGuildInput,
+  type TicketInput,
   type VerifyInput,
   type LeaderboardFilter,
 } from "./inputs.ts";
 export * from "./errors.ts";
+export type { PremiumUpdate, PremiumUser } from "./routers/users.ts";
 export type { Leaderboard, LeaderboardItem, Ranking } from "./routers/leaderboards.ts";
 export { type HealthCheck, HealthStatus } from "./routers/home.ts";
