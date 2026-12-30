@@ -260,7 +260,7 @@
       "title": "Brak rankingów"
     },
     "noStatus": {
-      "description": "** Nie można odnaleźć statusu Hypixel dla {{displayName}}**!",
+      "description": "Nie można odnaleźć statusu Hypixel dla **{{displayName}}**!",
       "title": "Nie znaleziono statusu"
     },
     "playerLeaderboardNotFound": {

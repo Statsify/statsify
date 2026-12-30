@@ -184,7 +184,7 @@
       "title": "Message trop long"
     },
     "guildLeaderboardNotFound": {
-      "description": "Nous n'avons pas trouvé la 'guilde' que vous cherchiez !",
+      "description": "Nous n'avons pas trouvé la `guilde` que vous cherchiez !",
       "title": "Guilde Invalide"
     },
     "higherTierRequiredForIcon": {

@@ -208,7 +208,7 @@
       "description": "**{{displayName}}** heeft geen actieve sessies. Ze kunnen een sessie starten door `/session` uit te voeren als ze geverifieerd zijn."
     },
     "invalidSearch": {
-      "description": "We konden niet precies vinden waar je naar zocht! Voer een gebruikersnaam, uuid of discord vermelding in.",
+      "description": "We konden niet precies vinden waar je naar zocht!\nVoer een gebruikersnaam, uuid of discord vermelding in.",
       "title": "Ongeldige Zoekopdracht"
     },
     "invalidServer": {
