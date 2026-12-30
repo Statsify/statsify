@@ -15,7 +15,14 @@ import {
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
-import { Interaction, type InteractionAttachment } from "#interaction";
+import {
+  COMPONENT_LIFETIME,
+  type CustomId,
+  Interaction,
+  type InteractionAttachment,
+  parseCustomId,
+} from "#interaction";
+import { LRUCache } from "lru-cache";
 import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
@@ -24,9 +31,16 @@ import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord
 import { rootLogger } from "../logger.js";
 import type { Logger } from "@statsify/logger";
 
+const RERUN_CACHE_LIMIT = 50;
+
 export type InteractionHook = (
   interaction: Interaction
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
+
+export type ComponentRoute = (
+  interaction: Interaction,
+  customId: CustomId
+) => ReturnType<InteractionHook>;
 
 export type CommandPrecondition = () => void;
 
@@ -40,6 +54,12 @@ export interface ExecuteCommandOptions {
 
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
+  #routes = new Map<string, ComponentRoute>();
+  #rerunCache = new LRUCache<string, { message: IMessage | Message; locale: string }>({
+    max: RERUN_CACHE_LIMIT,
+    ttl: COMPONENT_LIFETIME,
+  });
+  #pickEditors = new Map<string, ReturnType<typeof createPickEditor>>();
   protected readonly logger: Logger = rootLogger.child({ context: "CommandListener" });
   #client: WebsocketShard | InteractionServer;
   #rest: RestClient;
@@ -88,6 +108,39 @@ export abstract class AbstractCommandListener {
 
   removeHook(id: string) {
     this.hooks.delete(id);
+  }
+
+  addRoute(route: string, handler: ComponentRoute) {
+    this.#routes.set(route, handler);
+  }
+
+  async rerunCommand(
+    interaction: Interaction,
+    ownerId: string,
+    path: string[],
+    options: Record<string, string>
+  ) {
+    const isOwner = interaction.getUserId() === ownerId;
+    const pick = isOwner ? this.#startPick(interaction.getMessageId()!) : undefined;
+
+    try {
+      const message = await this.#getRerunMessage(interaction, ownerId, path, options);
+
+      if (pick && !message.ephemeral) return await pick.show(() => interaction.editReply(message));
+
+      return await interaction.sendFollowup({ ...message, components: [], ephemeral: true });
+    } catch (err) {
+      if (err instanceof Message) {
+        return interaction.sendFollowup({ ...err, ephemeral: true });
+      }
+
+      this.logger.error(`An error occurred when re-running "${path.join(" ")}"`);
+      this.logger.error(err);
+
+      return interaction.sendFollowup({ ...new ErrorMessage("errors.unknown"), ephemeral: true });
+    } finally {
+      pick?.finish();
+    }
   }
 
   listen() {
@@ -228,11 +281,19 @@ export abstract class AbstractCommandListener {
   }
 
   protected onMessageComponent(interaction: Interaction): InteractionServer.InteractionReply {
-    const hook = this.hooks.get(interaction.getCustomId());
+    const customId = interaction.getCustomId();
+    const hook = this.hooks.get(customId);
 
-    const res = hook?.(interaction);
+    let response: ReturnType<ComponentRoute>;
 
-    if (res && !(res instanceof Promise)) return res;
+    if (hook) {
+      response = hook(interaction);
+    } else {
+      const parsed = parseCustomId(customId);
+      response = this.#routes.get(parsed.route)?.(interaction, parsed);
+    }
+
+    if (response && !(response instanceof Promise)) return response;
 
     return { type: InteractionResponseType.DeferredMessageUpdate };
   }
@@ -271,6 +332,84 @@ export abstract class AbstractCommandListener {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
       data: { choices: response },
     };
+  }
+
+  async #getRerunMessage(
+    interaction: Interaction,
+    ownerId: string,
+    path: string[],
+    options: Record<string, string>
+  ) {
+    const command = this.#findCommand(path);
+
+    if (!command) throw new Error(`No command at "${path.join(" ")}"`);
+
+    const cacheKey = interaction.isMessageComponentInteraction()
+      ? [
+          interaction.getMessageId(),
+          interaction.getCustomId(),
+          interaction.getData().values?.[0],
+          interaction.getLocale(),
+        ].join("|")
+      : undefined;
+
+    const cached = cacheKey ? this.#rerunCache.get(cacheKey) : undefined;
+
+    if (cached) {
+      if (command.tier)
+        this.tierPrecondition(command, await this.getUser(ownerId).catch(() => null));
+
+      interaction.setLocale(cached.locale);
+      return cached.message;
+    }
+
+    const user = await this.getUser(ownerId).catch(() => undefined);
+    this.tierPrecondition(command, user ?? null);
+
+    const context = new CommandContext(this, interaction, {
+      name: path.at(-1),
+      options: Object.entries(options).map(([name, value]) => ({
+        name,
+        value,
+        type: ApplicationCommandOptionType.String,
+      })),
+    });
+    context.setUser(user ?? null);
+
+    const message: IMessage | Message = await command.execute(context);
+
+    if (message instanceof ErrorMessage) throw message;
+
+    const isOwner = interaction.getUserId() === ownerId;
+    const hasLoadedUser = user !== undefined;
+
+    if (cacheKey && isOwner && hasLoadedUser && !message.ephemeral)
+      this.#rerunCache.set(cacheKey, { message, locale: interaction.getLocale() });
+
+    return message;
+  }
+
+  #startPick(messageId: string) {
+    const editor =
+      this.#pickEditors.get(messageId) ??
+      createPickEditor(() => this.#pickEditors.delete(messageId));
+
+    this.#pickEditors.set(messageId, editor);
+    return editor.startPick();
+  }
+
+  #findCommand([name, ...subcommands]: string[]) {
+    let command = this.commands.get(name);
+
+    for (const subcommand of subcommands) {
+      command = command?.options
+        ?.flatMap((option) =>
+          option.type === ApplicationCommandOptionType.SubcommandGroup ? option.options : option
+        )
+        .find((option) => option.name === subcommand);
+    }
+
+    return command;
   }
 
   async #onInteraction(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
@@ -335,4 +474,31 @@ export abstract class AbstractCommandListener {
   }
 
   protected abstract onCommand(interaction: Interaction): Promise<void> | void;
+
+  protected abstract getUser(id: string): Promise<User | null>;
+}
+
+function createPickEditor(onIdle: () => void) {
+  let latestPick = 0;
+  let pendingPicks = 0;
+  let lastEdit: Promise<unknown> = Promise.resolve();
+
+  return {
+    startPick() {
+      const pick = ++latestPick;
+      pendingPicks++;
+
+      return {
+        show(edit: () => Promise<void>) {
+          const sent = lastEdit.then(() => (pick === latestPick ? edit() : undefined));
+          lastEdit = sent.catch(() => null);
+          return sent;
+        },
+        finish() {
+          pendingPicks--;
+          if (pendingPicks === 0) onIdle();
+        },
+      };
+    },
+  };
 }

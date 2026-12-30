@@ -42,22 +42,25 @@ export class ApiService extends StatsifyApiService {
    *
    * @param tag Username, UUID, or Discord ID, or nothing. If nothing is provided it will attempt to fall back on the provided user.
    * @param user User to use if no tag is provided.
+   * @param cache Defaults to live stats for Gold users and recently cached stats for everyone else
    * @returns a Player
    */
-  async getPlayer(tag: string, user: User | null = null) {
+  async getPlayer(
+    tag: string,
+    user: User | null = null,
+    cache: CacheLevel = User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE
+  ) {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 
-    return super
-      .getCachedPlayer(input, User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE)
-      .catch((err) => {
-        if (!err.response || !err.response.data) throw this.unknownError();
-        const error = err.response.data as ErrorResponse;
+    return super.getCachedPlayer(input, cache).catch((err) => {
+      if (!err.response || !err.response.data) throw this.unknownError();
+      const error = err.response.data as ErrorResponse;
 
-        if (error.message === "player") throw this.missingPlayer(type, tag);
+      if (error.message === "player") throw this.missingPlayer(type, tag);
 
-        throw this.unknownError();
-      });
+      throw this.unknownError();
+    });
   }
 
   override async getPlayerSession(tag: string, userUuid?: string, user: User | null = null) {
@@ -118,7 +121,12 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  override async getGuild(tag: string, type?: GuildQuery, user: User | null = null) {
+  async getGuild(
+    tag: string,
+    type?: GuildQuery,
+    user: User | null = null,
+    cache: CacheLevel = CacheLevel.CACHE
+  ) {
     let input: string;
     let playerType: PlayerTag;
 
@@ -144,7 +152,7 @@ export class ApiService extends StatsifyApiService {
       input = tag;
     }
 
-    return super.getGuild(input, resolvedType).catch((err) => {
+    return super.getCachedGuild(input, resolvedType, cache).catch((err) => {
       if (!err.response || !err.response.data) throw this.unknownError();
 
       const error = err.response.data as ErrorResponse;
@@ -179,17 +187,15 @@ export class ApiService extends StatsifyApiService {
   }
 
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
-    return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if (err.response?.status === 404) return null;
-      throw new ErrorMessage("errors.leaderboardNotFound");
-    });
+    return super
+      .getPlayerLeaderboard(field, input, type)
+      .catch((err: ApiRequestError) => this.#handleLeaderboardError(err));
   }
 
   override getGuildLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
-    return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if (err.response?.status === 404) return null;
-      throw new ErrorMessage("errors.leaderboardNotFound");
-    });
+    return super
+      .getGuildLeaderboard(field, input, type)
+      .catch((err: ApiRequestError) => this.#handleLeaderboardError(err));
   }
 
   /**
@@ -298,6 +304,12 @@ export class ApiService extends StatsifyApiService {
 
   unknownError() {
     return new ErrorMessage("errors.unknown");
+  }
+
+  #handleLeaderboardError(err: ApiRequestError) {
+    if (err.response?.status === 404) return null;
+    if (err.response?.status === 400) throw new ErrorMessage("errors.leaderboardNotFound");
+    throw this.unknownError();
   }
 
   #isDiscordId(tag: string) {
