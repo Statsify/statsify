@@ -18,8 +18,8 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
     profile.newProfile ? { value: t(0), color } : { value: t("skyblock.apiOff"), color: "§c" };
   const bank =
     profile.bank === undefined
-      ? missing("§6")
-      : { value: t(Math.floor(profile.bank)), color: "§6" };
+      ? missing("§e")
+      : { value: t(Math.floor(profile.bank)), color: "§e" };
   const networthHidden = networth!.noInventory && !profile.newProfile;
 
   const { xpCurrent, xpForNext } = level!;
@@ -38,7 +38,7 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
   ];
 
   if (profile.personalBank !== undefined)
-    sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§6"]);
+    sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§a"]);
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar} description={description}>
