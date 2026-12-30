@@ -61,7 +61,7 @@ export interface ItemView {
 }
 
 export type ItemTexture =
-  | { kind: "item"; id: number; damage: number; color?: number }
+  | { kind: "item"; id: number; damage: number }
   | { kind: "head"; skin: string };
 
 export type ItemRequirement =
@@ -72,8 +72,6 @@ export interface ItemsResource {
   items: Record<
     string,
     {
-      name: string;
-      material: string;
       skin?: string;
       category?: string;
       requirements?: ItemRequirement[];
