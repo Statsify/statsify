@@ -115,6 +115,7 @@ export class GuildService {
 
     guild.members = await Promise.all(fetchMembers);
 
+    await this.#playerService.waitForSaves(requireGuildId);
     await this.#playerModel
       .updateMany({ uuid: { $in: requireGuildId } }, { guildId: guild.id })
       .lean()
