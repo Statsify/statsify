@@ -19,6 +19,7 @@ import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { addWeeks, getUnixTime, parse, startOfTomorrow } from "date-fns";
 import { rootLogger } from "../logger.ts";
+import { setRequestAttributes } from "@statsify/logger";
 
 export type LeaderboardAdditionalStats = Record<string, any> & { name: string };
 
@@ -108,6 +109,11 @@ export abstract class LeaderboardService {
         break;
       }
     }
+
+    setRequestAttributes({
+      "statsify.leaderboard.field": field,
+      "statsify.leaderboard.position": (highlight ?? top) + 1,
+    });
 
     const leaderboard = await this.getLeaderboardFromRedis(
       constructor,

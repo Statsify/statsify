@@ -6,29 +6,83 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import * as Sentry from "@sentry/node";
 import {
+  type APIApplicationCommandInteractionDataBasicOption,
   type APIUser,
   ApplicationCommandOptionType,
   GatewayDispatchEvents,
   InteractionResponseType,
+  InteractionType,
 } from "discord-api-types/v10";
 import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
+import {
+  type Logger,
+  getRequestAttributes,
+  recordError,
+  setDefaultOutcome,
+  setRequestAttributes,
+  tagRequestAttributes,
+  withRequestEvent,
+} from "@statsify/logger";
+import { TextArgument } from "#arguments";
 import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
 import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
 import { rootLogger } from "../logger.js";
-import type { Logger } from "@statsify/logger";
+
+declare module "@statsify/logger" {
+  interface RequestAttributes {
+    "discord.interaction.type"?: string;
+    "discord.interaction.ack_ms"?: number;
+    "discord.command"?: string;
+    "discord.guild.id"?: string;
+    "discord.locale"?: string;
+    "statsify.locale"?: string;
+    "statsify.user.tier"?: string;
+    "statsify.user.uuid"?: string;
+    "statsify.player"?: string;
+    "statsify.guild"?: string;
+    "statsify.lookup.type"?: string;
+    "statsify.message.reason"?: string;
+  }
+}
+
+tagRequestAttributes([
+  "discord.command",
+  "discord.guild.id",
+  "discord.locale",
+  "statsify.locale",
+  "statsify.user.tier",
+  "statsify.user.uuid",
+  "statsify.player",
+  "statsify.guild",
+  "statsify.lookup.type",
+]);
+
+const INTERACTION_TYPE_NAMES = {
+  [InteractionType.Ping]: "ping",
+  [InteractionType.ApplicationCommand]: "command",
+  [InteractionType.MessageComponent]: "component",
+  [InteractionType.ApplicationCommandAutocomplete]: "autocomplete",
+  [InteractionType.ModalSubmit]: "modal",
+};
 
 export type InteractionHook = (
   interaction: Interaction
 ) => InteractionServer.InteractionReply | undefined | Promise<any>;
 
 export type CommandPrecondition = () => void;
+
+type InteractionHandling = [
+  response: InteractionServer.InteractionReply | Promise<InteractionServer.InteractionReply>,
+  work?: void | Promise<unknown>,
+];
 
 export interface ExecuteCommandOptions {
   commandName: string;
@@ -39,7 +93,10 @@ export interface ExecuteCommandOptions {
 }
 
 export abstract class AbstractCommandListener {
-  protected hooks: Map<string, InteractionHook>;
+  protected hooks: Map<
+    string,
+    { hook: InteractionHook; command?: string; userId?: string | number; tier?: string }
+  >;
   protected readonly logger: Logger = rootLogger.child({ context: "CommandListener" });
   #client: WebsocketShard | InteractionServer;
   #rest: RestClient;
@@ -83,7 +140,8 @@ export abstract class AbstractCommandListener {
   }
 
   addHook(id: string, hook: InteractionHook) {
-    this.hooks.set(id, hook);
+    const { "discord.command": command, "statsify.user.tier": tier } = getRequestAttributes();
+    this.hooks.set(id, { hook, command, tier, userId: Sentry.getIsolationScope().getUser()?.id });
   }
 
   removeHook(id: string) {
@@ -129,6 +187,24 @@ export abstract class AbstractCommandListener {
     return [command, data, name];
   }
 
+  protected setCommandOptionsContext(
+    command: CommandResolvable,
+    options: APIApplicationCommandInteractionDataBasicOption[] = []
+  ) {
+    const freeText = command.args
+      .filter((arg) => arg instanceof TextArgument)
+      .map((arg) => arg.name);
+
+    Sentry.setContext(
+      "options",
+      Object.fromEntries(
+        options
+          .filter(({ name }) => !freeText.includes(name))
+          .map(({ name, value }) => [name, value])
+      )
+    );
+  }
+
   protected async executeCommand({
     commandName,
     command,
@@ -136,6 +212,8 @@ export abstract class AbstractCommandListener {
     preconditions = [],
     message,
   }: ExecuteCommandOptions) {
+    this.#setCommandName(commandName);
+
     try {
       for (const precondition of preconditions) {
         precondition();
@@ -147,16 +225,16 @@ export abstract class AbstractCommandListener {
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
-      context.reply({
+      return context.reply({
         ...tip,
         ...response,
         content: response?.content ?? tip?.content,
       });
     } catch (err) {
-      if (err instanceof Message) return context.reply(err);
+      if (!(err instanceof Message)) throw err;
 
-      this.logger.error(`An error occurred when running "${commandName}"`);
-      this.logger.error(err);
+      setDefaultOutcome("message");
+      return context.reply(err);
     }
   }
 
@@ -227,17 +305,35 @@ export abstract class AbstractCommandListener {
     }
   }
 
-  protected onMessageComponent(interaction: Interaction): InteractionServer.InteractionReply {
-    const hook = this.hooks.get(interaction.getCustomId());
+  protected onMessageComponent(interaction: Interaction): InteractionHandling {
+    const entry = this.hooks.get(interaction.getCustomId());
 
-    const res = hook?.(interaction);
+    if (entry?.command) this.#setCommandName(entry.command);
 
-    if (res && !(res instanceof Promise)) return res;
+    setRequestAttributes({
+      "statsify.user.tier": entry?.userId === interaction.getUserId() ? entry.tier : undefined,
+    });
 
-    return { type: InteractionResponseType.DeferredMessageUpdate };
+    if (!entry) {
+      setRequestAttributes({
+        "statsify.outcome": "message",
+        "statsify.message.reason": "component.expired",
+      });
+    }
+
+    const reply = entry?.hook(interaction);
+
+    if (reply && !(reply instanceof Promise)) return [reply];
+
+    const work = reply?.catch((err) => {
+      if (!(err instanceof Message)) throw err;
+      setDefaultOutcome("message");
+    });
+
+    return [{ type: InteractionResponseType.DeferredMessageUpdate }, work];
   }
 
-  protected onModal(interaction: Interaction): InteractionServer.InteractionReply {
+  protected onModal(interaction: Interaction): InteractionHandling {
     // Currently the message component handler is the same implementation as the modal handler
     return this.onMessageComponent(interaction);
   }
@@ -256,7 +352,9 @@ export abstract class AbstractCommandListener {
 
     if (!command) return defaultResponse;
 
-    [command, data] = this.getCommandAndData(command, data);
+    let commandName: string;
+    [command, data, commandName] = this.getCommandAndData(command, data);
+    this.#setCommandName(commandName);
 
     const focusedOption = data.options.find((opt: any) => opt.focused);
     if (!focusedOption) return defaultResponse;
@@ -273,17 +371,60 @@ export abstract class AbstractCommandListener {
     };
   }
 
-  async #onInteraction(interaction: Interaction): Promise<InteractionServer.InteractionReply> {
+  #setCommandName(name: string) {
+    const span = Sentry.getActiveSpan();
+
+    if (span) Sentry.updateSpanName(Sentry.getRootSpan(span), name);
+
+    setRequestAttributes({ "discord.command": name });
+  }
+
+  #handleInteraction(interaction: Interaction): InteractionHandling {
     if (interaction.isCommandInteraction()) {
-      this.onCommand(interaction);
-      return { type: InteractionResponseType.DeferredChannelMessageWithSource };
+      const work = this.onCommand(interaction);
+      return [{ type: InteractionResponseType.DeferredChannelMessageWithSource }, work];
     }
 
-    if (interaction.isAutocompleteInteraction()) return this.onAutocomplete(interaction);
+    if (interaction.isAutocompleteInteraction()) return [this.onAutocomplete(interaction)];
     if (interaction.isMessageComponentInteraction()) return this.onMessageComponent(interaction);
     if (interaction.isModalInteraction()) return this.onModal(interaction);
 
-    return { type: InteractionResponseType.Pong };
+    return [{ type: InteractionResponseType.Pong }];
+  }
+
+  #onInteraction(interaction: Interaction) {
+    const type = INTERACTION_TYPE_NAMES[interaction.getType()];
+
+    const handle = async () => {
+      const start = performance.now();
+
+      Sentry.setUser({ id: interaction.getUserId() });
+
+      setRequestAttributes({
+        "discord.interaction.type": type,
+        "discord.guild.id": interaction.getGuildId(),
+        "discord.locale": interaction.getLocale(),
+        "statsify.locale": interaction.getLocale(),
+      });
+
+      const [response, work] = this.#handleInteraction(interaction);
+
+      const acknowledged = (async () => {
+        await interaction.reply(await response);
+        setRequestAttributes({
+          "discord.interaction.ack_ms": Math.round(performance.now() - start),
+        });
+      })();
+
+      for (const result of await Promise.allSettled([acknowledged, work])) {
+        if (result.status === "rejected") recordError(result.reason);
+      }
+    };
+
+    return withRequestEvent(
+      () => Sentry.startSpan({ op: type, name: type }, handle),
+      ({ "discord.command": command }) => [type, command].filter(Boolean).join(" ")
+    );
   }
 
   #handleInteractionServer(client: InteractionServer) {
@@ -300,8 +441,7 @@ export abstract class AbstractCommandListener {
       );
 
       try {
-        const response = await this.#onInteraction(interaction);
-        await interaction.reply(response);
+        await this.#onInteraction(interaction);
       } finally {
         if (!event.response.writableEnded) {
           event.response.statusCode = 500;
@@ -329,8 +469,7 @@ export abstract class AbstractCommandListener {
         this.#applicationId
       );
 
-      const response = await this.#onInteraction(interaction);
-      interaction.reply(response);
+      return this.#onInteraction(interaction);
     });
   }
 

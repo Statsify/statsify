@@ -15,6 +15,7 @@ import {
 } from "discord-api-types/v10";
 import { DiscordAPIError, parseDiscordResponse } from "#util/parse-discord-error";
 import { type IMessage, Message, getLocalizeFunction } from "#messages";
+import { setDefaultOutcome, setRequestAttributes } from "@statsify/logger";
 import type { InteractionServer, RestClient } from "tiny-discord";
 
 const DELETED_REPLY_ERROR_CODES: number[] = [
@@ -49,6 +50,10 @@ export class Interaction {
 
   isGuildInteraction() {
     return this.#data.guild_id !== null;
+  }
+
+  getType(): InteractionType {
+    return this.#data.type;
   }
 
   isCommandInteraction() {
@@ -110,6 +115,7 @@ export class Interaction {
 
   setLocale(locale: string | null) {
     this.#locale = locale;
+    setRequestAttributes({ "statsify.locale": this.getLocale() });
   }
 
   t() {
@@ -183,6 +189,12 @@ export class Interaction {
 
   convertToApiData(m: Message | IMessage) {
     const message = m instanceof Message ? m : new Message(m);
+
+    if (message.reason) {
+      setDefaultOutcome("message");
+      setRequestAttributes({ "statsify.message.reason": message.reason });
+    }
+
     return message.toAPI(getLocalizeFunction(this.getLocale()));
   }
 

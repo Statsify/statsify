@@ -19,6 +19,7 @@ import { PlayerService } from "#player";
 import { flatten } from "@statsify/util";
 import { getModelForClass } from "@typegoose/typegoose";
 import { rootLogger } from "../logger.ts";
+import { setRequestAttributes } from "@statsify/logger";
 
 const logger = rootLogger.child({ context: "GuildService" });
 
@@ -43,6 +44,8 @@ export class GuildService {
     let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
     if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
+      setRequestAttributes({ "statsify.guild.cache": "hit" });
+
       return {
         ...deserialize(Guild, flatten(cachedGuild)),
         cached: true,
@@ -58,6 +61,8 @@ export class GuildService {
       await this.#handleGuildNotFound(cachedGuild, tag, type);
       throw new GuildNotFoundException(displayName);
     }
+
+    setRequestAttributes({ "statsify.guild.cache": "live" });
 
     // The cached guild isn't the one we got from the API, so merge with our saved copy of that guild instead
     if (guild.id !== cachedGuild?.id) {

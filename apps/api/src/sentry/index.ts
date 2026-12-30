@@ -6,4 +6,5 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+export * from "./request-event.interceptor.ts";
 export * from "./sentry.interceptor.ts";

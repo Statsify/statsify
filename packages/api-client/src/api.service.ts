@@ -49,6 +49,7 @@ export class ApiRequestError extends Error {
     options?: ErrorOptions
   ) {
     super(message, options);
+    this.name = "ApiRequestError";
     this.response = response;
   }
 }
