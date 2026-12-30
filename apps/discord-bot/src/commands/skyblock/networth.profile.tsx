@@ -75,6 +75,9 @@ export const SkyBlockNetworthProfile = ({
         <ItemGrid items={items} icons={icons} stacked padLastRow />
       </If>
       <If condition={getHiddenNote()}>{(note) => <Empty text={note} color="§c" />}</If>
+      <If condition={categories.some(([name]) => name.startsWith("rift_"))}>
+        <Empty text={t("skyblock.riftNotCounted")} />
+      </If>
       <Empty text={`${unpriced}${formatPriceAge(t, networth.pricesAsOf)}`} />
     </Card>
   );

@@ -9,7 +9,7 @@
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
-import { getPets, type PetsSection } from "./pets.ts";
+import { getMissingPets, getPets, type MissingPetsSection, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
 import { hasMarket } from "../profiles.ts";
@@ -22,6 +22,7 @@ interface MemberInput {
   uuid: string;
   profile: APIData;
   member: APIData;
+  ranked?: boolean;
 }
 
 interface NeedInputs {
@@ -39,6 +40,7 @@ export interface MemberView {
   accessories: AccessoriesSection | null;
   skills: SkillsSection | null;
   pets: PetsSection;
+  missingPets: MissingPetsSection;
   hotm: HotmSection;
   dungeons: DungeonsSection;
   slayers: SlayersSection;
@@ -72,13 +74,18 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
     needs: [],
     compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
   }),
+  missingPets: defineSection({
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, prices, items }) =>
+      getMissingPets(member, prices, items, hasMarket(profile)),
+  }),
   pets: defineSection({
     needs: ["items"],
     compute: async ({ member, items }) => getPets(member, items),
   }),
   skills: defineSection({
     needs: [],
-    compute: async ({ profile, member }) => getSkills(profile, member),
+    compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
   }),
   slayers: defineSection({ needs: [], compute: async ({ member }) => getSlayers(member) }),
 };

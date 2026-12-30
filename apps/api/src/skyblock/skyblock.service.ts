@@ -16,8 +16,13 @@ import { FAILURE_BACKOFF } from "./skyblock-copies.service.ts";
 import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
-import { SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
-import { getProfileSummaries, hasMuseum, selectProfile } from "@statsify/skyblock";
+import { type PlayerSkyBlock, SkyBlockMuseum, SkyBlockProfiles } from "@statsify/schemas";
+import {
+  getProfileDetails,
+  getProfileSummaries,
+  hasMuseum,
+  selectProfile,
+} from "@statsify/skyblock";
 import { type ReturnModelType, getModelForClass, type types } from "@typegoose/typegoose";
 import { gunzipJson, gzipJson } from "./zip.ts";
 import { rootLogger } from "../logger.ts";
@@ -37,10 +42,15 @@ const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 1;
+const SECTION_VERSION = 2;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
 const logger = rootLogger.child({ context: "SkyBlockService" });
+
+interface SkyBlockPlayer extends PlayerRef {
+  ranked: boolean;
+  skyblock: PlayerSkyBlock;
+}
 
 function isFresh(fetchedAt: number, cache: CacheLevel) {
   if (cache === CacheLevel.CACHE_ONLY) return true;
@@ -118,7 +128,7 @@ export class SkyBlockService {
       this.#getMarket(needs),
     ]);
 
-    const { uuid } = player;
+    const { uuid, displayName, ranked, skyblock } = player;
     const summaries = getProfileSummaries(profiles, uuid);
     const summary = selectProfile(summaries, profileName);
 
@@ -141,6 +151,7 @@ export class SkyBlockService {
       profile,
       member: profile.members[uuid],
       museum: museum?.value?.[uuid],
+      ranked,
       ...market,
     };
 
@@ -152,9 +163,12 @@ export class SkyBlockService {
     );
 
     return {
-      ...player,
+      uuid,
+      displayName,
       ...summary,
+      ...getProfileDetails(profile, uuid),
       profiles: summaries,
+      player: skyblock,
       member: Object.fromEntries(computed),
     };
   }
@@ -168,7 +182,8 @@ export class SkyBlockService {
   }
 
   async #getPlayerProfiles(tag: string, cache: CacheLevel) {
-    const player = await this.#getPlayer(tag);
+    const playerCache = cache === CacheLevel.LIVE ? CacheLevel.CACHE : cache;
+    const player = await this.#getPlayer(tag, playerCache);
     const { uuid } = player;
     const fetch = () => this.#hypixelService.getSkyBlockProfiles(uuid);
     const stored = await this.#getStored(
@@ -184,17 +199,18 @@ export class SkyBlockService {
     return { player, profiles: stored.value, fetchedAt: stored.fetchedAt };
   }
 
-  async #getPlayer(tag: string): Promise<PlayerRef> {
-    const player = await this.#playerService.get(tag, CacheLevel.CACHE_ONLY, {
-      uuid: true,
+  async #getPlayer(tag: string, cache: CacheLevel): Promise<SkyBlockPlayer> {
+    const player = await this.#playerService.get(tag, cache, {
       displayName: true,
+      rank: true,
+      skyblock: true,
     });
 
     if (!player) throw new PlayerNotFoundException();
 
-    const { uuid, displayName } = player;
+    const { uuid, displayName, rank = "DEFAULT", skyblock } = player;
 
-    return { uuid, displayName };
+    return { uuid, displayName, ranked: rank !== "DEFAULT", skyblock };
   }
 
   #getMuseum(profileId: string, cache: CacheLevel) {

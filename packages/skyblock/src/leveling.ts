@@ -119,12 +119,14 @@ export function getLeveledPet(pet: APIData): LeveledPet {
   return { type: pet.type, rarity, level: getPetLevel(pet, rarity) };
 }
 
+// Common scores 1 up to Mythic's 6, and every other tier 0.
+export const getPetScorePoints = (tier: Rarity) => PET_RARITIES.indexOf(tier) + 1;
+
 export function getPetScore(pets: LeveledPet[]) {
   const bestScores = new Map<string, number>();
 
   for (const { type, rarity, level } of pets) {
-    // Common scores 1 up to Mythic's 6, and every other tier 0.
-    const points = PET_RARITIES.indexOf(rarity) + 1;
+    const points = getPetScorePoints(rarity);
 
     if (points === 0) continue;
 

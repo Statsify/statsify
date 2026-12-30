@@ -9,11 +9,12 @@
 import minecraftBlocks from "minecraft-data/minecraft-data/data/pc/1.8/blocks.json" with { type: "json" };
 import minecraftItems from "minecraft-data/minecraft-data/data/pc/1.8/items.json" with { type: "json" };
 import { readTextures } from "./sync/textures.ts";
+import { readEssenceShops, readHotmLayout, readPowers } from "./sync/neu.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { RARITIES } from "#types";
-import { removeFormatting, type APIData } from "@statsify/util";
+import { PET_SKIN_PREFIX, RARITIES } from "#types";
+import { prettify, removeFormatting, type APIData } from "@statsify/util";
 import { getSkinHash } from "#textures";
 import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
@@ -62,10 +63,12 @@ async function readLeveling(skills: APIData) {
     toLevelCosts(skills[skill].levels.map(({ totalExpRequired }: APIData) => totalExpRequired));
 
   const leveling = await readJson("constants/leveling.json");
+  const fairySouls = await readJson("constants/fairy_souls.json");
   const slayerXp = leveling.slayer_xp;
 
   return {
     catacombs: leveling.catacombs,
+    fairySouls: fairySouls["Max Souls"],
     HOTM: leveling.HOTM,
     levelingCaps: leveling.leveling_caps,
     levelingXp: xpTable("COMBAT"),
@@ -80,7 +83,20 @@ async function readLeveling(skills: APIData) {
   };
 }
 
-async function readPets() {
+async function readPets(items: APIData[]) {
+  const names: Record<string, string> = {};
+
+  for (const { internalname, nbttag, displayname } of items) {
+    const type = nbttag.includes("petInfo") && /^(.+);\d$/.exec(internalname)?.[1];
+
+    if (!type) continue;
+
+    const name = removeFormatting(displayname).replace(/^\[Lvl [^\]]+\] /, "");
+
+    // Keep only the names prettify gets wrong, like Montezuma's.
+    if (name !== prettify(type)) names[type] ??= name;
+  }
+
   const pets = await readJson("constants/pets.json");
   const offsets = pets.pet_rarity_offset;
 
@@ -93,7 +109,7 @@ async function readPets() {
         ]
       )
     ),
-    idToDisplayName: pets.id_to_display_name,
+    idToDisplayName: { ...names, ...pets.id_to_display_name },
     petLevels: pets.pet_levels,
     // NEU levels SPECIAL pets on Epic's table, but the game uses Legendary's.
     petRarityOffset: { ...offsets, SPECIAL: offsets.LEGENDARY },
@@ -103,20 +119,27 @@ async function readPets() {
 function readPetTextures(items: APIData[]) {
   const pets: Record<string, Record<string, string>> = {};
   const skins: Record<string, string> = {};
+  const skinColors: Record<string, string> = {};
 
-  for (const { internalname, nbttag } of items) {
+  for (const { internalname, nbttag, displayname } of items) {
     // A pet's internal name is "<TYPE>;<index in RARITIES>".
     const pet = nbttag.includes("petInfo") ? /^(.+);(\d)$/.exec(internalname) : null;
     const hash = pet && skullHash(nbttag);
 
     if (pet && hash) (pets[pet[1]] ??= {})[RARITIES[Number(pet[2])]] = hash;
 
-    const skin = internalname.startsWith("PET_SKIN_") && skullHash(nbttag);
+    const skin = internalname.startsWith(PET_SKIN_PREFIX) && skullHash(nbttag);
 
-    if (skin) skins[internalname.slice("PET_SKIN_".length)] = skin;
+    if (!skin) continue;
+
+    const id = internalname.slice(PET_SKIN_PREFIX.length);
+    skins[id] = skin;
+    const color = /^§./.exec(displayname)?.[0];
+
+    if (color) skinColors[id] = color;
   }
 
-  return { pets, skins };
+  return { pets, skins, skinColors };
 }
 
 const readEssenceTextures = (items: APIData[]) =>
@@ -225,11 +248,14 @@ try {
 
   const generated: Record<string, unknown> = {
     "leveling.json": await readLeveling(skills),
-    "pets.json": await readPets(),
+    "pets.json": await readPets(items),
     "pet-textures.json": readPetTextures(items),
     "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
     "textures-1.8.json": readTextures(minecraftItems, minecraftBlocks),
+    "hotmlayout.json": readHotmLayout(await readJson("constants/hotmlayout.json")),
+    "essenceshops.json": readEssenceShops(await readJson("constants/essenceshops.json")),
+    "powers.json": readPowers(items),
     "source.json": {
       repo: `https://github.com/${REPO}`,
       sha,

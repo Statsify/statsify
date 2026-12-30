@@ -7,11 +7,11 @@
  */
 
 import { FormattedGame } from "@statsify/schemas";
-import { SkyBlockAccessoriesProfile } from "./accessories.profile.js";
-import { SkyBlockDungeonsProfile } from "./dungeons.profile.js";
+import { SkyBlockAccessoriesProfile, getTopInactive } from "./accessories.profile.js";
+import { SkyBlockDungeonsProfile, SkyBlockEssenceProfile } from "./dungeons.profile.js";
 import { SkyBlockHotmProfile } from "./hotm.profile.js";
 import { SkyBlockNetworthProfile } from "./networth.profile.js";
-import { SkyBlockPetsProfile, getTopPets } from "./pets.profile.js";
+import { SkyBlockPetsProfile, getPetItems } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
@@ -30,7 +30,13 @@ export interface SkyBlockCard<S extends SkyBlockSection = SkyBlockSection> {
   title: (t: LocalizeFunction) => string;
   sections: S[];
   icons?: (member: Pick<MemberView, S>) => TexturedItem[] | undefined;
-  profile: SkyBlockProfile<S> | { label: LocalizationString; profile: SkyBlockProfile<S> }[];
+  profile: SkyBlockProfile<S> | SkyBlockSubPage<S>[];
+}
+
+interface SkyBlockSubPage<S extends SkyBlockSection> {
+  label: LocalizationString;
+  profile: SkyBlockProfile<S>;
+  icons?: SkyBlockCard<S>["icons"];
 }
 
 // Checks that a card reads only the sections it lists, since the API sends no others.
@@ -57,9 +63,19 @@ export const SKYBLOCK_CARDS = {
   }),
   pets: defineCard({
     title: (t) => t("skyblock.titles.pets"),
-    sections: ["pets"],
-    icons: getTopPets,
-    profile: SkyBlockPetsProfile,
+    sections: ["pets", "missingPets"],
+    profile: [
+      {
+        label: (t) => t("skyblock.pets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="owned" />,
+        icons: getPetItems,
+      },
+      {
+        label: (t) => t("skyblock.missingPets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="missing" />,
+        icons: ({ missingPets }) => missingPets.pets,
+      },
+    ],
   }),
   hotm: defineCard({
     title: (t) => t("skyblock.titles.hotm"),
@@ -83,20 +99,35 @@ export const SKYBLOCK_CARDS = {
         label: (t) => t("skyblock.masterMode"),
         profile: (props) => <SkyBlockDungeonsProfile {...props} mode="master" />,
       },
+      { label: (t) => t("skyblock.essence"), profile: SkyBlockEssenceProfile },
     ],
   }),
   accessories: defineCard({
     title: (t) => t("skyblock.titles.accessories"),
     sections: ["accessories"],
-    icons: ({ accessories }) => accessories?.missing,
-    profile: SkyBlockAccessoriesProfile,
+    profile: [
+      {
+        label: (t) => t("skyblock.accessories"),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="missing" />,
+        icons: ({ accessories }) =>
+          accessories ? [...accessories.nextTiers, ...accessories.missing] : [],
+      },
+      {
+        label: (t) => t("skyblock.inactive"),
+        profile: (props) => <SkyBlockAccessoriesProfile {...props} page="inactive" />,
+        icons: getTopInactive,
+      },
+    ],
   }),
 } satisfies Record<string, SkyBlockCard>;
 
 export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 
 export function getSkyBlockTitle(t: LocalizeFunction, profile: ProfileSummary, card: SkyBlockCard) {
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${formatProfileName(profile)}§r)`;
+  return {
+    title: `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}`,
+    subtitle: `§r(${formatProfileName(profile)}§r)`,
+  };
 }
 
 export function getSkyBlockBackground() {

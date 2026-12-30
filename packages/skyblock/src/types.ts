@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { BankTier } from "./profiles.ts";
 import type { MemberView } from "./sections/index.ts";
+import type { PlayerSkyBlock } from "@statsify/schemas";
 
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
@@ -59,21 +61,34 @@ export interface ProfileSummary {
   fairySouls: number;
 }
 
+export interface ProfileDetails {
+  coopMembers: number;
+  bankTier: BankTier;
+  bankLimit: number;
+  personalBankLimit?: number;
+  firstJoin?: number;
+  maxFairySouls?: number;
+}
+
 // The member holds only the sections the request asked for.
 export interface SkyBlockProfileView<Member = Partial<MemberView>>
-  extends PlayerRef, ProfileSummary {
+  extends PlayerRef, ProfileSummary, ProfileDetails {
   profiles: ProfileSummary[];
   member: Member;
+  player: PlayerSkyBlock;
 }
 
 export interface Level {
   level: number;
   maxLevel: number;
   xp: number;
+  // At the max level, this is all the XP past it.
   xpCurrent: number;
   xpForNext?: number;
   progress: number;
 }
+
+export const PET_SKIN_PREFIX = "PET_SKIN_";
 
 export type PriceEntry =
   | { coins: number; source: "bin"; lowest: number; listings: number }
@@ -96,9 +111,20 @@ interface BazaarProduct {
 
 export type Bazaar = Record<string, BazaarProduct>;
 
+export interface PowerStat {
+  name: string;
+  color: string;
+  value: number;
+}
+
+export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
+
 export interface ItemView {
   id: string;
   rarity?: Rarity;
+  texture: ItemTexture;
+  // An accessory's enrichment is its stat id.
+  enrichment?: string;
 }
 
 export type ItemTexture =
