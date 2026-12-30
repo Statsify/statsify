@@ -273,7 +273,7 @@
     },
     "premiumRequired": {
       "description": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요.",
-      "preview": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요.\n아래는 이 명령어가 무엇을 하거나/변경하는지에 관한 간략한 미리 보기예요.",
+      "preview": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요. 아래는 이 명령어가 무엇을 하거나/변경하는지에 관한 간략한 미리 보기예요.",
       "title": "이 명령어를 실행하려면 Statsify {{tier}}이(가) 필요함"
     },
     "staffOnly": {
@@ -623,7 +623,7 @@
   "tips": {
     "discord": "$t(emojis:socials.discord) 저희의 **$t(socials.discord)**에 참가하고 **대기 시간 20% 감소**를 얻어보세요 $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) **[여기](<https://statsify.net/invite>)**를 눌러 Statsify를 서버에 초대하세요!",
-    "premium": "$t(emojis:logos.gold) **[Statsify 프리미엄](<https://statsify.net/premium>)**은 개인 프로필 배지와 같은 추가 기능을 제공해요. [여기](<https://statsify.net/premium>)에서 모든 혜택을 찾아보세요!",
+    "premium": "$t(emojis:logos.gold) **[Statsify 프리미엄](<https://statsify.net/premium>)**은 개인 프로필 배지와 같은 추가 기능을 제공해요. **[여기](<https://statsify.net/premium>)**에서 모든 혜택을 찾아보세요!",
     "rankings": "$t(emojis:logos.iron) **[Statsify 프리미엄](<https://statsify.net/premium>)**으로 `/rankings` 명령어를 사용해 순위표 순위를 확인하세요",
     "verify": "$t(emojis:check) `/verify` 명령어로 사용자 이름 없이 명령어를 실행하고 **대기 시간 10% 감소**를 얻어보세요",
     "resetSession": "$t(emojis:reset) `/reset session` 명령어로 세션 전적을 **초기화**할 수 있어요.",
