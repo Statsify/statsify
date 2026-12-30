@@ -14,4 +14,4 @@ type Child<T> = [T] extends [ElementNode | ElementNode[]]
     ? T
     : [T];
 
-export const useChildren = <T>(children: T): Child<T> => children as any;
+export const useChildren = <T>(children: T): Child<T> => [children].flat() as any;
