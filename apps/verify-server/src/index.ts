@@ -18,20 +18,28 @@ import { getModelForClass } from "@typegoose/typegoose";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 
+const DATABASE_CONNECTION_TIMEOUT = 10_000;
+
 const logger = createLogger("verify-server");
+
+const messageTitle = "§9§lStatsify Verification Server\n\n§r§7";
 
 const codeCreatedMessage = (code: string, time: Date) => {
   // Add on the expirey time to the time provided by mongo
   let expireTime = time.getTime() + 300 * 1000;
   expireTime -= Date.now();
 
-  return `§9§lStatsify Verification Server\n\n§r§7Your verification code is §c§l${code}§r§7\n\nHead back over to §5Discord §r§7and run §f§l/verify§r§7\nYour code will expire in §8${formatTime(
+  return `${messageTitle}Your verification code is §c§l${code}§r§7\n\nHead back over to §5Discord §r§7and run §f§l/verify§r§7\nYour code will expire in §8${formatTime(
     expireTime,
     { short: false }
   )}§r§7.`;
 };
 
-await connect(await config("database.mongoUri"));
+const verificationFailedMessage = `${messageTitle}Verification is temporarily unavailable.`;
+
+await connect(await config("database.mongoUri"), {
+  serverSelectionTimeoutMS: DATABASE_CONNECTION_TIMEOUT,
+});
 
 const verifyCodesModel = getModelForClass(VerifyCode);
 
@@ -97,5 +105,6 @@ server.on("login", async (client) => {
     client.end(codeCreatedMessage(verifyCode.code, verifyCode.expireAt));
   } catch (error) {
     logger.error(error);
+    client.end(verificationFailedMessage);
   }
 });
