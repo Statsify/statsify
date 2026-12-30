@@ -23,6 +23,9 @@
     "fmt:ci": "cargo fmt --check",
     "test": "cargo test"
   },
+  "devDependencies": {
+    "@statsify/minecraft-models": "workspace:^"
+  },
   "napi": {
     "binaryName": "skin-renderer",
     "constEnum": false,

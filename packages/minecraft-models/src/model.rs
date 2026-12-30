@@ -100,9 +100,12 @@ impl Default for Transform {
   }
 }
 
-#[derive(Default, Deserialize)]
-struct Display {
-  gui: Option<Transform>,
+#[derive(Clone, Copy, Debug, Default, Deserialize)]
+pub struct Display {
+  pub gui: Option<Transform>,
+  /// Where 1.8 places a held item.
+  pub thirdperson: Option<Transform>,
+  pub head: Option<Transform>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -180,8 +183,8 @@ impl Model {
       .collect()
   }
 
-  pub(crate) fn gui(&self) -> Option<Transform> {
-    self.chain.iter().find_map(|file| file.display.gui)
+  pub(crate) fn displays(&self) -> impl Iterator<Item = &Display> {
+    self.chain.iter().map(|file| &file.display)
   }
 
   pub(crate) fn gui_light(&self) -> GuiLight {

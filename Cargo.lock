@@ -1758,6 +1758,7 @@ name = "statsify-minecraft-models"
 version = "0.1.0"
 dependencies = [
  "cgmath",
+ "image",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -1775,7 +1776,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "once_cell",
+ "statsify-minecraft-models",
  "strum",
  "thiserror 2.0.21",
  "tokio",

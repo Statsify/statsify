@@ -41,23 +41,27 @@ const CORNERS: [[[usize; 3]; 4]; 6] = [
 
 pub fn bake_quads(models: &impl ModelSource, name: &str) -> Result<ModelQuads, Error> {
   let model = Model::load(models, name)?;
+  let gui = model.displays().find_map(|display| display.gui);
 
   let (quads, textures) = if model.generated {
     (Vec::new(), model.layers())
   } else {
-    bake_elements(&model)
+    bake_elements(&model, default_uv)
   };
 
   Ok(ModelQuads {
     quads,
     generated: model.generated,
     textures,
-    gui: model.gui(),
+    gui,
     gui_light: model.gui_light(),
   })
 }
 
-fn bake_elements(model: &Model) -> (Vec<Quad>, Vec<String>) {
+pub(crate) fn bake_elements(
+  model: &Model,
+  default_uv: fn(Direction, &Element) -> [f64; 4],
+) -> (Vec<Quad>, Vec<String>) {
   let mut quads = Vec::new();
   let mut textures = Vec::new();
 
