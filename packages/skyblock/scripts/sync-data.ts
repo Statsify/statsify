@@ -16,7 +16,6 @@ import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
 
 const REPO = "NotEnoughUpdates/NotEnoughUpdates-REPO";
-// The last commit before NEU-REPO removed sblevels.json.
 const NEU_BEFORE_REMOVAL = "5a5e9866a8578c8a36891acc508fc1e46e41eb31";
 const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
 const SYNC_TIMEOUT = 60_000;

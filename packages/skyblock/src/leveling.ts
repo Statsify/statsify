@@ -60,7 +60,6 @@ export const getFractionalLevel = ({ level, progress, xpForNext }: Level) =>
 export const toLevelCosts = (thresholds: number[]) =>
   thresholds.map((threshold, i) => threshold - (thresholds[i - 1] ?? 0));
 
-// SkyBlock levels have no cap.
 export function toSkyBlockLevel(xp: number): Level {
   const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
   const xpCurrent = xp % SKYBLOCK_XP_PER_LEVEL;
@@ -122,7 +121,7 @@ export function getLeveledPet(pet: APIData): LeveledPet {
 }
 
 // Common scores 1 up to Mythic's 6, and every other tier 0.
-export const getPetScorePoints = (tier: Rarity) => PET_RARITIES.indexOf(tier) + 1;
+const getPetScorePoints = (tier: Rarity) => PET_RARITIES.indexOf(tier) + 1;
 
 export function getPetScore(pets: LeveledPet[]) {
   const bestScores = new Map<string, number>();

@@ -64,7 +64,6 @@ export function getHotm(member: APIData): HotmSection {
       total: add(TOKENS_PER_CORE_LEVEL[coreLevel], ...TOKENS_PER_TIER.slice(0, level.level)),
     },
     ability: tree?.selected_ability?.[`mining${suffix}`] ?? core.selected_pickaxe_ability,
-    // Resets keep the powder spent on Core of the Mountain, and Hypixel stores it apart.
     powder: toRecord(POWDERS, (type) => {
       const spent = add(
         core[`powder_spent_${type}${suffix}`],

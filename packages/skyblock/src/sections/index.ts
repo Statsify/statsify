@@ -24,7 +24,6 @@ export interface SectionInput {
   items?: ItemsResource;
 }
 
-// A null section is one the player's API settings hide.
 export interface MemberView {
   accessories?: AccessoriesSection | null;
   skills?: SkillsSection | null;
