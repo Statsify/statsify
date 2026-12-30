@@ -36,7 +36,7 @@ const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
 const SECTION_CACHE_SECONDS = 300;
 // Bump it when a section's shape changes.
-const SECTION_VERSION = 2;
+const SECTION_VERSION = 4;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
 const logger = rootLogger.child({ context: "SkyBlockService" });
@@ -123,7 +123,7 @@ export class SkyBlockService {
 
     const profile = profiles.find(({ profile_id }) => profile_id === summary.id)!;
     const museum =
-      needs.has("museum") && hasMuseum(profile)
+      needs.has("museum") && hasMuseum(summary)
         ? await this.#getMuseum(profile.profile_id, cache)
         : undefined;
 
