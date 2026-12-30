@@ -752,7 +752,11 @@ importers:
 
   packages/skin-renderer: {}
 
-  packages/util: {}
+  packages/util:
+    dependencies:
+      date-fns:
+        specifier: 'catalog:'
+        version: 4.4.0
 
 packages:
 

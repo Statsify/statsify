@@ -6,6 +6,13 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import {
+  type FormatDistanceToken,
+  type Locale,
+  formatDuration,
+  intervalToDuration,
+} from "date-fns";
+
 /**
  * @description Finds the element in the array where the `score` value is is greater than the `req` value but less than the next `req`.
  * @param data An array of objects with a `req` property
@@ -99,43 +106,38 @@ export interface FormatTimeOptions {
 }
 
 const MS = 1000;
-const SECONDS = 60;
-const MINUTES = 60;
-const HOURS = 24;
-const MONTHS = 30;
-const YEARS = 12;
+const DELIMITER = ", ";
+
+const SHORT_UNITS: Partial<Record<FormatDistanceToken, string>> = {
+  xYears: "y",
+  xMonths: "mo",
+  xDays: "d",
+  xHours: "h",
+  xMinutes: "m",
+  xSeconds: "s",
+};
+
+const SHORT_LOCALE: Pick<Locale, "formatDistance"> = {
+  formatDistance: (token, count) => `${count}${SHORT_UNITS[token]}`,
+};
 
 // Format milliseconds to a human readable string
 export const formatTime = (
   timeMs: number,
   { short = true, entries = 2 }: FormatTimeOptions = {}
 ): string => {
-  if (timeMs < MS) return `${timeMs}${short ? "ms" : " milliseconds"}`;
+  const milliseconds = `${timeMs % MS}${short ? "ms" : " milliseconds"}`;
 
-  const seconds = Math.floor(timeMs / MS);
-  const minutes = Math.floor(seconds / SECONDS);
-  const hours = Math.floor(minutes / MINUTES);
-  const days = Math.floor(hours / HOURS);
-  const months = Math.floor(days / MONTHS);
-  const years = Math.floor(months / YEARS);
+  if (timeMs < MS) return milliseconds;
 
-  const time = [
-    { value: years, short: "y", long: "year" },
-    { value: months % YEARS, short: "mo", long: "month" },
-    { value: days % MONTHS, short: "d", long: "day" },
-    { value: hours % HOURS, short: "h", long: "hour" },
-    { value: minutes % MINUTES, short: "m", long: "minute" },
-    { value: seconds % SECONDS, short: "s", long: "second" },
-    { value: timeMs - seconds * MS, short: "ms", long: "millisecond" },
-  ];
+  const time = formatDuration(intervalToDuration({ start: 0, end: timeMs }), {
+    delimiter: DELIMITER,
+    locale: short ? SHORT_LOCALE : undefined,
+  }).split(DELIMITER);
 
-  return time
-    .filter(({ value }) => value > 0)
-    .map(
-      (unit) => `${unit.value}${short ? unit.short : ` ${unit.long}${unit.value > 1 ? "s" : ""}`}`
-    )
-    .splice(0, entries)
-    .join(", ");
+  if (timeMs % MS > 0) time.push(milliseconds);
+
+  return time.slice(0, entries).join(DELIMITER);
 };
 
 export const relativeTime = (time: number) => `${formatTime(Date.now() - time)} ago`;
@@ -307,6 +309,21 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+
+    it("should count a year as 365 days", () => {
+      const day = 24 * 60 * 60 * 1000;
+
+      expect(formatTime(30 * day)).toBe("30d");
+      expect(formatTime(31 * day)).toBe("1mo");
+      expect(formatTime(365 * day)).toBe("1y");
+      expect(formatTime(400 * day)).toBe("1y, 1mo");
+    });
+
+    it("should keep the milliseconds of a time under a minute", () => {
+      expect(formatTime(999)).toBe("999ms");
+      expect(formatTime(45_120)).toBe("45s, 120ms");
+      expect(formatTime(83_120)).toBe("1m, 23s");
     });
   });
 }
