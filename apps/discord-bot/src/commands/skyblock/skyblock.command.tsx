@@ -123,14 +123,6 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
-    description: (t) => t("commands.skyblock-level"),
-    args: [PlayerArgument],
-  })
-  level(context: CommandContext) {
-    return this.#run(context, "level");
-  }
-
-  @SubCommand({
     description: (t) => t("commands.skyblock-price"),
     args: [new ItemArgument()],
   })
