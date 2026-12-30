@@ -60,7 +60,7 @@ export const getFractionalLevel = ({ level, progress, xpForNext }: Level) =>
 export const toLevelCosts = (thresholds: number[]) =>
   thresholds.map((threshold, i) => threshold - (thresholds[i - 1] ?? 0));
 
-// SkyBlock levels have no cap, and maxLevel is the next one.
+// SkyBlock levels have no cap.
 export function toSkyBlockLevel(xp: number): Level {
   const level = Math.floor(xp / SKYBLOCK_XP_PER_LEVEL);
   const xpCurrent = xp % SKYBLOCK_XP_PER_LEVEL;
