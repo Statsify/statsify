@@ -40,7 +40,8 @@
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
-    "fmt:ci": "oxfmt --check"
+    "fmt:ci": "oxfmt --check",
+    "regen-quest-targets": "node src/player/gamemodes/quests/regen-quest-targets.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

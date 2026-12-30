@@ -77,6 +77,12 @@ COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
+FROM deps AS quest-targets
+COPY --from=pruner /pruned/full/packages/schemas/src/player/gamemodes/quests \
+    packages/schemas/src/player/gamemodes/quests
+ARG GITHUB_RUN_ID
+RUN pnpm --filter @statsify/schemas regen-quest-targets
+
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
 ARG SUPERCRONIC_AMD64_SHA256
@@ -107,6 +113,8 @@ COPY --from=backgrounds /app/assets assets
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages
+COPY --from=quest-targets /app/packages/schemas/src/player/gamemodes/quests/objective-targets.json \
+    packages/schemas/dist/player/gamemodes/quests/
 
 FROM runtime AS api
 RUN mkdir -p /media && chown statsify:statsify /media

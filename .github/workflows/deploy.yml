@@ -32,7 +32,7 @@ jobs:
         run: docker image prune -af --filter "until=336h"
 
       - name: Build images
-        run: docker compose -f compose.prod.yml build --pull
+        run: docker compose -f compose.prod.yml build --pull --build-arg GITHUB_RUN_ID=$GITHUB_RUN_ID
 
       - name: Start containers
         run: docker compose -f compose.prod.yml up -d --remove-orphans --wait --wait-timeout 420
