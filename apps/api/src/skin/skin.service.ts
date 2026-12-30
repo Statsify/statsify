@@ -19,6 +19,8 @@ import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
+const REFRESH_AFTER = 1000 * 60 * 60 * 24;
+const RETRY_AFTER = 1000 * 60 * 60;
 
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
@@ -57,6 +59,8 @@ export class SkinService {
       .findOne()
       .where(isUsername ? "usernameToLower" : "uuid")
       .equals(tag)
+      // Two skins can share a name after a rename
+      .sort({ expiresAt: -1 })
       .lean()
       .exec();
 
@@ -66,16 +70,35 @@ export class SkinService {
 
     const uuid = isUsername ? await this.#getUuid(tag) : tag;
 
-    const skin = await this.#requestSkin(uuid).catch((error) => {
-      if (cachedSkin) return cachedSkin;
-      throw error;
+    if (cachedSkin?.uuid === uuid) {
+      void this.#refresh(cachedSkin);
+      return cachedSkin;
+    }
+
+    const profile = await this.#requestProfile(uuid);
+
+    return this.#save(new Skin(profile));
+  }
+
+  async #refresh({ uuid, expiresAt }: Skin) {
+    const { modifiedCount } = await this.#skinModel
+      .updateOne({ uuid, expiresAt }, { expiresAt: Date.now() + RETRY_AFTER })
+      .exec();
+
+    if (modifiedCount !== 1) return;
+
+    const profile = await this.#requestProfile(uuid).catch(async (error) => {
+      if (error instanceof PlayerNotFoundException) {
+        await this.#skinModel.deleteOne({ uuid }).exec();
+      }
     });
 
-    // Cache for 3 hours
-    skin.expiresAt = Date.now() + 1000 * 60 * 60 * 3;
+    if (profile) await this.#save(new Skin(profile));
+  }
 
-    await this.#skinModel.replaceOne({ uuid }, skin, { upsert: true }).lean().exec();
-
+  async #save(skin: Skin): Promise<Skin> {
+    skin.expiresAt = Date.now() + REFRESH_AFTER;
+    await this.#skinModel.replaceOne({ uuid: skin.uuid }, skin, { upsert: true }).lean().exec();
     return skin;
   }
 
@@ -119,7 +142,7 @@ export class SkinService {
     return body.id;
   }
 
-  async #requestSkin(uuid: string) {
+  async #requestProfile(uuid: string): Promise<APIData> {
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
       {
@@ -131,9 +154,7 @@ export class SkinService {
     if (response.status === 204) throw new PlayerNotFoundException();
     if (response.status !== 200) throw new ORPCError("INTERNAL_SERVER_ERROR");
 
-    const body = (await response.json()) as APIData;
-
-    return new Skin(body);
+    return (await response.json()) as APIData;
   }
 }
 
