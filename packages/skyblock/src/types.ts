@@ -73,14 +73,10 @@ export interface ItemsResource {
     string,
     {
       name: string;
-      tier?: Rarity;
       material: string;
-      durability?: number;
       skin?: string;
-      color?: string;
       category?: string;
       requirements?: ItemRequirement[];
-      riftOnly?: boolean;
     }
   >;
 }
