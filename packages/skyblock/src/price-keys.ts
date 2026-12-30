@@ -80,7 +80,7 @@ function editionKey(id: string, attributes: APIData) {
 }
 
 function crownKey(attributes: APIData) {
-  // collected_coins is an NBT long, and Number() turns it into a plain number.
+  // prismarine-nbt returns a long as an array that Number() converts.
   const coins = Number(attributes.collected_coins ?? 0);
 
   if (coins === 0) return "CROWN_OF_AVARICE";
