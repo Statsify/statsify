@@ -202,6 +202,16 @@ if (import.meta.vitest) {
     });
   });
 
+  suite("findScoreIndex", () => {
+    it("should find the last req the score reaches, or -1 below the first", () => {
+      const scores = [{ req: 5 }, { req: 10 }, { req: 20 }];
+
+      expect(findScoreIndex(scores, 4)).toBe(-1);
+      expect(findScoreIndex(scores)).toBe(-1);
+      expect(findScoreIndex(scores, 20)).toBe(2);
+    });
+  });
+
   suite("isObject", () => {
     it("returns true for objects", () => {
       expect(isObject({})).toBe(true);
@@ -307,6 +317,17 @@ if (import.meta.vitest) {
           entries: 2,
         })
       ).toBe("2d, 2h");
+    });
+  });
+
+  suite("abbreviationNumber", () => {
+    it("should split a number into a value and a suffix, rounding down", () => {
+      expect(abbreviationNumber(0)).toEqual([0, ""]);
+      expect(abbreviationNumber(999)).toEqual([999, ""]);
+      expect(abbreviationNumber(1000)).toEqual([1, "K"]);
+      expect(abbreviationNumber(1999)).toEqual([1.99, "K"]);
+      expect(abbreviationNumber(1999, 1)).toEqual([1.9, "K"]);
+      expect(abbreviationNumber(1_000_000_000_000)).toEqual([1, "T"]);
     });
   });
 }
