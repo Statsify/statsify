@@ -1,13 +1,12 @@
-use std::io::{BufWriter, Cursor};
 use std::time::Duration;
 
-use futures_intrusive::channel;
-use image::{ImageBuffer, Rgba};
+use image::codecs::png::{CompressionType, FilterType, PngEncoder};
+use image::{ExtendedColorType, ImageEncoder};
 
 use super::backend::{Backend, OutputTexture};
 use super::SkinRender;
 use crate::buffer_dimensions::BufferDimensions;
-use crate::error::{Error, Result as SkinRendererResult};
+use crate::error::Result as SkinRendererResult;
 
 pub struct NativeBackend {
   device: wgpu::Device,
@@ -100,7 +99,7 @@ impl Backend for NativeBackend {
     output_texture.create_view(&wgpu::TextureViewDescriptor::default())
   }
 
-  async fn handle_encoder_after_render(
+  fn handle_encoder_after_render(
     &self,
     mut encoder: wgpu::CommandEncoder,
   ) -> SkinRendererResult<SkinRender> {
@@ -127,37 +126,31 @@ impl Backend for NativeBackend {
     let index = self.queue.submit(Some(encoder.finish()));
 
     let buffer_slice = output_buffer.slice(..);
-    let (sender, receiver) = channel::shared::oneshot_channel();
-    buffer_slice.map_async(wgpu::MapMode::Read, move |v| sender.send(v).unwrap());
+    buffer_slice.map_async(wgpu::MapMode::Read, |_| {});
 
     self.device.poll(wgpu::PollType::Wait {
       submission_index: Some(index),
       timeout: Some(Duration::from_secs(60)),
     })?;
 
-    if let Some(Ok(())) = receiver.receive().await {
-      let padded_buffer = buffer_slice.get_mapped_range()?;
+    let padded_buffer = buffer_slice.get_mapped_range()?;
 
-      let buffer = padded_buffer
-        .chunks(self.dimensions.padded_bytes_per_row as usize)
-        .take(self.dimensions.height as usize)
-        .flat_map(|row| &row[..self.dimensions.unpadded_bytes_per_row as usize])
-        .copied()
-        .collect::<Vec<u8>>();
+    let row_bytes = self.dimensions.unpadded_bytes_per_row as usize;
+    let mut buffer = Vec::with_capacity(row_bytes * self.dimensions.height as usize);
 
-      let image =
-        ImageBuffer::<Rgba<u8>, _>::from_vec(self.dimensions.width, self.dimensions.height, buffer)
-          .expect("Failed to create image buffer");
-
-      let mut writer = BufWriter::new(Cursor::new(Vec::new()));
-
-      image.write_to(&mut writer, image::ImageFormat::Png)?;
-
-      let bytes = writer.into_inner().unwrap().into_inner();
-
-      Ok(bytes)
-    } else {
-      Err(Error::RenderFailure)
+    for row in padded_buffer.chunks(self.dimensions.padded_bytes_per_row as usize) {
+      buffer.extend_from_slice(&row[..row_bytes]);
     }
+
+    let mut png = Vec::new();
+
+    PngEncoder::new_with_quality(&mut png, CompressionType::Fast, FilterType::Paeth).write_image(
+      &buffer,
+      self.dimensions.width,
+      self.dimensions.height,
+      ExtendedColorType::Rgba8,
+    )?;
+
+    Ok(png)
   }
 }

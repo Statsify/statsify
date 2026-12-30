@@ -20,10 +20,12 @@
     "lint": "cargo clippy --fix --allow-dirty",
     "lint:ci": "cargo clippy --fix --allow-dirty",
     "fmt": "cargo fmt",
-    "fmt:ci": "cargo fmt --check"
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test"
   },
   "napi": {
     "binaryName": "skin-renderer",
+    "constEnum": false,
     "targets": [
       "x86_64-apple-darwin",
       "aarch64-apple-darwin",

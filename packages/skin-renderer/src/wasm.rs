@@ -215,10 +215,8 @@ impl JsSkinRenderer {
             WindowEvent::MouseWheel { delta, .. } => renderer.process_mouse_scroll(delta),
             WindowEvent::Resized(size) => renderer.resize(*size),
             WindowEvent::RedrawRequested => {
-              if let Some((renderer, model)) =
-                renderers.get_mut(&window_id).zip(models.get(&window_id))
+              if let Some((renderer, model)) = renderers.get(&window_id).zip(models.get(&window_id))
               {
-                renderer.update();
                 renderer.render(model);
               }
             }
