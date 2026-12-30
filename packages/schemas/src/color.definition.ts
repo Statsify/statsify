@@ -1,0 +1,35 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import { minecraftColors } from "@statsify/util";
+import { s } from "#definition/s";
+import type { ColorHex, ColorId, MinecraftColorCode } from "./color.ts";
+
+const COLORS = Object.fromEntries(minecraftColors.map((color) => [color.id, color])) as Record<
+  ColorId,
+  (typeof minecraftColors)[number]
+>;
+
+export const ColorSchema = s.object({
+  code() {
+    return s.string<MinecraftColorCode>().computed((id) => COLORS[id]?.code, [this.id]);
+  },
+  hex() {
+    return s.string<ColorHex>().computed((id) => COLORS[id]?.hex, [this.id]);
+  },
+  id: s.string<ColorId>(),
+});
+
+export type Color = s.infer<typeof ColorSchema>;
+
+export function getColor(value: string): Color {
+  const color = minecraftColors.find(
+    ({ code, hex, id }) => value === code || value === hex || value === id
+  );
+  return { code: color?.code, hex: color?.hex, id: color?.id } as Color;
+}

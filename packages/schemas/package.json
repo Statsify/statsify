@@ -2,40 +2,19 @@
   "name": "@statsify/schemas",
   "version": "0.0.0",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "src/index.ts",
+  "main": "src/index.ts",
   "imports": {
-    "#metadata": {
-      "types": "./src/metadata/index.ts",
-      "default": "./dist/metadata/index.js"
-    },
-    "#game": {
-      "types": "./src/game/index.ts",
-      "default": "./dist/game/index.js"
-    },
-    "#color": {
-      "types": "./src/color.ts",
-      "default": "./dist/color.js"
-    },
-    "#progression": {
-      "types": "./src/progression.ts",
-      "default": "./dist/progression.js"
-    },
-    "#player": {
-      "types": "./src/player/index.ts",
-      "default": "./dist/player/index.js"
-    },
-    "#ratios": {
-      "types": "./src/ratios.ts",
-      "default": "./dist/ratios.js"
-    },
-    "#prefixes": {
-      "types": "./src/player/gamemodes/prefixes.ts",
-      "default": "./dist/player/gamemodes/prefixes.js"
-    }
+    "#definition/*": "./src/definition/*.ts",
+    "#game": "./src/game/index.ts",
+    "#color": "./src/color.ts",
+    "#prefixes": "./src/player/gamemodes/prefixes.ts",
+    "#progression": "./src/progression.definition.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./mongoose": "./src/definition/mongoose.ts"
   },
   "scripts": {
-    "build": "swc src  --config-file ../../.swcrc --out-dir dist --strip-leading-paths --copy-files",
     "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
@@ -46,8 +25,7 @@
     "@date-fns/tz": "^1.5.0",
     "@statsify/math": "workspace:^",
     "@statsify/util": "workspace:^",
-    "@swc/helpers": "catalog:",
-    "@typegoose/typegoose": "catalog:",
-    "date-fns": "catalog:"
+    "date-fns": "catalog:",
+    "mongoose": "catalog:"
   }
 }

@@ -7,7 +7,7 @@
  */
 
 import { AuthRole } from "@statsify/contract";
-import { Key } from "@statsify/schemas";
+import type { Key } from "@statsify/schemas";
 import { ORPCError } from "@orpc/server";
 import type { RedisClient } from "#redis";
 import { createHash, randomUUID } from "node:crypto";

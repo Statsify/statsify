@@ -6,11 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { Commands } from "@statsify/schemas";
-import { getModelForClass } from "@typegoose/typegoose";
+import { CommandsSchema } from "@statsify/schemas";
+import { getModel } from "@statsify/schemas/mongoose";
 
 export class CommandsService {
-  readonly #commandsModel = getModelForClass(Commands);
+  readonly #commandsModel = getModel(CommandsSchema);
 
   async incrementCommandRun(command: string) {
     const commands = command.split(" ");
