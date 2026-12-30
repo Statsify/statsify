@@ -7,8 +7,13 @@
  */
 
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
+import { getChocolate, type ChocolateSection } from "./chocolate.ts";
+import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
+import { getFishing, type FishingSection } from "./fishing.ts";
+import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
+import { getJacob, type JacobSection } from "./jacob.ts";
 import { getMissingPets, getPets, type MissingPetsSection, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
@@ -46,6 +51,11 @@ export interface MemberView {
   slayers: SlayersSection;
   level: Level;
   networth: NetworthSection;
+  crimson: CrimsonSection | null;
+  fishing: FishingSection | null;
+  jacob: JacobSection | null;
+  chocolate: ChocolateSection | null;
+  hotf: HotfSection | null;
 }
 
 export interface Section<View, Need extends SectionNeed = SectionNeed> {
@@ -68,8 +78,19 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
     compute: async ({ profile, member, items, prices }) =>
       getAccessories(member, items, prices, hasMarket(profile)),
   }),
+  chocolate: defineSection({
+    needs: [],
+    compute: async ({ member }) => getChocolate(member),
+  }),
+  crimson: defineSection({ needs: [], compute: async ({ member }) => getCrimson(member) }),
   dungeons: defineSection({ needs: [], compute: async ({ member }) => getDungeons(member) }),
+  fishing: defineSection({ needs: [], compute: async ({ member }) => getFishing(member) }),
+  hotf: defineSection({ needs: [], compute: async ({ member }) => getHotf(member) }),
   hotm: defineSection({ needs: [], compute: async ({ member }) => getHotm(member) }),
+  jacob: defineSection({
+    needs: ["items"],
+    compute: async ({ member, items }) => getJacob(member, items),
+  }),
   level: defineSection({
     needs: [],
     compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
