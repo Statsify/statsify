@@ -8,6 +8,7 @@
 
 import mongoose from "mongoose";
 import { AuthService } from "#auth";
+import { AutocompleteService } from "#autocomplete";
 import { CommandsService } from "#commands";
 import { GuildLeaderboardService, GuildService } from "#guild";
 import { HypixelService } from "#hypixel";
@@ -48,12 +49,14 @@ const playerService = new PlayerService(
   playerSearchService
 );
 const guildLeaderboardService = new GuildLeaderboardService(redis);
+const guildService = new GuildService(hypixelService, playerService, guildLeaderboardService);
 
 const app = createApp(
   {
     authService: new AuthService(redis),
+    autocompleteService: new AutocompleteService(redis, playerSearchService, guildService),
     commandsService: new CommandsService(),
-    guildService: new GuildService(hypixelService, playerService, guildLeaderboardService),
+    guildService,
     guildLeaderboardService,
     hypixelService,
     playerService,

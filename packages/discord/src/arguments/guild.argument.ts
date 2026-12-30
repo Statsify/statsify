@@ -6,21 +6,46 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { APIApplicationCommandOptionChoice } from "discord-api-types/v10";
 import { AbstractArgument } from "./abstract.argument.js";
 import { ApplicationCommandOptionType } from "discord-api-types/v10";
+import { AutocompleteType, GuildQuery } from "@statsify/api-client";
 import { ChoiceArgument } from "./choice.argument.js";
-import { GuildQuery } from "@statsify/api-client";
+import type { CommandContext } from "#command";
 import { LocalizationString } from "#messages";
+import { PlayerArgument } from "./player.argument.js";
+import { autocompleteNames } from "./autocomplete.js";
 
 class GuildQueryArgument extends AbstractArgument {
   description: LocalizationString;
   name = "query";
   type = ApplicationCommandOptionType.String;
   required = false;
+  autocomplete = true;
+
+  #playerArgument = new PlayerArgument(this.name);
 
   constructor() {
     super();
     this.description = (t) => t("arguments.guild-query");
+  }
+
+  async autocompleteHandler(context: CommandContext): Promise<APIApplicationCommandOptionChoice[]> {
+    const type = context.option<GuildQuery>("type");
+
+    if (type === GuildQuery.PLAYER) return this.#playerArgument.autocompleteHandler(context);
+    if (type === GuildQuery.ID) return [];
+
+    const query = context.option<string>(this.name);
+    const userId = context.getInteraction().getUserId();
+
+    return autocompleteNames(AutocompleteType.GUILD, userId, query);
+  }
+
+  autocompleteType(context: CommandContext) {
+    const type = context.option<GuildQuery>("type");
+    if (type === GuildQuery.ID) return undefined;
+    return type === GuildQuery.PLAYER ? AutocompleteType.PLAYER : AutocompleteType.GUILD;
   }
 }
 

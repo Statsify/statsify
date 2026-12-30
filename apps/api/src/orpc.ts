@@ -9,6 +9,7 @@
 import { AuthRole, contract, getAuthMeta } from "@statsify/contract";
 import { implement, ORPCError } from "@orpc/server";
 import type { AuthService } from "./auth/auth.service.ts";
+import type { AutocompleteService } from "#autocomplete";
 import type { CommandsService } from "#commands";
 import type { GuildLeaderboardService, GuildService } from "#guild";
 import type { HypixelService } from "#hypixel";
@@ -23,6 +24,7 @@ import { config } from "@statsify/config";
 
 export interface Services {
   authService: AuthService;
+  autocompleteService: AutocompleteService;
   commandsService: CommandsService;
   guildService: GuildService;
   guildLeaderboardService: GuildLeaderboardService;
