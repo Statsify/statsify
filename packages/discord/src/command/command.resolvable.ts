@@ -35,6 +35,7 @@ export class CommandResolvable {
   cooldown: number;
   tier: UserTier;
   preview?: string;
+  ephemeral: boolean;
 
   #target: any;
   #methodName: string;
@@ -50,6 +51,7 @@ export class CommandResolvable {
       tier = UserTier.NONE,
       preview,
       cooldown = 10,
+      ephemeral = false,
     }: CommandMetadata,
     target: any
   ) {
@@ -82,6 +84,7 @@ export class CommandResolvable {
     this.#methodName = methodName;
     this.tier = tier;
     this.preview = preview;
+    this.ephemeral = ephemeral;
   }
 
   execute(context: CommandContext) {

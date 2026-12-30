@@ -125,9 +125,9 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
           dropdown.activeOption(modeIndex);
 
-          context.reply(message);
+          await context.reply(message);
         } else {
-          interaction.sendFollowup({ ...message, components: [], ephemeral: true });
+          await interaction.sendFollowup({ ...message, components: [], ephemeral: true });
         }
       };
 

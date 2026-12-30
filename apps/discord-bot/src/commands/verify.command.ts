@@ -117,7 +117,7 @@ export class VerifyCommand {
         .description((t) => t("verification.successfulVerification", { displayName }))
         .color(STATUS_COLORS.success);
 
-      interaction.sendFollowup({ embeds: [embed], ephemeral: true });
+      return interaction.sendFollowup({ embeds: [embed], ephemeral: true });
     });
   }
 
