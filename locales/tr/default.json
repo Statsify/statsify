@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Lütfen `{{command}}` komutunu tekrar kullanmadan önce `{{time}}` bekleyin\nCooldown azaltmayı [buradan](https://statsify.net/premium) öğrenebilirsiniz",
+    "description": "Lütfen `{{command}}` komutunu tekrar kullanmadan önce `{{time}}` bekleyin\n\nCooldown azaltmayı [buradan](https://statsify.net/premium) öğrenebilirsiniz",
     "title": "Aktif Cooldown"
   },
   "embeds": {
@@ -268,7 +268,7 @@
       "title": "Geçersiz Oyuncu"
     },
     "playerNotInGuild": {
-      "description": "{{displayName}} bir guild'in içinde değil!",
+      "description": "**{{displayName}}** bir guild'in içinde değil!",
       "title": "Geçersiz Guild"
     },
     "premiumRequired": {
@@ -657,6 +657,6 @@
       "title": "Doğrulanma Gerekli"
     },
     "successfulUnverification": "Hesabınızdaki doğrulama başarıyla kaldırıldı!",
-    "successfulVerification": "Artık {{displayName}} adlı kullanıcıya doğrulandınız"
+    "successfulVerification": "Artık **{{displayName}}** adlı kullanıcıya doğrulandınız"
   }
 }
