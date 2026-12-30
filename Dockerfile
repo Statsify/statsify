@@ -41,6 +41,7 @@ RUN pnpm config set store-dir /var/cache/pnpm/store && \
 FROM base AS pnpm-fetcher
 WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm fetch
 

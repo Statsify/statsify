@@ -12,16 +12,21 @@ import { getHotm, type HotmSection } from "./hotm.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
+import { hasMarket } from "../profiles.ts";
 import { toSkyBlockLevel } from "#leveling";
-import type { ItemsResource, Level } from "#types";
+import type { ItemsResource, Level, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
+import type { NetworthSection } from "../networth/index.ts";
 
-type SectionNeed = "items";
+type SectionNeed = "museum" | "prices" | "items";
 
 export interface SectionInput {
   profile: APIData;
   member: APIData;
+  museum?: APIData;
+  prices?: PriceMap;
   items?: ItemsResource;
+  rawItems?: APIData;
 }
 
 export interface MemberView {
@@ -32,17 +37,21 @@ export interface MemberView {
   dungeons?: DungeonsSection;
   slayers?: SlayersSection;
   level?: Level;
+  networth?: NetworthSection;
 }
 
-interface Section<K extends keyof MemberView> {
+export interface Section<K extends keyof MemberView> {
   needs: SectionNeed[];
   compute(input: SectionInput): Promise<MemberView[K]>;
 }
 
-export const SECTIONS: { [K in keyof MemberView]-?: Section<K> } = {
+export const SECTIONS: {
+  [K in Exclude<keyof MemberView, "networth">]: Section<K>;
+} = {
   accessories: {
-    needs: ["items"],
-    compute: async ({ member, items }) => getAccessories(member, items!),
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, items, prices }) =>
+      getAccessories(member, items!, prices!, hasMarket(profile)),
   },
   dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
   hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
