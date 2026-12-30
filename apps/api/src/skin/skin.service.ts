@@ -17,11 +17,20 @@ import { getMinecraftTexturePath } from "@statsify/assets";
 import { keepAliveAgent } from "#hypixel";
 import { getModelForClass } from "@typegoose/typegoose";
 import { renderSkin } from "@statsify/skin-renderer";
+import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
+import { secondsInDay } from "date-fns/constants";
 
 const MOJANG_REQUEST_TIMEOUT = 5_000;
 
+const HEAD_TTL_SECONDS = secondsInDay * 30;
+
 export class SkinService {
   readonly #skinModel = getModelForClass(Skin);
+  readonly #redis: BufferRedisClient;
+
+  constructor(redis: RedisClient) {
+    this.#redis = withBuffers(redis);
+  }
 
   async getHead(uuid: string, size: number): Promise<Buffer> {
     const { skin } = await this.getSkin(uuid)
@@ -93,6 +102,19 @@ export class SkinService {
       skin,
       slim: slim ?? false,
     };
+  }
+
+  async getHeadTexture(hash: string): Promise<Buffer> {
+    const key = `head:${hash}`;
+    const cached = await this.#redis.get(key);
+
+    if (cached) return cached;
+
+    const head = await this.#requestTexture(`https://textures.minecraft.net/texture/${hash}`);
+    await loadImage(head);
+    await this.#redis.set(key, head, { expiration: { type: "EX", value: HEAD_TTL_SECONDS } });
+
+    return head;
   }
 
   async #requestTexture(url: string) {
