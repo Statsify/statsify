@@ -184,7 +184,7 @@
       "title": "Сообщение слишком длинное"
     },
     "guildLeaderboardNotFound": {
-      "description": "Мы не смогли найти гильдию, которую вы искали!",
+      "description": "Мы не смогли найти `гильдию`, которую вы искали!",
       "title": "Неверная гильдия"
     },
     "higherTierRequiredForIcon": {
