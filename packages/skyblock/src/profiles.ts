@@ -23,6 +23,10 @@ const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) =
   code: minecraftColors.find((color) => color.id === id)!.code,
 }));
 
+const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
+
+export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
+
 function isNewProfile(member: APIData) {
   const hasSkillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
@@ -48,7 +52,7 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
   return {
     id: profile.profile_id,
     cuteName: profile.cute_name,
-    gameMode: GAME_MODES[profile.game_mode] ?? "normal",
+    gameMode: getGameMode(profile),
     selected: profile.selected ?? false,
     level,
     levelColor: (LEVEL_COLORS.findLast(({ from }) => level >= from) ?? LEVEL_COLORS[0]).code,

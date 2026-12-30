@@ -128,6 +128,13 @@ export async function buildPriceMap(
   return { asOf, entries: getPriceEntries(bins, bazaar, items) };
 }
 
+export function getItemCost(entry?: PriceEntry): number | undefined {
+  if (entry?.source === "bin") return entry.coins;
+  if (entry?.source === "bazaar" && entry.buy > 0) return entry.buy;
+
+  return undefined;
+}
+
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;
 
@@ -182,10 +189,14 @@ if (import.meta.vitest) {
       };
       const items: ItemsResource = {
         items: {
-          ARROW: { npcPrice: 2 },
-          HYPERION: { npcPrice: 100 },
-          HILT_OF_REVELATIONS: { npcPrice: 150_000 },
-          LOW_BID: { npcPrice: 50 },
+          ARROW: { name: "Arrow", material: "ARROW", npcPrice: 2 },
+          HYPERION: { name: "Hyperion", material: "IRON_SWORD", npcPrice: 100 },
+          HILT_OF_REVELATIONS: {
+            name: "Hilt of Revelations",
+            material: "STICK",
+            npcPrice: 150_000,
+          },
+          LOW_BID: { name: "Low Bid", material: "STONE", npcPrice: 50 },
         },
       };
 

@@ -7,6 +7,7 @@
  */
 
 import accessories from "./generated/accessories.json" with { type: "json" };
+import essenceTextures from "./generated/essence-textures.json" with { type: "json" };
 import leveling from "./generated/leveling.json" with { type: "json" };
 import petTextures from "./generated/pet-textures.json" with { type: "json" };
 import pets from "./generated/pets.json" with { type: "json" };
@@ -47,4 +48,8 @@ export const PET_TEXTURES = petTextures as {
   skins: Record<string, string>;
 };
 
+export const ESSENCE_TEXTURES: Record<string, string | undefined> = essenceTextures;
+
 export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
+
+export const IGNORED_ACCESSORIES = new Set<string>(accessories.ignored);

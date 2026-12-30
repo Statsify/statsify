@@ -78,7 +78,7 @@ export interface ItemView {
 }
 
 export type ItemTexture =
-  | { kind: "item"; id: number; damage: number }
+  | { kind: "item"; id: number; damage: number; color?: number }
   | { kind: "head"; skin: string };
 
 export type ItemRequirement =
@@ -89,9 +89,15 @@ export interface ItemsResource {
   items: Record<
     string,
     {
+      name: string;
+      tier?: Rarity;
+      material: string;
+      durability?: number;
       skin?: string;
       category?: string;
       requirements?: ItemRequirement[];
+      riftOnly?: boolean;
+      soulbound?: boolean;
       npcPrice?: number;
     }
   >;

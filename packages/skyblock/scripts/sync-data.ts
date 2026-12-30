@@ -122,6 +122,13 @@ function readPetTextures(items: APIData[]) {
   return { pets, skins };
 }
 
+const readEssenceTextures = (items: APIData[]) =>
+  Object.fromEntries(
+    items
+      .filter(({ internalname }) => internalname.startsWith("ESSENCE_"))
+      .map(({ internalname, nbttag }) => [internalname, skullHash(nbttag)])
+  );
+
 function readAccessoryItems(items: APIData[]) {
   const accessories = new Map<string, { rank: number; apiId: string }>();
 
@@ -199,7 +206,10 @@ async function readAccessories(items: APIData[]) {
     (upgradesById[from.apiId] ??= new Set()).add(to.apiId);
   }
 
+  const ignored = misc.ignored_talisman.map((id: string) => accessories.get(id)?.apiId ?? id);
+
   return {
+    ignored: [...new Set(ignored)].toSorted(),
     upgrades: Object.fromEntries(
       Object.entries(upgradesById).map(([id, upgrades]) => [id, [...upgrades].toSorted()])
     ),
@@ -221,6 +231,7 @@ try {
     "leveling.json": await readLeveling(skills),
     "pets.json": await readPets(),
     "pet-textures.json": readPetTextures(items),
+    "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
     "source.json": {
       repo: `https://github.com/${REPO}`,
