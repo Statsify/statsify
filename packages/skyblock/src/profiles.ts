@@ -33,6 +33,10 @@ const LEVEL_COLORS = [
   { req: 480, color: "§4" },
 ];
 
+const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
+
+export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
+
 function isNewProfile(member: APIData) {
   const hasSkillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0
@@ -58,7 +62,7 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
   return {
     id: profile.profile_id,
     cuteName: profile.cute_name,
-    gameMode: GAME_MODES[profile.game_mode] ?? "normal",
+    gameMode: getGameMode(profile),
     selected: profile.selected ?? false,
     level,
     levelColor: LEVEL_COLORS.findLast(({ req }) => level >= req)!.color,

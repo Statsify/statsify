@@ -46,12 +46,23 @@ export function parseItemsResource(raw: APIData): ItemsResource {
   const items: ItemsResource["items"] = {};
 
   for (const item of raw.items) {
+    // The resource leaves COMMON out and still calls DIVINE SUPREME.
+    const tier = item.tier ?? "COMMON";
+
     items[item.id] = {
+      name: item.name,
+      material: item.material,
+      durability: item.durability,
+      tier: tier === "SUPREME" ? "DIVINE" : RARITIES.find((rarity) => rarity === tier),
       category: item.category,
       requirements: item.requirements
         ?.filter(({ type }: APIData) => CHECKED_REQUIREMENTS.includes(type))
         .map(toItemRequirement),
       skin: item.skin && getSkinHash(item.skin.value),
+      riftOnly: item.origin === "RIFT" && !item.rift_transferrable ? true : undefined,
+      soulbound: item.soulbound ? true : undefined,
+      // Hypixel sends 0 for some items that can't be sold to an NPC.
+      npcPrice: item.npc_sell_price || undefined,
     };
   }
 

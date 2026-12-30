@@ -56,6 +56,11 @@
         "matchPackageNames": ["@orpc/**"],
         "groupName": "orpc",
         "automerge": false
+      },
+      {
+        "description": "Each skyhelper-networth bump needs its pnpm patch remade",
+        "matchPackageNames": ["skyhelper-networth"],
+        "groupName": "skyhelper-networth"
       }
     ]
   }
