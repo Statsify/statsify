@@ -30,7 +30,7 @@ import { CommandListener } from "#lib";
 import { Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { TicketNotFoundError, TicketSearchBy } from "@statsify/contract";
-import { baseClient, client } from "@statsify/api-client";
+import { client } from "@statsify/api-client";
 import { config } from "@statsify/config";
 
 @Service()
@@ -87,7 +87,9 @@ export class TicketService {
     });
 
     // Add hooks for all tickets in the database since they may have been created before the bot was started
-    const tickets = await baseClient.tickets.list({});
+    const [error, tickets] = await client.tickets.list({});
+
+    if (error) throw error;
 
     for (const ticket of tickets) {
       listener.addHook(ticket.channel, (interaction) =>
@@ -123,10 +125,12 @@ export class TicketService {
       ],
     });
 
-    await baseClient.tickets.save({
+    const [error] = await client.tickets.save({
       params: { owner: user.id },
       body: { channel: channel.id, username },
     });
+
+    if (error) throw error;
 
     const embed = new EmbedBuilder()
       .color(STATUS_COLORS.info)

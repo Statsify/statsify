@@ -20,7 +20,7 @@ import { CommandListener } from "#lib";
 import { Service } from "typedi";
 import { STATUS_COLORS } from "@statsify/logger";
 import { TagNotFoundError } from "@statsify/contract";
-import { baseClient, client } from "@statsify/api-client";
+import { client } from "@statsify/api-client";
 import { config } from "@statsify/config";
 import type { Tag } from "@statsify/schemas";
 
@@ -35,7 +35,10 @@ export class TagService {
   }
 
   async fetch() {
-    const tags = await baseClient.tags.list({});
+    const [error, tags] = await client.tags.list({});
+
+    if (error) throw error;
+
     const commands = tags.map(this.createCommand);
     return commands;
   }
@@ -56,7 +59,12 @@ export class TagService {
       await config("supportBot.guild")
     );
 
-    await baseClient.tags.save({ params: { name }, body: { id, content, attachment } });
+    const [error] = await client.tags.save({
+      params: { name },
+      body: { id, content, attachment },
+    });
+
+    if (error) throw error;
 
     return command;
   }

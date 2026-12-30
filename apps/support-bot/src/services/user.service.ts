@@ -8,13 +8,17 @@
 
 import { type PremiumUpdate, UserNotFoundError } from "@statsify/contract";
 import { Service } from "typedi";
-import { baseClient, client } from "@statsify/api-client";
+import { client } from "@statsify/api-client";
 import type { UserTier } from "@statsify/schemas";
 
 @Service()
 export class UserService {
-  findAllPremium() {
-    return baseClient.users.premium({});
+  async findAllPremium() {
+    const [error, users] = await client.users.premium({});
+
+    if (error) throw error;
+
+    return users;
   }
 
   addPremium(id: string, tier: UserTier) {
@@ -54,7 +58,11 @@ export class UserService {
     return user;
   }
 
-  #updatePremium(id: string, update: PremiumUpdate) {
-    return baseClient.users.updatePremium({ params: { id }, body: update });
+  async #updatePremium(id: string, update: PremiumUpdate) {
+    const [error, user] = await client.users.updatePremium({ params: { id }, body: update });
+
+    if (error) throw error;
+
+    return user;
   }
 }
