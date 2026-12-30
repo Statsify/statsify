@@ -11,11 +11,13 @@ import {
   ButtonBuilder,
   CommandContext,
   GuildArgument,
-  IMessage,
   Interaction,
+  MediaGalleryBuilder,
   SelectMenuBuilder,
   SelectMenuOptionBuilder,
   SubCommand,
+  withControls,
+  withoutControls,
 } from "@statsify/discord";
 import { ButtonStyle } from "discord-api-types/v10";
 import { CommandListener } from "#lib/command.listener";
@@ -98,6 +100,16 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     let modeIndex = 0;
 
     const cache = new Map<string, Buffer>();
+
+    let currentMessage = await this.#getGuildTopPageMessage(
+      cache,
+      props,
+      modes[modeIndex][1],
+      modes[modeIndex][0],
+      page,
+      theme
+    );
+
     const listener = CommandListener.getInstance();
 
     const changePage =
@@ -111,7 +123,6 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
         const message = await this.#getGuildTopPageMessage(
           cache,
-          components,
           props,
           mode[1],
           mode[0],
@@ -125,9 +136,10 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
           dropdown.activeOption(modeIndex);
 
-          context.reply(message);
+          currentMessage = message;
+          context.reply(withControls(message, components));
         } else {
-          interaction.sendFollowup({ ...message, components: [], ephemeral: true });
+          interaction.sendFollowup({ ...message, ephemeral: true });
         }
       };
 
@@ -150,7 +162,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     );
 
     setTimeout(() => {
-      context.reply({ components: [] });
+      context.reply(withoutControls(currentMessage));
       cache.clear();
 
       listener.removeHook(up.getCustomId());
@@ -158,17 +170,7 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
       listener.removeHook(dropdown.getCustomId());
     }, 300_000);
 
-    const message = await this.#getGuildTopPageMessage(
-      cache,
-      components,
-      props,
-      modes[modeIndex][1],
-      modes[modeIndex][0],
-      page,
-      theme
-    );
-
-    return message;
+    return withControls(currentMessage, components);
   }
 
   protected getGuild(context: CommandContext) {
@@ -181,13 +183,12 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
 
   async #getGuildTopPageMessage(
     cache: Map<string, Buffer>,
-    components: ActionRowBuilder[],
     props: BaseGuildTopProfileProps,
     title: string,
     key: GuildTopKey,
     page: number,
     theme?: Theme
-  ): Promise<IMessage> {
+  ) {
     const cacheKey = `${key}-${page}`;
 
     let image: Buffer;
@@ -200,9 +201,9 @@ export class GuildTopSubCommand extends GuildLeaderboardSubCommand {
     }
 
     return {
+      components: [new MediaGalleryBuilder(["guild-top.png"])],
       files: [{ name: "guild-top.png", data: image, type: "image/png" }],
       attachments: [],
-      components,
     };
   }
 

@@ -14,7 +14,7 @@ import {
   RESTJSONErrorCodes,
 } from "discord-api-types/v10";
 import { DiscordAPIError, parseDiscordResponse } from "#util/parse-discord-error";
-import { type IMessage, Message, getLocalizeFunction } from "#messages";
+import { type IMessage, Message, type MessageAPIOptions, getLocalizeFunction } from "#messages";
 import type { InteractionServer, RestClient } from "tiny-discord";
 
 const DELETED_REPLY_ERROR_CODES: number[] = [
@@ -141,7 +141,7 @@ export class Interaction {
       await this.#request({
         method: "patch",
         path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/@original`,
-        body: this.convertToApiData(data),
+        body: this.convertToApiData(data, { edit: true }),
       });
     } catch (error) {
       // Users can delete the reply before the bot edits it on its own
@@ -170,7 +170,7 @@ export class Interaction {
     await this.#request({
       method: "patch",
       path: `/webhooks/${this.#applicationId}/${this.#data.token}/messages/${messageId}`,
-      body: this.convertToApiData(data),
+      body: this.convertToApiData(data, { edit: true }),
     });
   }
 
@@ -181,9 +181,9 @@ export class Interaction {
     });
   }
 
-  convertToApiData(m: Message | IMessage) {
+  convertToApiData(m: Message | IMessage, options?: MessageAPIOptions) {
     const message = m instanceof Message ? m : new Message(m);
-    return message.toAPI(getLocalizeFunction(this.getLocale()));
+    return message.toAPI(getLocalizeFunction(this.getLocale()), options);
   }
 
   async #request(options: RestClient.RequestOptions) {
