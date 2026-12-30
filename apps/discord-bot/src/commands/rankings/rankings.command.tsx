@@ -345,7 +345,7 @@ export class RankingsCommand {
     return scrollingPagination(
       context,
       groups.map(
-        (group) => () =>
+        (group, page) => () =>
           render(
             <RankingsProfile
               background={background}
@@ -357,6 +357,8 @@ export class RankingsCommand {
               t={t}
               user={user}
               game={formattedGame}
+              page={page}
+              pageCount={groups.length}
             />,
             getTheme(user)
           )

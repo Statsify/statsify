@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { type APIData, formatTime } from "@statsify/util";
+import { type APIData, formatPreciseTime } from "@statsify/util";
 import { Field } from "#metadata";
 import { ratio } from "@statsify/math";
 
@@ -44,7 +44,7 @@ export class CaptureTheWool {
   @Field({
     leaderboard: {
       sort: "ASC",
-      formatter: formatTime,
+      formatter: formatPreciseTime,
       additionalFields: ["this.wins"],
       limit: 50_000,
     },
@@ -54,7 +54,7 @@ export class CaptureTheWool {
   @Field({
     leaderboard: {
       sort: "ASC",
-      formatter: formatTime,
+      formatter: formatPreciseTime,
       additionalFields: ["this.woolCaptured"],
       limit: 50_000,
     },
@@ -62,7 +62,7 @@ export class CaptureTheWool {
   fastestWoolCapture: number;
 
   @Field({
-    leaderboard: { formatter: formatTime, limit: 50_000 },
+    leaderboard: { formatter: formatPreciseTime, limit: 50_000 },
   })
   longestGame: number;
 

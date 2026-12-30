@@ -32,6 +32,9 @@ export class QuakeMode {
   @Field({ leaderboard: { enabled: false } })
   shotsFired: number;
 
+  @Field()
+  blocksTraveled: number;
+
   @Field({ leaderboard: { fieldName: "2017+ Kills", name: "2017+ Kills" } })
   postUpdateKills: number;
 
@@ -40,6 +43,9 @@ export class QuakeMode {
 
   @Field({ leaderboard: { enabled: false } })
   quakeShotAccuracy: number;
+
+  @Field({ leaderboard: { enabled: false } })
+  headshotAccuracy: number;
 
   constructor(data: APIData, mode: string) {
     mode = mode ? `_${mode}` : mode;
@@ -50,6 +56,7 @@ export class QuakeMode {
     this.headshots = data[`headshots${mode}`];
     this.killstreaks = data[`killstreaks${mode}`];
     this.shotsFired = data[`shots_fired${mode}`];
+    this.blocksTraveled = data[`distance_travelled${mode}`];
     this.postUpdateKills = data[`kills_since_update_feb_2017${mode}`];
     QuakeMode.applyRatios(this);
   }
@@ -58,5 +65,6 @@ export class QuakeMode {
     data.kdr = ratio(data.kills, data.deaths);
     data.kwr = ratio(data.kills, data.wins);
     data.quakeShotAccuracy = ratio(data.postUpdateKills, data.shotsFired, 100);
+    data.headshotAccuracy = ratio(data.headshots, data.postUpdateKills, 100);
   }
 }

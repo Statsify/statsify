@@ -6,10 +6,11 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { type APIData, formatTime } from "@statsify/util";
 import { BowSpleef, PVPRun, TNTRun, TNTTag, Wizards } from "./mode.js";
 import { type ExtractGameModes, GameModes } from "#game";
 import { Field } from "#metadata";
-import type { APIData } from "@statsify/util";
+import { minutesToMilliseconds } from "date-fns";
 
 export const TNT_GAMES_MODES = new GameModes([
   { api: "overall" },
@@ -45,6 +46,9 @@ export class TNTGames {
   @Field()
   wins: number;
 
+  @Field({ leaderboard: { formatter: formatTime } })
+  playtime: number;
+
   @Field({
     leaderboard: { fieldName: "TNT Run", extraDisplay: "this.tntRun.naturalPrefix" },
   })
@@ -65,6 +69,7 @@ export class TNTGames {
   constructor(data: APIData, ap: APIData) {
     this.coins = data.coins;
     this.wins = data.wins;
+    this.playtime = minutesToMilliseconds(ap.tntgames_tnt_triathlon ?? 0);
 
     this.tntRun = new TNTRun(data, ap);
     this.pvpRun = new PVPRun(data);
