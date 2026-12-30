@@ -735,6 +735,8 @@ importers:
         specifier: workspace:^
         version: link:../util
 
+  packages/minecraft-models: {}
+
   packages/rendering:
     dependencies:
       '@sentry/node':
@@ -794,6 +796,12 @@ importers:
       minecraft-data:
         specifier: ^3.119.0
         version: 3.119.0
+
+  packages/textures:
+    devDependencies:
+      '@statsify/minecraft-models':
+        specifier: workspace:^
+        version: link:../minecraft-models
 
   packages/util: {}
 
