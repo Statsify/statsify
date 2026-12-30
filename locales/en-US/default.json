@@ -370,7 +370,6 @@
   "players": "Players",
   "skyblock": {
     "accessories": "Accessories",
-    "accessoriesHidden": "The Inventory API is off for this profile, so accessories can't be checked.",
     "accessoryPower": "Accessory Power",
     "activePet": "Active Pet",
     "apGain": "+{{ap}} AP",
@@ -388,7 +387,6 @@
     "bestScore": "Best Score",
     "catacombs": "Catacombs",
     "cheapestAccessoryPower": "Cheapest Accessory Power",
-    "cheapestXp": "Cheapest SkyBlock XP",
     "classAverage": "Class Average",
     "completions": "Completions",
     "enderChest": "Ender Chest",
@@ -411,7 +409,6 @@
     "masterMode": "Master Mode",
     "missing": "Upgrades",
     "mostAccessoryPower": "Most Accessory Power",
-    "mostXp": "Most SkyBlock XP",
     "networth": "Networth",
     "noAccessories": "No accessories yet.",
     "noBinListing": "No BIN listing",
@@ -420,13 +417,11 @@
     "noPets": "No pets yet.",
     "noRuns": "No dungeon runs yet.",
     "noSkills": "No skill XP yet.",
-    "noXpSources": "No missing accessory or new pet would add SkyBlock XP.",
     "nonCosmetic": "Non-Cosmetic",
     "nonCosmeticNetworth": "Non-Cosmetic Networth",
     "none": "None",
     "npcSell": "NPC Sell Price",
     "perAp": "{{coins}}/AP",
-    "perXp": "{{coins}}/XP",
     "personalBank": "Personal Bank",
     "petLevel": "Lvl {{level}}",
     "petScore": "Pet Score",
@@ -460,9 +455,7 @@
     "unsoulbound": "Unsoulbound",
     "weeklyBuys": "Bought This Week",
     "weeklySells": "Sold This Week",
-    "xp": "SkyBlock XP",
-    "xpGain": "+{{xp}} XP",
-    "xpOnceInBag": "+{{xp}} XP once it's in your bag"
+    "xp": "SkyBlock XP"
   },
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",

@@ -123,7 +123,6 @@ export const SKYBLOCK_CARDS = {
   level: {
     title: (t) => t("skyblock.titles.level"),
     sections: ["level"],
-    icons: ({ level }) => level!.sources,
     profile: SkyBlockLevelProfile,
   },
 } satisfies Record<string, SkyBlockCard>;
