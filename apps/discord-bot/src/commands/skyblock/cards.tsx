@@ -73,9 +73,19 @@ export const SKYBLOCK_CARDS = {
   },
   pets: {
     title: (t) => t("skyblock.titles.pets"),
-    sections: ["pets"],
-    icons: getPetItems,
-    profile: SkyBlockPetsProfile,
+    sections: ["pets", "missingPets"],
+    profile: [
+      {
+        label: (t) => t("skyblock.pets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="owned" />,
+        icons: getPetItems,
+      },
+      {
+        label: (t) => t("skyblock.missingPets"),
+        profile: (props) => <SkyBlockPetsProfile {...props} page="missing" />,
+        icons: ({ missingPets }) => missingPets!.pets,
+      },
+    ],
   },
   hotm: {
     title: (t) => t("skyblock.titles.hotm"),
@@ -240,7 +250,10 @@ export function getSkyBlockTitle(
   profile: SkyBlockProfileView,
   card: SkyBlockCard
 ) {
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${formatProfileName(profile)}§r)`;
+  return {
+    title: `§l${FormattedGame.SKYBLOCK} §f${card.title(t)}`,
+    subtitle: `§r(${formatProfileName(profile)}§r)`,
+  };
 }
 
 export function getSkyBlockBackground() {

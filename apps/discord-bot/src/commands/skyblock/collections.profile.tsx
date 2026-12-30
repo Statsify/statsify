@@ -46,6 +46,7 @@ export const SkyBlockCollectionsProfile = ({
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.maxed"), formatFraction(t, collections.maxed, collections.total), "§6"],
+    [t("skyblock.bossCollections"), t(collections.bossCollections), "§c"],
   ];
 
   return (

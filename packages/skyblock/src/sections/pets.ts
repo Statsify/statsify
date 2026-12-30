@@ -6,10 +6,18 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { getLeveledPet, getPetScore } from "#leveling";
-import { RARITIES, type ItemTexture, type ItemsResource, type Level, type Rarity } from "#types";
-import { getPetName } from "#data";
+import { getLeveledPet, getPetScore, getPetScorePoints } from "#leveling";
+import {
+  RARITIES,
+  type ItemTexture,
+  type ItemsResource,
+  type Level,
+  type PriceMap,
+  type Rarity,
+} from "#types";
+import { PET_TEXTURES, getPetName } from "#data";
 import { getPetTexture, getResourceTexture } from "#textures";
+import { petKey } from "#price-keys";
 import type { APIData } from "@statsify/util";
 
 export interface PetsSection {
@@ -17,6 +25,23 @@ export interface PetsSection {
   active?: PetView;
   pets: PetView[];
   totalXp: number;
+}
+
+interface MissingPet {
+  type: string;
+  name: string;
+  rarity: Rarity;
+  price?: number;
+  points: number;
+  texture: ItemTexture;
+}
+
+export interface MissingPetsSection {
+  pricesAsOf: number;
+  market: boolean;
+  // Priced pets come cheapest first, then the rest by name.
+  pets: MissingPet[];
+  count: number;
 }
 
 export interface PetView {
@@ -72,5 +97,87 @@ export function getPets(member: APIData, items: ItemsResource): PetsSection {
     active: pets.find((pet) => pet.active),
     pets,
     totalXp: member.player_stats?.pets?.total_exp_gained ?? 0,
+  };
+}
+
+const MISSING_PETS_LIMIT = 12;
+
+// Bingo profiles start with the Bingo pet, and Montezuma stays in the Rift without a pet score.
+const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
+
+const AVAILABLE_PETS = Object.entries(PET_TEXTURES.pets).filter(
+  ([type]) => !UNAVAILABLE_PETS.includes(type)
+);
+
+// A Wisp is one pet whose type changes at each upgrade.
+const getPetFamily = (type: string) => (type.endsWith("_WISP") ? "WISP" : type);
+
+type MissingType = Pick<MissingPet, "type" | "rarity" | "price">;
+
+function getCheapestRarity(type: string, rarities: Partial<Record<Rarity, string>>, map: PriceMap) {
+  let cheapest: { rarity: Rarity; price: number } | undefined;
+
+  for (const rarity of Object.keys(rarities) as Rarity[]) {
+    const entry = map.entries[petKey({ tier: rarity, type }, 1)];
+    if (getPetScorePoints(rarity) === 0 || !entry) continue;
+
+    if (!cheapest || entry.coins < cheapest.price) {
+      cheapest = { rarity, price: entry.coins };
+    }
+  }
+
+  return cheapest;
+}
+
+const toMissingPet = ({ type, rarity, price }: MissingType, items: ItemsResource): MissingPet => ({
+  type,
+  name: getPetName(type),
+  rarity,
+  price,
+  points: getPetScorePoints(rarity),
+  texture: getPetTexture(type, rarity, { items }),
+});
+
+export function getMissingPets(
+  member: APIData,
+  map: PriceMap,
+  items: ItemsResource,
+  market: boolean
+): MissingPetsSection {
+  const counted = new Set<string>(
+    member.pets_data?.pets?.map(({ type }: APIData) => getPetFamily(type))
+  );
+  const priced: (MissingType & { price: number })[] = [];
+  const unpriced: MissingType[] = [];
+
+  for (const [type, rarities] of AVAILABLE_PETS) {
+    const family = getPetFamily(type);
+
+    if (counted.has(family)) continue;
+
+    counted.add(family);
+
+    const cheapest = market ? getCheapestRarity(type, rarities, map) : undefined;
+
+    if (cheapest) {
+      priced.push({ type, ...cheapest });
+      continue;
+    }
+
+    const rarity = RARITIES.find((rarity) => rarity in rarities && getPetScorePoints(rarity) > 0);
+
+    if (rarity) unpriced.push({ type, rarity });
+  }
+
+  const missing = [
+    ...priced.toSorted((a, b) => a.price - b.price),
+    ...unpriced.toSorted((a, b) => getPetName(a.type).localeCompare(getPetName(b.type))),
+  ];
+
+  return {
+    pricesAsOf: map.asOf,
+    market,
+    pets: missing.slice(0, MISSING_PETS_LIMIT).map((pet) => toMissingPet(pet, items)),
+    count: missing.length,
   };
 }

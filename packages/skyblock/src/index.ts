@@ -28,14 +28,19 @@ export {
   type SkyBlockSection,
 } from "./sections/index.ts";
 export { COLLECTION_CATEGORIES, type CollectionView } from "./sections/collections.ts";
-export type { DojoTest, Faction } from "./sections/crimson.ts";
+export type { DojoBelt, DojoGrade, DojoTest, Faction, ReputationRank } from "./sections/crimson.ts";
 export {
   DUNGEON_CLASSES,
   type DungeonClass,
   type DungeonFloor,
   type DungeonGrade,
 } from "./sections/dungeons.ts";
-export { TROPHY_TIERS, type FishingSection } from "./sections/fishing.ts";
+export {
+  TROPHY_TIERS,
+  type FishingSection,
+  type TrophyFish,
+  type TrophyHunterRank,
+} from "./sections/fishing.ts";
 export type { GardenCrop } from "./sections/garden.ts";
 export type { GearSection } from "./sections/gear.ts";
 export { WHISPERS, type Whisper } from "./sections/hotf.ts";
