@@ -12,7 +12,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { RedisClient } from "./redis.ts";
 import { config } from "@statsify/config";
 import type { ReturnModelType } from "@typegoose/typegoose";
-import type { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
+import type { Commands, Guild, Player, Session, Skin, User } from "@statsify/schemas";
 import { limitKey } from "./auth/service.ts";
 import type { Connection as MongoConnection } from "mongoose";
 
@@ -25,7 +25,6 @@ export interface AppContext {
   sessions: ReturnModelType<typeof Session>;
   skins: ReturnModelType<typeof Skin>;
   users: ReturnModelType<typeof User>;
-  verifyCodes: ReturnModelType<typeof VerifyCode>;
 }
 
 export interface RequestContext extends AppContext {

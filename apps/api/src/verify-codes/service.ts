@@ -6,36 +6,53 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { VERIFY_CODE_LIFETIME_SECONDS } from "@statsify/schemas";
-import { addSeconds } from "date-fns";
+import { type ActiveVerifyCode, VerifyCodeNotFoundError } from "@statsify/contract";
+import { minutesToMilliseconds } from "date-fns";
+import { nullableToResult } from "../result.ts";
 import { randomInt } from "node:crypto";
-import type { ActiveVerifyCode } from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
+import type { Result } from "neverthrow";
+
+const VERIFY_CODE_LIFETIME = minutesToMilliseconds(5);
+
+const codeKey = (code: number | string) => `verify-code:${code}`;
+const playerKey = (uuid: string) => `verify-code:player:${uuid}`;
 
 export async function getOrCreateVerifyCode(
   ctx: AppContext,
   uuid: string
 ): Promise<ActiveVerifyCode> {
-  const newCode = await generateCode(ctx);
+  const [code, expiresAt] = await ctx.redis
+    .multi()
+    .get(playerKey(uuid))
+    .pExpireTime(playerKey(uuid))
+    .execTyped();
 
-  const { code, expireAt: createdAt } = await ctx.verifyCodes
-    .findOneAndUpdate({ uuid }, { $setOnInsert: { code: newCode } }, { upsert: true, new: true })
-    .lean()
-    .exec();
+  if (code) return { code, expiresAt };
 
-  return { code, expiresAt: addSeconds(createdAt, VERIFY_CODE_LIFETIME_SECONDS).getTime() };
+  return createVerifyCode(ctx, uuid);
 }
 
-const createCode = () => randomInt(1000, 10_000).toString();
+async function createVerifyCode(ctx: AppContext, uuid: string): Promise<ActiveVerifyCode> {
+  const code = randomInt(1000, 10_000).toString();
+  const expiresAt = Date.now() + VERIFY_CODE_LIFETIME;
+  const expiration = { type: "PXAT", value: expiresAt } as const;
 
-async function generateCode(ctx: AppContext) {
-  let code = createCode();
+  const saved = await ctx.redis.set(codeKey(code), uuid, { condition: "NX", expiration });
 
-  // Make sure the code is unique by serially checking if each generated code already exists
-  // oxlint-disable-next-line no-await-in-loop
-  while (await ctx.verifyCodes.exists({ code }).lean().exec()) {
-    code = createCode();
-  }
+  if (!saved) return createVerifyCode(ctx, uuid);
 
-  return code;
+  await ctx.redis.set(playerKey(uuid), code, { expiration });
+
+  return { code, expiresAt };
+}
+
+export async function redeemVerifyCode(
+  ctx: AppContext,
+  code: number
+): Promise<Result<string, VerifyCodeNotFoundError>> {
+  const uuid = await ctx.redis.getDel(codeKey(code));
+  if (uuid) await ctx.redis.del(playerKey(uuid));
+
+  return nullableToResult(uuid, () => new VerifyCodeNotFoundError());
 }

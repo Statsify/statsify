@@ -16,13 +16,14 @@ import {
   type UserInput,
   VerifyBy,
   type VerifyInput,
-  VerifyCodeNotFoundError,
+  type VerifyCodeNotFoundError,
   UserNotFoundError,
   BadgeNotFoundError,
 } from "@statsify/contract";
 import type { AppContext } from "../orpc.ts";
 import { err, ok, Result, safeTry } from "neverthrow";
 import { nullableToResult } from "../result.ts";
+import { redeemVerifyCode } from "../verify-codes/service.ts";
 
 const mediaRoute = await config("api.mediaRoot");
 
@@ -154,13 +155,7 @@ async function getUuidFromVerifyInput(
     return ok(input.uuid);
   }
 
-  const verifyCode = await ctx.verifyCodes
-    .findOneAndDelete({ code: input.code })
-    .select({ uuid: true })
-    .lean()
-    .exec();
-
-  return nullableToResult(verifyCode?.uuid, () => new VerifyCodeNotFoundError());
+  return redeemVerifyCode(ctx, input.code);
 }
 
 export async function unverifyUser(

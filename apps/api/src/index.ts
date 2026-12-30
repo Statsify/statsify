@@ -14,7 +14,7 @@ import { createApp } from "./app.ts";
 import { createRedisConnection } from "./redis.ts";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
-import { Commands, Guild, Player, Session, Skin, User, VerifyCode } from "@statsify/schemas";
+import { Commands, Guild, Player, Session, Skin, User } from "@statsify/schemas";
 
 const logger = new Logger("api");
 
@@ -40,7 +40,6 @@ const app = createApp({
   sessions: getModelForClass(Session),
   skins: getModelForClass(Skin),
   users: getModelForClass(User),
-  verifyCodes: getModelForClass(VerifyCode),
 });
 
 const host = "127.0.0.1";
