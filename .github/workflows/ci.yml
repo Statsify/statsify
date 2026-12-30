@@ -33,7 +33,9 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
       - name: Install Rust
-        run: rustup toolchain install --no-self-update
+        run: |
+          rustup toolchain install --no-self-update
+          rustup component add clippy rustfmt
 
       - name: Cache Rust builds
         id: rust-cache

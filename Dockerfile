@@ -24,7 +24,6 @@ ARG TURBO_VERSION
 ENV RUSTUP_HOME="/usr/local/rustup"
 ENV CARGO_HOME="/usr/local/cargo"
 ENV CARGO_TARGET_DIR="/app/target"
-RUN rustup component add clippy rustfmt
 
 # set pnpm env
 ENV PNPM_HOME="/pnpm"
