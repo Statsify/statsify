@@ -191,6 +191,14 @@ if (import.meta.vitest) {
     });
   });
 
+  suite("toSkyBlockLevel", () => {
+    it("should gain a level every 100 XP", () => {
+      expect(toSkyBlockLevel(99)).toMatchObject({ level: 0, xpCurrent: 99 });
+      expect(toSkyBlockLevel(100)).toMatchObject({ level: 1, xpCurrent: 0 });
+      expect(toSkyBlockLevel(12_345)).toMatchObject({ level: 123, maxLevel: 124, progress: 0.45 });
+    });
+  });
+
   suite("getFractionalLevel", () => {
     it("should add the progress below the max level", () => {
       expect(getFractionalLevel(getLevel(274, [50, 125, 200], 3))).toBe(2.495);
