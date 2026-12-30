@@ -208,7 +208,7 @@
       "description": "**{{displayName}}** 没有活跃的会话。他们可以在验证后执行 `/session` 命令来创建会话。"
     },
     "invalidSearch": {
-      "description": "我们不知道您到底在寻找什么！请输入一位玩家名、UUID或者@一位Discord用户。",
+      "description": "我们不知道您到底在寻找什么！\n请输入一位玩家名、UUID或者@一位Discord用户。",
       "title": "无效的搜索"
     },
     "invalidServer": {
