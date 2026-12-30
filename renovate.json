@@ -32,6 +32,16 @@
     {
       "matchPackageNames": ["turbo"],
       "groupName": "turbo"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mongo"],
+      "groupName": "mongo"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["redis"],
+      "groupName": "redis"
     }
   ],
   "npm": {
