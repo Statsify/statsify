@@ -42,7 +42,15 @@ export class GuildService {
   async get(inputtedTag: string, type: GuildQuery, cache: CacheLevel): Promise<Guild | null> {
     let [cachedGuild, tag, displayName] = await this.#getCachedGuild(inputtedTag, type);
 
-    if (cachedGuild && this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)) {
+    // A player's saved guild id isn't cleared when they leave
+    const listsPlayer =
+      type !== GuildQuery.PLAYER || cachedGuild?.members.some((member) => member.uuid === tag);
+
+    if (
+      cachedGuild &&
+      listsPlayer &&
+      this.#hypixelService.shouldCache(cachedGuild.expiresAt, cache)
+    ) {
       return {
         ...deserialize(Guild, flatten(cachedGuild)),
         cached: true,
