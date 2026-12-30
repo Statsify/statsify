@@ -34,10 +34,14 @@
       "groupName": "turbo"
     },
     {
-      "description": "Update the MongoDB and Redis Docker images in their own PR",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["mongo", "redis"],
-      "groupName": "databases"
+      "matchPackageNames": ["mongo"],
+      "groupName": "mongo"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["redis"],
+      "groupName": "redis"
     }
   ],
   "npm": {
