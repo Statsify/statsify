@@ -248,7 +248,7 @@
       "title": "Verifica mancante"
     },
     "noCape": {
-      "description": "{{username}} non ha mantelli!",
+      "description": "**{{username}}** non ha mantelli!",
       "title": "Mantello mancante"
     },
     "noGTBSolutions": {
