@@ -29,7 +29,7 @@ export const SkyBlockSlayersProfile = ({ profile, t, ...card }: SkyBlockProfileP
   const sidebar: SidebarItem[] = [[t("skyblock.slayerXp"), t(slayers.xp), "§5"]];
 
   const cells = SLAYER_BOSSES.map((name) => {
-    const { level, kills } = slayers.bosses[name];
+    const { level, kills, magicFind } = slayers.bosses[name];
     const tiers = kills.map((count, tier) => `§7${romanNumeral(tier + 1)} §f${t(count)}`);
 
     const lines = arrayGroup(tiers, Math.ceil(tiers.length / 2));
@@ -40,7 +40,10 @@ export const SkyBlockSlayersProfile = ({ profile, t, ...card }: SkyBlockProfileP
         level={level}
         color={BOSS_COLORS[name]}
         t={t}
-        notes={lines.map((line) => line.join("§8 • "))}
+        notes={[
+          ...lines.map((line) => line.join("§8 • ")),
+          `§b${t("skyblock.magicFind", { magicFind })}`,
+        ]}
       />
     );
   });

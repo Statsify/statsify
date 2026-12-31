@@ -403,6 +403,7 @@
     "loadout": "Loadout",
     "loadoutOf": "{{selected}} of {{total}}",
     "lowestBin": "Lowest BIN",
+    "magicFind": "+{{magicFind}} ✯ Magic Find",
     "masterFloor": "M{{floor}}",
     "masterMode": "Master Mode",
     "missing": "Upgrades",
