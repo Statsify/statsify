@@ -17,10 +17,19 @@
       "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:napi": {
-      "outputs": ["*.node", "index.cjs", "index.d.ts"]
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
     },
     "@statsify/skin-renderer#build:wasm": {
       "outputs": ["pkg/**"]
+    },
+    "@statsify/textures#build:napi": {
+      "outputs": ["*.node", "index.cjs", "index.d.ts"],
+      "dependsOn": ["^build"]
+    },
+    "@statsify/textures#lint:ci": {
+      "outputs": [],
+      "dependsOn": ["^build"]
     },
     "api#build": {
       "outputs": ["dist/**"],

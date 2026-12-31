@@ -1,0 +1,27 @@
+{
+  "name": "@statsify/textures",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.cjs"
+    }
+  },
+  "scripts": {
+    "build:napi": "napi build --platform --release && mv index.js index.cjs",
+    "build:napi:debug": "napi build --platform && mv index.js index.cjs",
+    "lint": "cargo clippy --fix --allow-dirty",
+    "lint:ci": "cargo clippy -- -D warnings",
+    "fmt": "cargo fmt",
+    "fmt:ci": "cargo fmt --check",
+    "test": "cargo test"
+  },
+  "devDependencies": {
+    "@statsify/minecraft-models": "workspace:^"
+  },
+  "napi": {
+    "binaryName": "textures",
+    "constEnum": false
+  }
+}

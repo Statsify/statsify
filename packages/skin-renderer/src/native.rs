@@ -8,12 +8,24 @@ use crate::camera::{Camera, OrbitalCamera};
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
 use crate::pose::Pose;
 use crate::renderer::native::NativeBackend;
-use crate::renderer::{SkinRender, SkinRenderer};
+use crate::renderer::SkinRenderer;
 
 const SKIN_WIDTH: u32 = 460;
 const SKIN_HEIGHT: u32 = 800;
 
 static SKIN_RENDERER: OnceCell<SkinRenderer<NativeBackend>> = OnceCell::const_new();
+
+pub(crate) async fn draw_blocking(
+  draw: impl FnOnce(&SkinRenderer<NativeBackend>) -> crate::error::Result<Vec<u8>> + Send + 'static,
+) -> Result<Buffer> {
+  let renderer = SKIN_RENDERER.get_or_try_init(SkinRenderer::new).await?;
+
+  let png = spawn_blocking(move || draw(renderer))
+    .await
+    .map_err(|error| Error::from_reason(error.to_string()))??;
+
+  Ok(png.into())
+}
 
 #[napi(object)]
 #[derive(Default)]
@@ -33,16 +45,8 @@ pub async fn render_skin(
   extruded: bool,
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER
-    .get_or_try_init(|| SkinRenderer::new(SKIN_WIDTH, SKIN_HEIGHT))
-    .await?;
   let options = options.unwrap_or_default();
-
-  let png = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
-    .await
-    .map_err(|error| Error::from_reason(error.to_string()))??;
-
-  Ok(png.into())
+  draw_blocking(move |renderer| draw_skin(renderer, &skin, slim, extruded, options)).await
 }
 
 fn draw_skin(
@@ -51,29 +55,18 @@ fn draw_skin(
   slim: bool,
   extruded: bool,
   options: RenderOptions,
-) -> Result<SkinRender> {
-  let model_kind = if slim {
-    ModelKind::Slim
-  } else {
-    ModelKind::Classic
-  };
-
-  let model_outer_layer = if extruded {
-    ModelOuterLayer::D3
-  } else {
-    ModelOuterLayer::D2
-  };
-
+) -> crate::error::Result<Vec<u8>> {
   let model = Model::load(
     renderer,
     skin,
-    model_kind,
-    model_outer_layer,
+    ModelKind::new(slim),
+    ModelOuterLayer::new(extruded),
     &ModelOptions {
       armor: options.armor.unwrap_or_default(),
       glint: options.glint.as_deref(),
       cape: options.cape.as_deref(),
       pose: options.pose.unwrap_or_default(),
+      ..ModelOptions::default()
     },
   )?;
 
@@ -85,5 +78,5 @@ fn draw_skin(
 
   let camera = Camera::Orbital(camera.fitted(model.points()));
 
-  Ok(renderer.render(&model, &camera)?)
+  renderer.render(&model.draw_items(), &camera, SKIN_WIDTH, SKIN_HEIGHT)
 }

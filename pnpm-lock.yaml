@@ -714,6 +714,8 @@ importers:
         specifier: workspace:^
         version: link:../util
 
+  packages/minecraft-models: {}
+
   packages/rendering:
     dependencies:
       '@sentry/node':
@@ -750,7 +752,17 @@ importers:
         specifier: 'catalog:'
         version: 4.4.0
 
-  packages/skin-renderer: {}
+  packages/skin-renderer:
+    devDependencies:
+      '@statsify/minecraft-models':
+        specifier: workspace:^
+        version: link:../minecraft-models
+
+  packages/textures:
+    devDependencies:
+      '@statsify/minecraft-models':
+        specifier: workspace:^
+        version: link:../minecraft-models
 
   packages/util: {}
 
