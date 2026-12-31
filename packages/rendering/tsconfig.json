@@ -5,5 +5,5 @@
     "verbatimModuleSyntax": true
   },
   "include": ["src", "tests", "vitest.config.ts", "positions.json"],
-  "references": [{ "path": "../.." }, { "path": "../util" }]
+  "references": [{ "path": "../.." }, { "path": "../assets" }, { "path": "../util" }]
 }

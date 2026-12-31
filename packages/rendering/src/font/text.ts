@@ -9,6 +9,12 @@
 import _positions from "../../positions.json" with { type: "json" };
 import bidiFactory from "bidi-js";
 import { type CanvasRenderingContext2D, FontLibrary } from "skia-canvas";
+import {
+  type PixelEmoji,
+  drawPixelEmoji,
+  loadPixelEmojis,
+  withoutVariationSelector,
+} from "./emoji.ts";
 import { type TextNode, lex } from "./tokens.ts";
 import { createCanvas } from "../canvas.ts";
 import { join } from "node:path";
@@ -44,13 +50,22 @@ const GRADIENT_BANDS = [
   { top: 5.5, bottom: 8, overlay: GRADIENT_BOTTOM },
 ];
 
+const EMOJI = /\p{RGI_Emoji}/gv;
+const EMOJI_HEIGHT = 9;
+const EMOJI_ASCENT = 8;
+
 const measureContext = createCanvas().getContext("2d");
 measureContext.fontSmoothing = false;
+const textEmojis = new Map<string, PixelEmoji>();
 
-interface Run {
-  node: TextNode;
+interface Part {
   text: string;
   ascii: boolean;
+  emoji?: PixelEmoji;
+}
+
+interface Run extends Part {
+  node: TextNode;
   width: number;
 }
 
@@ -59,6 +74,17 @@ export function loadFonts() {
     const folder = join(FONTS_PATH, pack);
     FontLibrary.use(readdirSync(folder).map((file) => join(folder, file)));
   }
+
+  // The Minecraft font has no glyph above U+FFFF
+  for (const [key, emoji] of loadPixelEmojis()) {
+    if (key.length > 1 || !hasMinecraftGlyph(key)) textEmojis.set(key, emoji);
+  }
+}
+
+function hasMinecraftGlyph(character: string) {
+  measureContext.font = `16px "${DEFAULT_FONT.family}"`;
+  const { width, lines } = measureContext.measureText(character);
+  return width > 0 && lines[0].runs[0].family === DEFAULT_FONT.family;
 }
 
 export function measureText(nodes: TextNode[]): { width: number; height: number } {
@@ -107,17 +133,23 @@ function* measureRuns(
   nodes: TextNode[],
   asciiFamily: string
 ): Generator<Run> {
-  for (const { node, text: partText, ascii, rightToLeft } of splitIntoParts(nodes)) {
-    const { bold, italic, size } = node;
-    const family = ascii ? asciiFamily : DEFAULT_FONT.family;
-    ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
-    ctx.direction = rightToLeft ? "rtl" : "ltr";
+  for (const part of splitIntoParts(nodes)) {
+    const { bold, italic, size } = part.node;
 
-    const text = ascii ? partText : removeMissingGlyphs(ctx, partText);
+    if (part.emoji) {
+      yield { ...part, width: (EMOJI_HEIGHT + 1) * size };
+      continue;
+    }
+
+    const family = part.ascii ? asciiFamily : DEFAULT_FONT.family;
+    ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 16}px "${family}"`;
+    ctx.direction = part.rightToLeft ? "rtl" : "ltr";
+
+    const text = part.ascii ? part.text : removeMissingGlyphs(ctx, part.text);
 
     if (!text) continue;
 
-    yield { node, text, ascii, width: ctx.measureText(text).width };
+    yield { ...part, text, width: ctx.measureText(text).width };
   }
 }
 
@@ -133,7 +165,7 @@ function removeMissingGlyphs(ctx: CanvasRenderingContext2D, text: string) {
 
 function splitIntoParts(nodes: TextNode[]) {
   return splitByDirection(nodes).flatMap(({ node, text, rightToLeft }) => {
-    const parts = splitByAscii(text).map((part) => ({ ...part, node, rightToLeft }));
+    const parts = splitByEmoji(text).map((part) => ({ ...part, node, rightToLeft }));
     return rightToLeft ? parts.toReversed() : parts;
   });
 }
@@ -168,8 +200,26 @@ function splitByDirection(nodes: TextNode[]) {
   return parts;
 }
 
+function splitByEmoji(text: string) {
+  const parts: Part[] = [];
+  let start = 0;
+
+  for (const { 0: match, index } of text.matchAll(EMOJI)) {
+    const emoji = textEmojis.get(withoutVariationSelector(match));
+
+    if (!emoji) continue;
+
+    parts.push(...splitByAscii(text.slice(start, index)), { text: match, ascii: false, emoji });
+    start = index + match.length;
+  }
+
+  parts.push(...splitByAscii(text.slice(start)));
+
+  return parts;
+}
+
 function splitByAscii(text: string) {
-  const parts: { text: string; ascii: boolean }[] = [];
+  const parts: Part[] = [];
 
   for (const character of text) {
     const ascii = ASCII.has(character);
@@ -184,12 +234,17 @@ function splitByAscii(text: string) {
 
 function fillGlyphs(
   ctx: CanvasRenderingContext2D,
-  { node: { color, size }, text }: Run,
+  { node: { color, size }, text, emoji }: Run,
   x: number,
   top: number,
   gradient: boolean
 ) {
   const baseline = top + 7 * size;
+
+  if (emoji) {
+    drawPixelEmoji(ctx, emoji, x, baseline - EMOJI_ASCENT * size, EMOJI_HEIGHT * size);
+    return;
+  }
 
   ctx.fillStyle = color;
   ctx.fillText(text, x, baseline);

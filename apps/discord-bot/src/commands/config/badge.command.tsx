@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { APIAttachment } from "discord-api-types/v10";
+import { APIAttachment, FormattingPatterns } from "discord-api-types/v10";
 import {
   ApiService,
   Command,
@@ -16,13 +16,26 @@ import {
   IMessage,
   LocalizeFunction,
   SubCommand,
+  TextArgument,
 } from "@statsify/discord";
 import { type Canvas, Image } from "skia-canvas";
 import { DemoProfile } from "./demo.profile.js";
 import { User, UserTier } from "@statsify/schemas";
-import { createCanvas, loadImage, render } from "@statsify/rendering";
+import {
+  PIXEL_EMOJI_SIZE,
+  createCanvas,
+  downloadImage,
+  drawPixelEmoji,
+  getPixelEmoji,
+  loadImage,
+  render,
+} from "@statsify/rendering";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
+
+const BADGE_SIZE = 32;
+const PIXEL_EMOJI_BADGE_SIZE = 2 * PIXEL_EMOJI_SIZE;
+const BADGE_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
@@ -47,8 +60,51 @@ export class BadgeCommand {
     preview: "badge.png",
     args: [new FileArgument("badge", true)],
   })
-  set(context: CommandContext) {
-    return this.#run(context, "set");
+  async image(context: CommandContext) {
+    const user = context.getUser();
+    const file = context.option<APIAttachment>("badge");
+
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+
+    if (!BADGE_IMAGE_TYPES.includes(file.content_type ?? ""))
+      throw new ErrorMessage("errors.unsupportedFileType");
+
+    const buffer = await downloadImage(file.url);
+    const image = await loadImage(buffer).catch(() => {
+      throw new ErrorMessage("errors.unsupportedFileType");
+    });
+
+    const badge = this.#fitBadge(image);
+    const { data } = badge.getContext("2d").getImageData(0, 0, badge.width, badge.height);
+
+    // skia-canvas loads a file cut off before its pixel data as a blank image
+    if (data.every((value) => value === 0)) throw new ErrorMessage("errors.unsupportedFileType");
+
+    return this.#setBadge(context, user, badge);
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.badge-emoji"),
+    tier: UserTier.GOLD,
+    preview: "badge.png",
+    args: [new TextArgument("emoji", (t) => t("arguments.emoji"))],
+  })
+  async emoji(context: CommandContext) {
+    const user = context.getUser();
+    const emoji = context.option<string>("emoji").trim();
+
+    if (!user?.uuid) throw new ErrorMessage("verification.requiredVerification");
+
+    const customEmojiId = FormattingPatterns.Emoji.exec(emoji)?.groups?.id;
+
+    if (customEmojiId) {
+      const badge = await this.#getCustomEmojiBadge(customEmojiId);
+      return this.#setBadge(context, user, badge);
+    }
+
+    const badge = this.#getPixelEmojiBadge(emoji);
+
+    return this.#setBadge(context, user, badge);
   }
 
   @SubCommand({
@@ -60,9 +116,8 @@ export class BadgeCommand {
     return this.#run(context, "reset");
   }
 
-  async #run(context: CommandContext, mode: "view" | "set" | "reset"): Promise<IMessage> {
+  async #run(context: CommandContext, mode: "view" | "reset"): Promise<IMessage> {
     const userId = context.getInteraction().getUserId();
-    const file = context.option<APIAttachment | null>("badge");
     const user = context.getUser();
     const t = context.t();
 
@@ -82,52 +137,6 @@ export class BadgeCommand {
         };
       }
 
-      case "set": {
-        if (!file)
-          throw new ErrorMessage(
-            (t) => t("errors.unknown.title"),
-            (t) => t("errors.unknown.description")
-          );
-
-        const canvas = createCanvas(32, 32);
-        const ctx = canvas.getContext("2d");
-        ctx.imageSmoothingEnabled = false;
-
-        if (!["image/png", "image/jpeg", "image/gif"].includes(file.content_type ?? ""))
-          throw new ErrorMessage(
-            (t) => t("errors.unsupportedFileType.title"),
-            (t) => t("errors.unsupportedFileType.description")
-          );
-
-        const badge = await loadImage(file.url);
-
-        const ratio = Math.min(canvas.width / badge.width, canvas.height / badge.height);
-        const scaled = badge.width > 32 || badge.height > 32;
-
-        const width = scaled ? badge.width * ratio : badge.width;
-        const height = scaled ? badge.height * ratio : badge.height;
-
-        ctx.drawImage(
-          badge,
-          0,
-          0,
-          badge.width,
-          badge.height,
-          (canvas.width - width) / 2,
-          (canvas.height - height) / 2,
-          width,
-          height
-        );
-
-        await this.#apiService.updateUserBadge(userId, await canvas.toBuffer("png"));
-        const profile = await this.#getProfile(t, user, canvas);
-
-        return {
-          content: t("config.badge.set") as string,
-          files: [{ name: "badge.png", data: profile, type: "image/png" }],
-        };
-      }
-
       case "reset": {
         await this.#apiService.deleteUserBadge(userId);
         const badge = await this.#apiService.getUserBadge(userId);
@@ -140,6 +149,74 @@ export class BadgeCommand {
         };
       }
     }
+  }
+
+  async #setBadge(context: CommandContext, user: User, badge: Canvas): Promise<IMessage> {
+    const userId = context.getInteraction().getUserId();
+    const t = context.t();
+
+    await this.#apiService.updateUserBadge(userId, await badge.toBuffer("png"));
+    const profile = await this.#getProfile(t, user, badge);
+
+    return {
+      content: t("config.badge.set") as string,
+      files: [{ name: "badge.png", data: profile, type: "image/png" }],
+    };
+  }
+
+  async #getCustomEmojiBadge(id: string) {
+    const buffer = await downloadImage(
+      `https://cdn.discordapp.com/emojis/${id}.png?size=${BADGE_SIZE}`
+    ).catch((error) => {
+      if (error.cause === 404) throw new ErrorMessage("errors.invalidBadgeEmoji");
+      throw error;
+    });
+
+    const image = await loadImage(buffer).catch(() => {
+      throw new ErrorMessage("errors.invalidBadgeEmoji");
+    });
+
+    return this.#fitBadge(image);
+  }
+
+  #getPixelEmojiBadge(input: string) {
+    const emoji = getPixelEmoji(input);
+
+    if (!emoji) throw new ErrorMessage("errors.invalidBadgeEmoji");
+
+    const canvas = createCanvas(PIXEL_EMOJI_BADGE_SIZE, PIXEL_EMOJI_BADGE_SIZE);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    drawPixelEmoji(ctx, emoji, 0, 0, PIXEL_EMOJI_BADGE_SIZE);
+
+    return canvas;
+  }
+
+  #fitBadge(image: Image) {
+    const canvas = createCanvas(BADGE_SIZE, BADGE_SIZE);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const ratio = Math.min(canvas.width / image.width, canvas.height / image.height);
+    const scaled = image.width > BADGE_SIZE || image.height > BADGE_SIZE;
+
+    const width = scaled ? image.width * ratio : image.width;
+    const height = scaled ? image.height * ratio : image.height;
+
+    ctx.drawImage(
+      image,
+      0,
+      0,
+      image.width,
+      image.height,
+      (canvas.width - width) / 2,
+      (canvas.height - height) / 2,
+      width,
+      height
+    );
+
+    return canvas;
   }
 
   async #getProfile(t: LocalizeFunction, user: User, badge?: Image | Canvas) {
