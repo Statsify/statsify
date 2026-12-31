@@ -26,7 +26,7 @@ export function sumStatValues(values: StatValue[]) {
   );
 }
 
-// The wiki gives players and pets no base Magic Find, though NEU still lists some.
+// The wiki gives pets no base Magic Find, though NEU still lists some.
 export function readNeuStats(stats: Record<string, number>) {
   const values: StatValue[] = [];
 
@@ -44,11 +44,7 @@ const readLevelStats = ({ unlocks = [] }: APIData) =>
 // The wiki's Pet Score Magic Find steps past the last one NEU lists.
 const WIKI_PET_SCORE_STEPS = { 375: 11, 450: 12, 500: 13 };
 
-export function readStats({
-  baseStats,
-  bonuses,
-  skills,
-}: Record<"baseStats" | "bonuses" | "skills", APIData>) {
+export function readStats({ bonuses, skills }: Record<"bonuses" | "skills", APIData>) {
   const skillStats: APIData = {};
 
   for (const [id, { levels }] of Object.entries<APIData>(skills)) {
@@ -62,7 +58,6 @@ export function readStats({
   }
 
   return {
-    base: readNeuStats(baseStats),
     skills: skillStats,
     pet_score: { ...petScore, ...WIKI_PET_SCORE_STEPS },
   };

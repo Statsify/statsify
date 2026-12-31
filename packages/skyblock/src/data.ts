@@ -139,7 +139,6 @@ export const GARDEN = garden as {
 
 // Pet score's Magic Find is keyed by the lowest score that gives it.
 export const STAT_TABLES = stats as {
-  base: Stats;
   skills: Record<Skill, Stats[]>;
   pet_score: Record<string, number>;
 };

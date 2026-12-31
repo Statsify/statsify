@@ -159,7 +159,12 @@ function getTreeStats(nodes: TreeNode[], layout: TreeLayout) {
   return sumStats(stats);
 }
 
-const WIKI_BASE: Stats = {
+const BASE_STATS: Stats = {
+  health: 100,
+  speed: 100,
+  crit_chance: 30,
+  crit_damage: 50,
+  sea_creature_chance: 20,
   swing_range: 3,
   health_regen: 100,
   vitality: 100,
@@ -442,8 +447,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
   const skills = getSkills(profile, member);
 
   const stats = toTotals([
-    STAT_TABLES.base,
-    WIKI_BASE,
+    BASE_STATS,
     getLoreStats(gear),
     ...getAccessoryStats(member, items, inventoryItems),
     getTuningStats(member.accessory_bag_storage?.tuning?.slot_0 ?? {}),

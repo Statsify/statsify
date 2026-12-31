@@ -295,11 +295,7 @@ try {
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
     "pet-items.json": readPetItems(items),
-    "stats.json": readStats({
-      baseStats: (await readRemovedJson("constants/misc.json")).base_stats,
-      bonuses: await readJson("constants/bonuses.json"),
-      skills,
-    }),
+    "stats.json": readStats({ bonuses: await readJson("constants/bonuses.json"), skills }),
     "petnums.json": readPetnums(await readJson("constants/petnums.json")),
     "source.json": {
       repo: `https://github.com/${REPO}`,

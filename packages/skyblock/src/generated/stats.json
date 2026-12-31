@@ -1,11 +1,4 @@
 {
-  "base": {
-    "crit_chance": 30,
-    "crit_damage": 50,
-    "health": 100,
-    "sea_creature_chance": 20,
-    "speed": 100
-  },
   "pet_score": {
     "10": 1,
     "25": 2,
