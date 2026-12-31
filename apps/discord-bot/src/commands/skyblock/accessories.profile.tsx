@@ -68,7 +68,13 @@ export const SkyBlockAccessoriesProfile = ({
     [t("skyblock.enrichments"), t(accessories.enrichments), "§b"],
     [t("skyblock.unenriched"), t(accessories.unenriched), "§c"],
     [t("skyblock.recombobulated"), t(accessories.recombobulated), "§d"],
-    [t("skyblock.tuningPoints"), t(accessories.tuningPoints), "§6"],
+    [
+      t("skyblock.tuningPoints"),
+      accessories.tuningTotal === undefined
+        ? t(accessories.tuningPoints)
+        : formatFraction(t, accessories.tuningPoints, accessories.tuningTotal, "§6"),
+      "§6",
+    ],
   ];
 
   const PageTable = TABLES[page];

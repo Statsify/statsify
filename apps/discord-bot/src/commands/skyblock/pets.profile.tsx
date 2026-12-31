@@ -7,11 +7,12 @@
  */
 
 import { Card } from "./components/Card.js";
-import type { SidebarItem } from "#components";
+import { If, type SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { ItemGrid } from "./components/ItemGrid.js";
 import type { MemberView, PetView } from "@statsify/skyblock";
 import { RARITY_COLORS, formatMarketNote } from "./skyblock-format.js";
+import { StatLines } from "./components/StatLines.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const PETS_SHOWN = 18;
@@ -96,10 +97,17 @@ const OwnedPetTable = ({ profile, t, icons }: PetTableProps) => {
     };
   });
 
-  return items.length > 0 ? (
-    <ItemGrid items={items} icons={icons} columns={3} stacked padLastRow />
-  ) : (
-    <Empty text={t("skyblock.noPets")} />
+  return (
+    <>
+      <If condition={profile.member.pets.activeStats}>
+        {(stats) => <StatLines label={t("skyblock.activePet")} stats={stats} t={t} />}
+      </If>
+      {items.length > 0 ? (
+        <ItemGrid items={items} icons={icons} columns={3} stacked padLastRow />
+      ) : (
+        <Empty text={t("skyblock.noPets")} />
+      )}
+    </>
   );
 };
 

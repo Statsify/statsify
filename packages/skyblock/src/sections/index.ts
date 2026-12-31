@@ -7,7 +7,10 @@
  */
 
 import { getAccessories, type AccessoriesSection } from "./accessories.ts";
+import { getAttributes, type AttributesSection } from "./attributes.ts";
+import { getBestiary, type BestiarySection } from "./bestiary.ts";
 import { getChocolate, type ChocolateSection } from "./chocolate.ts";
+import { getCollections, type CollectionsSection } from "./collections.ts";
 import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
 import { getExperiments, type ExperimentsSection } from "./experiments.ts";
@@ -17,12 +20,14 @@ import { getGear, type GearSection } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
 import { getJacob, type JacobSection } from "./jacob.ts";
+import { getMinions, type MinionsSection } from "./minions.ts";
 import { getMisc, type MiscSection } from "./misc.ts";
 import { getMuseum, type MuseumView } from "./museum.ts";
 import { getMissingPets, getPets, type MissingPetsSection, type PetsSection } from "./pets.ts";
 import { getRift, type RiftSection } from "./rift.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
+import { getStats, type StatsSection } from "./stats.ts";
 import { hasMarket } from "../profiles.ts";
 import { toSkyBlockLevel } from "#leveling";
 import type { ItemsResource, Level, PriceMap } from "#types";
@@ -69,6 +74,11 @@ export interface MemberView {
   experiments: ExperimentsSection | null;
   rift: RiftSection | null;
   misc: MiscSection;
+  stats: StatsSection;
+  collections: CollectionsSection | null;
+  minions: MinionsSection;
+  bestiary: BestiarySection;
+  attributes: AttributesSection;
 }
 
 export interface Section<View, Need extends SectionNeed = SectionNeed> {
@@ -91,9 +101,18 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
     compute: async ({ profile, member, items, prices }) =>
       getAccessories(member, items, prices, hasMarket(profile)),
   }),
+  attributes: defineSection({
+    needs: [],
+    compute: async ({ member }) => getAttributes(member),
+  }),
+  bestiary: defineSection({ needs: [], compute: async ({ member }) => getBestiary(member) }),
   chocolate: defineSection({
     needs: [],
     compute: async ({ member }) => getChocolate(member),
+  }),
+  collections: defineSection({
+    needs: ["items"],
+    compute: async ({ profile, member, items }) => getCollections(profile, member, items),
   }),
   crimson: defineSection({ needs: [], compute: async ({ member }) => getCrimson(member) }),
   dungeons: defineSection({ needs: [], compute: async ({ member }) => getDungeons(member) }),
@@ -113,6 +132,10 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
   level: defineSection({
     needs: [],
     compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
+  }),
+  minions: defineSection({
+    needs: ["items"],
+    compute: async ({ profile, items }) => getMinions(profile, items),
   }),
   misc: defineSection({ needs: [], compute: async ({ member }) => getMisc(member) }),
   missingPets: defineSection({
@@ -134,6 +157,10 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
     compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
   }),
   slayers: defineSection({ needs: [], compute: async ({ member }) => getSlayers(member) }),
+  stats: defineSection({
+    needs: ["items"],
+    compute: async ({ profile, member, items }) => getStats(profile, member, items),
+  }),
 };
 
 export type SkyBlockSection = keyof MemberView;
