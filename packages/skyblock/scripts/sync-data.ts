@@ -9,13 +9,21 @@
 import minecraftBlocks from "minecraft-data/minecraft-data/data/pc/1.8/blocks.json" with { type: "json" };
 import minecraftItems from "minecraft-data/minecraft-data/data/pc/1.8/items.json" with { type: "json" };
 import { readTextures } from "./sync/textures.ts";
-import { readEssenceShops, readHotmLayout, readPowers } from "./sync/neu.ts";
+import {
+  readBestiary,
+  readEssenceShops,
+  readHoppity,
+  readKuudraKeys,
+  readPowers,
+  readTreeLayout,
+  readTrophyNames,
+  skullHash,
+} from "./sync/neu.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PET_SKIN_PREFIX, RARITIES } from "#types";
 import { prettify, removeFormatting, type APIData } from "@statsify/util";
-import { getSkinHash } from "#textures";
 import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
 
@@ -53,11 +61,6 @@ const sortKeys = (value: unknown): unknown => {
   );
 };
 
-const skullHash = (nbt: string) => {
-  const value = /Value:"([\w+/=]+)"/.exec(nbt)?.[1];
-  return value && getSkinHash(value);
-};
-
 async function readLeveling(skills: APIData) {
   const xpTable = (skill: string) =>
     toLevelCosts(skills[skill].levels.map(({ totalExpRequired }: APIData) => totalExpRequired));
@@ -69,6 +72,7 @@ async function readLeveling(skills: APIData) {
   return {
     catacombs: leveling.catacombs,
     fairySouls: fairySouls["Max Souls"],
+    HOTF: leveling.HOTF,
     HOTM: leveling.HOTM,
     levelingCaps: leveling.leveling_caps,
     levelingXp: xpTable("COMBAT"),
@@ -253,9 +257,14 @@ try {
     "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
     "textures-1.8.json": readTextures(minecraftItems, minecraftBlocks),
-    "hotmlayout.json": readHotmLayout(await readJson("constants/hotmlayout.json")),
+    "hotmlayout.json": readTreeLayout(await readJson("constants/hotmlayout.json"), "hotm"),
+    "hotflayout.json": readTreeLayout(await readJson("constants/hotflayout.json"), "hotf"),
+    "hoppity.json": readHoppity(await readJson("constants/hoppity.json")),
+    "bestiary.json": readBestiary(await readJson("constants/bestiary.json")),
     "essenceshops.json": readEssenceShops(await readJson("constants/essenceshops.json")),
     "powers.json": readPowers(items),
+    "kuudra-keys.json": readKuudraKeys(items),
+    "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
     "source.json": {
       repo: `https://github.com/${REPO}`,
       sha,

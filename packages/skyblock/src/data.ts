@@ -7,14 +7,19 @@
  */
 
 import accessories from "./generated/accessories.json" with { type: "json" };
+import bestiary from "./generated/bestiary.json" with { type: "json" };
 import essenceTextures from "./generated/essence-textures.json" with { type: "json" };
 import essenceShops from "./generated/essenceshops.json" with { type: "json" };
+import hoppity from "./generated/hoppity.json" with { type: "json" };
+import hotfLayout from "./generated/hotflayout.json" with { type: "json" };
 import hotmLayout from "./generated/hotmlayout.json" with { type: "json" };
+import kuudraKeys from "./generated/kuudra-keys.json" with { type: "json" };
 import leveling from "./generated/leveling.json" with { type: "json" };
 import petTextures from "./generated/pet-textures.json" with { type: "json" };
 import pets from "./generated/pets.json" with { type: "json" };
 import powers from "./generated/powers.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
+import trophyFish from "./generated/trophyfish.json" with { type: "json" };
 import { prettify } from "@statsify/util";
 import type { Rarity, Stats } from "#types";
 import type { TreeLayout } from "./skill-tree.ts";
@@ -22,6 +27,7 @@ import type { TreeLayout } from "./skill-tree.ts";
 export const LEVELING = leveling as {
   catacombs: number[];
   fairySouls: number;
+  HOTF: number[];
   HOTM: number[];
   levelingCaps: Record<string, number>;
   levelingXp: number[];
@@ -67,6 +73,8 @@ export const IGNORED_ACCESSORIES = new Set<string>(accessories.ignored);
 
 export const HOTM_LAYOUT = hotmLayout as TreeLayout;
 
+export const HOTF_LAYOUT = hotfLayout as TreeLayout;
+
 // Each essence shop's perk ids, with each perk's max level.
 export const ESSENCE_SHOPS = essenceShops as Record<string, Record<string, number>>;
 
@@ -75,3 +83,22 @@ export const POWERS = powers as Record<
   string,
   { accessoryPower: number; stats: Stats; bonus: Stats }
 >;
+
+export const RABBITS = hoppity as Record<string, string[]>;
+
+export const KUUDRA_KEYS = kuudraKeys as Record<string, string>;
+
+export const TROPHY_FISH = trophyFish as Record<string, string>;
+
+export interface BestiaryFamily {
+  name: string;
+  // Each level the mob spawns at has its own id.
+  ids: string[];
+  cap: number;
+  bracket: string;
+}
+
+export const BESTIARY = bestiary as {
+  brackets: Record<string, number[]>;
+  pages: { category?: string; name: string; families: BestiaryFamily[] }[];
+};

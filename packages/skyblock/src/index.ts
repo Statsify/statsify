@@ -25,13 +25,17 @@ export {
   type SectionNeed,
   type SkyBlockSection,
 } from "./sections/index.ts";
+export type { DojoBelt, DojoGrade, DojoTest, Faction, ReputationRank } from "./sections/crimson.ts";
 export {
   DUNGEON_CLASSES,
   type DungeonClass,
   type DungeonFloor,
   type DungeonGrade,
 } from "./sections/dungeons.ts";
+export { TROPHY_TIERS, type FishingSection, type TrophyHunterRank } from "./sections/fishing.ts";
+export { WHISPERS, type Whisper } from "./sections/hotf.ts";
 export { POWDERS, type Powder } from "./sections/hotm.ts";
+export type { JacobBracket } from "./sections/jacob.ts";
 export type { TreeNode } from "./skill-tree.ts";
 export { SKILLS, type Skill } from "./sections/skills.ts";
 export type { PetView } from "./sections/pets.ts";

@@ -88,6 +88,11 @@ export interface Level {
   progress: number;
 }
 
+// The API calls the basic tier "none".
+export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
+
+export type KuudraTier = (typeof KUUDRA_TIERS)[number];
+
 export const PLAYER_STATS = [
   { id: "health", color: "§c" },
   { id: "defense", color: "§a" },

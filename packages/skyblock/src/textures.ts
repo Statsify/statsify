@@ -7,6 +7,7 @@
  */
 
 import { MATERIAL_IDS, PET_TEXTURES } from "#data";
+import { prettify, type APIData } from "@statsify/util";
 import {
   PET_SKIN_PREFIX,
   RARITIES,
@@ -15,7 +16,6 @@ import {
   type Rarity,
   toRecord,
 } from "#types";
-import type { APIData } from "@statsify/util";
 
 const DYE_COLOR_MASK = 0xf8_f8_f8;
 
@@ -66,6 +66,14 @@ export function getResourceTexture({
   const [red, green, blue] = color.split(",").map(Number);
 
   return { kind: "item", id, damage, color: (red << 16) | (green << 8) | blue };
+}
+
+export function describeItem(items: ItemsResource, id: string) {
+  const found = items.items[id];
+  return {
+    name: found?.name ?? prettify(id),
+    texture: found && getResourceTexture(found),
+  };
 }
 
 interface PetTextureOptions {
