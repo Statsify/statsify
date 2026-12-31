@@ -47,6 +47,7 @@ pub struct RenderTask {
   item: ItemStack,
   scale: u32,
   skins: Skins,
+  code: Option<&'static str>,
 }
 
 impl Task for RenderTask {
@@ -54,7 +55,10 @@ impl Task for RenderTask {
   type JsValue = Buffer;
 
   fn compute(&mut self) -> Result<Self::Output> {
-    let icon = self.renderer.render(&self.item, self.scale, &self.skins)?;
+    let icon = self
+      .renderer
+      .render(&self.item, self.scale, &self.skins)
+      .inspect_err(|error| self.code = Some(error.into()))?;
 
     let mut png = Vec::new();
     icon
@@ -66,6 +70,15 @@ impl Task for RenderTask {
 
   fn resolve(&mut self, _: Env, png: Self::Output) -> Result<Self::JsValue> {
     Ok(png.into())
+  }
+
+  fn reject(&mut self, env: Env, error: Error) -> Result<Self::JsValue> {
+    let Some(code) = self.code else {
+      return Err(error);
+    };
+
+    let coded = JsError::from(Error::new(code, error.reason)).into_unknown(env);
+    Err(Error::from(coded))
   }
 }
 
@@ -98,6 +111,7 @@ impl Textures {
       item,
       scale,
       skins,
+      code: None,
     })
   }
 }

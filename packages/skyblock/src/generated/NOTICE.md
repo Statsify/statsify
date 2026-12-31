@@ -1,4 +1,4 @@
-textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/PrismarineJS/minecraft-data), which its README licenses as MIT.
+textures-1.8.json takes 1.8's item ids, names and variants from minecraft-data (https://github.com/PrismarineJS/minecraft-data), which its README licenses as MIT.
 
 The skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (https://api.hypixel.net/v2/resources/skyblock/skills), version 0.28.0.15. collections.json comes from Hypixel's SkyBlock collections resource (https://api.hypixel.net/v2/resources/skyblock/collections), version 0.28.0.15.
 

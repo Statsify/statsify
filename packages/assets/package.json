@@ -9,10 +9,16 @@
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
     "fmt:ci": "oxfmt --check",
-    "blur-backgrounds": "node src/blur-backgrounds.ts"
+    "blur-backgrounds": "node src/blur-backgrounds.ts",
+    "packs": "node src/download-resource-packs.ts",
+    "packs:update": "node src/update-resource-packs.ts"
   },
   "dependencies": {
     "@statsify/schemas": "workspace:^",
+    "@statsify/util": "workspace:^",
     "skia-canvas": "catalog:"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3"
   }
 }

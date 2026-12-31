@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import minecraftBlocks from "minecraft-data/minecraft-data/data/pc/1.8/blocks.json" with { type: "json" };
 import minecraftItems from "minecraft-data/minecraft-data/data/pc/1.8/items.json" with { type: "json" };
 import { readTextures } from "./sync/textures.ts";
 import {
@@ -15,6 +14,7 @@ import {
   readEssenceShops,
   readGarden,
   readHoppity,
+  readItemModels,
   readKuudraKeys,
   readPetItems,
   readPetnums,
@@ -304,7 +304,7 @@ try {
     "pet-textures.json": readPetTextures(items),
     "essence-textures.json": readEssenceTextures(items),
     "accessories.json": await readAccessories(items),
-    "textures-1.8.json": readTextures(minecraftItems, minecraftBlocks),
+    "textures-1.8.json": readTextures(minecraftItems),
     "hotmlayout.json": readTreeLayout(await readJson("constants/hotmlayout.json"), "hotm"),
     "hotflayout.json": readTreeLayout(await readJson("constants/hotflayout.json"), "hotf"),
     "hoppity.json": readHoppity(await readJson("constants/hoppity.json")),
@@ -319,6 +319,7 @@ try {
     "kuudra-keys.json": readKuudraKeys(items),
     "trophyfish.json": readTrophyNames(await readJson("constants/trophyfish.json"), items),
     "pet-items.json": readPetItems(items),
+    "item-models.json": readItemModels(items, minecraftItems),
     "stats.json": readStats({ bonuses: await readJson("constants/bonuses.json"), skills }),
     "petnums.json": readPetnums(await readJson("constants/petnums.json")),
     "source.json": {
@@ -345,7 +346,7 @@ try {
     writeFile(boardsFile, `${JSON.stringify(boards, null, 2)}\n`),
     writeFile(
       new URL("NOTICE.md", out),
-      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/PrismarineJS/minecraft-data), which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe rest of leveling.json, the other JSON files here, and the pet score table in stats.json are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+      `textures-1.8.json takes 1.8's item ids, names and variants from minecraft-data (https://github.com/PrismarineJS/minecraft-data), which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}. collections.json comes from Hypixel's SkyBlock collections resource (${HYPIXEL_COLLECTIONS}), version ${collectionsVersion}.\n\nThe rest of leveling.json, the other JSON files here, and the pet score table in stats.json are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
     ),
   ]);
 

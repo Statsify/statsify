@@ -34,6 +34,10 @@
       "outputs": ["dist/**"],
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
     },
+    "discord-bot#build": {
+      "outputs": ["dist/**"],
+      "dependsOn": ["^build", "@statsify/textures#build:napi"]
+    },
     "typecheck": {
       "outputs": [".tsbuild/**"],
       "dependsOn": ["^typecheck", "//#typecheck:root"]

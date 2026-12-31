@@ -1,4 +1,4 @@
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, thiserror::Error, strum::IntoStaticStr)]
 pub enum Error {
   #[error("{path} isn't valid JSON: {reason}")]
   InvalidJson { path: String, reason: String },

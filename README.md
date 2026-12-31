@@ -22,6 +22,7 @@ A Hypixel and Minecraft focused Discord Bot
 ### 🖼️ Assets
 * Public assets for development are included in `assets/public`
 * In addition, you must provide a 1.8.9 texture pack in the `assets/public/minecraft-textures/default`
+* `pnpm --filter @statsify/assets packs` downloads the resource packs SkyBlock's item icons are drawn from into `assets/public/resource-packs`, which git ignores
 
 ### 🚀 Running
 * The codebase is split into apps and packages

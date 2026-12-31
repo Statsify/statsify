@@ -392,6 +392,9 @@ importers:
       '@statsify/discord':
         specifier: workspace:^
         version: link:../../packages/discord
+      '@statsify/hypixel-data':
+        specifier: workspace:^
+        version: link:../../packages/hypixel-data
       '@statsify/logger':
         specifier: workspace:^
         version: link:../../packages/logger
@@ -407,6 +410,9 @@ importers:
       '@statsify/skyblock':
         specifier: workspace:^
         version: link:../../packages/skyblock
+      '@statsify/textures':
+        specifier: workspace:^
+        version: link:../../packages/textures
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
@@ -628,9 +634,16 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../schemas
+      '@statsify/util':
+        specifier: workspace:^
+        version: link:../util
       skia-canvas:
         specifier: 'catalog:'
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+    devDependencies:
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
 
   packages/config:
     dependencies:
@@ -713,6 +726,15 @@ importers:
         specifier: 'catalog:'
         version: 0.10.0
 
+  packages/hypixel-data:
+    devDependencies:
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
+      minecraft-data:
+        specifier: ^3.119.0
+        version: 3.119.0
+
   packages/logger:
     dependencies:
       '@sentry/node':
@@ -777,6 +799,9 @@ importers:
 
   packages/skyblock:
     dependencies:
+      '@statsify/hypixel-data':
+        specifier: workspace:^
+        version: link:../hypixel-data
       '@statsify/math':
         specifier: workspace:^
         version: link:../math
