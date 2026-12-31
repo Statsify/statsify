@@ -36,6 +36,8 @@ export function Progression({
   xpBar?: (percentage: number) => string;
   className?: string;
 }) {
+  const percentage = progression.max ? progression.current / progression.max : 1;
+
   return (
     <Box className={`text-mc-gray ${className}`}>
       <p>
@@ -47,7 +49,7 @@ export function Progression({
       </p>
       <p>
         <MinecraftText>
-          {naturalLevel} {xpBar(progression.percent)} {nextLevel}
+          {naturalLevel} {xpBar(percentage)} {nextLevel}
         </MinecraftText>
       </p>
     </Box>

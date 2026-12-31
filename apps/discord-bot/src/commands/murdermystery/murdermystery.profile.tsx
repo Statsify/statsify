@@ -200,7 +200,7 @@ export const MurderMysteryProfile = ({
     description.push(`§7${t("stats.progression.exp")}: §l§dPRESTIGED`);
   else
     description.push(
-      `§7${t("stats.progression.exp")}: ${knifePrestigeProgressBar(murdermystery.knife.progression.percent)} §e${t(murdermystery.knife.progression.current)}§7/§d${t(murdermystery.knife.progression.max)}`
+      `§7${t("stats.progression.exp")}: ${knifePrestigeProgressBar(murdermystery.knife.progression.current / murdermystery.knife.progression.max)} §e${t(murdermystery.knife.progression.current)}§7/§d${t(murdermystery.knife.progression.max)}`
     );
 
   return (

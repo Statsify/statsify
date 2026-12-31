@@ -71,7 +71,8 @@ export const formatProgression = ({
 
   if (showProgress && showLevel) output += "\n";
 
-  if (showLevel) output += `${currentLevel} ${renderXp(progression.percent)} ${nextLevel}`;
+  if (showLevel)
+    output += `${currentLevel} ${renderXp(progression.current / progression.max)} ${nextLevel}`;
 
   return output;
 };
