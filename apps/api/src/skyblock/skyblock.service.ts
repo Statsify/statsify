@@ -12,7 +12,7 @@ import {
   SkyBlockNotFoundException,
   SkyBlockUnavailableException,
 } from "@statsify/api-client";
-import { FAILURE_BACKOFF, type SkyBlockPricesService } from "./skyblock-prices.service.ts";
+import { FAILURE_BACKOFF } from "./skyblock-copies.service.ts";
 import { type HypixelService, HypixelThrottledError, HypixelUnavailableError } from "#hypixel";
 import { ALL_SECTIONS } from "@statsify/skyblock/networth";
 import { type BufferRedisClient, type RedisClient, withBuffers } from "#redis";
@@ -31,6 +31,7 @@ import type {
 } from "@statsify/skyblock";
 import type { APIData } from "@statsify/util";
 import type { PlayerService } from "#player";
+import type { SkyBlockPricesService } from "./skyblock-prices.service.ts";
 
 const STORED_MAX_AGE = 300_000;
 const LIVE_MAX_AGE = 60_000;
@@ -56,6 +57,14 @@ function toUnavailable(error: HypixelUnavailableError) {
 
   return new SkyBlockUnavailableException("hypixel");
 }
+
+const MARKET_NEEDS = ["prices", "items", "rawItems"] as const satisfies SectionNeed[];
+
+type Market = Pick<SectionInput, (typeof MARKET_NEEDS)[number]>;
+
+// A need no requested section lists stays unloaded. defineSection keeps sections from reading it.
+const isLoaded = (market: Partial<Market>, needs: Set<SectionNeed>): market is Market =>
+  MARKET_NEEDS.every((need) => !needs.has(need) || market[need] !== undefined);
 
 const getFailureKey = (key: string) => `skyblock:failed:${key}`;
 
@@ -104,7 +113,7 @@ export class SkyBlockService {
     profileName?: string
   ): Promise<SkyBlockProfileView> {
     const needs = new Set(sections.flatMap((name) => ALL_SECTIONS[name].needs));
-    const [{ player, profiles, fetchedAt }, { items, prices }] = await Promise.all([
+    const [{ player, profiles, fetchedAt }, market] = await Promise.all([
       this.#getPlayerProfiles(tag, cache),
       this.#getMarket(needs),
     ]);
@@ -117,7 +126,7 @@ export class SkyBlockService {
       throw new SkyBlockNotFoundException(profileName === undefined ? "skyblock" : "profile");
     }
 
-    if ((needs.has("prices") && !prices) || (needs.has("items") && !items)) {
+    if (!isLoaded(market, needs)) {
       throw new SkyBlockUnavailableException("market");
     }
 
@@ -132,9 +141,7 @@ export class SkyBlockService {
       profile,
       member: profile.members[uuid],
       museum: museum?.value?.[uuid],
-      prices,
-      items: items?.parsed,
-      rawItems: items?.raw,
+      ...market,
     };
 
     const computed = await Promise.all(
@@ -152,12 +159,12 @@ export class SkyBlockService {
     };
   }
 
-  async #getMarket(needs: Set<SectionNeed>) {
+  async #getMarket(needs: Set<SectionNeed>): Promise<Partial<Market>> {
     const items = needs.has("items") ? await this.#pricesService.getItems() : undefined;
     const prices =
       items && needs.has("prices") ? await this.#pricesService.getPriceMap(items) : undefined;
 
-    return { items, prices };
+    return { items: items?.parsed, rawItems: items?.raw, prices };
   }
 
   async #getPlayerProfiles(tag: string, cache: CacheLevel) {

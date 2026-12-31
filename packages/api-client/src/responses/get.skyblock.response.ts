@@ -7,10 +7,10 @@
  */
 
 import { SuccessResponse } from "./success.response.ts";
-import type { ItemMatch, PriceView, SkyBlockProfileView } from "@statsify/skyblock";
+import type { ItemMatch, MemberView, PriceView, SkyBlockProfileView } from "@statsify/skyblock";
 
-export class GetSkyBlockProfileResponse extends SuccessResponse {
-  profile: SkyBlockProfileView;
+export class GetSkyBlockProfileResponse<Member = Partial<MemberView>> extends SuccessResponse {
+  profile: SkyBlockProfileView<Member>;
 }
 
 export class GetSkyBlockPriceResponse extends SuccessResponse {

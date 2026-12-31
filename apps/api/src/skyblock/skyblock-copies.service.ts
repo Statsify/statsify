@@ -41,10 +41,7 @@ export class SkyBlockCopiesService {
     this.#buffers = withBuffers(redis);
   }
 
-  async get<T>(
-    key: string,
-    { maxAge, fetch, last }: CopyOptions<T>
-  ): Promise<Copy<T> | undefined> {
+  async get<T>(key: string, { maxAge, fetch, last }: CopyOptions<T>): Promise<Copy<T> | undefined> {
     const copy = (await this.#readNewer<T>(key, last?.fetchedAt)) ?? last;
 
     if (copy !== undefined && Date.now() - copy.fetchedAt <= maxAge) return copy;

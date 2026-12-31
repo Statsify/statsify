@@ -57,9 +57,11 @@ export interface ProfileSummary {
   personalBank?: number;
 }
 
-export interface SkyBlockProfileView extends PlayerRef, ProfileSummary {
+// The member holds only the sections the request asked for.
+export interface SkyBlockProfileView<Member = Partial<MemberView>>
+  extends PlayerRef, ProfileSummary {
   profiles: ProfileSummary[];
-  member: MemberView;
+  member: Member;
 }
 
 export interface Level {

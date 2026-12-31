@@ -31,7 +31,7 @@ import {
 import { User, UserFooter, UserTheme } from "@statsify/schemas";
 import { config } from "@statsify/config";
 import { Agent, fetch } from "undici";
-import type { SkyBlockSection } from "@statsify/skyblock";
+import type { MemberView, SkyBlockSection } from "@statsify/skyblock";
 import { loadImage } from "@statsify/rendering";
 
 const keepAliveAgent = new Agent({ keepAliveTimeout: 30_000 });
@@ -127,13 +127,13 @@ export class ApiService {
     });
   }
 
-  getCachedSkyBlockProfile(
+  getCachedSkyBlockProfile<S extends SkyBlockSection>(
     tag: string,
-    sections: SkyBlockSection[],
+    sections: S[],
     cache: CacheLevel,
     profile?: string
   ) {
-    return this.#requestKey<GetSkyBlockProfileResponse, "profile">(
+    return this.#requestKey<GetSkyBlockProfileResponse<Pick<MemberView, S>>, "profile">(
       "/skyblock/profile",
       "profile",
       { player: tag, profile, sections: sections.join(","), cache },

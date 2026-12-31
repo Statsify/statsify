@@ -6,7 +6,7 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { RARITIES, type ItemMatch, type ItemsResource, type PriceView } from "#types";
+import { type ItemMatch, type ItemsResource, type PriceView, isRarity } from "#types";
 import { getPetLevel } from "#leveling";
 import { getPetName } from "#data";
 import { getPetTexture, getResourceTexture } from "#textures";
@@ -132,12 +132,13 @@ export function listingKey(item: APIData): string | undefined {
 }
 
 function parsePetKey(key: string) {
-  const [, level, tier, type] = PET_KEY.exec(key) ?? [];
-  const rarity = RARITIES.find((candidate) => candidate === tier);
+  const match = PET_KEY.exec(key);
 
-  if (!rarity || key.includes(SKINNED)) return;
+  if (!match || key.includes(SKINNED)) return;
 
-  return { type, rarity, level: Number(level) };
+  const [, level, rarity, type] = match;
+
+  return isRarity(rarity) ? { type, rarity, level: Number(level) } : undefined;
 }
 
 // "__proto__" typed into /price mustn't read the prototype.

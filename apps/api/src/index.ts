@@ -15,7 +15,12 @@ import { PlayerLeaderboardService, PlayerSearchService, PlayerService } from "#p
 import { SessionService } from "#session";
 import { Severity, setGlobalOptions } from "@typegoose/typegoose";
 import { SkinService } from "#skin";
-import { SkyBlockPricesService, SkyBlockSearchService, SkyBlockService } from "#skyblock";
+import {
+  SkyBlockCopiesService,
+  SkyBlockPricesService,
+  SkyBlockSearchService,
+  SkyBlockService,
+} from "#skyblock";
 import { UserService } from "#user";
 import { config } from "@statsify/config";
 import { createApp } from "./app.ts";
@@ -50,9 +55,11 @@ const playerService = new PlayerService(
 );
 const guildLeaderboardService = new GuildLeaderboardService(redis);
 const skyblockSearchService = new SkyBlockSearchService(redis);
+const skyblockCopiesService = new SkyBlockCopiesService(redis);
 const skyblockPricesService = new SkyBlockPricesService(
   hypixelService,
   skyblockSearchService,
+  skyblockCopiesService,
   redis
 );
 
