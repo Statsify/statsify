@@ -10,7 +10,7 @@ A Hypixel and Minecraft focused Discord Bot
 ## 💻 Developing
 ### ⚒️ Requirements
 -   [`Node.js`]: For running code (`24.7.0`)
--   [`Rust`]: For skin rendering (`v1.89.0`)
+-   [`Rust`]: For skin rendering and the bots' fonts (`v1.89.0`)
 -   [`Wasm Pack`]: For skin rendering on the web (`v0.12.1`)
 -   [`pnpm`]: Installing packages and running scripts (`npm install -g pnpm`)
 -   [`MongoDB`]: For Persistent data ([`Atlas`])
@@ -21,13 +21,14 @@ A Hypixel and Minecraft focused Discord Bot
 
 ### 🖼️ Assets
 * Public assets for development are included in `assets/public`
-* In addition, you must provide a 1.8.9 texture pack in the `assets/public/minecraft-textures/default`
+* In addition, you must provide a 1.8.9 texture pack in the `assets/public/minecraft-textures/default`, with the 1.8.9 jar's `assets/minecraft/font/glyph_sizes.bin`
 
 ### 🚀 Running
 * The codebase is split into apps and packages
 * Set up a `config.ts` file in the root of the project following the `config.schema.ts` file (copy paste it over and fill it in)
 * Pull the git submodules (`git submodule update --init`)
 * Use `pnpm build` to build all packages and apps,
+* Use `pnpm --filter @statsify/minecraft-font generate:bot` to build the bots' fonts from the texture pack (it needs Rust)
 * Use `pnpm build:watch` to watch files and build them while you code
 * Use `pnpm {appName} start` to run an app, eg `pnpm api start` to run the API
 
