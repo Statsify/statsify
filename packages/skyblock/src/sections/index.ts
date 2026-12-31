@@ -19,6 +19,7 @@ import type { APIData } from "@statsify/util";
 import type { NetworthSection } from "../networth/index.ts";
 
 interface MemberInput {
+  uuid: string;
   profile: APIData;
   member: APIData;
 }
@@ -30,7 +31,7 @@ interface NeedInputs {
   rawItems: APIData;
 }
 
-type SectionNeed = keyof NeedInputs;
+export type SectionNeed = keyof NeedInputs;
 
 export interface SectionInput extends MemberInput, NeedInputs {}
 
@@ -55,9 +56,11 @@ export const defineSection = <View, Need extends SectionNeed = never>(
   section: Section<View, Need>
 ): Section<View> => section;
 
-export const SECTIONS: {
-  [K in Exclude<keyof MemberView, "networth">]: Section<MemberView[K]>;
-} = {
+export const NETWORTH_SECTION = "networth";
+
+export type SkyBlockSections = { [K in keyof MemberView]: Section<MemberView[K]> };
+
+export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
   accessories: defineSection({
     needs: ["prices", "items"],
     compute: async ({ profile, member, items, prices }) =>
@@ -79,3 +82,10 @@ export const SECTIONS: {
   }),
   slayers: defineSection({ needs: [], compute: async ({ member }) => getSlayers(member) }),
 };
+
+export type SkyBlockSection = keyof MemberView;
+
+export const SKYBLOCK_SECTIONS: SkyBlockSection[] = [
+  ...(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]),
+  NETWORTH_SECTION,
+];

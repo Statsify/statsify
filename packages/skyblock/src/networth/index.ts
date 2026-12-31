@@ -21,7 +21,13 @@ import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
 import { MIDAS_WEAPONS } from "#price-keys";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
-import { type Section, defineSection } from "../sections/index.ts";
+import {
+  NETWORTH_SECTION,
+  SECTIONS,
+  type Section,
+  type SkyBlockSections,
+  defineSection,
+} from "../sections/index.ts";
 
 export interface NetworthSection {
   total: number;
@@ -173,7 +179,7 @@ function setNetworthItems(resource: APIData) {
   networthItemsUpdated = resource.lastUpdated;
 }
 
-export const NETWORTH: Section<NetworthSection> = defineSection({
+const NETWORTH: Section<NetworthSection> = defineSection({
   needs: ["museum", "prices", "items", "rawItems"],
   async compute({ profile, member, museum, prices, items, rawItems }) {
     setNetworthItems(rawItems);
@@ -204,3 +210,8 @@ export const NETWORTH: Section<NetworthSection> = defineSection({
     };
   },
 });
+
+export const ALL_SECTIONS: SkyBlockSections = {
+  ...SECTIONS,
+  [NETWORTH_SECTION]: NETWORTH,
+};

@@ -6,6 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { MemberView } from "./sections/index.ts";
+
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
   getValue: (key: K) => V
@@ -36,6 +38,11 @@ export const isRarity = (value: string): value is Rarity =>
 
 export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
 
+export interface PlayerRef {
+  uuid: string;
+  displayName: string;
+}
+
 export interface ProfileSummary {
   id: string;
   cuteName: string;
@@ -50,6 +57,13 @@ export interface ProfileSummary {
   personalBank?: number;
 }
 
+// The member holds only the sections the request asked for.
+export interface SkyBlockProfileView<Member = Partial<MemberView>>
+  extends PlayerRef, ProfileSummary {
+  profiles: ProfileSummary[];
+  member: Member;
+}
+
 export interface Level {
   level: number;
   maxLevel: number;
@@ -60,7 +74,7 @@ export interface Level {
 }
 
 export type PriceEntry =
-  | { coins: number; source: "bin" }
+  | { coins: number; source: "bin"; lowest: number; listings: number }
   | { coins: number; source: "bazaar"; buy: number }
   | { coins: number; source: "npc" };
 
@@ -70,8 +84,12 @@ export interface PriceMap {
 }
 
 interface BazaarProduct {
+  instantBuy?: number;
+  instantSell?: number;
   buyPrice: number;
   sellPrice: number;
+  buyMovingWeek: number;
+  sellMovingWeek: number;
 }
 
 export type Bazaar = Record<string, BazaarProduct>;
@@ -105,4 +123,20 @@ export interface ItemsResource {
       npcPrice?: number;
     }
   >;
+}
+
+export interface PriceView {
+  id: string;
+  name: string;
+  rarity?: Rarity;
+  texture?: ItemTexture;
+  bazaar?: BazaarProduct;
+  lowestBin?: { coins: number; listings: number };
+  npc?: number;
+  asOf: number;
+}
+
+export interface ItemMatch {
+  id: string;
+  name: string;
 }
