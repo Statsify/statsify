@@ -23,6 +23,7 @@ import { User, UserTier } from "@statsify/schemas";
 import { createCanvas, loadImage, render } from "@statsify/rendering";
 import { getBackground, getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
+import { previewChange } from "./preview-change.js";
 
 @Command({ description: (t) => t("commands.badge") })
 export class BadgeCommand {
@@ -46,6 +47,7 @@ export class BadgeCommand {
     tier: UserTier.GOLD,
     preview: "badge.png",
     args: [new FileArgument("badge", true)],
+    ephemeral: true,
   })
   set(context: CommandContext) {
     return this.#run(context, "set");
@@ -55,6 +57,7 @@ export class BadgeCommand {
     description: (t) => t("commands.badge-reset"),
     tier: UserTier.GOLD,
     preview: "badge.png",
+    ephemeral: true,
   })
   reset(context: CommandContext) {
     return this.#run(context, "reset");
@@ -119,25 +122,26 @@ export class BadgeCommand {
           height
         );
 
-        await this.#apiService.updateUserBadge(userId, await canvas.toBuffer("png"));
+        const buffer = await canvas.toBuffer("png");
         const profile = await this.#getProfile(t, user, canvas);
 
-        return {
-          content: t("config.badge.set") as string,
-          files: [{ name: "badge.png", data: profile, type: "image/png" }],
-        };
+        return previewChange(context, {
+          fileName: "badge.png",
+          profile,
+          successMessage: (t) => t("config.badge.set"),
+          onApply: () => this.#apiService.updateUserBadge(userId, buffer),
+        });
       }
 
       case "reset": {
-        await this.#apiService.deleteUserBadge(userId);
-        const badge = await this.#apiService.getUserBadge(userId);
+        const profile = await this.#getProfile(t, user);
 
-        const profile = await this.#getProfile(t, user, badge);
-
-        return {
-          content: t("config.badge.reset") as string,
-          files: [{ name: "badge.png", data: profile, type: "image/png" }],
-        };
+        return previewChange(context, {
+          fileName: "badge.png",
+          profile,
+          successMessage: (t) => t("config.badge.reset"),
+          onApply: () => this.#apiService.deleteUserBadge(userId),
+        });
       }
     }
   }
@@ -158,7 +162,7 @@ export class BadgeCommand {
         logo={logo}
         player={player}
         skin={skin}
-        badge={badge}
+        badge={badge ?? logo}
         user={user}
         message={t("config.badge.profile")}
       />,
