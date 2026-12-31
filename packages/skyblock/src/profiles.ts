@@ -6,9 +6,8 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { LEVELING } from "#data";
 import { toSkyBlockLevel } from "#leveling";
-import { minecraftColors, type APIData } from "@statsify/util";
+import type { APIData } from "@statsify/util";
 import type { GameMode, ProfileSummary } from "#types";
 
 const GAME_MODES: Record<string, GameMode> = {
@@ -18,10 +17,21 @@ const GAME_MODES: Record<string, GameMode> = {
   bingo: "bingo",
 };
 
-const LEVEL_COLORS = Object.entries(LEVELING.sblevel_colours).map(([from, id]) => ({
-  from: Number(from),
-  code: minecraftColors.find((color) => color.id === id)!.code,
-}));
+const LEVEL_COLORS = [
+  { req: 0, color: "§7" },
+  { req: 40, color: "§f" },
+  { req: 80, color: "§e" },
+  { req: 120, color: "§a" },
+  { req: 160, color: "§2" },
+  { req: 200, color: "§b" },
+  { req: 240, color: "§3" },
+  { req: 280, color: "§9" },
+  { req: 320, color: "§d" },
+  { req: 360, color: "§5" },
+  { req: 400, color: "§6" },
+  { req: 440, color: "§c" },
+  { req: 480, color: "§4" },
+];
 
 function isNewProfile(member: APIData) {
   const hasSkillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
@@ -51,7 +61,7 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     gameMode: GAME_MODES[profile.game_mode] ?? "normal",
     selected: profile.selected ?? false,
     level,
-    levelColor: (LEVEL_COLORS.findLast(({ from }) => level >= from) ?? LEVEL_COLORS[0]).code,
+    levelColor: LEVEL_COLORS.findLast(({ req }) => level >= req)!.color,
     xp,
     newProfile: isNewProfile(member),
     purse: member.currencies?.coin_purse ?? 0,

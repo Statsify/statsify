@@ -69,21 +69,6 @@
     50, 100, 125, 160, 200, 250, 315, 400, 500, 625, 785, 1000, 1250, 1565, 2000, 2500, 3125, 4000,
     5000, 6250, 7850, 9800, 12250, 15300, 19050
   ],
-  "sblevel_colours": {
-    "1": "GRAY",
-    "40": "WHITE",
-    "80": "YELLOW",
-    "120": "GREEN",
-    "160": "DARK_GREEN",
-    "200": "AQUA",
-    "240": "DARK_AQUA",
-    "280": "BLUE",
-    "320": "LIGHT_PURPLE",
-    "360": "DARK_PURPLE",
-    "400": "GOLD",
-    "440": "RED",
-    "480": "DARK_RED"
-  },
   "slayer_to_highest_tier": {
     "blaze": 4,
     "enderman": 4,

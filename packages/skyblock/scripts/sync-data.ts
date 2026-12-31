@@ -16,7 +16,6 @@ import { tmpdir } from "node:os";
 import { toLevelCosts } from "#leveling";
 
 const REPO = "NotEnoughUpdates/NotEnoughUpdates-REPO";
-const NEU_BEFORE_REMOVAL = "5a5e9866a8578c8a36891acc508fc1e46e41eb31";
 const HYPIXEL_SKILLS = "https://api.hypixel.net/v2/resources/skyblock/skills";
 const SYNC_TIMEOUT = 60_000;
 
@@ -39,9 +38,6 @@ const fetchJson = async (url: string) => (await fetchOk(url)).json();
 const readJson = async (path: string): Promise<APIData> =>
   JSON.parse(await readFile(join(dir, path), "utf8"));
 
-const readRemovedJson = (path: string): Promise<APIData> =>
-  fetchJson(`https://raw.githubusercontent.com/${REPO}/${NEU_BEFORE_REMOVAL}/${path}`);
-
 const sortKeys = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value === null || typeof value !== "object") return value;
@@ -63,7 +59,6 @@ async function readLeveling(skills: APIData) {
     toLevelCosts(skills[skill].levels.map(({ totalExpRequired }: APIData) => totalExpRequired));
 
   const leveling = await readJson("constants/leveling.json");
-  const { sblevel_colours } = await readRemovedJson("constants/sblevels.json");
   const slayerXp = leveling.slayer_xp;
 
   return {
@@ -75,7 +70,6 @@ async function readLeveling(skills: APIData) {
       Object.entries<APIData>(skills).map(([id, { maxLevel }]) => [id.toLowerCase(), maxLevel])
     ),
     runecrafting_xp: xpTable("RUNECRAFTING"),
-    sblevel_colours,
     // NEU copies Revenant's 15 XP for Tarantula level 2, but the game asks 25.
     slayer_xp: { ...slayerXp, spider: slayerXp.spider.with(1, 25) },
     slayer_to_highest_tier: leveling.slayer_to_highest_tier,
@@ -235,7 +229,7 @@ try {
     ),
     writeFile(
       new URL("NOTICE.md", out),
-      `The skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}. The level colors in leveling.json are derived from it at ${NEU_BEFORE_REMOVAL}, before it removed them. All of it is under NEU-REPO's MIT license:\n\n${license}`
+      `The skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
     ),
   ]);
 
