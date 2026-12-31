@@ -1,8 +1,5 @@
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-  #[error(transparent)]
-  Io(#[from] std::io::Error),
-
   #[error("The provided image is not a valid skin texture")]
   InvalidSkinTexture,
 
@@ -11,9 +8,6 @@ pub enum Error {
 
   #[error(transparent)]
   Image(#[from] image::ImageError),
-
-  #[error("Failed to render skin")]
-  RenderFailure,
 
   #[error(transparent)]
   RequestDevice(#[from] wgpu::RequestDeviceError),

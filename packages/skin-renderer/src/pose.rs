@@ -1,0 +1,82 @@
+use cgmath::{Deg, Quaternion, Rotation3, Vector3, Zero};
+#[cfg(not(target_arch = "wasm32"))]
+use napi_derive::napi;
+
+use crate::geometry::{Geometry, Rotation};
+use crate::model::Part;
+
+const SNEAK_DROP: f32 = 3.2;
+const SNEAK_CAPE_DROP: f32 = 2.27;
+
+#[cfg_attr(not(target_arch = "wasm32"), napi(string_enum = "lowercase"))]
+#[derive(Clone, Copy, Default)]
+pub enum Pose {
+  #[default]
+  Standing,
+  Punch,
+  Sneak,
+  Jump,
+  Swim,
+  Fly,
+}
+
+pub struct PartPose {
+  pub rotation: Vector3<f32>,
+  pub offset: Vector3<f32>,
+}
+
+fn part_pose(rotation: [f32; 3], offset: [f32; 3]) -> PartPose {
+  PartPose {
+    rotation: rotation.into(),
+    offset: offset.into(),
+  }
+}
+
+impl Pose {
+  // The y and z rotations are flipped from the game's for this renderer's axes
+  pub fn part(self, part: Part) -> PartPose {
+    match (self, part) {
+      (Pose::Punch, Part::RightArm) => part_pose([-79.0, 0.0, 16.0], [0.0; 3]),
+
+      (Pose::Sneak, Part::Head) => part_pose([0.0; 3], [0.0, -1.0, 0.0]),
+      (Pose::Sneak, Part::Body) => part_pose([28.6, 0.0, 0.0], [0.0; 3]),
+      (Pose::Sneak, Part::RightArm | Part::LeftArm) => part_pose([22.9, 0.0, 0.0], [0.0; 3]),
+      (Pose::Sneak, Part::RightLeg | Part::LeftLeg) => part_pose([0.0; 3], [0.0, 3.0, -4.0]),
+
+      (Pose::Jump, Part::RightArm) => part_pose([-34.0, 0.0, 0.0], [0.0; 3]),
+      (Pose::Jump, Part::LeftArm) => part_pose([34.0, 0.0, 0.0], [0.0; 3]),
+      (Pose::Jump, Part::RightLeg) => part_pose([48.0, 0.0, 0.0], [0.0; 3]),
+      (Pose::Jump, Part::LeftLeg) => part_pose([-48.0, 0.0, 0.0], [0.0; 3]),
+
+      (Pose::Swim | Pose::Fly, Part::Head) => part_pose([-75.0, 0.0, 0.0], [0.0; 3]),
+      (Pose::Swim, Part::RightArm) => part_pose([180.0, 0.0, 14.0], [0.0; 3]),
+      (Pose::Swim, Part::LeftArm) => part_pose([180.0, 0.0, -14.0], [0.0; 3]),
+      (Pose::Swim, Part::RightLeg) => part_pose([10.0, 0.0, 0.0], [0.0; 3]),
+      (Pose::Swim, Part::LeftLeg) => part_pose([-10.0, 0.0, 0.0], [0.0; 3]),
+
+      (Pose::Fly, Part::RightArm) => part_pose([0.0, 0.0, -10.0], [0.0; 3]),
+      (Pose::Fly, Part::LeftArm) => part_pose([0.0, 0.0, 10.0], [0.0; 3]),
+
+      _ => part_pose([0.0; 3], [0.0; 3]),
+    }
+  }
+
+  pub fn cape(self) -> PartPose {
+    match self {
+      Pose::Sneak => part_pose([25.0, 0.0, 0.0], [0.0, SNEAK_DROP - SNEAK_CAPE_DROP, 0.28]),
+      Pose::Jump => part_pose([25.0, 0.0, 0.0], [0.0; 3]),
+      _ => part_pose([0.0; 3], [0.0; 3]),
+    }
+  }
+
+  pub fn place(self, geometry: &mut Geometry) {
+    match self {
+      Pose::Sneak => geometry.translate(Vector3::new(0.0, -SNEAK_DROP, 0.0)),
+      Pose::Swim | Pose::Fly => geometry.rotate_around(Rotation {
+        quaternion: Quaternion::from_angle_x(Deg(90.0)),
+        pivot: Vector3::zero(),
+      }),
+      Pose::Standing | Pose::Punch | Pose::Jump => {}
+    }
+  }
+}

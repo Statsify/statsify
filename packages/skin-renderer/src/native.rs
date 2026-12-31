@@ -1,37 +1,57 @@
-use async_once::AsyncOnce;
-use lazy_static::lazy_static;
+use cgmath::{EuclideanSpace, Point3};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use tokio::sync::OnceCell;
 
 use crate::armor::Armor;
+use crate::camera::{Camera, OrbitalCamera};
 use crate::model::{Model, ModelKind, ModelOptions, ModelOuterLayer};
+use crate::pose::Pose;
 use crate::renderer::native::NativeBackend;
-use crate::renderer::SkinRenderer;
+use crate::renderer::{SkinRender, SkinRenderer};
 
-lazy_static! {
-  static ref SKIN_RENDERER: AsyncOnce<SkinRenderer<NativeBackend>> = AsyncOnce::new(async {
-    SkinRenderer::new(460, 800)
-      .await
-      .expect("skin renderer initialized")
-  });
-}
+const SKIN_WIDTH: u32 = 460;
+const SKIN_HEIGHT: u32 = 800;
+
+static SKIN_RENDERER: OnceCell<SkinRenderer<NativeBackend>> = OnceCell::const_new();
 
 #[napi(object)]
 #[derive(Default)]
 pub struct RenderOptions {
   pub armor: Option<Armor>,
   pub glint: Option<Uint8Array>,
+  pub cape: Option<Uint8Array>,
+  /// Camera angle around the player in radians, where 0 faces the front and π the back.
+  pub yaw: Option<f64>,
+  pub pose: Option<Pose>,
 }
 
 #[napi]
 pub async fn render_skin(
-  skin: &[u8],
+  skin: Uint8Array,
   slim: bool,
   extruded: bool,
   options: Option<RenderOptions>,
 ) -> Result<Buffer> {
-  let renderer = SKIN_RENDERER.get().await;
+  let renderer = SKIN_RENDERER
+    .get_or_try_init(|| SkinRenderer::new(SKIN_WIDTH, SKIN_HEIGHT))
+    .await?;
+  let options = options.unwrap_or_default();
 
+  let png = spawn_blocking(move || draw_skin(renderer, &skin, slim, extruded, options))
+    .await
+    .map_err(|error| Error::from_reason(error.to_string()))??;
+
+  Ok(png.into())
+}
+
+fn draw_skin(
+  renderer: &SkinRenderer<NativeBackend>,
+  skin: &[u8],
+  slim: bool,
+  extruded: bool,
+  options: RenderOptions,
+) -> Result<SkinRender> {
   let model_kind = if slim {
     ModelKind::Slim
   } else {
@@ -44,8 +64,6 @@ pub async fn render_skin(
     ModelOuterLayer::D2
   };
 
-  let options = options.unwrap_or_default();
-
   let model = Model::load(
     renderer,
     skin,
@@ -54,9 +72,18 @@ pub async fn render_skin(
     &ModelOptions {
       armor: options.armor.unwrap_or_default(),
       glint: options.glint.as_deref(),
+      cape: options.cape.as_deref(),
+      pose: options.pose.unwrap_or_default(),
     },
   )?;
-  let buffer = renderer.render(&model).await?;
 
-  Ok(buffer.into())
+  let mut camera = OrbitalCamera::new(Point3::origin(), SKIN_WIDTH as f32, SKIN_HEIGHT as f32);
+
+  if let Some(yaw) = options.yaw {
+    camera = camera.with_theta(yaw as f32);
+  }
+
+  let camera = Camera::Orbital(camera.fitted(model.points()));
+
+  Ok(renderer.render(&model, &camera)?)
 }

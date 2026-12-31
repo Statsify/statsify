@@ -14,7 +14,7 @@ use winit::event::{ElementState, MouseScrollDelta};
 
 pub use self::backend::Backend;
 use self::backend::OutputTexture;
-use crate::camera::{Camera, CameraUniform, OrbitalCamera};
+use crate::camera::{Camera, CameraUniform};
 use crate::error::Result;
 use crate::geometry::vertex::{Vertex, VertexDescriptor};
 use crate::instance::InstanceRaw;
@@ -34,15 +34,7 @@ pub struct SkinRenderer<T: Backend> {
   sampler: wgpu::Sampler,
   glint_sampler: wgpu::Sampler,
 
-  camera: Camera,
-  camera_uniform: CameraUniform,
-  camera_buffer: wgpu::Buffer,
-
-  light_uniform: LightUniform,
-  light_buffer: wgpu::Buffer,
-
-  camera_bind_group: wgpu::BindGroup,
-  light_bind_group: wgpu::BindGroup,
+  uniform_bind_group_layout: wgpu::BindGroupLayout,
   render_pipeline: wgpu::RenderPipeline,
   attachment_pipeline: wgpu::RenderPipeline,
   enchanted_pipeline: wgpu::RenderPipeline,
@@ -95,11 +87,20 @@ impl<T: Backend> SkinRenderer<T> {
       ..Default::default()
     });
 
-    let (camera, camera_uniform, camera_buffer, camera_bind_group_layout, camera_bind_group) =
-      Self::create_camera(device, &config);
-
-    let (light_uniform, light_buffer, light_bind_group_layout, light_bind_group) =
-      Self::create_light(device, &camera);
+    let uniform_bind_group_layout =
+      device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        entries: &[wgpu::BindGroupLayoutEntry {
+          binding: 0,
+          visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
+          ty: wgpu::BindingType::Buffer {
+            ty: wgpu::BufferBindingType::Uniform,
+            has_dynamic_offset: false,
+            min_binding_size: None,
+          },
+          count: None,
+        }],
+        label: Some("uniform_bind_group_layout"),
+      });
 
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
       label: Some("shader.wgsl"),
@@ -108,8 +109,8 @@ impl<T: Backend> SkinRenderer<T> {
 
     let bind_group_layouts = [
       Some(&texture_bind_group_layout),
-      Some(&camera_bind_group_layout),
-      Some(&light_bind_group_layout),
+      Some(&uniform_bind_group_layout),
+      Some(&uniform_bind_group_layout),
     ];
 
     let render_pipeline = Self::create_render_pipeline(
@@ -135,8 +136,8 @@ impl<T: Backend> SkinRenderer<T> {
       &shader,
       &[
         Some(&texture_bind_group_layout),
-        Some(&camera_bind_group_layout),
-        Some(&light_bind_group_layout),
+        Some(&uniform_bind_group_layout),
+        Some(&uniform_bind_group_layout),
         Some(&texture_bind_group_layout),
       ],
       &config,
@@ -154,15 +155,7 @@ impl<T: Backend> SkinRenderer<T> {
       sampler,
       glint_sampler,
 
-      camera,
-      camera_uniform,
-      camera_buffer,
-
-      light_uniform,
-      light_buffer,
-
-      camera_bind_group,
-      light_bind_group,
+      uniform_bind_group_layout,
       render_pipeline,
       attachment_pipeline,
       enchanted_pipeline,
@@ -170,99 +163,6 @@ impl<T: Backend> SkinRenderer<T> {
 
       depth_texture,
     })
-  }
-
-  fn create_camera(
-    device: &wgpu::Device,
-    config: &wgpu::SurfaceConfiguration,
-  ) -> (
-    Camera,
-    CameraUniform,
-    wgpu::Buffer,
-    wgpu::BindGroupLayout,
-    wgpu::BindGroup,
-  ) {
-    let camera = Camera::Orbital(OrbitalCamera::new(
-      (0.0, 0.0, 0.0).into(),
-      config.width as f32,
-      config.height as f32,
-    ));
-
-    let camera_uniform = CameraUniform::new(&camera);
-
-    let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-      label: Some("Camera Buffer"),
-      contents: cast_slice(&[camera_uniform]),
-      usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-    });
-
-    let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-      entries: &[wgpu::BindGroupLayoutEntry {
-        binding: 0,
-        visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
-        ty: wgpu::BindingType::Buffer {
-          ty: wgpu::BufferBindingType::Uniform,
-          has_dynamic_offset: false,
-          min_binding_size: None,
-        },
-        count: None,
-      }],
-      label: Some("camera_bind_group_layout"),
-    });
-
-    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-      layout: &layout,
-      entries: &[wgpu::BindGroupEntry {
-        binding: 0,
-        resource: buffer.as_entire_binding(),
-      }],
-      label: Some("camera_bind_group"),
-    });
-
-    (camera, camera_uniform, buffer, layout, bind_group)
-  }
-
-  fn create_light(
-    device: &wgpu::Device,
-    camera: &Camera,
-  ) -> (
-    LightUniform,
-    wgpu::Buffer,
-    wgpu::BindGroupLayout,
-    wgpu::BindGroup,
-  ) {
-    let light_uniform = LightUniform::from(camera);
-
-    let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-      label: Some("Light VB"),
-      contents: bytemuck::cast_slice(&[light_uniform]),
-      usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-    });
-
-    let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-      entries: &[wgpu::BindGroupLayoutEntry {
-        binding: 0,
-        visibility: wgpu::ShaderStages::VERTEX | wgpu::ShaderStages::FRAGMENT,
-        ty: wgpu::BindingType::Buffer {
-          ty: wgpu::BufferBindingType::Uniform,
-          has_dynamic_offset: false,
-          min_binding_size: None,
-        },
-        count: None,
-      }],
-      label: None,
-    });
-
-    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-      layout: &layout,
-      entries: &[wgpu::BindGroupEntry {
-        binding: 0,
-        resource: buffer.as_entire_binding(),
-      }],
-      label: None,
-    });
-
-    (light_uniform, buffer, layout, bind_group)
   }
 
   fn create_render_pipeline(
@@ -324,8 +224,15 @@ impl<T: Backend> SkinRenderer<T> {
     })
   }
 
-  fn render_sync(&self, model: &Model) -> (wgpu::CommandEncoder, OutputTexture<'_>) {
+  fn render_sync(
+    &self,
+    model: &Model,
+    camera: &Camera,
+  ) -> (wgpu::CommandEncoder, OutputTexture<'_>) {
     let device = self.backend.device();
+    let camera_bind_group = self.uniform_bind_group(cast_slice(&[CameraUniform::new(camera)]));
+    let light_bind_group = self.uniform_bind_group(cast_slice(&[LightUniform::from(camera)]));
+
     let output_texture = self.backend.get_output_texture();
     let view = T::create_view(&output_texture);
 
@@ -360,24 +267,38 @@ impl<T: Backend> SkinRenderer<T> {
 
       render_pass.set_vertex_buffer(1, self.instance_buffer.slice(..));
       render_pass.set_pipeline(&self.render_pipeline);
-      render_pass.draw_model(model, &self.camera_bind_group, &self.light_bind_group);
+      render_pass.draw_model(model, &camera_bind_group, &light_bind_group);
 
       render_pass.set_pipeline(&self.attachment_pipeline);
-      render_pass.draw_attachments(
-        model,
-        false,
-        &self.camera_bind_group,
-        &self.light_bind_group,
-      );
+      render_pass.draw_attachments(model, false, &camera_bind_group, &light_bind_group);
 
       if let Some(glint) = model.glint() {
         render_pass.set_pipeline(&self.enchanted_pipeline);
         render_pass.set_bind_group(3, &glint.bind_group, &[]);
-        render_pass.draw_attachments(model, true, &self.camera_bind_group, &self.light_bind_group);
+        render_pass.draw_attachments(model, true, &camera_bind_group, &light_bind_group);
       }
     };
 
     (encoder, output_texture)
+  }
+
+  fn uniform_bind_group(&self, contents: &[u8]) -> wgpu::BindGroup {
+    let device = self.backend.device();
+
+    let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+      label: None,
+      contents,
+      usage: wgpu::BufferUsages::UNIFORM,
+    });
+
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
+      layout: &self.uniform_bind_group_layout,
+      entries: &[wgpu::BindGroupEntry {
+        binding: 0,
+        resource: buffer.as_entire_binding(),
+      }],
+      label: None,
+    })
   }
 
   pub fn device(&self) -> &wgpu::Device {
@@ -423,7 +344,7 @@ impl SkinRenderer<wasm::WasmBackend> {
   }
 
   pub fn render(&self, model: &Model) {
-    let (encoder, output_texture) = self.render_sync(model);
+    let (encoder, output_texture) = self.render_sync(model, &self.backend.camera);
 
     self
       .backend
@@ -432,16 +353,6 @@ impl SkinRenderer<wasm::WasmBackend> {
 
   pub fn window(&self) -> &Window {
     self.backend.window()
-  }
-
-  pub fn update(&mut self) {
-    let queue = self.backend.queue();
-
-    self.camera_uniform.update_view_projection(&self.camera);
-    queue.write_buffer(&self.camera_buffer, 0, cast_slice(&[self.camera_uniform]));
-
-    self.light_uniform.update_position(self.camera.eye().into());
-    queue.write_buffer(&self.light_buffer, 0, cast_slice(&[self.light_uniform]));
   }
 
   pub fn process_mouse_input(&mut self, state: &ElementState) {
@@ -453,7 +364,7 @@ impl SkinRenderer<wasm::WasmBackend> {
       return;
     }
 
-    self.camera.process_mouse_movement(delta);
+    self.backend.camera.process_mouse_movement(delta);
   }
 
   pub fn process_mouse_scroll(&mut self, delta: &MouseScrollDelta) {
@@ -462,8 +373,10 @@ impl SkinRenderer<wasm::WasmBackend> {
     }
 
     match delta {
-      MouseScrollDelta::LineDelta(_, y) => self.camera.process_mouse_scroll(*y as f32),
-      MouseScrollDelta::PixelDelta(delta) => self.camera.process_mouse_scroll(delta.y as f32),
+      MouseScrollDelta::LineDelta(_, y) => self.backend.camera.process_mouse_scroll(*y as f32),
+      MouseScrollDelta::PixelDelta(delta) => {
+        self.backend.camera.process_mouse_scroll(delta.y as f32)
+      }
     }
   }
 
@@ -489,8 +402,8 @@ impl SkinRenderer<native::NativeBackend> {
     Self::create(backend).await
   }
 
-  pub async fn render(&self, model: &Model) -> Result<SkinRender> {
-    let (encoder, _) = self.render_sync(model);
-    self.backend.handle_encoder_after_render(encoder).await
+  pub fn render(&self, model: &Model, camera: &Camera) -> Result<SkinRender> {
+    let (encoder, _) = self.render_sync(model, camera);
+    self.backend.handle_encoder_after_render(encoder)
   }
 }

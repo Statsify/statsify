@@ -22,10 +22,6 @@ impl LightUniform {
       _padding2: 0,
     }
   }
-
-  pub fn update_position(&mut self, position: [f32; 3]) {
-    self.position = position;
-  }
 }
 
 impl From<&Camera> for LightUniform {

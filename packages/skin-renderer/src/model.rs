@@ -9,6 +9,7 @@ use crate::geometry::{BoxGeometry, Geometry, OuterLayerGeometry, Rotation, Textu
 use crate::instance::InstanceRaw;
 use crate::material::Material;
 use crate::mesh::{DrawMesh, Mesh};
+use crate::pose::{PartPose, Pose};
 use crate::renderer::{Backend, SkinRenderer};
 use crate::skin_loader::load_skin_from_memory;
 
@@ -37,6 +38,8 @@ pub enum ModelOuterLayer {
 const VOXEL_3D_THICKNESS: f32 = 0.75;
 const SKULL_SCALE: f32 = 1.1875;
 const SKULL_HAT_INFLATION: f32 = 0.25;
+const CAPE_SIZE: Coordinate<u32> = (64, 32);
+const STANDING_CAPE_ANGLE: f32 = 6.0;
 
 struct Placement {
   position: Vector3<f32>,
@@ -55,7 +58,7 @@ pub enum Part {
 }
 
 impl Part {
-  fn placement(self, arm_width: f32) -> Placement {
+  fn placement(self, arm_width: f32, pose: Pose) -> Placement {
     let side = match self {
       Part::RightArm | Part::RightLeg => -1.0,
       _ => 1.0,
@@ -88,11 +91,17 @@ impl Part {
       ),
     };
 
+    let PartPose { rotation, offset } = pose.part(self);
+    let position = position + offset;
+    let quaternion = Quaternion::from_angle_z(Deg(rest_angle + rotation.z))
+      * Quaternion::from_angle_y(Deg(rotation.y))
+      * Quaternion::from_angle_x(Deg(rotation.x));
+
     Placement {
       position,
       dimensions,
       rotation: Rotation {
-        quaternion: Quaternion::from_angle_z(Deg(rest_angle)),
+        quaternion,
         pivot: position + Vector3::unit_y() * pivot_height,
       },
     }
@@ -129,12 +138,13 @@ impl Part {
     piece: &ArmorPiece,
     inflation: f32,
     layout_size: Coordinate<u32>,
+    pose: Pose,
   ) -> Geometry {
     let Placement {
       position,
       dimensions,
       rotation,
-    } = self.placement(ModelKind::Classic.arm_width());
+    } = self.placement(ModelKind::Classic.arm_width(), pose);
 
     let armor_box = |texture_region, inflation| {
       BoxGeometry {
@@ -193,7 +203,7 @@ struct BodyPart<'a> {
 }
 
 impl<'a> BodyPart<'a> {
-  fn create(self, scale: f32, device: &wgpu::Device) -> (Mesh, Mesh) {
+  fn create(self, scale: f32) -> (Geometry, Geometry) {
     let texture_size = (64, 64);
 
     let Placement {
@@ -253,10 +263,7 @@ impl<'a> BodyPart<'a> {
     inner_geometry.scale_around(scale, position);
     outer_geometry.scale_around(scale, position);
 
-    (
-      Mesh::from_geometry(device, inner_geometry),
-      Mesh::from_geometry(device, outer_geometry),
-    )
+    (inner_geometry, outer_geometry)
   }
 }
 
@@ -271,12 +278,32 @@ pub struct Model {
   meshes: Vec<Mesh>,
   attachments: Vec<Attachment>,
   glint: Option<Material>,
+  pose: Pose,
+  points: Vec<Vector3<f32>>,
+}
+
+fn posed_mesh(
+  device: &wgpu::Device,
+  pose: Pose,
+  mut geometry: Geometry,
+  points: &mut Vec<Vector3<f32>>,
+) -> Mesh {
+  pose.place(&mut geometry);
+  points.extend(
+    geometry
+      .vertices
+      .iter()
+      .map(|vertex| Vector3::from(vertex.position)),
+  );
+  Mesh::from_geometry(device, geometry)
 }
 
 #[derive(Default)]
 pub struct ModelOptions<'a> {
   pub armor: Armor,
   pub glint: Option<&'a [u8]>,
+  pub cape: Option<&'a [u8]>,
+  pub pose: Pose,
 }
 
 impl Model {
@@ -288,15 +315,16 @@ impl Model {
     options: &ModelOptions,
   ) -> Result<Self> {
     let armor = &options.armor;
+    let pose = options.pose;
     let arm_width = kind.arm_width();
     let image = load_skin_from_memory(skin)?;
 
-    let (inner_meshes, outer_meshes): (Vec<Mesh>, Vec<Mesh>) = Part::iter()
+    let (inner_geometries, outer_geometries): (Vec<Geometry>, Vec<Geometry>) = Part::iter()
       .map(|part| {
         let (layer1_location, layer2_location) = part.skin_layer_locations();
 
         BodyPart {
-          placement: part.placement(arm_width),
+          placement: part.placement(arm_width, pose),
           image: &image,
           layer1_location,
           layer2_location,
@@ -306,15 +334,24 @@ impl Model {
             outer_layer
           },
         }
-        .create(part.z_fighting_scale(), renderer.device())
+        .create(part.z_fighting_scale())
       })
       .unzip();
 
+    let mut points = vec![];
+    let meshes = inner_geometries
+      .into_iter()
+      .chain(outer_geometries)
+      .map(|geometry| posed_mesh(renderer.device(), pose, geometry, &mut points))
+      .collect();
+
     let mut model = Self {
       material: renderer.material(&image),
-      meshes: inner_meshes.into_iter().chain(outer_meshes).collect(),
+      meshes,
       attachments: vec![],
       glint: None,
+      pose,
+      points,
     };
 
     model.attach_armor(renderer, armor)?;
@@ -324,7 +361,19 @@ impl Model {
       model.glint = Some(renderer.glint_material(&glint.into_rgba8()));
     }
 
+    if let Some(cape) = options.cape {
+      model.attach_cape(
+        renderer,
+        &image::load_from_memory(cape)?.into_rgba8(),
+        armor.chestplate.is_some(),
+      );
+    }
+
     Ok(model)
+  }
+
+  pub fn points(&self) -> &[Vector3<f32>] {
+    &self.points
   }
 
   fn attach_armor<T: Backend>(&mut self, renderer: &SkinRenderer<T>, armor: &Armor) -> Result<()> {
@@ -334,14 +383,10 @@ impl Model {
       let mut geometry = Geometry::new(vec![], vec![]);
 
       for part in parts {
-        geometry.combine(part.armor_geometry(piece, inflation, layout_size));
+        geometry.combine(part.armor_geometry(piece, inflation, layout_size, self.pose));
       }
 
-      self.attachments.push(Attachment {
-        material: renderer.material(&texture),
-        mesh: Mesh::from_geometry(renderer.device(), geometry),
-        enchanted: piece.enchanted,
-      });
+      self.attach(renderer, &texture, geometry, piece.enchanted);
     }
 
     Ok(())
@@ -349,6 +394,64 @@ impl Model {
 
   pub fn glint(&self) -> Option<&Material> {
     self.glint.as_ref()
+  }
+
+  fn attach_cape<T: Backend>(
+    &mut self,
+    renderer: &SkinRenderer<T>,
+    cape: &RgbaImage,
+    chestplate: bool,
+  ) {
+    let body = Part::Body.placement(ModelKind::Classic.arm_width(), Pose::Standing);
+
+    let (lift, gap) = if chestplate { (0.85, 1.1) } else { (0.0, 0.0) };
+    let top = body.position.y + body.dimensions.y / 2.0 + lift;
+    let back = body.position.z - body.dimensions.z / 2.0 - gap;
+
+    let dimensions = Vector3::new(10.0, 16.0, 1.0);
+    let position = Vector3::new(0.0, top - dimensions.y / 2.0, back - dimensions.z / 2.0);
+
+    let facing_back = Quaternion::from_angle_y(Deg(180.0));
+
+    let mut geometry = BoxGeometry {
+      position,
+      dimensions,
+      texture_region: TextureRegion {
+        location: (0, 0),
+        texture_size: CAPE_SIZE,
+        mirror: false,
+      },
+      rotation: Rotation {
+        quaternion: facing_back,
+        pivot: position,
+      },
+      inflation: 0.0,
+    }
+    .create();
+
+    let PartPose { rotation, offset } = self.pose.cape();
+
+    geometry.rotate_around(Rotation {
+      quaternion: Quaternion::from_angle_x(Deg(STANDING_CAPE_ANGLE + rotation.x)),
+      pivot: Vector3::new(0.0, top, back),
+    });
+    geometry.translate(offset);
+
+    self.attach(renderer, cape, geometry, false);
+  }
+
+  fn attach<T: Backend>(
+    &mut self,
+    renderer: &SkinRenderer<T>,
+    image: &RgbaImage,
+    geometry: Geometry,
+    enchanted: bool,
+  ) {
+    self.attachments.push(Attachment {
+      material: renderer.material(image),
+      mesh: posed_mesh(renderer.device(), self.pose, geometry, &mut self.points),
+      enchanted,
+    });
   }
 
   pub fn to_raw() -> InstanceRaw {
