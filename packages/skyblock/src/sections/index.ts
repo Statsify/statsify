@@ -16,47 +16,57 @@ import { toSkyBlockLevel } from "#leveling";
 import type { ItemsResource, Level } from "#types";
 import type { APIData } from "@statsify/util";
 
-type SectionNeed = "items";
-
-export interface SectionInput {
+interface MemberInput {
   profile: APIData;
   member: APIData;
-  items?: ItemsResource;
 }
+
+interface NeedInputs {
+  items: ItemsResource;
+}
+
+type SectionNeed = keyof NeedInputs;
+
+export interface SectionInput extends MemberInput, NeedInputs {}
 
 export interface MemberView {
-  accessories?: AccessoriesSection | null;
-  skills?: SkillsSection | null;
-  pets?: PetsSection;
-  hotm?: HotmSection;
-  dungeons?: DungeonsSection;
-  slayers?: SlayersSection;
-  level?: Level;
+  accessories: AccessoriesSection | null;
+  skills: SkillsSection | null;
+  pets: PetsSection;
+  hotm: HotmSection;
+  dungeons: DungeonsSection;
+  slayers: SlayersSection;
+  level: Level;
 }
 
-interface Section<K extends keyof MemberView> {
-  needs: SectionNeed[];
-  compute(input: SectionInput): Promise<MemberView[K]>;
+interface Section<View, Need extends SectionNeed = SectionNeed> {
+  needs: Need[];
+  compute: (input: MemberInput & Pick<NeedInputs, Need>) => Promise<View>;
 }
 
-export const SECTIONS: { [K in keyof MemberView]-?: Section<K> } = {
-  accessories: {
+// Checks that a section reads only the needs it lists, since the rest may not be loaded.
+const defineSection = <View, Need extends SectionNeed = never>(
+  section: Section<View, Need>
+): Section<View> => section;
+
+export const SECTIONS: { [K in keyof MemberView]: Section<MemberView[K]> } = {
+  accessories: defineSection({
     needs: ["items"],
-    compute: async ({ member, items }) => getAccessories(member, items!),
-  },
-  dungeons: { needs: [], compute: async ({ member }) => getDungeons(member) },
-  hotm: { needs: [], compute: async ({ member }) => getHotm(member) },
-  level: {
+    compute: async ({ member, items }) => getAccessories(member, items),
+  }),
+  dungeons: defineSection({ needs: [], compute: async ({ member }) => getDungeons(member) }),
+  hotm: defineSection({ needs: [], compute: async ({ member }) => getHotm(member) }),
+  level: defineSection({
     needs: [],
     compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
-  },
-  pets: {
-    needs: [],
+  }),
+  pets: defineSection({
+    needs: ["items"],
     compute: async ({ member, items }) => getPets(member, items),
-  },
-  skills: {
+  }),
+  skills: defineSection({
     needs: [],
     compute: async ({ profile, member }) => getSkills(profile, member),
-  },
-  slayers: { needs: [], compute: async ({ member }) => getSlayers(member) },
+  }),
+  slayers: defineSection({ needs: [], compute: async ({ member }) => getSlayers(member) }),
 };

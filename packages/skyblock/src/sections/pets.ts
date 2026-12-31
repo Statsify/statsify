@@ -28,7 +28,7 @@ interface PetView {
   texture: ItemTexture;
 }
 
-function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
+function toPetView(pet: APIData, items: ItemsResource): PetView {
   const { rarity, level } = getLeveledPet(pet);
 
   return {
@@ -42,7 +42,7 @@ function toPetView(pet: APIData, items: ItemsResource | undefined): PetView {
   };
 }
 
-export function getPets(member: APIData, items?: ItemsResource): PetsSection {
+export function getPets(member: APIData, items: ItemsResource): PetsSection {
   const raw: APIData[] = member.pets_data?.pets ?? [];
   const pets = raw
     .map((pet) => toPetView(pet, items))

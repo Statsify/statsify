@@ -74,7 +74,7 @@ export function toSkyBlockLevel(xp: number): Level {
   };
 }
 
-export function getBoostedRarity(pet: APIData): Rarity {
+function getBoostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
 
   if (pet.heldItem !== "PET_ITEM_TIER_BOOST") return rarity;
@@ -96,7 +96,7 @@ function getPetOffset(type: string, rarity: Rarity) {
   return offsets[rarity] ?? offsets[highest];
 }
 
-export function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level {
+function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level {
   const offset = getPetOffset(pet.type, rarity);
 
   if (offset === undefined) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);
@@ -120,18 +120,17 @@ export function getLeveledPet(pet: APIData): LeveledPet {
   return { type: pet.type, rarity, level: getPetLevel(pet, rarity) };
 }
 
-// Common scores 1 up to Mythic's 6, and every other tier 0.
-const getPetScorePoints = (tier: Rarity) => PET_RARITIES.indexOf(tier) + 1;
-
 export function getPetScore(pets: LeveledPet[]) {
   const bestScores = new Map<string, number>();
 
   for (const { type, rarity, level } of pets) {
-    const points = getPetScorePoints(rarity);
+    // Common scores 1 up to Mythic's 6, and every other tier 0.
+    const points = PET_RARITIES.indexOf(rarity) + 1;
 
     if (points === 0) continue;
 
-    const score = points + Number(level.level === level.maxLevel);
+    const isMaxed = level.level === level.maxLevel;
+    const score = isMaxed ? points + 1 : points;
     bestScores.set(type, Math.max(score, bestScores.get(type) ?? 0));
   }
 
