@@ -36,7 +36,7 @@ const LEVEL_COLORS = [
 
 const getLevelColor = (level: number) => LEVEL_COLORS.findLast(({ req }) => level >= req)!.color;
 
-const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
+export const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] ?? "normal";
 
 export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
@@ -106,7 +106,7 @@ export const getCoopMembers = (profile: APIData) =>
   Object.values<APIData>(profile.members).filter((member) => !isPending(member));
 
 // A member who left keeps a deletion_notice.
-function isMember(profile: APIData, uuid: string) {
+export function isMember(profile: APIData, uuid: string) {
   const member = profile.members[uuid];
   if (!member) return false;
   return member.profile?.deletion_notice === undefined && !isPending(member);

@@ -18,6 +18,7 @@ import { SkinService } from "#skin";
 import {
   SkyBlockCopiesService,
   SkyBlockHeadsService,
+  SkyBlockLeaderboardService,
   SkyBlockPricesService,
   SkyBlockSearchService,
   SkyBlockService,
@@ -49,10 +50,12 @@ const redis = await createRedisConnection(await config("database.redisUrl"));
 const hypixelService = new HypixelService();
 const playerSearchService = new PlayerSearchService(redis);
 const playerLeaderboardService = new PlayerLeaderboardService(() => playerService, redis);
+const skyblockLeaderboardService = new SkyBlockLeaderboardService(() => playerService, redis);
 const playerService = new PlayerService(
   hypixelService,
   playerLeaderboardService,
-  playerSearchService
+  playerSearchService,
+  skyblockLeaderboardService
 );
 const guildLeaderboardService = new GuildLeaderboardService(redis);
 const skyblockSearchService = new SkyBlockSearchService(redis);
@@ -81,9 +84,11 @@ const app = createApp(
       playerService,
       hypixelService,
       skyblockPricesService,
+      skyblockLeaderboardService,
       redis
     ),
     skyblockHeadsService: new SkyBlockHeadsService(skinService, redis),
+    skyblockLeaderboardService,
     skyblockPricesService,
     skyblockSearchService,
     userService: new UserService(),

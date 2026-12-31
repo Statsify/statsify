@@ -28,6 +28,7 @@ import {
   NETWORTH_SECTION,
   SECTIONS,
   type Section,
+  type SectionInput,
   type SkyBlockSections,
   defineSection,
 } from "../sections/index.ts";
@@ -35,6 +36,7 @@ import {
 export interface NetworthSection {
   total: number;
   unsoulbound: number;
+  bank: number;
   coins: number;
   nonCosmetic: number;
   noInventory: boolean;
@@ -43,6 +45,11 @@ export interface NetworthSection {
   topItems: NetworthItem[];
   unpricedCount: number;
 }
+
+export type NetworthTotals = Pick<
+  NetworthSection,
+  "total" | "unsoulbound" | "bank" | "nonCosmetic" | "noInventory"
+>;
 
 interface NetworthItem {
   id: string;
@@ -207,18 +214,38 @@ function setNetworthItems(resource: APIData) {
   networthItemsUpdated = resource.lastUpdated;
 }
 
+async function readNetworth({ profile, member, museum, prices, rawItems }: SectionInput) {
+  setNetworthItems(rawItems);
+
+  const parsed = (await parseItems(member, museum ?? {})) as Items;
+  const calculator = ProfileNetworthCalculator.fromPreParsed(
+    member,
+    parsed,
+    profile.banking?.balance ?? 0
+  );
+
+  return { parsed, calculator, options: { prices: toNetworthPrices(prices) } };
+}
+
+export async function getNetworthTotals(input: SectionInput): Promise<NetworthTotals> {
+  const { calculator, options } = await readNetworth(input);
+  const total = await calculator.getNetworth({ ...options, onlyNetworth: true });
+  const nonCosmetic = await calculator.getNonCosmeticNetworth({ ...options, onlyNetworth: true });
+
+  return {
+    total: total.networth,
+    unsoulbound: total.unsoulboundNetworth,
+    bank: total.bank,
+    nonCosmetic: nonCosmetic.networth,
+    noInventory: total.noInventory,
+  };
+}
+
 const NETWORTH: Section<NetworthSection> = defineSection({
   needs: ["museum", "prices", "items", "rawItems"],
-  async compute({ profile, member, museum, prices, items, rawItems }) {
-    setNetworthItems(rawItems);
-
-    const parsed = (await parseItems(member, museum ?? {})) as Items;
-    const calculator = ProfileNetworthCalculator.fromPreParsed(
-      member,
-      parsed,
-      profile.banking?.balance ?? 0
-    );
-    const options = { prices: toNetworthPrices(prices) };
+  async compute(input) {
+    const { member, prices, items } = input;
+    const { parsed, calculator, options } = await readNetworth(input);
     const [total, unstacked, nonCosmetic, riftTotals] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
       calculator.getNetworth({ ...options, stackItems: false }),
@@ -229,6 +256,7 @@ const NETWORTH: Section<NetworthSection> = defineSection({
     return {
       total: total.networth,
       unsoulbound: total.unsoulboundNetworth,
+      bank: total.bank,
       coins: add(total.purse, total.bank, total.personalBank),
       nonCosmetic: nonCosmetic.networth,
       noInventory: total.noInventory,
