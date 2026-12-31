@@ -2178,6 +2178,20 @@
     }
   },
   "MEGALODON": {
+    "COMMON": {
+      "first": {
+        "ferocity": 0.1,
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.1,
+        "strength": 0.75
+      },
+      "last": {
+        "ferocity": 10,
+        "fishing_speed": 40,
+        "sea_creature_chance": 10,
+        "strength": 75
+      }
+    },
     "EPIC": {
       "first": {
         "ferocity": 0.1,
@@ -2193,6 +2207,34 @@
       }
     },
     "LEGENDARY": {
+      "first": {
+        "ferocity": 0.1,
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.1,
+        "strength": 0.75
+      },
+      "last": {
+        "ferocity": 10,
+        "fishing_speed": 40,
+        "sea_creature_chance": 10,
+        "strength": 75
+      }
+    },
+    "RARE": {
+      "first": {
+        "ferocity": 0.1,
+        "fishing_speed": 0.4,
+        "sea_creature_chance": 0.1,
+        "strength": 0.75
+      },
+      "last": {
+        "ferocity": 10,
+        "fishing_speed": 40,
+        "sea_creature_chance": 10,
+        "strength": 75
+      }
+    },
+    "UNCOMMON": {
       "first": {
         "ferocity": 0.1,
         "fishing_speed": 0.4,
