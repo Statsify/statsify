@@ -20,6 +20,20 @@ export declare class Textures {
    * skin's PNG in `skins`.
    */
   renderItem(item: ItemStack, scale: number, skins?: Record<string, Uint8Array> | undefined | null): Promise<Buffer>
+  /**
+   * Draws every item the packs define into one PNG: flat icons at scale 1 and the rest at 2 and
+   * 3. Dyed and potion items, player heads and banners look different from stack to stack,
+   * so it holds the textures a page needs to draw them instead.
+   */
+  atlas(): Promise<AtlasFiles>
+}
+
+export interface AtlasFiles {
+  png: Buffer
+  /** Where each icon and texture sits in the PNG, for the caller to add the PNG's name to. */
+  json: string
+  /** The items left out, each with the error that stopped it. */
+  skipped: Array<string>
 }
 
 export interface BannerLayer {
@@ -35,6 +49,8 @@ export interface ItemStack {
   itemModel?: string
   /** Hypixel's 1.8.9 items carry this as `ExtraAttributes`. */
   customData?: Record<string, unknown>
+  /** Text the page writes over the slot. */
+  count?: number
   damage?: number
   color?: number
   effects?: Array<PotionEffect>
@@ -43,6 +59,12 @@ export interface ItemStack {
   skin?: string
   /** A banner's, bottom layer first. */
   patterns?: Array<BannerLayer>
+  name?: string
+  lore?: Array<string>
+  tooltip?: Array<string>
+  unbreakable?: boolean
+  /** 1.8's `HideFlags`. */
+  hideFlags?: number
 }
 
 export interface PotionEffect {

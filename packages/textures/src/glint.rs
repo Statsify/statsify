@@ -6,6 +6,8 @@ use crate::canvas::channel;
 
 pub(crate) const GLINT: &str = "misc/enchanted_glint_item";
 
+pub(crate) const MS_PER_TICK: f64 = 50.0;
+
 const STRENGTH: f64 = 0.75;
 const ANGLE: f64 = PI / 18.0;
 
@@ -28,7 +30,11 @@ impl Glint {
     Self { squared: texture }
   }
 
-  pub(crate) fn draw(&self, icon: &mut RgbaImage) {
+  pub(crate) fn draw(&self, icon: &mut RgbaImage, tick: u32) {
+    let time = f64::from(tick) * MS_PER_TICK * 4.0;
+    let scroll_u = -(time % 110_000.0) / 110_000.0;
+    let scroll_v = (time % 30_000.0) / 30_000.0;
+
     let (width, height) = icon.dimensions();
     let (glint_width, glint_height) = self.squared.dimensions();
     let (sin, cos) = ANGLE.sin_cos();
@@ -45,8 +51,8 @@ impl Glint {
 
       let u = (f64::from(x) + 0.5) / f64::from(width) / 8.0;
       let v = (f64::from(y) + 0.5) / f64::from(height) / 8.0;
-      let glint_u = u * cos - v * sin;
-      let glint_v = u * sin + v * cos;
+      let glint_u = u * cos - v * sin + scroll_u;
+      let glint_v = u * sin + v * cos + scroll_v;
       let texel = self
         .squared
         .get_pixel(wrap(glint_u, glint_width), wrap(glint_v, glint_height));

@@ -24,6 +24,12 @@ pub enum Error {
   #[error("Drawing {0} needs its skin")]
   MissingSkin(String),
 
+  #[error("The packs have no English name for {0}")]
+  MissingName(String),
+
+  #[error("{0} isn't in the atlas")]
+  NotInAtlas(String),
+
   #[error(transparent)]
   Model(#[from] statsify_minecraft_models::Error),
 
@@ -39,6 +45,7 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+#[cfg(not(target_arch = "wasm32"))]
 impl From<Error> for napi::Error {
   fn from(value: Error) -> Self {
     Self::new(

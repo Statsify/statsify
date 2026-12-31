@@ -5,8 +5,13 @@ use crate::canvas::decode_png;
 use crate::pack::asset_path;
 use crate::{Error, PackStack, Result};
 
-impl PackStack {
-  pub(crate) fn texture(&self, id: &str) -> Result<RgbaImage> {
+/// Where items take their textures from: packs, or an atlas.
+pub(crate) trait Source {
+  fn texture(&self, id: &str) -> Result<RgbaImage>;
+}
+
+impl Source for PackStack {
+  fn texture(&self, id: &str) -> Result<RgbaImage> {
     let path = asset_path(id, "textures", ".png");
     let (file, mcmeta) = self
       .with_mcmeta(&path)?

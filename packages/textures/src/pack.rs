@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::io::{Cursor, Read};
 use std::path::Path;
 
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 use statsify_minecraft_models::ModelSource;
 
@@ -64,6 +65,10 @@ impl Pack {
     Ok(Self { files })
   }
 
+  fn paths(&self) -> impl Iterator<Item = &str> {
+    self.files.keys().map(String::as_str)
+  }
+
   fn get(&self, path: &str) -> Option<&[u8]> {
     self.files.get(path).map(Vec::as_slice)
   }
@@ -81,6 +86,16 @@ impl PackStack {
 
   pub fn get(&self, path: &str) -> Option<&[u8]> {
     self.packs.iter().rev().find_map(|pack| pack.get(path))
+  }
+
+  /// Every pack's files, with a path once for each pack that has it.
+  pub(crate) fn paths(&self) -> impl Iterator<Item = &str> {
+    self.packs.iter().flat_map(Pack::paths)
+  }
+
+  /// Every pack's copy of a file, lowest priority first.
+  pub(crate) fn all<'a>(&'a self, path: &'a str) -> impl Iterator<Item = &'a [u8]> {
+    self.packs.iter().filter_map(move |pack| pack.get(path))
   }
 
   pub fn json(&self, path: &str) -> Result<Option<Value>> {
@@ -111,7 +126,7 @@ impl ModelSource for PackStack {
   }
 }
 
-pub(crate) fn parse_json(file: &[u8], path: &str) -> Result<Value> {
+pub(crate) fn parse_json<T: DeserializeOwned>(file: &[u8], path: &str) -> Result<T> {
   serde_json::from_slice(file).map_err(|error| Error::InvalidJson {
     path: path.to_string(),
     reason: error.to_string(),
@@ -137,4 +152,15 @@ pub(crate) fn split_id(id: &str) -> (&str, &str) {
 pub(crate) fn asset_path(id: &str, folder: &str, extension: &str) -> String {
   let (namespace, path) = split_id(id);
   format!("assets/{namespace}/{folder}/{path}{extension}")
+}
+
+/// The resource at a path, the reverse of [`asset_path`], if the path is in that folder.
+pub(crate) fn resource_id(path: &str, folder: &str, extension: &str) -> Option<String> {
+  let (namespace, rest) = path.strip_prefix(ASSETS)?.split_once('/')?;
+  let name = rest
+    .strip_prefix(folder)?
+    .strip_prefix('/')?
+    .strip_suffix(extension)?;
+
+  Some(format!("{namespace}:{name}"))
 }
