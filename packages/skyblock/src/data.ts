@@ -1,0 +1,49 @@
+/**
+ * Copyright (c) Statsify
+ *
+ * This source code is licensed under the GNU GPL v3 license found in the
+ * LICENSE file in the root directory of this source tree.
+ * https://github.com/Statsify/statsify/blob/main/LICENSE
+ */
+
+import accessories from "./generated/accessories.json" with { type: "json" };
+import leveling from "./generated/leveling.json" with { type: "json" };
+import petTextures from "./generated/pet-textures.json" with { type: "json" };
+import pets from "./generated/pets.json" with { type: "json" };
+import { prettify } from "@statsify/util";
+import type { Rarity } from "#types";
+
+export const LEVELING = leveling as {
+  catacombs: number[];
+  HOTM: number[];
+  levelingCaps: Record<string, number>;
+  levelingXp: number[];
+  maxLevels: Record<string, number>;
+  runecraftingXp: number[];
+  slayerToHighestTier: Record<string, number>;
+  slayerXp: Record<string, number[]>;
+  social: number[];
+};
+
+export const PETS = pets as {
+  customPetLeveling: Record<
+    string,
+    {
+      petLevels?: number[];
+      maxLevel?: number;
+      rarityOffset?: Record<string, number>;
+    }
+  >;
+  idToDisplayName: Record<string, string>;
+  petLevels: number[];
+  petRarityOffset: Record<string, number>;
+};
+
+export const getPetName = (type: string) => PETS.idToDisplayName[type] ?? prettify(type);
+
+export const PET_TEXTURES = petTextures as {
+  pets: Record<string, Partial<Record<Rarity, string>>>;
+  skins: Record<string, string>;
+};
+
+export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
