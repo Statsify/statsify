@@ -167,7 +167,6 @@ const WIKI_BASE: Stats = {
   respiration: 30,
 };
 
-const HEALTH_PER_BESTIARY_MILESTONE = 2;
 const HEALTH_PER_CATACOMBS_LEVEL = 2;
 const CATACOMBS_HEALTH_LEVEL_LIMIT = 50;
 const HEALTH_PER_SKYBLOCK_LEVEL = 5;
@@ -179,7 +178,7 @@ function getProgressStats(member: APIData): Stats[] {
   const { level } = toSkyBlockLevel(member.leveling?.experience ?? 0);
 
   return [
-    { health: HEALTH_PER_BESTIARY_MILESTONE * milestone },
+    { health: milestone },
     { health: HEALTH_PER_CATACOMBS_LEVEL * Math.min(catacombs, CATACOMBS_HEALTH_LEVEL_LIMIT) },
     { health: HEALTH_PER_SKYBLOCK_LEVEL * level },
     { strength: Math.floor(level / SKYBLOCK_LEVELS_PER_STRENGTH) },
@@ -347,6 +346,20 @@ function getSlayerStats(member: APIData): Stats[] {
   ];
 }
 
+const TREE_GIFTS = [
+  { tree: "FIG", sweepPerTier: 1 },
+  { tree: "MANGROVE", sweepPerTier: 2 },
+  { tree: "HELIX", sweepPerTier: 3 },
+];
+
+function getTreeGiftStats(member: APIData): Stats[] {
+  const claimed = member.foraging?.tree_gifts?.milestone_tier_claimed;
+
+  return TREE_GIFTS.map(({ tree, sweepPerTier }) => ({
+    sweep: sweepPerTier * (claimed?.[tree] ?? 0),
+  }));
+}
+
 const FORTUNE_PER_UPGRADE = 4;
 const SWEEP_PER_POWER_LEVEL = 5;
 
@@ -439,6 +452,7 @@ export function getStats(profile: APIData, member: APIData, items: ItemsResource
     skills ? getSkillStats(skills) : {},
     ...getSlayerStats(member),
     ...getShopStats(member),
+    ...getTreeGiftStats(member),
     getTreeStats(getHotm(member).nodes, HOTM_LAYOUT),
     getTreeStats(getHotf(member)?.nodes ?? [], HOTF_LAYOUT),
     ...getProgressStats(member),

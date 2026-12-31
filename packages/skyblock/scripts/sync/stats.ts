@@ -26,12 +26,13 @@ export function sumStatValues(values: StatValue[]) {
   );
 }
 
+// The wiki gives players and pets no base Magic Find, though NEU still lists some.
 export function readNeuStats(stats: Record<string, number>) {
   const values: StatValue[] = [];
 
   for (const [id, value] of Object.entries(stats)) {
     const stat = parseStatName(prettify(id));
-    if (stat) values.push({ stat, value });
+    if (stat && stat !== "magic_find") values.push({ stat, value });
   }
 
   return sumStatValues(values);

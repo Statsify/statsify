@@ -234,12 +234,6 @@ export function readPetItems(items: APIData[]) {
   return effects;
 }
 
-// No pet has base Magic Find since 0.27.3, though NEU still lists two.
-const readPetBaseStats = (statNums: Record<string, number>) =>
-  Object.fromEntries(
-    Object.entries(readNeuStats(statNums)).filter(([stat]) => stat !== "magic_find")
-  );
-
 // The 200-level dragons' stats run from level 101 to 200.
 export function readPetnums(petnums: APIData) {
   const pets: APIData = {};
@@ -249,8 +243,8 @@ export function readPetnums(petnums: APIData) {
 
     for (const [rarity, stats] of Object.entries<APIData>(rarities)) {
       pets[type][rarity] = {
-        first: readPetBaseStats(stats[1].statNums),
-        last: readPetBaseStats(stats[100].statNums),
+        first: readNeuStats(stats[1].statNums),
+        last: readNeuStats(stats[100].statNums),
         levels: stats.stats_levelling_curve?.split(":").slice(0, 2).map(Number),
       };
     }
