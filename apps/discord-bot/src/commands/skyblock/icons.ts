@@ -6,15 +6,19 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { type ItemStack, getLegacyItem } from "@statsify/hypixel-data";
 import { LRUCache } from "lru-cache";
 import { type ItemTexture, TEXTURE_PATHS } from "@statsify/skyblock";
+import { Textures } from "@statsify/textures";
 import { createCanvas, loadImage } from "@statsify/rendering";
-import { getMinecraftTexturePath } from "@statsify/assets";
+import { existsSync } from "node:fs";
+import { getAssetPath, getMinecraftTexturePath, getResourcePackPath } from "@statsify/assets";
 import type { Canvas, CanvasRenderingContext2D, Image } from "skia-canvas";
 
-export type HeadLoader = (hash: string) => Promise<Image>;
+export type HeadLoader = (hash: string) => Promise<Buffer>;
 
 interface IconOptions {
+  // A multiple of 16, the game's own size.
   size?: number;
   loadHead: HeadLoader;
 }
@@ -23,6 +27,15 @@ type LegacyTexture = Extract<ItemTexture, { kind: "item" }>;
 
 const BASE_SIZE = 16;
 const CACHE_SIZE = 2000;
+
+const PACKS = [getAssetPath("minecraft-textures/latest"), getResourcePackPath("SkyBlock")];
+
+const UNDRAWABLE_ITEM_CODES = [
+  "UnsupportedModel",
+  "MissingDefinition",
+  "MissingSkin",
+  "MissingTexture",
+];
 
 const GRASS = 2;
 const LEAVES = 18;
@@ -77,7 +90,7 @@ interface Layer {
 type FlatIcon =
   | { kind: "layers"; layers: Layer[] }
   | { kind: "chest" | "banner" | "face"; path: string }
-  | { kind: "head"; skin: string };
+  | { kind: "head" };
 
 const getBlockTint = (id: number, damage: number) => {
   if (id === LEAVES) return [FOLIAGE_COLOR, PINE_COLOR, BIRCH_COLOR][damage & 3] ?? FOLIAGE_COLOR;
@@ -119,7 +132,7 @@ function getLayers({ id, damage, color }: LegacyTexture, path: string): Layer[] 
 }
 
 function getFlatIcon(texture: ItemTexture): FlatIcon | undefined {
-  if (texture.kind === "head") return { kind: "head", skin: texture.skin };
+  if (texture.kind === "head") return { kind: "head" };
 
   const { id, damage } = texture;
   const path = TEXTURE_PATHS[`${id}:${damage}`] ?? TEXTURE_PATHS[id];
@@ -177,7 +190,7 @@ const hasHat = (skin: Image) => {
   return ctx.getImageData(0, 0, 32, 32).data.some((value, index) => index % 4 === 3 && value < 128);
 };
 
-async function drawBase(flatIcon: FlatIcon, key: string, loadHead: HeadLoader) {
+async function drawBase(flatIcon: FlatIcon, skin?: Buffer) {
   const canvas = createCanvas(BASE_SIZE, BASE_SIZE);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
@@ -192,10 +205,7 @@ async function drawBase(flatIcon: FlatIcon, key: string, loadHead: HeadLoader) {
     }
 
     case "head": {
-      const skin = await loadHead(flatIcon.skin).catch(() => undefined);
-
-      if (!skin) icons.delete(key);
-      const image = skin ?? (await loadTexture("entity/steve"));
+      const image = skin ? await loadImage(skin) : await loadTexture("entity/steve");
       drawFace(ctx, image, hasHat(image));
       break;
     }
@@ -223,25 +233,77 @@ async function drawBase(flatIcon: FlatIcon, key: string, loadHead: HeadLoader) {
   return canvas;
 }
 
+let textures: Promise<Textures | undefined> | undefined;
+
+const getTextures = () =>
+  (textures ??= PACKS.every((pack) => existsSync(pack))
+    ? Textures.load(PACKS).catch((error) => {
+        textures = undefined;
+        throw error;
+      })
+    : Promise.resolve(undefined));
+
+function getPackItem(texture: ItemTexture): ItemStack | undefined {
+  const { model: itemModel, customData } = texture;
+
+  if (texture.kind === "head")
+    return { id: "minecraft:player_head", itemModel, skin: texture.skin };
+
+  const item =
+    getLegacyItem(texture.id, texture.damage) ?? (itemModel ? { id: itemModel } : undefined);
+
+  return item && { ...item, itemModel, customData, color: texture.color };
+}
+
+async function drawPackIcon(texture: ItemTexture, size: number, skin?: Buffer) {
+  const packs = await getTextures();
+  const item = getPackItem(texture);
+
+  if (!packs || !item) return undefined;
+
+  const skins = item.skin && skin ? { [item.skin]: skin } : undefined;
+  const icon = await packs.renderItem(item, size / BASE_SIZE, skins).catch((error) => {
+    if (UNDRAWABLE_ITEM_CODES.includes(error.code)) return undefined;
+    throw error;
+  });
+
+  return icon && loadImage(icon);
+}
+
+async function drawFlatIcon(texture: ItemTexture, skin?: Buffer) {
+  const flatIcon = getFlatIcon(texture);
+  return flatIcon && drawBase(flatIcon, skin);
+}
+
 const icons = new LRUCache<string, Promise<Canvas | undefined>>({
   max: CACHE_SIZE,
 });
 
 const getCacheKey = (texture: ItemTexture, size: number) => {
-  if (texture.kind === "head") return `${texture.skin}:${size}`;
-  return `${texture.id}:${texture.damage}:${texture.color ?? ""}:${size}`;
+  const item =
+    texture.kind === "head"
+      ? texture.skin
+      : `${texture.id}:${texture.damage}:${texture.color ?? ""}`;
+  const state = Object.entries(texture.customData ?? {}).map(([name, value]) => `${name}=${value}`);
+  return `${item}|${texture.model ?? ""}|${state.join(",")}|${size}`;
 };
 
 async function drawIcon(texture: ItemTexture, key: string, size: number, loadHead: HeadLoader) {
-  const flatIcon = getFlatIcon(texture);
+  let skin: Buffer | undefined;
 
-  if (!flatIcon) return undefined;
+  if (texture.kind === "head") {
+    skin = await loadHead(texture.skin).catch(() => undefined);
+    if (!skin) icons.delete(key);
+  }
 
-  const base = await drawBase(flatIcon, key, loadHead);
+  const icon = (await drawPackIcon(texture, size, skin)) ?? (await drawFlatIcon(texture, skin));
+
+  if (!icon) return undefined;
+
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(base, 0, 0, size, size);
+  ctx.drawImage(icon, 0, 0, size, size);
 
   return canvas;
 }

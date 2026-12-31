@@ -1,0 +1,23 @@
+[package]
+name = "statsify-textures"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+cgmath = { workspace = true }
+image = { workspace = true, features = ["png"] }
+napi = { workspace = true, features = ["serde-json"] }
+napi-derive = { workspace = true }
+once_cell = "1.21.4"
+serde = { workspace = true }
+serde_json = { workspace = true }
+statsify-minecraft-models = { path = "../minecraft-models" }
+strum = { version = "0.27.1", features = ["derive"] }
+thiserror = { workspace = true }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[build-dependencies]
+napi-build = { workspace = true }

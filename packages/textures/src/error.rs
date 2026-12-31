@@ -1,0 +1,49 @@
+#[derive(Debug, thiserror::Error, strum::IntoStaticStr)]
+pub enum Error {
+  #[error("{path} isn't valid JSON: {reason}")]
+  InvalidJson { path: String, reason: String },
+
+  #[error("{0} isn't a PNG")]
+  InvalidPng(String),
+
+  #[error("The texture {0} isn't in the pack")]
+  MissingTexture(String),
+
+  #[error("{0} has no item model definition")]
+  MissingDefinition(String),
+
+  #[error("{item}'s item model definition is invalid: {reason}")]
+  InvalidDefinition { item: String, reason: String },
+
+  #[error("{item} uses a {model} model, which isn't supported yet")]
+  UnsupportedModel { item: String, model: String },
+
+  #[error("No color for {0}")]
+  UnknownColor(String),
+
+  #[error("Drawing {0} needs its skin")]
+  MissingSkin(String),
+
+  #[error(transparent)]
+  Model(#[from] statsify_minecraft_models::Error),
+
+  #[error(transparent)]
+  Image(#[from] image::ImageError),
+
+  #[error(transparent)]
+  Zip(#[from] zip::result::ZipError),
+
+  #[error(transparent)]
+  Io(#[from] std::io::Error),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+impl From<Error> for napi::Error {
+  fn from(value: Error) -> Self {
+    Self::new(
+      napi::Status::GenericFailure,
+      format!("TexturesError: {value}"),
+    )
+  }
+}

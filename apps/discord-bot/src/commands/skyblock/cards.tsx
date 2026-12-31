@@ -149,6 +149,7 @@ export const SKYBLOCK_CARDS = {
       {
         label: (t) => t("skyblock.trophyFish"),
         profile: (props) => <SkyBlockFishingProfile {...props} page="trophyFish" />,
+        icons: ({ fishing }) => fishing?.trophyFish,
       },
       {
         label: (t) => t("skyblock.trophyFrogs"),

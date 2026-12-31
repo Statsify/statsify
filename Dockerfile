@@ -48,7 +48,8 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 FROM base AS pruner
 RUN --mount=type=bind,target=/src,rw \
     cd /src && \
-    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned
+    turbo prune api discord-bot support-bot verify-server --docker --out-dir /pruned && \
+    for manifest in packages/*/Cargo.toml; do cp -r --parents "$manifest" "${manifest%Cargo.toml}src" /pruned/full; done
 
 FROM base AS deps
 WORKDIR /app
@@ -78,6 +79,11 @@ COPY --from=pruner /pruned/full/packages/assets packages/assets
 COPY assets assets
 RUN pnpm --filter @statsify/assets blur-backgrounds && rm -rf assets/*/backgrounds
 
+FROM base AS packs
+WORKDIR /app/packages/assets
+COPY packages/assets .
+RUN node --run packs
+
 FROM scratch AS supercronic-amd64
 ARG SUPERCRONIC_AMD64_TAG
 ARG SUPERCRONIC_AMD64_SHA256
@@ -105,6 +111,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     useradd --system --uid 10001 --gid statsify --no-create-home statsify
 WORKDIR /app
 COPY --from=backgrounds /app/assets assets
+COPY --from=packs /app/assets/public/resource-packs assets/public/resource-packs
 COPY locales locales
 COPY --from=builder /app/node_modules node_modules
 COPY --from=builder /app/packages packages

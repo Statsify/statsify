@@ -10,6 +10,7 @@
     { "path": "../../packages/assets" },
     { "path": "../../packages/config" },
     { "path": "../../packages/discord" },
+    { "path": "../../packages/hypixel-data" },
     { "path": "../../packages/logger" },
     { "path": "../../packages/math" },
     { "path": "../../packages/rendering" },
