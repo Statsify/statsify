@@ -127,7 +127,7 @@ function GuildLevelling({ guild }: { guild: Guild }) {
           progression={guild.progression}
           xpBar={(percentage) => {
             const max = 40;
-            const count = Math.ceil(max * percentage);
+            const count = Math.floor(max * percentage);
             return `§8[${color}${"|".repeat(count)}§7${"|".repeat(max - count)}§8]`;
           }}
         />

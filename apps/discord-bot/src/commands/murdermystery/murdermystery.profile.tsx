@@ -193,14 +193,13 @@ export const MurderMysteryProfile = ({
     `§7${t("stats.knife")}: §a${murdermystery.knife.name}`,
   ];
 
-  if (
-    murdermystery.knife.progression.percent >= 1 ||
-    murdermystery.knife.progression.max === undefined
-  )
+  const { current, max } = murdermystery.knife.progression;
+
+  if (max === undefined || current >= max)
     description.push(`§7${t("stats.progression.exp")}: §l§dPRESTIGED`);
   else
     description.push(
-      `§7${t("stats.progression.exp")}: ${knifePrestigeProgressBar(murdermystery.knife.progression.percent)} §e${t(murdermystery.knife.progression.current)}§7/§d${t(murdermystery.knife.progression.max)}`
+      `§7${t("stats.progression.exp")}: ${knifePrestigeProgressBar(current / max)} §e${t(current)}§7/§d${t(max)}`
     );
 
   return (
@@ -223,6 +222,6 @@ export const MurderMysteryProfile = ({
 
 const knifePrestigeProgressBar = (percentage: number) => {
   const max = 10;
-  const count = Math.ceil(max * percentage);
+  const count = Math.floor(max * percentage);
   return `§a${"-".repeat(count)}§7${"-".repeat(max - count)}§r`;
 };

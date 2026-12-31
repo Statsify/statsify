@@ -13,7 +13,7 @@ export type ProgressFunction = (pecentage: number) => string;
 
 const xpBar: ProgressFunction = (percentage) => {
   const max = 10;
-  const count = Math.ceil(max * percentage);
+  const count = Math.floor(max * percentage);
 
   return `§r§8[§b${"■".repeat(count)}§7${"■".repeat(max - count)}§8]`;
 };
@@ -22,7 +22,7 @@ export const lineXpBar =
   (color: string): ProgressFunction =>
   (percentage: number) => {
     const max = 40;
-    const count = Math.ceil(max * percentage);
+    const count = Math.floor(max * percentage);
     return `§8[${color}${"|".repeat(count)}§7${"|".repeat(max - count)}§8]§r`;
   };
 
@@ -71,7 +71,8 @@ export const formatProgression = ({
 
   if (showProgress && showLevel) output += "\n";
 
-  if (showLevel) output += `${currentLevel} ${renderXp(progression.percent)} ${nextLevel}`;
+  if (showLevel)
+    output += `${currentLevel} ${renderXp(progression.current / progression.max)} ${nextLevel}`;
 
   return output;
 };
