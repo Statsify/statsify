@@ -188,11 +188,11 @@ const LEARNED_POWERS: Record<string, Record<string, number>> = {
   pretty: {
     Health: 1.65,
     Defense: 1.2,
-    Speed: 0.65,
+    Speed: 0.6,
     Strength: 4.8,
     Intelligence: 10.8,
-    "Crit Chance": 0.475,
-    "Crit Damage": 1.2,
+    "Crit Chance": 1.45,
+    "Crit Damage": 4.8,
   },
   protected: {
     Health: 11.75,
@@ -243,10 +243,10 @@ const LEARNED_POWERS: Record<string, Record<string, number>> = {
     Health: 5.02,
     Speed: 0.95,
     Strength: 3.6,
-    Intelligence: 6.1,
+    Intelligence: 4.32,
     "Crit Chance": 1.45,
     "Crit Damage": 3.6,
-    "Attack Speed": 0.9,
+    "Attack Speed": 1.44,
   },
   prepared: {
     Health: 12.4,

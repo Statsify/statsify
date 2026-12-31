@@ -16,7 +16,7 @@ import {
   type PriceMap,
   type Rarity,
 } from "#types";
-import { getLeveledPet, getPetScore, getPetScorePoints } from "#leveling";
+import { getLeveledPet, getPetFamily, getPetScore, getPetScorePoints } from "#leveling";
 import { add } from "@statsify/math";
 import { getPetTexture, getResourceTexture } from "#textures";
 import { petKey } from "#price-keys";
@@ -125,9 +125,6 @@ const UNAVAILABLE_PETS = ["BINGO", "FRACTURED_MONTEZUMA_SOUL"];
 const AVAILABLE_PETS = Object.entries(PET_TEXTURES.pets).filter(
   ([type]) => !UNAVAILABLE_PETS.includes(type)
 );
-
-// A Wisp is one pet whose type changes at each upgrade.
-const getPetFamily = (type: string) => (type.endsWith("_WISP") ? "WISP" : type);
 
 type MissingType = Pick<MissingPet, "type" | "rarity" | "price">;
 
