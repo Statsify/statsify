@@ -74,7 +74,7 @@ export function toSkyBlockLevel(xp: number): Level {
   };
 }
 
-function getBoostedRarity(pet: APIData): Rarity {
+export function getBoostedRarity(pet: APIData): Rarity {
   const rarity = pet.tier as Rarity;
 
   if (pet.heldItem !== "PET_ITEM_TIER_BOOST") return rarity;
@@ -96,7 +96,7 @@ function getPetOffset(type: string, rarity: Rarity) {
   return offsets[rarity] ?? offsets[highest];
 }
 
-function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level {
+export function getPetLevel(pet: APIData, rarity = getBoostedRarity(pet)): Level {
   const offset = getPetOffset(pet.type, rarity);
 
   if (offset === undefined) throw new Error(`No pet level offset for ${pet.type} at ${rarity}`);

@@ -12,9 +12,11 @@ import { getHotm, type HotmSection } from "./hotm.ts";
 import { getPets, type PetsSection } from "./pets.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
+import { hasMarket } from "../profiles.ts";
 import { toSkyBlockLevel } from "#leveling";
-import type { ItemsResource, Level } from "#types";
+import type { ItemsResource, Level, PriceMap } from "#types";
 import type { APIData } from "@statsify/util";
+import type { NetworthSection } from "../networth/index.ts";
 
 interface MemberInput {
   profile: APIData;
@@ -22,7 +24,10 @@ interface MemberInput {
 }
 
 interface NeedInputs {
+  museum?: APIData;
+  prices: PriceMap;
   items: ItemsResource;
+  rawItems: APIData;
 }
 
 type SectionNeed = keyof NeedInputs;
@@ -37,22 +42,26 @@ export interface MemberView {
   dungeons: DungeonsSection;
   slayers: SlayersSection;
   level: Level;
+  networth: NetworthSection;
 }
 
-interface Section<View, Need extends SectionNeed = SectionNeed> {
+export interface Section<View, Need extends SectionNeed = SectionNeed> {
   needs: Need[];
   compute: (input: MemberInput & Pick<NeedInputs, Need>) => Promise<View>;
 }
 
 // Checks that a section reads only the needs it lists, since the rest may not be loaded.
-const defineSection = <View, Need extends SectionNeed = never>(
+export const defineSection = <View, Need extends SectionNeed = never>(
   section: Section<View, Need>
 ): Section<View> => section;
 
-export const SECTIONS: { [K in keyof MemberView]: Section<MemberView[K]> } = {
+export const SECTIONS: {
+  [K in Exclude<keyof MemberView, "networth">]: Section<MemberView[K]>;
+} = {
   accessories: defineSection({
-    needs: ["items"],
-    compute: async ({ member, items }) => getAccessories(member, items),
+    needs: ["prices", "items"],
+    compute: async ({ profile, member, items, prices }) =>
+      getAccessories(member, items, prices, hasMarket(profile)),
   }),
   dungeons: defineSection({ needs: [], compute: async ({ member }) => getDungeons(member) }),
   hotm: defineSection({ needs: [], compute: async ({ member }) => getHotm(member) }),

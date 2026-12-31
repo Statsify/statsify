@@ -30,6 +30,10 @@ export const RARITIES = [
 ] as const;
 
 export type Rarity = (typeof RARITIES)[number];
+
+export const isRarity = (value: string): value is Rarity =>
+  (RARITIES as readonly string[]).includes(value);
+
 export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
 
 export interface ProfileSummary {
@@ -55,13 +59,30 @@ export interface Level {
   progress: number;
 }
 
+export type PriceEntry =
+  | { coins: number; source: "bin" }
+  | { coins: number; source: "bazaar"; buy: number }
+  | { coins: number; source: "npc" };
+
+export interface PriceMap {
+  asOf: number;
+  entries: Record<string, PriceEntry>;
+}
+
+interface BazaarProduct {
+  buyPrice: number;
+  sellPrice: number;
+}
+
+export type Bazaar = Record<string, BazaarProduct>;
+
 export interface ItemView {
   id: string;
   rarity?: Rarity;
 }
 
 export type ItemTexture =
-  | { kind: "item"; id: number; damage: number }
+  | { kind: "item"; id: number; damage: number; color?: number }
   | { kind: "head"; skin: string };
 
 export type ItemRequirement =
@@ -72,9 +93,16 @@ export interface ItemsResource {
   items: Record<
     string,
     {
+      name: string;
+      tier?: Rarity;
+      material: string;
+      durability?: number;
       skin?: string;
       category?: string;
       requirements?: ItemRequirement[];
+      riftOnly?: boolean;
+      soulbound?: boolean;
+      npcPrice?: number;
     }
   >;
 }
