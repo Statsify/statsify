@@ -8,6 +8,7 @@
     { "path": "../config" },
     { "path": "../logger" },
     { "path": "../schemas" },
+    { "path": "../skyblock" },
     { "path": "../util" }
   ]
 }

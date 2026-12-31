@@ -10,7 +10,7 @@ export * from "./types.ts";
 export { TEXTURE_PATHS } from "./data.ts";
 export { buildPriceMap, parseBazaar, toPriceView } from "./prices.ts";
 export { describeKey, labelVariants } from "./price-keys.ts";
-export { getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
+export { formatProfileName, getProfileSummaries, hasMuseum, selectProfile } from "./profiles.ts";
 export { parseItemsResource } from "./items.ts";
 export {
   SKYBLOCK_SECTIONS,
@@ -19,3 +19,8 @@ export {
   type SectionNeed,
   type SkyBlockSection,
 } from "./sections/index.ts";
+export { DUNGEON_CLASSES } from "./sections/dungeons.ts";
+export { POWDERS, type Powder } from "./sections/hotm.ts";
+export { SKILLS, type Skill } from "./sections/skills.ts";
+export type { PetView } from "./sections/pets.ts";
+export type { MissingAccessory } from "./sections/accessories.ts";

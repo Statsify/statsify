@@ -34,7 +34,7 @@ export interface AccessoriesSection {
   missingCount: number;
 }
 
-interface MissingAccessory {
+export interface MissingAccessory {
   id: string;
   name: string;
   rarity: Rarity;
@@ -315,10 +315,11 @@ export async function getAccessories(
       a.name.localeCompare(b.name)
   );
   const missing = keepBestPerChain(ranked);
+  const selectedPower = member.accessory_bag_storage?.selected_power;
 
   return {
     accessoryPower: bag.accessoryPower,
-    selectedPower: member.accessory_bag_storage?.selected_power,
+    selectedPower: selectedPower === "none" ? undefined : selectedPower,
     pricesAsOf: prices.asOf,
     market,
     activeCount: bag.activeCount,

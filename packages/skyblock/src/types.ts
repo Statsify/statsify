@@ -50,11 +50,13 @@ export interface ProfileSummary {
   selected: boolean;
   level: number;
   levelColor: string;
+  nextLevelColor: string;
   xp: number;
   newProfile: boolean;
   purse: number;
   bank?: number;
   personalBank?: number;
+  fairySouls: number;
 }
 
 // The member holds only the sections the request asked for.
