@@ -7,7 +7,8 @@
  */
 
 import { removeFormatting, type APIData } from "@statsify/util";
-import type { PowerStat } from "#types";
+import { parseStatName } from "#lore";
+import type { Stats } from "#types";
 
 // player_data.perks spells NEU's eagle_advantage as eagles_advantage.
 const API_PERK_IDS: Record<string, string> = {
@@ -39,12 +40,19 @@ export function readEssenceShops(shops: APIData) {
 }
 
 // A heading's stats run until the next empty line.
-function readPowerStats(lore: string[], headingAt: number): PowerStat[] {
-  return lore.slice(headingAt + 1, lore.indexOf("", headingAt)).map((line) => {
-    const [, color, value, name] = /^(§.)([+-][\d.]+)\S* (.+)$/.exec(line)!;
+function readPowerStats(lore: string[], headingAt: number) {
+  const stats: Stats = {};
 
-    return { name, color, value: Number(value) };
-  });
+  for (const line of lore.slice(headingAt + 1, lore.indexOf("", headingAt))) {
+    const [, value, name] = /^§.([+-][\d.]+)\S* (.+)$/.exec(line)!;
+    const stat = parseStatName(name);
+
+    if (!stat) throw new Error(`unknown power stone stat ${name}`);
+
+    stats[stat] = Number(value);
+  }
+
+  return stats;
 }
 
 function readPowerStone(lore: string[]) {
@@ -59,7 +67,7 @@ function readPowerStone(lore: string[]) {
   const power = {
     accessoryPower: Number(/\d+/.exec(text[statsAt])![0]),
     stats: readPowerStats(lore, statsAt),
-    bonus: bonusAt === -1 ? [] : readPowerStats(lore, bonusAt),
+    bonus: bonusAt === -1 ? {} : readPowerStats(lore, bonusAt),
   };
 
   return [name.toLowerCase().replaceAll(" ", "_"), power] as const;

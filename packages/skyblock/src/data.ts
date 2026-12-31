@@ -16,7 +16,7 @@ import pets from "./generated/pets.json" with { type: "json" };
 import powers from "./generated/powers.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type { PowerStat, Rarity } from "#types";
+import type { Rarity, Stats } from "#types";
 import type { TreeLayout } from "./skill-tree.ts";
 
 export const LEVELING = leveling as {
@@ -73,5 +73,5 @@ export const ESSENCE_SHOPS = essenceShops as Record<string, Record<string, numbe
 // Stats scale from the listed accessoryPower, but the bonus never scales.
 export const POWERS = powers as Record<
   string,
-  { accessoryPower: number; stats: PowerStat[]; bonus: PowerStat[] }
+  { accessoryPower: number; stats: Stats; bonus: Stats }
 >;

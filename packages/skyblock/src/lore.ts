@@ -6,6 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { PLAYER_STATS, type PlayerStat, type Stats } from "#types";
+import { add } from "@statsify/math";
+import { prettify } from "@statsify/util";
+
 // The 1.8 font lacks the stat glyphs from Hypixel's pack.
 const STAT_GLYPHS: Record<string, [glyph: string, symbol: string]> = {
   attackSpeed: ["\uE001", "⚔"],
@@ -66,6 +70,25 @@ export const normalizeItemText = (text: string) =>
   text
     .replaceAll(/\p{Co}/gu, (glyph) => SYMBOLS.get(glyph) ?? glyph)
     .replaceAll(UNMAPPED_GLYPH, "");
+
+const STAT_NAMES = new Map<string, PlayerStat>(PLAYER_STATS.map(({ id }) => [prettify(id), id]));
+
+export const parseStatName = (name: string) => STAT_NAMES.get(name);
+
+export function sumStats(all: Iterable<Stats>): Stats {
+  const sum: Stats = {};
+
+  for (const stats of all) {
+    for (const [stat, value] of Object.entries(stats) as [PlayerStat, number][]) {
+      sum[stat] = add(sum[stat] ?? 0, value);
+    }
+  }
+
+  return sum;
+}
+
+export const scaleStats = (stats: Stats, factor: number): Stats =>
+  Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, value * factor]));
 
 if (import.meta.vitest) {
   const { suite, it, expect } = import.meta.vitest;

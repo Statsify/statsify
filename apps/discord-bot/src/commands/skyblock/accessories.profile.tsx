@@ -11,19 +11,12 @@ import { If, type SidebarItem } from "#components";
 import { Empty } from "./components/Empty.js";
 import { RARITY_COLORS, formatFraction, formatMarketNote } from "./skyblock-format.js";
 import { ItemGrid } from "./components/ItemGrid.js";
-import { arrayGroup, prettify } from "@statsify/util";
-import type {
-  MemberView,
-  MissingAccessory,
-  NextTier,
-  PowerStat,
-  TierUnit,
-} from "@statsify/skyblock";
-import type { LocalizeFunction } from "@statsify/discord";
+import { StatLines } from "./components/StatLines.js";
+import { prettify } from "@statsify/util";
+import type { MemberView, MissingAccessory, NextTier, TierUnit } from "@statsify/skyblock";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 const INACTIVE_SHOWN = 12;
-const MAX_POWER_STATS_PER_LINE = 3;
 
 export const getTopInactive = ({ accessories }: Pick<MemberView, "accessories">) =>
   accessories?.inactive.slice(0, INACTIVE_SHOWN) ?? [];
@@ -37,29 +30,6 @@ const toEntry = (step: MissingAccessory | NextTier, value: string) => ({
 interface SkyBlockAccessoriesProfileProps extends SkyBlockProfileProps<"accessories"> {
   page: keyof typeof TABLES;
 }
-
-interface PowerStatsProps {
-  power: string;
-  stats: PowerStat[];
-  t: LocalizeFunction;
-}
-
-const PowerStats = ({ power, stats, t }: PowerStatsProps) => {
-  const label = `§7${t("skyblock.powerStats", { power: prettify(power) })}:`;
-  const lineCount = Math.ceil(stats.length / MAX_POWER_STATS_PER_LINE);
-  const lines = arrayGroup(
-    stats.map(({ name, color, value }) => `${color}${value < 0 ? "" : "+"}${t(value)} ${name}`),
-    Math.ceil(stats.length / lineCount)
-  );
-
-  return (
-    <box width="100%" direction="column">
-      {lines.map((line, index) => (
-        <text>{(index === 0 ? [label, ...line] : line).join(" ")}</text>
-      ))}
-    </box>
-  );
-};
 
 export const SkyBlockAccessoriesProfile = ({
   profile,
@@ -184,7 +154,13 @@ const MissingTable = ({ profile, accessories, t, icons }: AccessoryTableProps) =
   return (
     <>
       <If condition={selectedPower !== undefined && powerStats}>
-        {(stats) => <PowerStats power={selectedPower!} stats={stats} t={t} />}
+        {(stats) => (
+          <StatLines
+            label={t("skyblock.powerStats", { power: prettify(selectedPower!) })}
+            stats={stats}
+            t={t}
+          />
+        )}
       </If>
       <If condition={nextTiers.length > 0}>
         <box width="100%">

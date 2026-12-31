@@ -88,6 +88,25 @@ export interface Level {
   progress: number;
 }
 
+export const PLAYER_STATS = [
+  { id: "health", color: "§c" },
+  { id: "defense", color: "§a" },
+  { id: "true_defense", color: "§f" },
+  { id: "strength", color: "§c" },
+  { id: "crit_damage", color: "§9" },
+  { id: "crit_chance", color: "§9" },
+  { id: "attack_speed", color: "§e" },
+  { id: "intelligence", color: "§b" },
+  { id: "ferocity", color: "§c" },
+  { id: "ability_damage", color: "§c" },
+  { id: "speed", color: "§f" },
+  { id: "combat_wisdom", color: "§3" },
+] as const;
+
+export type PlayerStat = (typeof PLAYER_STATS)[number]["id"];
+
+export type Stats = Partial<Record<PlayerStat, number>>;
+
 export const PET_SKIN_PREFIX = "PET_SKIN_";
 
 export type PriceEntry =
@@ -110,12 +129,6 @@ interface BazaarProduct {
 }
 
 export type Bazaar = Record<string, BazaarProduct>;
-
-export interface PowerStat {
-  name: string;
-  color: string;
-  value: number;
-}
 
 export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
 
