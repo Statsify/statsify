@@ -29,7 +29,7 @@ const TOKENS_PER_CORE_LEVEL = [0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 5];
 
 export function getHotmLevel(member: APIData): Level {
   const xp = member.skill_tree?.experience?.mining ?? member.mining_core?.experience ?? 0;
-  const maxLevel = LEVELING.leveling_caps.HOTM;
+  const maxLevel = LEVELING.levelingCaps.HOTM;
   // Tier 1 costs no XP, and a tree never unlocked at Rhys also reads 0 XP.
   const unlocked =
     xp > 0 ||

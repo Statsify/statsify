@@ -36,7 +36,7 @@ export interface DungeonsSection {
   highestFloor: Partial<Record<"normal" | "master", number>>;
 }
 
-const MAX_LEVEL = LEVELING.leveling_caps.catacombs;
+const MAX_LEVEL = LEVELING.levelingCaps.catacombs;
 const FLOOR_COUNT = 8;
 
 const getDungeonLevel = (xp = 0) => getLevel(xp, LEVELING.catacombs, MAX_LEVEL, { overflow: true });

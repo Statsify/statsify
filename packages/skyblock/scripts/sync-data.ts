@@ -64,15 +64,15 @@ async function readLeveling(skills: APIData) {
   return {
     catacombs: leveling.catacombs,
     HOTM: leveling.HOTM,
-    leveling_caps: leveling.leveling_caps,
-    leveling_xp: xpTable("COMBAT"),
-    max_levels: Object.fromEntries(
+    levelingCaps: leveling.leveling_caps,
+    levelingXp: xpTable("COMBAT"),
+    maxLevels: Object.fromEntries(
       Object.entries<APIData>(skills).map(([id, { maxLevel }]) => [id.toLowerCase(), maxLevel])
     ),
-    runecrafting_xp: xpTable("RUNECRAFTING"),
+    runecraftingXp: xpTable("RUNECRAFTING"),
     // NEU copies Revenant's 15 XP for Tarantula level 2, but the game asks 25.
-    slayer_xp: { ...slayerXp, spider: slayerXp.spider.with(1, 25) },
-    slayer_to_highest_tier: leveling.slayer_to_highest_tier,
+    slayerXp: { ...slayerXp, spider: slayerXp.spider.with(1, 25) },
+    slayerToHighestTier: leveling.slayer_to_highest_tier,
     social: xpTable("SOCIAL"),
   };
 }
@@ -82,18 +82,18 @@ async function readPets() {
   const offsets = pets.pet_rarity_offset;
 
   return {
-    custom_pet_leveling: Object.fromEntries(
+    customPetLeveling: Object.fromEntries(
       Object.entries<APIData>(pets.custom_pet_leveling).map(
         ([type, { pet_levels, max_level, rarity_offset }]) => [
           type,
-          { pet_levels, max_level, rarity_offset },
+          { petLevels: pet_levels, maxLevel: max_level, rarityOffset: rarity_offset },
         ]
       )
     ),
-    id_to_display_name: pets.id_to_display_name,
-    pet_levels: pets.pet_levels,
+    idToDisplayName: pets.id_to_display_name,
+    petLevels: pets.pet_levels,
     // NEU levels SPECIAL pets on Epic's table, but the game uses Legendary's.
-    pet_rarity_offset: { ...offsets, SPECIAL: offsets.LEGENDARY },
+    petRarityOffset: { ...offsets, SPECIAL: offsets.LEGENDARY },
   };
 }
 

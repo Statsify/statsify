@@ -16,30 +16,30 @@ import type { Rarity } from "#types";
 export const LEVELING = leveling as {
   catacombs: number[];
   HOTM: number[];
-  leveling_caps: Record<string, number>;
-  leveling_xp: number[];
-  max_levels: Record<string, number>;
-  runecrafting_xp: number[];
-  slayer_to_highest_tier: Record<string, number>;
-  slayer_xp: Record<string, number[]>;
+  levelingCaps: Record<string, number>;
+  levelingXp: number[];
+  maxLevels: Record<string, number>;
+  runecraftingXp: number[];
+  slayerToHighestTier: Record<string, number>;
+  slayerXp: Record<string, number[]>;
   social: number[];
 };
 
 export const PETS = pets as {
-  custom_pet_leveling: Record<
+  customPetLeveling: Record<
     string,
     {
-      pet_levels?: number[];
-      max_level?: number;
-      rarity_offset?: Record<string, number>;
+      petLevels?: number[];
+      maxLevel?: number;
+      rarityOffset?: Record<string, number>;
     }
   >;
-  id_to_display_name: Record<string, string>;
-  pet_levels: number[];
-  pet_rarity_offset: Record<string, number>;
+  idToDisplayName: Record<string, string>;
+  petLevels: number[];
+  petRarityOffset: Record<string, number>;
 };
 
-export const getPetName = (type: string) => PETS.id_to_display_name[type] ?? prettify(type);
+export const getPetName = (type: string) => PETS.idToDisplayName[type] ?? prettify(type);
 
 export const PET_TEXTURES = petTextures as {
   pets: Record<string, Partial<Record<Rarity, string>>>;

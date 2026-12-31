@@ -18,7 +18,7 @@ export interface SlayersSection {
   bosses: Record<SlayerBoss, { level: Level; kills: number[] }>;
 }
 
-const SLAYER_COSTS = toRecord(SLAYER_BOSSES, (boss) => toLevelCosts(LEVELING.slayer_xp[boss]));
+const SLAYER_COSTS = toRecord(SLAYER_BOSSES, (boss) => toLevelCosts(LEVELING.slayerXp[boss]));
 
 export function getSlayerLevel(member: APIData, boss: SlayerBoss): Level {
   const costs = SLAYER_COSTS[boss];
@@ -29,7 +29,7 @@ export function getSlayers(member: APIData): SlayersSection {
   const bosses = toRecord(SLAYER_BOSSES, (boss) => {
     const raw = member.slayer?.slayer_bosses?.[boss];
     const kills = Array.from(
-      { length: LEVELING.slayer_to_highest_tier[boss] },
+      { length: LEVELING.slayerToHighestTier[boss] },
       (_, i) => raw?.[`boss_kills_tier_${i}`] ?? 0
     );
 

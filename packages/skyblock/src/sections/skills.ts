@@ -42,9 +42,9 @@ const getSkillXp = (member: APIData, skill: Skill) =>
   member.player_data?.experience?.[`SKILL_${skill.toUpperCase()}`] ?? 0;
 
 function getXpTable(skill: Skill) {
-  if (skill === "runecrafting") return LEVELING.runecrafting_xp;
+  if (skill === "runecrafting") return LEVELING.runecraftingXp;
   if (skill === "social") return LEVELING.social;
-  return LEVELING.leveling_xp;
+  return LEVELING.levelingXp;
 }
 
 function getForagingUnlocks(member: APIData) {
@@ -63,8 +63,8 @@ function getForagingUnlocks(member: APIData) {
 }
 
 function getLevelCap(skill: Skill, member: APIData) {
-  const cap = LEVELING.leveling_caps[skill];
-  const max = LEVELING.max_levels[skill];
+  const cap = LEVELING.levelingCaps[skill];
+  const max = LEVELING.maxLevels[skill];
 
   if (skill === "farming") {
     const perk = member.jacobs_contest?.perks?.farming_level_cap ?? 0;
