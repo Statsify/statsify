@@ -21,7 +21,7 @@ import { getItemTexture, getPetTexture, getResourceTexture } from "#textures";
 import { MIDAS_WEAPONS } from "#price-keys";
 import type { APIData } from "@statsify/util";
 import type { ItemTexture, ItemsResource, PriceMap } from "#types";
-import type { Section } from "../sections/index.ts";
+import { type Section, defineSection } from "../sections/index.ts";
 
 export interface NetworthSection {
   total: number;
@@ -173,10 +173,10 @@ function setNetworthItems(resource: APIData) {
   networthItemsUpdated = resource.lastUpdated;
 }
 
-export const NETWORTH: Section<"networth"> = {
-  needs: ["museum", "prices", "items"],
+export const NETWORTH: Section<NetworthSection> = defineSection({
+  needs: ["museum", "prices", "items", "rawItems"],
   async compute({ profile, member, museum, prices, items, rawItems }) {
-    setNetworthItems(rawItems!);
+    setNetworthItems(rawItems);
 
     const parsed = (await parseItems(member, museum ?? {})) as Items;
     const calculator = ProfileNetworthCalculator.fromPreParsed(
@@ -184,7 +184,7 @@ export const NETWORTH: Section<"networth"> = {
       parsed,
       profile.banking?.balance ?? 0
     );
-    const options = { prices: toNetworthPrices(prices!) };
+    const options = { prices: toNetworthPrices(prices) };
     const [total, unstacked, nonCosmetic] = await Promise.all([
       calculator.getNetworth({ ...options, includeItemData: true }),
       calculator.getNetworth({ ...options, stackItems: false }),
@@ -197,10 +197,10 @@ export const NETWORTH: Section<"networth"> = {
       coins: add(total.purse, total.bank, total.personalBank),
       nonCosmetic: nonCosmetic.networth,
       noInventory: total.noInventory,
-      pricesAsOf: prices!.asOf,
+      pricesAsOf: prices.asOf,
       categories: getCategoryTotals(total),
-      topItems: getTopItems(total, items!),
-      unpricedCount: countUnpricedItems(parsed, unstacked, items!),
+      topItems: getTopItems(total, items),
+      unpricedCount: countUnpricedItems(parsed, unstacked, items),
     };
   },
-};
+});

@@ -8,6 +8,7 @@
 
 import {
   RARITIES,
+  isRarity,
   type ItemRequirement,
   type ItemView,
   type ItemsResource,
@@ -42,18 +43,21 @@ const CHECKED_REQUIREMENTS = ["SLAYER", "HEART_OF_THE_MOUNTAIN"];
 const toItemRequirement = ({ type, slayer_boss_type, level, tier }: APIData): ItemRequirement =>
   type === "SLAYER" ? { type, boss: slayer_boss_type, level } : { type, tier };
 
+// The resource leaves COMMON out and still calls DIVINE SUPREME.
+function getTier({ tier: listed = "COMMON" }: APIData) {
+  const tier: string = listed === "SUPREME" ? "DIVINE" : listed;
+  return isRarity(tier) ? tier : undefined;
+}
+
 export function parseItemsResource(raw: APIData): ItemsResource {
   const items: ItemsResource["items"] = {};
 
   for (const item of raw.items) {
-    // The resource leaves COMMON out and still calls DIVINE SUPREME.
-    const tier = item.tier ?? "COMMON";
-
     items[item.id] = {
       name: item.name,
       material: item.material,
       durability: item.durability,
-      tier: tier === "SUPREME" ? "DIVINE" : RARITIES.find((rarity) => rarity === tier),
+      tier: getTier(item),
       category: item.category,
       requirements: item.requirements
         ?.filter(({ type }: APIData) => CHECKED_REQUIREMENTS.includes(type))

@@ -30,6 +30,10 @@ export const RARITIES = [
 ] as const;
 
 export type Rarity = (typeof RARITIES)[number];
+
+export const isRarity = (value: string): value is Rarity =>
+  (RARITIES as readonly string[]).includes(value);
+
 export type GameMode = "normal" | "ironman" | "stranded" | "bingo";
 
 export interface ProfileSummary {
