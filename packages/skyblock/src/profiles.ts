@@ -40,10 +40,8 @@ const getGameMode = ({ game_mode }: APIData): GameMode => GAME_MODES[game_mode] 
 
 export const hasMarket = (profile: APIData) => getGameMode(profile) === "normal";
 
-export function hasMuseum(profile: APIData) {
-  const gameMode = getGameMode(profile);
-  return gameMode !== "bingo" && gameMode !== "stranded";
-}
+export const hasMuseum = ({ gameMode }: ProfileSummary) =>
+  gameMode !== "bingo" && gameMode !== "stranded";
 
 const GAME_MODE_BADGES: Record<GameMode, string> = {
   normal: "",

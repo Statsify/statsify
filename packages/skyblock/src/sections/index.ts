@@ -10,11 +10,17 @@ import { getAccessories, type AccessoriesSection } from "./accessories.ts";
 import { getChocolate, type ChocolateSection } from "./chocolate.ts";
 import { getCrimson, type CrimsonSection } from "./crimson.ts";
 import { getDungeons, type DungeonsSection } from "./dungeons.ts";
+import { getExperiments, type ExperimentsSection } from "./experiments.ts";
 import { getFishing, type FishingSection } from "./fishing.ts";
+import { getGarden, type GardenSection } from "./garden.ts";
+import { getGear, type GearSection } from "./gear.ts";
 import { getHotf, type HotfSection } from "./hotf.ts";
 import { getHotm, type HotmSection } from "./hotm.ts";
 import { getJacob, type JacobSection } from "./jacob.ts";
+import { getMisc, type MiscSection } from "./misc.ts";
+import { getMuseum, type MuseumView } from "./museum.ts";
 import { getMissingPets, getPets, type MissingPetsSection, type PetsSection } from "./pets.ts";
+import { getRift, type RiftSection } from "./rift.ts";
 import { getSkills, type SkillsSection } from "./skills.ts";
 import { getSlayers, type SlayersSection } from "./slayers.ts";
 import { hasMarket } from "../profiles.ts";
@@ -32,6 +38,7 @@ interface MemberInput {
 
 interface NeedInputs {
   museum?: APIData;
+  garden?: APIData | null;
   prices: PriceMap;
   items: ItemsResource;
   rawItems: APIData;
@@ -54,8 +61,14 @@ export interface MemberView {
   crimson: CrimsonSection | null;
   fishing: FishingSection | null;
   jacob: JacobSection | null;
+  garden: GardenSection;
   chocolate: ChocolateSection | null;
   hotf: HotfSection | null;
+  gear: GearSection | null;
+  museum: MuseumView | null;
+  experiments: ExperimentsSection | null;
+  rift: RiftSection | null;
+  misc: MiscSection;
 }
 
 export interface Section<View, Need extends SectionNeed = SectionNeed> {
@@ -84,7 +97,13 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
   }),
   crimson: defineSection({ needs: [], compute: async ({ member }) => getCrimson(member) }),
   dungeons: defineSection({ needs: [], compute: async ({ member }) => getDungeons(member) }),
+  experiments: defineSection({ needs: [], compute: async ({ member }) => getExperiments(member) }),
   fishing: defineSection({ needs: [], compute: async ({ member }) => getFishing(member) }),
+  garden: defineSection({
+    needs: ["garden", "items"],
+    compute: async ({ member, garden, items }) => getGarden(member, garden, items),
+  }),
+  gear: defineSection({ needs: [], compute: async ({ member }) => getGear(member) }),
   hotf: defineSection({ needs: [], compute: async ({ member }) => getHotf(member) }),
   hotm: defineSection({ needs: [], compute: async ({ member }) => getHotm(member) }),
   jacob: defineSection({
@@ -95,15 +114,21 @@ export const SECTIONS: Omit<SkyBlockSections, typeof NETWORTH_SECTION> = {
     needs: [],
     compute: async ({ member }) => toSkyBlockLevel(member.leveling?.experience ?? 0),
   }),
+  misc: defineSection({ needs: [], compute: async ({ member }) => getMisc(member) }),
   missingPets: defineSection({
     needs: ["prices", "items"],
     compute: async ({ profile, member, prices, items }) =>
       getMissingPets(member, prices, items, hasMarket(profile)),
   }),
+  museum: defineSection({
+    needs: ["items", "museum"],
+    compute: async ({ items, museum }) => getMuseum(museum, items),
+  }),
   pets: defineSection({
     needs: ["items"],
     compute: async ({ member, items }) => getPets(member, items),
   }),
+  rift: defineSection({ needs: [], compute: async ({ member }) => getRift(member) }),
   skills: defineSection({
     needs: [],
     compute: async ({ profile, member, ranked }) => getSkills(profile, member, ranked),
