@@ -6,9 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import { LEVELING } from "#data";
 import { toSkyBlockLevel } from "#leveling";
 import type { APIData } from "@statsify/util";
-import type { GameMode, ProfileSummary } from "#types";
+import type { GameMode, ProfileDetails, ProfileSummary } from "#types";
 
 const GAME_MODES: Record<string, GameMode> = {
   normal: "normal",
@@ -113,6 +114,33 @@ function isMember(profile: APIData, uuid: string) {
   return member.profile?.deletion_notice === undefined && !isPending(member);
 }
 
+const BANK_LIMITS = {
+  STARTER: 50_000_000,
+  GOLD: 100_000_000,
+  DELUXE: 250_000_000,
+  SUPER_DELUXE: 500_000_000,
+  PREMIER: 1_000_000_000,
+  LUXURIOUS: 6_000_000_000,
+  PALATIAL: 60_000_000_000,
+};
+
+const PERSONAL_BANK_SHARE = 5;
+
+export type BankTier = keyof typeof BANK_LIMITS;
+
+const BANK_TIERS = Object.keys(BANK_LIMITS) as BankTier[];
+
+// The members' completed tasks can disagree on the bank tier.
+function getBankTier(profile: APIData): BankTier {
+  const tasks = new Set<string>();
+
+  for (const member of Object.values<APIData>(profile.members)) {
+    for (const task of member.leveling?.completed_tasks ?? []) tasks.add(task);
+  }
+
+  return BANK_TIERS.findLast((tier) => tasks.has(`BANK_UPGRADE_${tier}`)) ?? "STARTER";
+}
+
 export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary {
   const member = profile.members[uuid];
   const xp = member.leveling?.experience ?? 0;
@@ -132,6 +160,24 @@ export function toProfileSummary(profile: APIData, uuid: string): ProfileSummary
     bank: profile.banking?.balance,
     personalBank: member.profile?.bank_account,
     fairySouls: member.fairy_soul?.total_collected ?? 0,
+  };
+}
+
+export function getProfileDetails(profile: APIData, uuid: string): ProfileDetails {
+  const member = profile.members[uuid];
+  const gameMode = getGameMode(profile);
+  const bankTier = getBankTier(profile);
+  const bankLimit = BANK_LIMITS[bankTier];
+
+  return {
+    coopMembers: Object.keys(profile.members).filter((id) => isMember(profile, id)).length,
+    bankTier,
+    bankLimit,
+    personalBankLimit:
+      member.profile?.bank_account === undefined ? undefined : bankLimit / PERSONAL_BANK_SHARE,
+    firstJoin: member.profile?.first_join,
+    maxFairySouls:
+      gameMode === "normal" || gameMode === "ironman" ? LEVELING.fairySouls : undefined,
   };
 }
 

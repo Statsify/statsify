@@ -9,6 +9,9 @@
 import { Card } from "./components/Card.js";
 import { Progression } from "@statsify/schemas";
 import { type SidebarItem, Table, formatProgression } from "#components";
+import { format } from "date-fns";
+import { formatFraction } from "./skyblock-format.js";
+import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 export const SkyBlockSummaryProfile = ({
@@ -25,7 +28,10 @@ export const SkyBlockSummaryProfile = ({
   const bank =
     profile.bank === undefined
       ? missing("§e")
-      : { value: t(Math.floor(profile.bank)), color: "§e" };
+      : {
+          value: formatFraction(t, Math.floor(profile.bank), profile.bankLimit, "§e"),
+          color: "§e",
+        };
   const networthHidden = networth.noInventory && !profile.newProfile;
 
   const { xpCurrent, xpForNext } = level;
@@ -43,8 +49,23 @@ export const SkyBlockSummaryProfile = ({
     [t("skyblock.bank"), bank.value, bank.color],
   ];
 
-  if (profile.personalBank !== undefined)
-    sidebar.push([t("skyblock.personalBank"), t(Math.floor(profile.personalBank)), "§a"]);
+  const { personalBank, personalBankLimit, firstJoin = 0, maxFairySouls = 0 } = profile;
+
+  if (personalBank !== undefined && personalBankLimit !== undefined) {
+    sidebar.push([
+      t("skyblock.personalBank"),
+      formatFraction(t, Math.floor(personalBank), personalBankLimit, "§a"),
+      "§a",
+    ]);
+  }
+
+  const joined = firstJoin > 0 ? format(firstJoin, "MM/dd/yy") : t("skyblock.none");
+
+  sidebar.push(
+    [t("skyblock.bankTier"), prettify(profile.bankTier), "§2"],
+    [t("skyblock.coopMembers"), t(profile.coopMembers), "§d"],
+    [t("skyblock.firstJoin"), joined, "§b"]
+  );
 
   return (
     <Card {...card} name={profile.displayName} sidebar={sidebar} description={description}>
@@ -87,7 +108,15 @@ export const SkyBlockSummaryProfile = ({
               ? { value: t(accessories.accessoryPower), color: "§d" }
               : missing("§d"))}
           />
-          <Table.td title={t("skyblock.fairySouls")} value={t(profile.fairySouls)} color="§d" />
+          <Table.td
+            title={t("skyblock.fairySouls")}
+            value={
+              maxFairySouls > 0
+                ? formatFraction(t, profile.fairySouls, maxFairySouls)
+                : t(profile.fairySouls)
+            }
+            color="§d"
+          />
         </Table.tr>
       </Table.table>
     </Card>

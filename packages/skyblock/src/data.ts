@@ -8,15 +8,20 @@
 
 import accessories from "./generated/accessories.json" with { type: "json" };
 import essenceTextures from "./generated/essence-textures.json" with { type: "json" };
+import essenceShops from "./generated/essenceshops.json" with { type: "json" };
+import hotmLayout from "./generated/hotmlayout.json" with { type: "json" };
 import leveling from "./generated/leveling.json" with { type: "json" };
 import petTextures from "./generated/pet-textures.json" with { type: "json" };
 import pets from "./generated/pets.json" with { type: "json" };
+import powers from "./generated/powers.json" with { type: "json" };
 import textures from "./generated/textures-1.8.json" with { type: "json" };
 import { prettify } from "@statsify/util";
-import type { Rarity } from "#types";
+import type { Rarity, Stats } from "#types";
+import type { TreeLayout } from "./skill-tree.ts";
 
 export const LEVELING = leveling as {
   catacombs: number[];
+  fairySouls: number;
   HOTM: number[];
   levelingCaps: Record<string, number>;
   levelingXp: number[];
@@ -46,6 +51,7 @@ export const getPetName = (type: string) => PETS.idToDisplayName[type] ?? pretti
 export const PET_TEXTURES = petTextures as {
   pets: Record<string, Partial<Record<Rarity, string>>>;
   skins: Record<string, string>;
+  skinColors: Record<string, string>;
 };
 
 export const ESSENCE_TEXTURES: Record<string, string | undefined> = essenceTextures;
@@ -58,3 +64,14 @@ export const TEXTURE_PATHS: Record<string, string | undefined> = textures.textur
 export const ACCESSORY_UPGRADES = accessories.upgrades as Record<string, string[]>;
 
 export const IGNORED_ACCESSORIES = new Set<string>(accessories.ignored);
+
+export const HOTM_LAYOUT = hotmLayout as TreeLayout;
+
+// Each essence shop's perk ids, with each perk's max level.
+export const ESSENCE_SHOPS = essenceShops as Record<string, Record<string, number>>;
+
+// Stats scale from the listed accessoryPower, but the bonus never scales.
+export const POWERS = powers as Record<
+  string,
+  { accessoryPower: number; stats: Stats; bonus: Stats }
+>;

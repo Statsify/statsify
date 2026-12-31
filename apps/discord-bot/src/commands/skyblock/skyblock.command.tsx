@@ -55,6 +55,7 @@ export interface SkyBlockProfileProps<S extends SkyBlockSection = never> extends
 > {
   profile: SkyBlockProfileView<Pick<MemberView, S>>;
   title: string;
+  subtitle: string;
   icons: ItemIcons;
 }
 
@@ -204,14 +205,19 @@ export class SkyBlockCommand {
       return view;
     };
 
-    const drawPage = async (t: LocalizeFunction, id: string, Profile: SkyBlockProfile) => {
+    const drawPage = async (
+      t: LocalizeFunction,
+      id: string,
+      Profile: SkyBlockProfile,
+      getIcons = card.icons
+    ) => {
       const view = await getView(id);
-      const icons = await loadItemIcons(card.icons?.(view.member) ?? [], this.#loadHead);
+      const icons = await loadItemIcons(getIcons?.(view.member) ?? [], this.#loadHead);
 
       const reply = await toReply(
         <Profile
           profile={view}
-          title={getSkyBlockTitle(t, view, card)}
+          {...getSkyBlockTitle(t, view, card)}
           skin={skin}
           badge={badge}
           background={background}
@@ -234,9 +240,9 @@ export class SkyBlockCommand {
       if (!Array.isArray(cardProfile))
         return { ...pageInput, generator: (t) => drawPage(t, id, cardProfile) };
 
-      const subPages: SubPage[] = cardProfile.map(({ label, profile }) => ({
+      const subPages: SubPage[] = cardProfile.map(({ label, profile, icons }) => ({
         label,
-        generator: (t) => drawPage(t, id, profile),
+        generator: (t) => drawPage(t, id, profile, icons),
       }));
 
       return { ...pageInput, subPages };

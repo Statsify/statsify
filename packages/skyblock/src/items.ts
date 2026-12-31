@@ -14,8 +14,10 @@ import {
   type ItemsResource,
   type Rarity,
 } from "#types";
-import { getSkinHash } from "#textures";
+import { getItemTexture, getSkinHash } from "#textures";
+import { decodeInventory } from "#nbt";
 import { removeFormatting, type APIData } from "@statsify/util";
+import { setImmediate } from "node:timers/promises";
 
 const RARITY_NAMES = RARITIES.map((rarity) => rarity.replace("_", " "));
 
@@ -27,6 +29,16 @@ function getLoreRarity(lore: string[]): Rarity | undefined {
   return rarity?.replace(" ", "_") as Rarity | undefined;
 }
 
+// A slot named for one gem holds its quality, while COMBAT_0 names its gem
+// in COMBAT_0_gem.
+export function countPerfectGems(slots: APIData = {}) {
+  return Object.entries<APIData>(slots).filter(([key, value]) => {
+    if (key === "unlocked_slots" || key.endsWith("_gem")) return false;
+    const quality = typeof value === "string" ? value : value?.quality;
+    return quality === "PERFECT";
+  }).length;
+}
+
 export function toItemView(item: APIData): ItemView {
   const attributes = item.tag?.ExtraAttributes ?? {};
   const id = attributes.id ?? `minecraft:${item.id}:${item.Damage}`;
@@ -35,7 +47,29 @@ export function toItemView(item: APIData): ItemView {
   return {
     id,
     rarity: getLoreRarity(lore),
+    texture: getItemTexture(item),
+    enrichment: attributes.talisman_enrichment,
   };
+}
+
+export async function* decodeContainers({ inventory }: APIData) {
+  const blobs = [
+    inventory?.inv_contents,
+    inventory?.ender_chest_contents,
+    ...Object.values(inventory?.backpack_contents ?? {}),
+    inventory?.personal_vault_contents,
+  ];
+
+  for (const blob of blobs) {
+    if (!blob) continue;
+
+    // oxlint-disable-next-line no-await-in-loop -- decodes one blob per turn of the event loop
+    await setImmediate();
+
+    for (const item of decodeInventory(blob)) {
+      if (item) yield item;
+    }
+  }
 }
 
 // The resource writes some names like "%%red%%Volcanic Rock".
@@ -95,6 +129,24 @@ if (import.meta.vitest) {
     it("should skip lore with no rarity", () => {
       expect(getLoreRarity(["§7A rare find"])).toBeUndefined();
       expect(getLoreRarity([])).toBeUndefined();
+    });
+  });
+
+  suite("countPerfectGems", () => {
+    it("should count a gem slot's quality and a mixed slot's", () => {
+      expect(
+        countPerfectGems({
+          unlocked_slots: ["JADE_0", "COMBAT_0", "COMBAT_1"],
+          RUBY_0: "FINE",
+          JADE_0: { uuid: "x", quality: "PERFECT" },
+          COMBAT_0: "PERFECT",
+          COMBAT_0_gem: "SAPPHIRE",
+        })
+      ).toBe(2);
+    });
+
+    it("should skip unlocked slots with nothing in them", () => {
+      expect(countPerfectGems({ unlocked_slots: ["RUBY_0"] })).toBe(0);
     });
   });
 }

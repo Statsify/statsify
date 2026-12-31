@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
+import type { BankTier } from "./profiles.ts";
 import type { MemberView } from "./sections/index.ts";
+import type { PlayerSkyBlock } from "@statsify/schemas";
 
 export const toRecord = <K extends string, V>(
   keys: readonly K[],
@@ -59,21 +61,53 @@ export interface ProfileSummary {
   fairySouls: number;
 }
 
+export interface ProfileDetails {
+  coopMembers: number;
+  bankTier: BankTier;
+  bankLimit: number;
+  personalBankLimit?: number;
+  firstJoin?: number;
+  maxFairySouls?: number;
+}
+
 // The member holds only the sections the request asked for.
 export interface SkyBlockProfileView<Member = Partial<MemberView>>
-  extends PlayerRef, ProfileSummary {
+  extends PlayerRef, ProfileSummary, ProfileDetails {
   profiles: ProfileSummary[];
   member: Member;
+  player: PlayerSkyBlock;
 }
 
 export interface Level {
   level: number;
   maxLevel: number;
   xp: number;
+  // At the max level, this is all the XP past it.
   xpCurrent: number;
   xpForNext?: number;
   progress: number;
 }
+
+export const PLAYER_STATS = [
+  { id: "health", color: "§c" },
+  { id: "defense", color: "§a" },
+  { id: "true_defense", color: "§f" },
+  { id: "strength", color: "§c" },
+  { id: "crit_damage", color: "§9" },
+  { id: "crit_chance", color: "§9" },
+  { id: "attack_speed", color: "§e" },
+  { id: "intelligence", color: "§b" },
+  { id: "ferocity", color: "§c" },
+  { id: "ability_damage", color: "§c" },
+  { id: "speed", color: "§f" },
+  { id: "combat_wisdom", color: "§3" },
+] as const;
+
+export type PlayerStat = (typeof PLAYER_STATS)[number]["id"];
+
+export type Stats = Partial<Record<PlayerStat, number>>;
+
+export const PET_SKIN_PREFIX = "PET_SKIN_";
 
 export type PriceEntry =
   | { coins: number; source: "bin"; lowest: number; listings: number }
@@ -96,9 +130,14 @@ interface BazaarProduct {
 
 export type Bazaar = Record<string, BazaarProduct>;
 
+export type TierUnit = "level" | "milestone" | "charges" | "perfectGems" | "runicKills";
+
 export interface ItemView {
   id: string;
   rarity?: Rarity;
+  texture: ItemTexture;
+  // An accessory's enrichment is its stat id.
+  enrichment?: string;
 }
 
 export type ItemTexture =

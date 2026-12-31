@@ -7,7 +7,14 @@
  */
 
 import { MATERIAL_IDS, PET_TEXTURES } from "#data";
-import { RARITIES, type ItemTexture, type ItemsResource, type Rarity, toRecord } from "#types";
+import {
+  PET_SKIN_PREFIX,
+  RARITIES,
+  type ItemTexture,
+  type ItemsResource,
+  type Rarity,
+  toRecord,
+} from "#types";
 import type { APIData } from "@statsify/util";
 
 const DYE_COLOR_MASK = 0xf8_f8_f8;
@@ -71,7 +78,8 @@ export function getPetTexture(
   rarity: Rarity,
   { skin, items }: PetTextureOptions = {}
 ): ItemTexture {
-  const skinned = skin && (PET_TEXTURES.skins[skin] ?? items?.items[`PET_SKIN_${skin}`]?.skin);
+  const skinned =
+    skin && (PET_TEXTURES.skins[skin] ?? items?.items[`${PET_SKIN_PREFIX}${skin}`]?.skin);
 
   if (skinned) return { kind: "head", skin: skinned };
 

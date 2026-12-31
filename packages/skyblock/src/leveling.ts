@@ -119,18 +119,24 @@ export function getLeveledPet(pet: APIData): LeveledPet {
   return { type: pet.type, rarity, level: getPetLevel(pet, rarity) };
 }
 
+// Common scores 1 up to Mythic's 6, and every other tier 0.
+export const getPetScorePoints = (tier: Rarity) => PET_RARITIES.indexOf(tier) + 1;
+
+// A Wisp is one pet whose type changes at each upgrade.
+export const getPetFamily = (type: string) => (type.endsWith("_WISP") ? "WISP" : type);
+
 export function getPetScore(pets: LeveledPet[]) {
   const bestScores = new Map<string, number>();
 
   for (const { type, rarity, level } of pets) {
-    // Common scores 1 up to Mythic's 6, and every other tier 0.
-    const points = PET_RARITIES.indexOf(rarity) + 1;
+    const points = getPetScorePoints(rarity);
 
     if (points === 0) continue;
 
+    const family = getPetFamily(type);
     const isMaxed = level.level === level.maxLevel;
     const score = isMaxed ? points + 1 : points;
-    bestScores.set(type, Math.max(score, bestScores.get(type) ?? 0));
+    bestScores.set(family, Math.max(score, bestScores.get(family) ?? 0));
   }
 
   return add(...bestScores.values());
@@ -243,6 +249,12 @@ if (import.meta.vitest) {
     it("should count each pet type once, at its best rarity and level", () => {
       expect(getPetScore([leveledBee("RARE", 20_000_000), leveledBee("LEGENDARY", 0)])).toBe(5);
       expect(getPetScore([leveledBee("EPIC", 0), leveledBee("EPIC", 20_000_000)])).toBe(5);
+    });
+
+    it("should count two Wisps as one pet", () => {
+      const droplet = { ...leveledBee("UNCOMMON", 0), type: "DROPLET_WISP" };
+      const subzero = { ...leveledBee("LEGENDARY", 0), type: "SUBZERO_WISP" };
+      expect(getPetScore([droplet, subzero])).toBe(5);
     });
 
     it("should score nothing past Mythic", () => {

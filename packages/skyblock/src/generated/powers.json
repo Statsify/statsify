@@ -1,0 +1,273 @@
+{
+  "adept": {
+    "accessoryPower": 250,
+    "bonus": {
+      "defense": 50,
+      "health": 100
+    },
+    "stats": {
+      "defense": 92.56,
+      "health": 161.99,
+      "intelligence": 34.71
+    }
+  },
+  "bizarre": {
+    "accessoryPower": 250,
+    "bonus": {
+      "ability_damage": 5
+    },
+    "stats": {
+      "crit_damage": -23.14,
+      "intelligence": 416.54,
+      "strength": -23.14
+    }
+  },
+  "bloody": {
+    "accessoryPower": 250,
+    "bonus": {
+      "attack_speed": 10
+    },
+    "stats": {
+      "crit_damage": 104.13,
+      "intelligence": 34.71,
+      "strength": 104.13
+    }
+  },
+  "bubba": {
+    "accessoryPower": 250,
+    "bonus": {
+      "combat_wisdom": 2
+    },
+    "stats": {
+      "attack_speed": 17.36,
+      "crit_chance": 9.26,
+      "crit_damage": 104.13,
+      "defense": -92.56,
+      "health": 48.6,
+      "strength": 57.85,
+      "true_defense": 7.87
+    }
+  },
+  "buttery": {
+    "accessoryPower": 250,
+    "bonus": {
+      "attack_speed": 5
+    },
+    "stats": {
+      "attack_speed": 20.83,
+      "speed": 23.14
+    }
+  },
+  "crumbly": {
+    "accessoryPower": 250,
+    "bonus": {
+      "speed": 25
+    },
+    "stats": {
+      "attack_speed": 6.94,
+      "crit_chance": 4.63,
+      "health": 97.19,
+      "intelligence": 52.07,
+      "true_defense": 15.74
+    }
+  },
+  "demonic": {
+    "accessoryPower": 250,
+    "bonus": {
+      "crit_damage": 50
+    },
+    "stats": {
+      "intelligence": 267.28,
+      "strength": 53.22
+    }
+  },
+  "forceful": {
+    "accessoryPower": 250,
+    "bonus": {
+      "ferocity": 4
+    },
+    "stats": {
+      "crit_damage": 46.28,
+      "health": 16.2,
+      "strength": 173.56
+    }
+  },
+  "frozen": {
+    "accessoryPower": 250,
+    "bonus": {
+      "crit_damage": 25,
+      "strength": 25,
+      "true_defense": 10
+    },
+    "stats": {
+      "defense": 127.27,
+      "true_defense": 17.7
+    }
+  },
+  "healthy": {
+    "accessoryPower": 250,
+    "bonus": {
+      "health": 200
+    },
+    "stats": {
+      "health": 323.97
+    }
+  },
+  "hurtful": {
+    "accessoryPower": 250,
+    "bonus": {
+      "attack_speed": 15
+    },
+    "stats": {
+      "crit_damage": 185.13,
+      "strength": 46.28
+    }
+  },
+  "itchy": {
+    "accessoryPower": 250,
+    "bonus": {
+      "crit_damage": 15,
+      "strength": 15
+    },
+    "stats": {
+      "attack_speed": 20.83,
+      "crit_damage": 92.56,
+      "defense": 46.28,
+      "strength": 23.14
+    }
+  },
+  "labgrown": {
+    "accessoryPower": 250,
+    "bonus": {
+      "true_defense": 10
+    },
+    "stats": {
+      "defense": 231.41
+    }
+  },
+  "mythical": {
+    "accessoryPower": 250,
+    "bonus": {
+      "health": 150,
+      "strength": 40
+    },
+    "stats": {
+      "crit_chance": 15.74,
+      "crit_damage": 39.34,
+      "defense": 39.34,
+      "health": 55.08,
+      "intelligence": 59.01,
+      "speed": 9.26,
+      "strength": 39.34
+    }
+  },
+  "pleasant": {
+    "accessoryPower": 250,
+    "bonus": {},
+    "stats": {
+      "defense": 138.85,
+      "health": 129.59
+    }
+  },
+  "sanguisuge": {
+    "accessoryPower": 250,
+    "bonus": {
+      "intelligence": 100
+    },
+    "stats": {
+      "crit_chance": 9.26,
+      "crit_damage": 46.28,
+      "health": 32.4,
+      "strength": 138.85
+    }
+  },
+  "scorching": {
+    "accessoryPower": 250,
+    "bonus": {
+      "ferocity": 7
+    },
+    "stats": {
+      "attack_speed": 17.36,
+      "crit_damage": 92.56,
+      "strength": 80.99
+    }
+  },
+  "shaded": {
+    "accessoryPower": 250,
+    "bonus": {
+      "attack_speed": 3,
+      "ferocity": 3
+    },
+    "stats": {
+      "crit_damage": 173.56,
+      "speed": 5.79,
+      "strength": 46.28
+    }
+  },
+  "sighted": {
+    "accessoryPower": 250,
+    "bonus": {
+      "ability_damage": 3
+    },
+    "stats": {
+      "intelligence": 347.11
+    }
+  },
+  "silky": {
+    "accessoryPower": 250,
+    "bonus": {
+      "attack_speed": 5
+    },
+    "stats": {
+      "crit_damage": 219.84,
+      "speed": 5.79
+    }
+  },
+  "slender": {
+    "accessoryPower": 250,
+    "bonus": {
+      "defense": 100,
+      "strength": 50
+    },
+    "stats": {
+      "attack_speed": 10.41,
+      "crit_damage": 57.85,
+      "defense": 57.85,
+      "health": 80.99,
+      "intelligence": 86.78,
+      "speed": 5.79,
+      "strength": 57.85
+    }
+  },
+  "strong": {
+    "accessoryPower": 250,
+    "bonus": {
+      "crit_damage": 25,
+      "strength": 25
+    },
+    "stats": {
+      "crit_damage": 115.7,
+      "strength": 115.7
+    }
+  },
+  "sweet": {
+    "accessoryPower": 250,
+    "bonus": {
+      "speed": 5
+    },
+    "stats": {
+      "defense": 104.13,
+      "health": 145.79,
+      "speed": 11.57
+    }
+  },
+  "unhealthy": {
+    "accessoryPower": 250,
+    "bonus": {
+      "health": -200
+    },
+    "stats": {
+      "health": -324
+    }
+  }
+}
