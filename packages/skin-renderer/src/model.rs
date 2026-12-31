@@ -41,7 +41,7 @@ const SKULL_HAT_INFLATION: f32 = 0.25;
 struct Placement {
   position: Vector3<f32>,
   dimensions: Vector3<f32>,
-  rotation: Option<Rotation>,
+  rotation: Rotation,
 }
 
 #[derive(EnumIter, Clone, Copy)]
@@ -88,18 +88,13 @@ impl Part {
       ),
     };
 
-    let quaternion = match self {
-      Part::Body => None,
-      _ => Some(Quaternion::from_angle_z(Deg(rest_angle))),
-    };
-
     Placement {
       position,
       dimensions,
-      rotation: quaternion.map(|quaternion| Rotation {
-        quaternion,
+      rotation: Rotation {
+        quaternion: Quaternion::from_angle_z(Deg(rest_angle)),
         pivot: position + Vector3::unit_y() * pivot_height,
-      }),
+      },
     }
   }
 
@@ -249,9 +244,7 @@ impl<'a> BodyPart<'a> {
         }
         .create();
         // In Minecraft the outer layer is scaled up 12.5%
-        let center = rotation.map_or(position, |rotation| {
-          rotation.quaternion.rotate_vector(position - rotation.pivot) + rotation.pivot
-        });
+        let center = rotation.quaternion.rotate_vector(position - rotation.pivot) + rotation.pivot;
         layer.scale_around(1.125, center);
         layer
       }

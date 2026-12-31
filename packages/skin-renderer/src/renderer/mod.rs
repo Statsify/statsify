@@ -101,6 +101,11 @@ impl<T: Backend> SkinRenderer<T> {
     let (light_uniform, light_buffer, light_bind_group_layout, light_bind_group) =
       Self::create_light(device, &camera);
 
+    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+      label: Some("shader.wgsl"),
+      source: wgpu::ShaderSource::Wgsl(include_str!("shader.wgsl").into()),
+    });
+
     let bind_group_layouts = [
       Some(&texture_bind_group_layout),
       Some(&camera_bind_group_layout),
@@ -109,17 +114,25 @@ impl<T: Backend> SkinRenderer<T> {
 
     let render_pipeline = Self::create_render_pipeline(
       device,
+      &shader,
       &bind_group_layouts,
       &config,
       "fs_main",
       Some(wgpu::Face::Back),
     );
 
-    let attachment_pipeline =
-      Self::create_render_pipeline(device, &bind_group_layouts, &config, "fs_main", None);
+    let attachment_pipeline = Self::create_render_pipeline(
+      device,
+      &shader,
+      &bind_group_layouts,
+      &config,
+      "fs_main",
+      None,
+    );
 
     let enchanted_pipeline = Self::create_render_pipeline(
       device,
+      &shader,
       &[
         Some(&texture_bind_group_layout),
         Some(&camera_bind_group_layout),
@@ -254,16 +267,12 @@ impl<T: Backend> SkinRenderer<T> {
 
   fn create_render_pipeline(
     device: &wgpu::Device,
+    shader: &wgpu::ShaderModule,
     bind_group_layouts: &[Option<&wgpu::BindGroupLayout>],
     config: &wgpu::SurfaceConfiguration,
     fragment_entry_point: &str,
     cull_mode: Option<wgpu::Face>,
   ) -> wgpu::RenderPipeline {
-    let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-      label: Some("shader.wgsl"),
-      source: wgpu::ShaderSource::Wgsl(include_str!("shader.wgsl").into()),
-    });
-
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
       label: Some("Render Pipeline Layout"),
       bind_group_layouts,
@@ -274,13 +283,13 @@ impl<T: Backend> SkinRenderer<T> {
       label: Some("Render Pipeline"),
       layout: Some(&layout),
       vertex: wgpu::VertexState {
-        module: &shader,
+        module: shader,
         entry_point: Some("vs_main"),
         buffers: &[Some(Vertex::descriptor()), Some(InstanceRaw::descriptor())],
         compilation_options: wgpu::PipelineCompilationOptions::default(),
       },
       fragment: Some(wgpu::FragmentState {
-        module: &shader,
+        module: shader,
         entry_point: Some(fragment_entry_point),
         targets: &[Some(wgpu::ColorTargetState {
           format: config.format,
