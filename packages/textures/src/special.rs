@@ -9,7 +9,6 @@ use crate::items::Special;
 use crate::pack::split_id;
 use crate::raster::{box_quads, transform_quads, Transformation, Vec3};
 use crate::renderer::Skins;
-use crate::textures::texture;
 use crate::{DyeColor, Error, ItemStack, PackStack, Result};
 
 pub(crate) struct Pass {
@@ -118,7 +117,7 @@ fn unsupported(special: &Special, item: &ItemStack) -> Error {
 
 fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
   Ok(Pass::from_boxes(
-    texture(stack, &entity_texture("chest", id))?,
+    stack.texture(&entity_texture("chest", id))?,
     &[
       ([1.0, 0.0, 1.0], [14.0, 10.0, 14.0], [0.0, 19.0]),
       ([1.0, 9.0, 1.0], [14.0, 5.0, 14.0], [0.0, 0.0]),
@@ -129,7 +128,7 @@ fn chest(stack: &PackStack, id: &str) -> Result<Pass> {
 
 fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
   Ok(Pass::from_boxes(
-    texture(stack, &entity_texture("shulker", id))?,
+    stack.texture(&entity_texture("shulker", id))?,
     &[
       ([-8.0, 16.0, -8.0], [16.0, 8.0, 16.0], [0.0, 28.0]),
       ([-8.0, 8.0, -8.0], [16.0, 12.0, 16.0], [0.0, 0.0]),
@@ -139,7 +138,7 @@ fn shulker_box(stack: &PackStack, id: &str) -> Result<Pass> {
 
 fn banner(stack: &PackStack, color: DyeColor, item: &ItemStack) -> Result<Vec<Pass>> {
   let mut pole = Pass::from_boxes(
-    texture(stack, "entity/banner/banner_base")?,
+    stack.texture("entity/banner/banner_base")?,
     &[
       ([-1.0, -42.0, -1.0], [2.0, 42.0, 2.0], [44.0, 0.0]),
       ([-10.0, -44.0, -1.0], [20.0, 2.0, 2.0], [0.0, 42.0]),
@@ -163,7 +162,7 @@ fn banner_flag(texture: &RgbaImage) -> Vec<Quad> {
 fn player_head(stack: &PackStack, item: &ItemStack, skins: &Skins) -> Result<Pass> {
   let skin = match &item.skin {
     Some(url) => skin(skins, url)?,
-    None => texture(stack, DEFAULT_SKIN)?,
+    None => stack.texture(DEFAULT_SKIN)?,
   };
 
   Ok(head(skin, true))
@@ -173,7 +172,7 @@ fn mob_head(stack: &PackStack, special: &Special, item: &ItemStack) -> Result<Pa
   let mob = special.variant.as_deref();
 
   match HEADS.iter().find(|(name, ..)| Some(*name) == mob) {
-    Some(&(_, id, hat)) => Ok(head(texture(stack, id)?, hat)),
+    Some(&(_, id, hat)) => Ok(head(stack.texture(id)?, hat)),
     None => Err(unsupported(special, item)),
   }
 }
@@ -202,7 +201,7 @@ fn patterns(stack: &PackStack, base: DyeColor, item: &ItemStack) -> Result<Vec<P
   }
 
   for (pattern, color) in layers {
-    let texture = texture(stack, &entity_texture("banner", pattern))?;
+    let texture = stack.texture(&entity_texture("banner", pattern))?;
     let mut quads = banner_flag(&texture);
 
     for quad in &mut quads {

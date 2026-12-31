@@ -6,14 +6,11 @@ use once_cell::sync::OnceCell;
 use crate::canvas::{draw_over, tinted};
 use crate::glint::{Glint, GLINT};
 use crate::items::{resolve, Layer};
-use crate::raster::rasterize;
+use crate::raster::{rasterize, ICON_SIZE};
 use crate::special;
-use crate::textures::texture;
 use crate::{ItemStack, PackStack, Result};
 
 pub type Skins = HashMap<String, Vec<u8>>;
-
-const SIZE: u32 = 16;
 
 pub struct ItemRenderer {
   stack: PackStack,
@@ -29,7 +26,7 @@ impl ItemRenderer {
   }
 
   pub fn render(&self, item: &ItemStack, scale: u32, skins: &Skins) -> Result<RgbaImage> {
-    let mut icon = RgbaImage::new(SIZE * scale, SIZE * scale);
+    let mut icon = RgbaImage::new(ICON_SIZE * scale, ICON_SIZE * scale);
 
     for layer in resolve(&self.stack, item)? {
       draw_layer(&self.stack, &mut icon, &layer, item, scale, skins)?;
@@ -45,7 +42,7 @@ impl ItemRenderer {
   fn glint(&self) -> Result<&Glint> {
     self
       .glint
-      .get_or_try_init(|| Ok(Glint::new(texture(&self.stack, GLINT)?)))
+      .get_or_try_init(|| Ok(Glint::new(self.stack.texture(GLINT)?)))
   }
 }
 
@@ -80,7 +77,7 @@ fn draw_layer(
   let mut colors = Vec::new();
 
   for id in &model.textures {
-    textures.push(texture(stack, id)?);
+    textures.push(stack.texture(id)?);
   }
 
   for tint in &layer.tints {
