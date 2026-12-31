@@ -9,13 +9,13 @@
 import { Card } from "./components/Card.js";
 import { If, type SidebarItem, Table } from "#components";
 import { GridRows } from "./components/ItemGrid.js";
-import { formatTime, prettify } from "@statsify/util";
+import { formatTime } from "@statsify/util";
 import type { LocalizeFunction } from "@statsify/discord";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
 interface MobTableProps {
   title: string;
-  mobs: { id: string; count: number }[];
+  mobs: { name: string; count: number }[];
   color: string;
   t: LocalizeFunction;
 }
@@ -23,8 +23,8 @@ interface MobTableProps {
 const MobTable = ({ title, mobs, color, t }: MobTableProps) => (
   <Table.ts title={`${color}${title}`}>
     <GridRows columns={3}>
-      {mobs.map(({ id, count }) => (
-        <Table.td title={prettify(id)} value={t(count)} color={color} size="small" />
+      {mobs.map(({ name, count }) => (
+        <Table.td title={name} value={t(count)} color={color} size="small" />
       ))}
     </GridRows>
   </Table.ts>

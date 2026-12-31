@@ -6,13 +6,15 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import type { APIData } from "@statsify/util";
+import { type APIData, prettify } from "@statsify/util";
+import { BESTIARY } from "#data";
+import { add } from "@statsify/math";
 
 export interface MiscSection {
   kills: number;
   deaths: number;
-  topKills: { id: string; count: number }[];
-  topDeaths: { id: string; count: number }[];
+  topKills: MobCount[];
+  topDeaths: MobCount[];
   highestCriticalDamage?: number;
   auctions: {
     created: number;
@@ -28,6 +30,11 @@ export interface MiscSection {
   dragons: Dragons;
 }
 
+interface MobCount {
+  name: string;
+  count: number;
+}
+
 interface Dragons {
   summoned: number;
   eyesPlaced: number;
@@ -35,15 +42,34 @@ interface Dragons {
   mostDamage?: number;
 }
 
-const TOP_COUNT_LIMIT = 3;
+const TOP_MOB_LIMIT = 3;
+const MASTER_MODE_PREFIX = "master_";
 
-const getTopCounts = (counts: APIData = {}) => {
-  // Hypixel counts what it can't name under "unknown".
-  const named = Object.entries<number>(counts).filter(([id]) => id !== "total" && id !== "unknown");
-  const top = named.toSorted((a, b) => b[1] - a[1]).slice(0, TOP_COUNT_LIMIT);
+const MOB_NAMES: Record<string, string> = {};
 
-  return top.map(([id, count]) => ({ id, count }));
-};
+for (const { name, ids } of BESTIARY.pages.flatMap(({ families }) => families)) {
+  for (const id of ids) MOB_NAMES[id.replace(/_\d+$/, "")] ??= name;
+}
+
+const getMobName = (id: string) =>
+  id.startsWith(MASTER_MODE_PREFIX) ? prettify(id) : (MOB_NAMES[id] ?? prettify(id));
+
+function getTopMobs(counts: APIData = {}): MobCount[] {
+  const mobs: Record<string, number> = {};
+
+  for (const [id, count] of Object.entries<number>(counts)) {
+    // Hypixel counts what it can't name under "unknown".
+    if (id === "total" || id === "unknown") continue;
+
+    const name = getMobName(id);
+    mobs[name] = add(mobs[name], count);
+  }
+
+  return Object.entries(mobs)
+    .map(([name, count]) => ({ name, count }))
+    .toSorted((a, b) => b.count - a.count)
+    .slice(0, TOP_MOB_LIMIT);
+}
 
 function getDragons(member: APIData): Dragons {
   const fight = member.player_stats?.end_island?.dragon_fight;
@@ -62,8 +88,8 @@ export function getMisc(member: APIData): MiscSection {
   return {
     kills: stats.kills?.total ?? 0,
     deaths: stats.deaths?.total ?? 0,
-    topKills: getTopCounts(stats.kills),
-    topDeaths: getTopCounts(stats.deaths),
+    topKills: getTopMobs(stats.kills),
+    topDeaths: getTopMobs(stats.deaths),
     highestCriticalDamage: stats.highest_critical_damage,
     auctions: {
       created: auctions.created ?? 0,
