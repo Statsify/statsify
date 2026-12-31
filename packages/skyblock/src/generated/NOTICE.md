@@ -1,4 +1,4 @@
-The skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (https://api.hypixel.net/v2/resources/skyblock/skills), version 0.28.0.2.
+The skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (https://api.hypixel.net/v2/resources/skyblock/skills), version 0.28.0.15.
 
 The rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) at ac01500ee3e51691b5de136768edfd2aa11437b4, under its MIT license:
 
