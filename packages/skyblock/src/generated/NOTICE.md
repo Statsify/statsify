@@ -1,6 +1,6 @@
 textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/PrismarineJS/minecraft-data), which its README licenses as MIT.
 
-The skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (https://api.hypixel.net/v2/resources/skyblock/skills), version 0.28.0.2. collections.json comes from Hypixel's SkyBlock collections resource (https://api.hypixel.net/v2/resources/skyblock/collections), version 0.28.0.2.
+The skill XP tables and max levels in leveling.json and the skill stats in stats.json come from Hypixel's SkyBlock skills resource (https://api.hypixel.net/v2/resources/skyblock/skills), version 0.28.0.15. collections.json comes from Hypixel's SkyBlock collections resource (https://api.hypixel.net/v2/resources/skyblock/collections), version 0.28.0.15.
 
 The rest of leveling.json, the other JSON files here, and the pet score table in stats.json are derived from NEU-REPO (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) at ac01500ee3e51691b5de136768edfd2aa11437b4, under its MIT license:
 
