@@ -5,9 +5,11 @@ use image::{Rgba, RgbaImage};
 use serde::Deserialize;
 use statsify_minecraft_models::{GuiLight, Quad, Transform};
 
-use crate::canvas::channel;
+use crate::canvas::{channel, channels};
 
 pub(crate) type Vec3 = [f64; 3];
+
+pub(crate) const ICON_SIZE: u32 = 16;
 
 /// The highest alpha the game's alpha test hides on an item.
 const ALPHA_CUTOFF: u8 = 25;
@@ -198,7 +200,7 @@ impl<'a> Face<'a> {
     let tint = self.quad.tint.and_then(|index| tints.get(index));
     let tint = tint.copied().unwrap_or(0xffffff);
 
-    [16, 8, 0].map(|shift| f64::from(tint >> shift & 0xff) / 255.0 * shade)
+    channels(tint).map(|channel| f64::from(channel) / 255.0 * shade)
   }
 }
 
@@ -242,7 +244,7 @@ pub(crate) fn rasterize(
   light: GuiLight,
   scale: u32,
 ) -> RgbaImage {
-  let size = 16 * scale;
+  let size = ICON_SIZE * scale;
   let mut pixels = RgbaImage::new(size, size);
   let mut depth = vec![f64::NEG_INFINITY; (size * size) as usize];
 

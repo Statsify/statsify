@@ -5,6 +5,11 @@ pub(crate) fn channel(value: f64) -> u8 {
   value.clamp(0.0, 255.0).round_ties_even() as u8
 }
 
+pub(crate) fn channels(color: u32) -> [u8; 3] {
+  let [_, red, green, blue] = color.to_be_bytes();
+  [red, green, blue]
+}
+
 pub(crate) fn decode_png(file: &[u8]) -> image::ImageResult<RgbaImage> {
   Ok(canvas_rounded(read_png(file)?))
 }
@@ -32,7 +37,7 @@ pub(crate) fn canvas_rounded(mut image: RgbaImage) -> RgbaImage {
 }
 
 pub(crate) fn tinted(image: &RgbaImage, color: u32) -> RgbaImage {
-  let tint = [color >> 16 & 0xff, color >> 8 & 0xff, color & 0xff].map(f64::from);
+  let tint = channels(color).map(f64::from);
   let mut out = image.clone();
 
   for pixel in out.pixels_mut() {

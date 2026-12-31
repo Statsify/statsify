@@ -1,8 +1,8 @@
 use image::{Rgba, RgbaImage};
 use serde_json::Value;
 
+use crate::canvas::channels;
 use crate::pack::namespaced;
-use crate::textures::texture;
 use crate::{Error, ItemStack, PackStack, PotionEffect, Result};
 
 /// 26.3's colors for the effects 1.8 items can carry.
@@ -84,7 +84,7 @@ impl TintSource {
       Self::Grass {
         temperature,
         downfall,
-      } => grass_color(&texture(stack, "colormap/grass")?, temperature, downfall)?,
+      } => grass_color(&stack.texture("colormap/grass")?, temperature, downfall)?,
     })
   }
 }
@@ -102,8 +102,8 @@ fn potion_color(effects: &[PotionEffect]) -> Result<u32> {
 
     let weight = f64::from(effect.amplifier.unwrap_or(0)) + 1.0;
 
-    for (channel, sum) in sums.iter_mut().enumerate() {
-      *sum += f64::from(color >> (16 - 8 * channel) & 0xff) * weight;
+    for (sum, channel) in sums.iter_mut().zip(channels(*color)) {
+      *sum += f64::from(channel) * weight;
     }
 
     total += weight;
