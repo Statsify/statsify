@@ -20,6 +20,7 @@ import {
   SkyBlockHeadsService,
   SkyBlockLeaderboardService,
   SkyBlockPricesService,
+  SkyBlockResourcesService,
   SkyBlockSearchService,
   SkyBlockService,
 } from "#skyblock";
@@ -66,6 +67,10 @@ const skyblockPricesService = new SkyBlockPricesService(
   skyblockCopiesService,
   redis
 );
+const skyblockResourcesService = new SkyBlockResourcesService(
+  hypixelService,
+  skyblockCopiesService
+);
 const skinService = new SkinService(redis);
 
 const app = createApp(
@@ -84,12 +89,14 @@ const app = createApp(
       playerService,
       hypixelService,
       skyblockPricesService,
+      skyblockResourcesService,
       skyblockLeaderboardService,
       redis
     ),
     skyblockHeadsService: new SkyBlockHeadsService(skinService, redis),
     skyblockLeaderboardService,
     skyblockPricesService,
+    skyblockResourcesService,
     skyblockSearchService,
     userService: new UserService(),
   },

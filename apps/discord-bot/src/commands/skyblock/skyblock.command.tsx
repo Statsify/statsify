@@ -17,7 +17,9 @@ import {
   SubCommand,
   type SubPage,
   paginate,
+  scrollingPagination,
 } from "@statsify/discord";
+import { AUCTIONS_PER_PAGE, SkyBlockAuctionsProfile } from "./auctions.profile.js";
 import { Container } from "typedi";
 import {
   SKYBLOCK_CARDS,
@@ -25,13 +27,17 @@ import {
   type SkyBlockCardName,
   type SkyBlockProfile,
   getSkyBlockBackground,
+  getSkyBlockHeading,
   getSkyBlockTitle,
 } from "./cards.js";
 import { ItemArgument } from "./item.argument.js";
 import { type ItemIcons, loadItemIcons } from "./components/ItemSlot.js";
 import { PRICE_ICON_SIZE, SkyBlockPriceProfile } from "./price.profile.js";
+import { SkyBlockBingoProfile } from "./bingo.profile.js";
+import { SkyBlockCalendarProfile } from "./calendar.profile.js";
 import { SkyBlockLeaderboardArgument } from "#commands/leaderboards/skyblock-leaderboard.argument";
 import { SkyBlockLeaderboardSubCommand } from "#commands/leaderboards/skyblock-leaderboard.subcommand";
+import { arrayGroup } from "@statsify/util";
 import { getItemIcon } from "./icons.js";
 import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
@@ -279,6 +285,92 @@ export class SkyBlockCommand {
   }
 
   @SubCommand({
+    description: (t) => t("commands.skyblock-calendar"),
+    group: "more",
+  })
+  async calendar(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+
+    const [mayor, logo, background] = await Promise.all([
+      this.#apiService.getSkyBlockMayor(),
+      getLogo(user),
+      getSkyBlockBackground(),
+    ]);
+
+    return toReply(
+      <SkyBlockCalendarProfile
+        now={Date.now()}
+        mayor={mayor}
+        background={background}
+        logo={logo}
+        user={user}
+        t={t}
+        title={getSkyBlockHeading(t("skyblock.titles.calendar"))}
+      />,
+      user
+    );
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-bingo"),
+    args: [PlayerArgument],
+    group: "more",
+  })
+  async bingo(context: CommandContext): Promise<IMessage> {
+    const user = context.getUser();
+    const t = context.t();
+    const bingo = await this.#apiService.getSkyBlockBingo(context.option("player"), user);
+
+    const header = await this.#getHeader(bingo.uuid, user);
+
+    return toReply(
+      <SkyBlockBingoProfile
+        bingo={bingo}
+        now={Date.now()}
+        {...header}
+        t={t}
+        title={`${getSkyBlockHeading(t("skyblock.titles.bingo"))} §r(§e${bingo.name}§r)`}
+      />,
+      user
+    );
+  }
+
+  @SubCommand({
+    description: (t) => t("commands.skyblock-auctions"),
+    args: [PlayerArgument],
+  })
+  async auctions(context: CommandContext) {
+    const user = context.getUser();
+    const auctions = await this.#apiService.getSkyBlockAuctions(context.option("player"), user);
+    const { listings } = auctions;
+
+    const header = await this.#getHeader(auctions.uuid, user);
+    const now = Date.now();
+    const pages = listings.length > 0 ? arrayGroup(listings, AUCTIONS_PER_PAGE) : [listings];
+
+    return scrollingPagination(
+      context,
+      pages.map((shown) => async (t) => {
+        const icons = await loadItemIcons(shown, this.#loadHead);
+
+        return render(
+          <SkyBlockAuctionsProfile
+            auctions={auctions}
+            shown={shown}
+            icons={icons}
+            now={now}
+            {...header}
+            t={t}
+            title={getSkyBlockHeading(t("skyblock.titles.auctions"))}
+          />,
+          getTheme(user)
+        );
+      })
+    );
+  }
+
+  @SubCommand({
     description: (t) => t("commands.skyblock-leaderboard"),
     args: [SkyBlockLeaderboardArgument],
   })
@@ -323,6 +415,17 @@ export class SkyBlockCommand {
     return this.price(context);
   }
 
+  async #getHeader(uuid: string, user: User | null) {
+    const [logo, skin, badge, background] = await Promise.all([
+      getLogo(user),
+      this.#apiService.getPlayerSkin(uuid, user),
+      this.#apiService.getUserBadge(uuid),
+      getSkyBlockBackground(),
+    ]);
+
+    return { logo, skin, badge, background, user };
+  }
+
   async #run(context: CommandContext, name: SkyBlockCardName) {
     const card: SkyBlockCard = SKYBLOCK_CARDS[name];
     const { sections, profile: cardProfile } = card;
@@ -333,13 +436,7 @@ export class SkyBlockCommand {
       user
     );
 
-    const [logo, skin, badge, background] = await Promise.all([
-      getLogo(user),
-      this.#apiService.getPlayerSkin(firstView.uuid, user),
-      this.#apiService.getUserBadge(firstView.uuid),
-      getSkyBlockBackground(),
-    ]);
-
+    const header = await this.#getHeader(firstView.uuid, user);
     const views = new Map([[firstView.id, Promise.resolve(firstView)]]);
 
     const getView = (id: string) => {
@@ -367,11 +464,7 @@ export class SkyBlockCommand {
         <Profile
           profile={view}
           {...getSkyBlockTitle(t, view, card)}
-          skin={skin}
-          badge={badge}
-          background={background}
-          logo={logo}
-          user={user}
+          {...header}
           t={t}
           icons={icons}
         />,

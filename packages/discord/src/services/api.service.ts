@@ -221,22 +221,33 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  async getSkyBlockProfile<S extends SkyBlockSection>(
+  override getSkyBlockBingo(tag: string, user: User | null = null) {
+    return this.#getSkyBlockPlayer(tag, user, (input) => super.getSkyBlockBingo(input));
+  }
+
+  override getSkyBlockAuctions(tag: string, user: User | null = null) {
+    return this.#getSkyBlockPlayer(tag, user, (input) => super.getSkyBlockAuctions(input));
+  }
+
+  override getSkyBlockRankings(tag: string, user: User | null = null) {
+    return this.#getSkyBlockPlayer(tag, user, (input) => super.getSkyBlockRankings(input));
+  }
+
+  override getSkyBlockMayor() {
+    return super.getSkyBlockMayor().catch((err) => {
+      throw this.#skyBlockError(err);
+    });
+  }
+
+  getSkyBlockProfile<S extends SkyBlockSection>(
     tag: string,
     sections: S[],
     user: User | null = null,
     profileId?: string
   ): Promise<SkyBlockProfileView<Pick<MemberView, S>>> {
-    const [formattedTag, type] = this.parseTag(tag);
-    const input = await this.resolveTag(formattedTag, type, user);
-
-    return super
-      .getCachedSkyBlockProfile(input, sections, getCacheLevel(user), profileId)
-      .catch((err) => {
-        const error = err.response?.data as ErrorResponse | undefined;
-        if (error?.message === "player") throw this.missingPlayer(type, tag);
-        throw this.#skyBlockError(err, tag);
-      });
+    return this.#getSkyBlockPlayer(tag, user, (input) =>
+      super.getCachedSkyBlockProfile(input, sections, getCacheLevel(user), profileId)
+    );
   }
 
   /**
@@ -336,7 +347,22 @@ export class ApiService extends StatsifyApiService {
     return new ErrorMessage("errors.unknown");
   }
 
-  #skyBlockError(err: ApiRequestError, tag: string) {
+  async #getSkyBlockPlayer<T>(
+    tag: string,
+    user: User | null,
+    request: (input: string) => Promise<T>
+  ) {
+    const [formattedTag, type] = this.parseTag(tag);
+    const input = await this.resolveTag(formattedTag, type, user);
+
+    return request(input).catch((err) => {
+      const error = err.response?.data as ErrorResponse | undefined;
+      if (error?.message === "player") throw this.missingPlayer(type, tag);
+      throw this.#skyBlockError(err, tag);
+    });
+  }
+
+  #skyBlockError(err: ApiRequestError, tag = "") {
     if (!err.response?.data) return this.unknownError();
 
     const error = err.response.data as ErrorResponse;

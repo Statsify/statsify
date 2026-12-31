@@ -32,15 +32,18 @@ export function parseBazaar(raw: APIData): Bazaar {
 
 const UNREADABLE_ITEM_ERRORS = ["Z_BUF_ERROR", "Z_DATA_ERROR", "PartialReadError"];
 
-function toListing(auction: APIData) {
-  let item: APIData | null;
+export function decodeAuctionItem(auction: APIData): APIData | null {
   try {
-    [item] = decodeInventory(auction.item_bytes);
+    return decodeInventory(auction.item_bytes)[0];
   } catch (error) {
     const { code, name } = error as NodeJS.ErrnoException;
-    if (UNREADABLE_ITEM_ERRORS.includes(code ?? name)) return;
+    if (UNREADABLE_ITEM_ERRORS.includes(code ?? name)) return null;
     throw error;
   }
+}
+
+function toListing(auction: APIData) {
+  const item = decodeAuctionItem(auction);
 
   if (!item) return;
   const key = listingKey(item);

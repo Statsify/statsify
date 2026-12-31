@@ -30,6 +30,7 @@ interface CopyOptions<T> {
   maxAge: number;
   fetch: () => Promise<T>;
   last?: Copy<T>;
+  isOutdated?: (copy: Copy<T>) => boolean;
 }
 
 export class SkyBlockCopiesService {
@@ -41,10 +42,16 @@ export class SkyBlockCopiesService {
     this.#buffers = withBuffers(redis);
   }
 
-  async get<T>(key: string, { maxAge, fetch, last }: CopyOptions<T>): Promise<Copy<T> | undefined> {
+  // An outdated copy waits for the refetch, and stays if the refetch fails.
+  async get<T>(
+    key: string,
+    { maxAge, fetch, last, isOutdated = () => false }: CopyOptions<T>
+  ): Promise<Copy<T> | undefined> {
     const copy = (await this.#readNewer<T>(key, last?.fetchedAt)) ?? last;
 
-    if (copy !== undefined && Date.now() - copy.fetchedAt <= maxAge) return copy;
+    const isUsable = copy !== undefined && !isOutdated(copy);
+
+    if (isUsable && Date.now() - copy.fetchedAt <= maxAge) return copy;
 
     const claimed = await this.#redis.set(`skyblock:refetch:${key}`, "1", {
       condition: "NX",
@@ -55,7 +62,7 @@ export class SkyBlockCopiesService {
 
     const refetch = this.#refetch(key, fetch);
 
-    if (!copy) return refetch;
+    if (!isUsable) return (await refetch) ?? copy;
 
     void refetch.catch((error) => logFailure(error, logger));
 
