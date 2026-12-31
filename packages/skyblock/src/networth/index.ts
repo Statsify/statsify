@@ -42,7 +42,7 @@ export interface NetworthSection {
   unpricedCount: number;
 }
 
-export interface NetworthItem {
+interface NetworthItem {
   id: string;
   name: string;
   count: number;

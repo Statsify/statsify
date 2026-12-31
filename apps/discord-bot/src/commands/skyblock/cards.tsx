@@ -15,91 +15,63 @@ import { SkyBlockPetsProfile, getTopPets } from "./pets.profile.js";
 import { SkyBlockSkillsProfile } from "./skills.profile.js";
 import { SkyBlockSlayersProfile } from "./slayers.profile.js";
 import { SkyBlockSummaryProfile } from "./summary.profile.js";
+import { formatProfileName } from "@statsify/skyblock";
 import { getBackground } from "@statsify/assets";
-import type {
-  GameMode,
-  MemberView,
-  SkyBlockProfileView,
-  SkyBlockSection,
-} from "@statsify/skyblock";
+import type { MemberView, ProfileSummary, SkyBlockSection } from "@statsify/skyblock";
 import type { LocalizationString, LocalizeFunction } from "@statsify/discord";
 import type { TexturedItem } from "./components/ItemSlot.js";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const GAME_MODES: Record<GameMode, { emoji: string | false; badge: string }> = {
-  normal: { emoji: false, badge: "" },
-  ironman: { emoji: "♻️", badge: " §7♲" },
-  stranded: { emoji: "🏝️", badge: " §a☀" },
-  bingo: { emoji: "🎯", badge: " §6Ⓑ" },
-};
+export type SkyBlockProfile<S extends SkyBlockSection = SkyBlockSection> = (
+  props: SkyBlockProfileProps<S>
+) => JSX.Element;
 
-const FORMATTED_PROFILES: Record<string, string | undefined> = {
-  Apple: "§cApple",
-  Banana: "§eBanana",
-  Blueberry: "§9Blueberry",
-  Coconut: "§6Coco§fnut",
-  Cucumber: "§2Cucumber",
-  Grapes: "§5Grapes",
-  Kiwi: "§aKiwi",
-  Lemon: "§eLemon",
-  Lime: "§aLime",
-  Mango: "§6Mango",
-  Orange: "§6Orange",
-  Papaya: "§6Papaya",
-  Peach: "§dPeach",
-  Pear: "§aPear",
-  Pineapple: "§ePineapple",
-  Pomegranate: "§4Pomegranate",
-  Raspberry: "§dRaspberry",
-  Strawberry: "§cStrawberry",
-  Tomato: "§cTomato",
-  Watermelon: "§aWater§cmelon",
-  Zucchini: "§2Zucchini",
-};
-
-export type SkyBlockProfile = (props: SkyBlockProfileProps) => JSX.Element;
-
-export interface SkyBlockCard {
+export interface SkyBlockCard<S extends SkyBlockSection = SkyBlockSection> {
   title: (t: LocalizeFunction) => string;
-  sections: SkyBlockSection[];
-  icons?: (member: MemberView) => TexturedItem[] | undefined;
-  profile: SkyBlockProfile | { label: LocalizationString; profile: SkyBlockProfile }[];
+  sections: S[];
+  icons?: (member: Pick<MemberView, S>) => TexturedItem[] | undefined;
+  profile: SkyBlockProfile<S> | { label: LocalizationString; profile: SkyBlockProfile<S> }[];
 }
 
+// Checks that a card reads only the sections it lists, since the API sends no others.
+const defineCard = <S extends SkyBlockSection>(
+  card: Pick<SkyBlockCard<S>, "sections"> & Omit<SkyBlockCard<NoInfer<S>>, "sections">
+): SkyBlockCard<S> => card;
+
 export const SKYBLOCK_CARDS = {
-  profile: {
+  profile: defineCard({
     title: (t) => t("skyblock.titles.profile"),
     sections: ["level", "skills", "dungeons", "slayers", "accessories", "networth"],
     profile: SkyBlockSummaryProfile,
-  },
-  networth: {
+  }),
+  networth: defineCard({
     title: (t) => t("skyblock.titles.networth"),
     sections: ["networth"],
-    icons: ({ networth }) => networth!.topItems,
+    icons: ({ networth }) => networth.topItems,
     profile: SkyBlockNetworthProfile,
-  },
-  skills: {
+  }),
+  skills: defineCard({
     title: (t) => t("skyblock.titles.skills"),
     sections: ["skills"],
     profile: SkyBlockSkillsProfile,
-  },
-  pets: {
+  }),
+  pets: defineCard({
     title: (t) => t("skyblock.titles.pets"),
     sections: ["pets"],
     icons: getTopPets,
     profile: SkyBlockPetsProfile,
-  },
-  hotm: {
+  }),
+  hotm: defineCard({
     title: (t) => t("skyblock.titles.hotm"),
     sections: ["hotm"],
     profile: SkyBlockHotmProfile,
-  },
-  slayers: {
+  }),
+  slayers: defineCard({
     title: (t) => t("skyblock.titles.slayers"),
     sections: ["slayers"],
     profile: SkyBlockSlayersProfile,
-  },
-  dungeons: {
+  }),
+  dungeons: defineCard({
     title: (t) => t("skyblock.titles.dungeons"),
     sections: ["dungeons"],
     profile: [
@@ -112,25 +84,19 @@ export const SKYBLOCK_CARDS = {
         profile: (props) => <SkyBlockDungeonsProfile {...props} mode="master" />,
       },
     ],
-  },
-  accessories: {
+  }),
+  accessories: defineCard({
     title: (t) => t("skyblock.titles.accessories"),
     sections: ["accessories"],
     icons: ({ accessories }) => accessories?.missing,
     profile: SkyBlockAccessoriesProfile,
-  },
+  }),
 } satisfies Record<string, SkyBlockCard>;
 
 export type SkyBlockCardName = keyof typeof SKYBLOCK_CARDS;
 
-export function getSkyBlockTitle(
-  t: LocalizeFunction,
-  profile: SkyBlockProfileView,
-  card: SkyBlockCard
-) {
-  const cuteName = FORMATTED_PROFILES[profile.cuteName] ?? profile.cuteName;
-  const { badge } = GAME_MODES[profile.gameMode];
-  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${cuteName}${badge}§r)`;
+export function getSkyBlockTitle(t: LocalizeFunction, profile: ProfileSummary, card: SkyBlockCard) {
+  return `§l${FormattedGame.SKYBLOCK} §f${card.title(t)} §r(${formatProfileName(profile)}§r)`;
 }
 
 export function getSkyBlockBackground() {

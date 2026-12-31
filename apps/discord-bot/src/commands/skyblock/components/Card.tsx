@@ -50,7 +50,7 @@ export const Card = ({
 );
 
 interface HiddenCardProps extends Omit<CardProps, "name" | "children"> {
-  profile: SkyBlockProfileView;
+  profile: Pick<SkyBlockProfileView, "displayName" | "newProfile">;
   setting: "inventory" | "skills";
   empty: string;
   t: LocalizeFunction;

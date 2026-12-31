@@ -11,7 +11,13 @@ import { Progression } from "@statsify/schemas";
 import { type SidebarItem, Table, formatProgression } from "#components";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
+export const SkyBlockSummaryProfile = ({
+  profile,
+  t,
+  ...card
+}: SkyBlockProfileProps<
+  "level" | "skills" | "dungeons" | "slayers" | "accessories" | "networth"
+>) => {
   const { level, skills, dungeons, slayers, accessories, networth } = profile.member;
 
   const missing = (color: string) =>
@@ -20,9 +26,9 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
     profile.bank === undefined
       ? missing("§e")
       : { value: t(Math.floor(profile.bank)), color: "§e" };
-  const networthHidden = networth!.noInventory && !profile.newProfile;
+  const networthHidden = networth.noInventory && !profile.newProfile;
 
-  const { xpCurrent, xpForNext } = level!;
+  const { xpCurrent, xpForNext } = level;
   const currentLevel = `§8[${profile.levelColor}${profile.level}§8]`;
   const description = `§7${t("stats.level")}: ${currentLevel}\n${formatProgression({
     t,
@@ -48,13 +54,13 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
             title={t("skyblock.networth")}
             {...(networthHidden
               ? missing("§6")
-              : { value: t(Math.floor(networth!.total)), color: "§6" })}
+              : { value: t(Math.floor(networth.total)), color: "§6" })}
           />
           <Table.td
             title={t("skyblock.nonCosmeticNetworth")}
             {...(networthHidden
               ? missing("§e")
-              : { value: t(Math.floor(networth!.nonCosmetic)), color: "§e" })}
+              : { value: t(Math.floor(networth.nonCosmetic)), color: "§e" })}
           />
         </Table.tr>
         <Table.tr>
@@ -64,17 +70,17 @@ export const SkyBlockSummaryProfile = ({ profile, t, ...card }: SkyBlockProfileP
           />
           <Table.td
             title={t("skyblock.catacombs")}
-            value={t(dungeons!.catacombs.level)}
+            value={t(dungeons.catacombs.level)}
             color="§c"
           />
           <Table.td
             title={t("skyblock.classAverage")}
-            value={t(dungeons!.classAverage)}
+            value={t(dungeons.classAverage)}
             color="§2"
           />
         </Table.tr>
         <Table.tr>
-          <Table.td title={t("skyblock.slayerXp")} value={t(slayers!.xp)} color="§5" />
+          <Table.td title={t("skyblock.slayerXp")} value={t(slayers.xp)} color="§5" />
           <Table.td
             title={t("skyblock.accessoryPower")}
             {...(accessories

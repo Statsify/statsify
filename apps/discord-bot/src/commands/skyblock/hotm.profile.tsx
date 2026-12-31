@@ -20,8 +20,8 @@ const POWDER_COLORS: Record<Powder, string> = {
   glacite: "§b",
 };
 
-export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
-  const { level, loadout, tokens, ability, powder } = profile.member.hotm!;
+export const SkyBlockHotmProfile = ({ profile, t, ...card }: SkyBlockProfileProps<"hotm">) => {
+  const { level, loadout, tokens, ability, powder } = profile.member.hotm;
 
   // Hypixel also sends Pickobulus as pickaxe_toss, a name players don't know.
   const abilityId = ability === "pickaxe_toss" ? "pickobulus" : ability;

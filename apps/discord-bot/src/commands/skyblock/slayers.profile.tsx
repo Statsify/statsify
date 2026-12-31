@@ -23,8 +23,12 @@ const BOSS_COLORS: Record<SlayerBoss, string> = {
   vampire: "§b",
 };
 
-export const SkyBlockSlayersProfile = ({ profile, t, ...card }: SkyBlockProfileProps) => {
-  const slayers = profile.member.slayers!;
+export const SkyBlockSlayersProfile = ({
+  profile,
+  t,
+  ...card
+}: SkyBlockProfileProps<"slayers">) => {
+  const slayers = profile.member.slayers;
 
   const sidebar: SidebarItem[] = [[t("skyblock.slayerXp"), t(slayers.xp), "§5"]];
 

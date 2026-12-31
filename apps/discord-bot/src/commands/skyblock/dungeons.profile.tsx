@@ -24,7 +24,7 @@ const CLASS_COLORS: Record<(typeof DUNGEON_CLASSES)[number], string> = {
   tank: "§7",
 };
 
-type DungeonFloor = NonNullable<MemberView["dungeons"]>["floors"]["normal"][number];
+type DungeonFloor = MemberView["dungeons"]["floors"]["normal"][number];
 
 interface FloorBoxProps {
   name: string;
@@ -60,7 +60,7 @@ const FloorBox = ({ name, floor, t }: FloorBoxProps) => {
   );
 };
 
-export interface SkyBlockDungeonsProfileProps extends SkyBlockProfileProps {
+export interface SkyBlockDungeonsProfileProps extends SkyBlockProfileProps<"dungeons"> {
   mode: "normal" | "master";
 }
 
@@ -70,7 +70,7 @@ export const SkyBlockDungeonsProfile = ({
   mode,
   ...card
 }: SkyBlockDungeonsProfileProps) => {
-  const dungeons = profile.member.dungeons!;
+  const dungeons = profile.member.dungeons;
   const none = t("skyblock.none");
 
   const floorKey = mode === "master" ? "skyblock.masterFloor" : "skyblock.floor";

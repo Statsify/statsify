@@ -13,7 +13,6 @@ import {
   CacheLevel,
   type ErrorResponse,
   type GetSkyBlockPriceResponse,
-  type GetSkyBlockProfileResponse,
   GUILD_ID_REGEX,
   GuildNotFoundException,
   GuildQuery,
@@ -30,7 +29,7 @@ import { ErrorMessage } from "#util/error.message";
 import { Service } from "typedi";
 import { removeFormatting } from "@statsify/util";
 import { config } from "@statsify/config";
-import type { SkyBlockSection } from "@statsify/skyblock";
+import type { MemberView, SkyBlockProfileView, SkyBlockSection } from "@statsify/skyblock";
 
 type PlayerTag = "username" | "uuid" | "discordId" | "none";
 
@@ -218,12 +217,12 @@ export class ApiService extends StatsifyApiService {
     });
   }
 
-  async getSkyBlockProfile(
+  async getSkyBlockProfile<S extends SkyBlockSection>(
     tag: string,
-    sections: SkyBlockSection[],
+    sections: S[],
     user: User | null = null,
     profileId?: string
-  ): Promise<GetSkyBlockProfileResponse["profile"]> {
+  ): Promise<SkyBlockProfileView<Pick<MemberView, S>>> {
     const [formattedTag, type] = this.parseTag(tag);
     const input = await this.resolveTag(formattedTag, type, user);
 

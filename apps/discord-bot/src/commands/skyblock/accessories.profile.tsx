@@ -20,7 +20,7 @@ export const SkyBlockAccessoriesProfile = ({
   t,
   icons,
   ...card
-}: SkyBlockProfileProps) => {
+}: SkyBlockProfileProps<"accessories">) => {
   const { accessories } = profile.member;
 
   if (!accessories) {

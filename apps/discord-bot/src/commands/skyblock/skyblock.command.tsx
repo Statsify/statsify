@@ -19,7 +19,6 @@ import {
   paginate,
 } from "@statsify/discord";
 import {
-  GAME_MODES,
   SKYBLOCK_CARDS,
   type SkyBlockCard,
   type SkyBlockCardName,
@@ -35,11 +34,26 @@ import { getLogo } from "@statsify/assets";
 import { getTheme } from "#themes";
 import { render } from "@statsify/rendering";
 import type { BaseProfileProps } from "#commands/base.hypixel-command";
-import type { SkyBlockProfileView } from "@statsify/skyblock";
+import type {
+  GameMode,
+  MemberView,
+  SkyBlockProfileView,
+  SkyBlockSection,
+} from "@statsify/skyblock";
 import type { User } from "@statsify/schemas";
 
-export interface SkyBlockProfileProps extends Omit<BaseProfileProps, "player" | "time"> {
-  profile: SkyBlockProfileView;
+const GAME_MODE_EMOJI: Record<GameMode, string | false> = {
+  normal: false,
+  ironman: "♻️",
+  stranded: "🏝️",
+  bingo: "🎯",
+};
+
+export interface SkyBlockProfileProps<S extends SkyBlockSection = never> extends Omit<
+  BaseProfileProps,
+  "player" | "time"
+> {
+  profile: SkyBlockProfileView<Pick<MemberView, S>>;
   title: string;
   icons: ItemIcons;
 }
@@ -215,7 +229,7 @@ export class SkyBlockCommand {
     const otherProfiles = firstView.profiles.filter(({ id }) => id !== firstView.id);
 
     const pages = [firstView, ...otherProfiles].map(({ id, cuteName, gameMode }): Page => {
-      const pageInput = { label: cuteName, emoji: GAME_MODES[gameMode].emoji };
+      const pageInput = { label: cuteName, emoji: GAME_MODE_EMOJI[gameMode] };
 
       if (!Array.isArray(cardProfile))
         return { ...pageInput, generator: (t) => drawPage(t, id, cardProfile) };

@@ -44,6 +44,45 @@ export function hasMuseum(profile: APIData) {
   return gameMode !== "bingo" && gameMode !== "stranded";
 }
 
+const GAME_MODE_BADGES: Record<GameMode, string> = {
+  normal: "",
+  ironman: "§7♲",
+  stranded: "§a☀",
+  bingo: "§6Ⓑ",
+};
+
+const FORMATTED_PROFILES: Record<string, string | undefined> = {
+  Apple: "§cApple",
+  Banana: "§eBanana",
+  Blueberry: "§9Blueberry",
+  Coconut: "§6Coco§fnut",
+  Cucumber: "§2Cucumber",
+  Grapes: "§5Grapes",
+  Kiwi: "§aKiwi",
+  Lemon: "§eLemon",
+  Lime: "§aLime",
+  Mango: "§6Mango",
+  Orange: "§6Orange",
+  Papaya: "§6Papaya",
+  Peach: "§dPeach",
+  Pear: "§aPear",
+  Pineapple: "§ePineapple",
+  Pomegranate: "§4Pomegranate",
+  Raspberry: "§dRaspberry",
+  Strawberry: "§cStrawberry",
+  Tomato: "§cTomato",
+  Watermelon: "§aWater§cmelon",
+  Zucchini: "§2Zucchini",
+};
+
+export function formatProfileName({
+  cuteName,
+  gameMode,
+}: Pick<ProfileSummary, "cuteName" | "gameMode">) {
+  const badge = GAME_MODE_BADGES[gameMode];
+  return `${FORMATTED_PROFILES[cuteName] ?? cuteName}${badge && ` ${badge}`}`;
+}
+
 function isNewProfile(member: APIData) {
   const hasSkillXp = Object.entries<number>(member.player_data?.experience ?? {}).some(
     ([key, xp]) => /^SKILL_[A-Z]+$/.test(key) && xp > 0

@@ -14,8 +14,13 @@ import { formatPriceAge } from "./skyblock-format.js";
 import { prettify } from "@statsify/util";
 import type { SkyBlockProfileProps } from "./skyblock.command.js";
 
-export const SkyBlockNetworthProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
-  const networth = profile.member.networth!;
+export const SkyBlockNetworthProfile = ({
+  profile,
+  t,
+  icons,
+  ...card
+}: SkyBlockProfileProps<"networth">) => {
+  const networth = profile.member.networth;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.networth"), t(Math.floor(networth.total)), "§6"],

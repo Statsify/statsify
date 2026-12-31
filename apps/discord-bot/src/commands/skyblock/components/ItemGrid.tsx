@@ -30,7 +30,7 @@ export const GridRows = ({ columns, padLastRow = false, children }: GridRowsProp
   </>
 );
 
-export interface ItemGridEntry {
+interface ItemGridEntry {
   texture?: ItemTexture;
   name: string;
   value: string;

@@ -17,10 +17,15 @@ import type { SkyBlockProfileProps } from "./skyblock.command.js";
 const PETS_SHOWN = 18;
 
 // The section sorts the active pet first, then by rarity and XP.
-export const getTopPets = ({ pets }: MemberView) => pets!.pets.slice(0, PETS_SHOWN);
+export const getTopPets = ({ pets }: Pick<MemberView, "pets">) => pets.pets.slice(0, PETS_SHOWN);
 
-export const SkyBlockPetsProfile = ({ profile, t, icons, ...card }: SkyBlockProfileProps) => {
-  const { score, active, pets } = profile.member.pets!;
+export const SkyBlockPetsProfile = ({
+  profile,
+  t,
+  icons,
+  ...card
+}: SkyBlockProfileProps<"pets">) => {
+  const { score, active, pets } = profile.member.pets;
 
   const sidebar: SidebarItem[] = [
     [t("skyblock.petScore"), t(score), "§b"],
