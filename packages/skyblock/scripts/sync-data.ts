@@ -6,7 +6,9 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { MINECRAFT_DATA, MINECRAFT_DATA_SHA, readTextures } from "./sync/textures.ts";
+import minecraftBlocks from "minecraft-data/minecraft-data/data/pc/1.8/blocks.json" with { type: "json" };
+import minecraftItems from "minecraft-data/minecraft-data/data/pc/1.8/items.json" with { type: "json" };
+import { readTextures } from "./sync/textures.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -35,11 +37,6 @@ async function fetchOk(url: string) {
 }
 
 const fetchJson = async (url: string) => (await fetchOk(url)).json();
-
-const fetchMinecraftData = (file: "blocks" | "items") =>
-  fetchJson(
-    `https://raw.githubusercontent.com/${MINECRAFT_DATA}/${MINECRAFT_DATA_SHA}/data/pc/1.8/${file}.json`
-  );
 
 const readJson = async (path: string): Promise<APIData> =>
   JSON.parse(await readFile(join(dir, path), "utf8"));
@@ -216,13 +213,10 @@ async function readAccessories(items: APIData[]) {
 }
 
 try {
-  const [archive, { skills, version: skillsVersion }, minecraftItems, minecraftBlocks] =
-    await Promise.all([
-      fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
-      fetchJson(HYPIXEL_SKILLS),
-      fetchMinecraftData("items"),
-      fetchMinecraftData("blocks"),
-    ]);
+  const [archive, { skills, version: skillsVersion }] = await Promise.all([
+    fetchOk(`https://codeload.github.com/${REPO}/tar.gz/${sha}`),
+    fetchJson(HYPIXEL_SKILLS),
+  ]);
   await writeFile(join(dir, "repo.tar.gz"), Buffer.from(await archive.arrayBuffer()));
   execFileSync("tar", ["-xzf", "repo.tar.gz", "--strip-components=1"], { cwd: dir });
 
@@ -237,10 +231,6 @@ try {
     "accessories.json": await readAccessories(items),
     "textures-1.8.json": readTextures(minecraftItems, minecraftBlocks),
     "source.json": {
-      minecraftData: {
-        repo: `https://github.com/${MINECRAFT_DATA}`,
-        sha: MINECRAFT_DATA_SHA,
-      },
       repo: `https://github.com/${REPO}`,
       sha,
       skills: { url: HYPIXEL_SKILLS, version: skillsVersion },
@@ -254,7 +244,7 @@ try {
     ),
     writeFile(
       new URL("NOTICE.md", out),
-      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/${MINECRAFT_DATA}) at ${MINECRAFT_DATA_SHA}, which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
+      `textures-1.8.json takes 1.8's block and item ids, names and variants from minecraft-data (https://github.com/PrismarineJS/minecraft-data), which its README licenses as MIT.\n\nThe skill XP tables and max levels in leveling.json come from Hypixel's SkyBlock skills resource (${HYPIXEL_SKILLS}), version ${skillsVersion}.\n\nThe rest of leveling.json and the other JSON files here are derived from NEU-REPO (https://github.com/${REPO}) at ${sha}, under its MIT license:\n\n${license}`
     ),
   ]);
 

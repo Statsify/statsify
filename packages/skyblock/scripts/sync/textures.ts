@@ -9,9 +9,6 @@
 import { existsSync } from "node:fs";
 import type { APIData } from "@statsify/util";
 
-export const MINECRAFT_DATA = "PrismarineJS/minecraft-data";
-// This is minecraft-data 3.117.0.
-export const MINECRAFT_DATA_SHA = "15411f050f040e4c5df09352a75a9912ad8c3eeb";
 const PACK = new URL(
   "../../../../assets/public/minecraft-textures/default/assets/minecraft/textures/",
   import.meta.url
