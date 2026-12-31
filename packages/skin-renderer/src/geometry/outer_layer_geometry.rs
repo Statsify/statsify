@@ -1,5 +1,5 @@
 use cgmath::{Deg, Quaternion, Rotation3, Vector3, Zero};
-use image::{DynamicImage, GenericImageView};
+use image::RgbaImage;
 use strum::IntoEnumIterator;
 
 use super::orientation::{Orientation, Vector3Ext};
@@ -10,12 +10,12 @@ pub struct OuterLayerGeometry<'a> {
   pub dimensions: Vector3<f32>,
   pub position: Vector3<f32>,
 
-  pub image: &'a DynamicImage,
+  pub image: &'a RgbaImage,
   pub thickness: f32,
 
   pub texture_region: TextureRegion,
 
-  pub rotation: Option<Rotation>,
+  pub rotation: Rotation,
   pub extrude: bool,
 }
 
@@ -25,9 +25,7 @@ impl<'a> OuterLayerGeometry<'a> {
 
     Orientation::iter().for_each(|face| geometry.combine(self.extrude_face(face)));
 
-    if let Some(rotation) = self.rotation {
-      geometry.rotate_around(rotation);
-    }
+    geometry.rotate_around(self.rotation);
 
     geometry
   }
@@ -60,7 +58,7 @@ impl<'a> OuterLayerGeometry<'a> {
     };
 
     // Use placeholder position for now which will be updated for each voxel
-    let mut prism = Prism::new(dimensions, face_position);
+    let mut prism = Prism::new(dimensions, face_position, 0.0);
 
     for x in x_min..x_max {
       for y in y_min..y_max {
