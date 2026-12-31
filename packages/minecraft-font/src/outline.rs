@@ -134,17 +134,11 @@ mod tests {
   use super::*;
   use crate::glyph::HALF_PIXEL;
 
-  fn bitmap(rows: &[&str]) -> Bitmap {
-    Bitmap::from_fn(rows[0].len(), rows.len(), |x, y| {
-      rows[y].as_bytes()[x] == b'#'
-    })
-  }
-
   #[test]
   fn joins_only_matching_rows() {
     let rectangle = |columns, rows| Rectangle { columns, rows };
     assert_eq!(
-      split_into_rectangles(&bitmap(&["##.#", "##..", "...#", "##.#"])),
+      split_into_rectangles(&Bitmap::from_rows(&["##.#", "##..", "...#", "##.#"])),
       [
         rectangle(0..2, 0..2),
         rectangle(3..4, 0..1),
@@ -156,7 +150,7 @@ mod tests {
 
   fn texel(units_per_texel: i32, bold_offset: i32) -> Glyph {
     Glyph {
-      bitmap: bitmap(&["#"]),
+      bitmap: Bitmap::from_rows(&["#"]),
       units_per_texel,
       advance: 2 * UNITS_PER_PIXEL,
       bold_offset,
