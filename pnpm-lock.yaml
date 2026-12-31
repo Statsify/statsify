@@ -404,6 +404,9 @@ importers:
       '@statsify/schemas':
         specifier: workspace:^
         version: link:../../packages/schemas
+      '@statsify/skyblock':
+        specifier: workspace:^
+        version: link:../../packages/skyblock
       '@statsify/util':
         specifier: workspace:^
         version: link:../../packages/util
@@ -419,6 +422,9 @@ importers:
       fuse.js:
         specifier: ^7.0.0
         version: 7.5.0
+      lru-cache:
+        specifier: ^11.5.3
+        version: 11.5.4
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -778,6 +784,10 @@ importers:
       skyhelper-networth:
         specifier: 2.13.0
         version: 2.13.0(patch_hash=dc25262c9ccc8304dbc9e7a01451acff1fd15e6f1465cb576298167ae5274698)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+    devDependencies:
+      minecraft-data:
+        specifier: ^3.119.0
+        version: 3.119.0
 
   packages/util: {}
 

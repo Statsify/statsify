@@ -116,6 +116,7 @@ export interface ItemsResource {
       material: string;
       durability?: number;
       skin?: string;
+      color?: string;
       category?: string;
       requirements?: ItemRequirement[];
       riftOnly?: boolean;

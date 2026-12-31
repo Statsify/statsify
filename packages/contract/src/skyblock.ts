@@ -7,7 +7,7 @@
  */
 
 import { AuthRole, authMeta } from "./auth.ts";
-import { CacheInput, PlayerInput } from "./inputs.ts";
+import { CacheInput, PlayerInput, TextureHash } from "./inputs.ts";
 import { SKYBLOCK_SECTIONS } from "@statsify/skyblock";
 import { oc, type } from "@orpc/contract";
 import { openapi } from "@orpc/openapi";
@@ -52,6 +52,12 @@ export const skyblock = {
       })
     )
     .output(type<GetSkyBlockPriceResponse>()),
+
+  head: oc
+    .meta(openapi({ method: "GET", path: "/skyblock/head" }))
+    .meta(authMeta({ role: AuthRole.WORKER, weight: 0 }))
+    .input(z.object({ hash: TextureHash }))
+    .output(type<Blob>()),
 
   items: oc
     .meta(openapi({ method: "GET", path: "/skyblock/items" }))

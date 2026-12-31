@@ -29,5 +29,8 @@
     "@statsify/util": "workspace:^",
     "prismarine-nbt": "2.8.0",
     "skyhelper-networth": "2.13.0"
+  },
+  "devDependencies": {
+    "minecraft-data": "^3.119.0"
   }
 }
