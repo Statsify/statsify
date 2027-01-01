@@ -23,6 +23,6 @@ export class NumberArgument extends AbstractArgument {
     this.min_value = min_value;
     this.max_value = max_value;
 
-    this.description = (t) => t("arguments.number");
+    this.description = (t) => t("arguments.text-size");
   }
 }
