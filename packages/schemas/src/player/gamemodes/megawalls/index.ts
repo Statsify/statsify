@@ -40,7 +40,7 @@ export const MEGAWALLS_MODES = new GameModes([
   { api: "squid" },
   { api: "werewolf" },
   { api: "zombie" },
-] as const);
+]);
 
 export type MegaWallsModes = ExtractGameModes<typeof MEGAWALLS_MODES>;
 

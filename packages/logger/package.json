@@ -2,9 +2,12 @@
   "name": "@statsify/logger",
   "version": "0.0.0",
   "type": "module",
-  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sentry": "./src/sentry.ts"
+  },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
@@ -13,10 +16,9 @@
   "dependencies": {
     "@sentry/node": "catalog:",
     "@statsify/config": "workspace:^",
-    "chalk": "catalog:",
-    "date-fns": "catalog:"
+    "pino": "^10.4.0"
   },
   "devDependencies": {
-    "@nestjs/common": "catalog:"
+    "pino-pretty": "^13.2.0"
   }
 }

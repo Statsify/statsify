@@ -6,12 +6,10 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import { NotFoundException } from "./base.404.js";
+import { ORPCError } from "@orpc/client";
 
-export class GuildNotFoundException extends NotFoundException {
-  displayName?: string;
-
+export class GuildNotFoundException extends ORPCError<"NOT_FOUND", { displayName?: string }> {
   constructor(displayName?: string) {
-    super({ message: "guild", displayName });
+    super("NOT_FOUND", { message: "guild", data: { displayName } });
   }
 }

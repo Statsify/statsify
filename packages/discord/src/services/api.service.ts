@@ -11,11 +11,11 @@ import { ButtonStyle } from "discord-api-types/v10";
 import {
   ApiRequestError,
   CacheLevel,
+  type ErrorResponse,
   GUILD_ID_REGEX,
   GuildNotFoundException,
   GuildQuery,
   LeaderboardQuery,
-  PlayerNotFoundException,
   SessionNotFoundException,
   ApiService as StatsifyApiService,
   StatusNotFoundException,
@@ -52,7 +52,7 @@ export class ApiService extends StatsifyApiService {
       .getCachedPlayer(input, User.isGold(user) ? CacheLevel.LIVE : CacheLevel.CACHE)
       .catch((err) => {
         if (!err.response || !err.response.data) throw this.unknownError();
-        const error = err.response.data as PlayerNotFoundException;
+        const error = err.response.data as ErrorResponse;
 
         if (error.message === "player") throw this.missingPlayer(type, tag);
 
@@ -66,12 +66,12 @@ export class ApiService extends StatsifyApiService {
 
     return super.getPlayerSession(input, userUuid).catch((err) => {
       if (!err.response || !err.response.data) throw this.unknownError();
-      const error = err.response.data as PlayerNotFoundException | SessionNotFoundException;
+      const error = err.response.data as ErrorResponse;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
 
       if (error.message === "session") {
-        const { displayName } = error as SessionNotFoundException;
+        const { displayName } = error as ErrorResponse<SessionNotFoundException["data"]>;
 
         throw new ErrorMessage(
           (t) => t("errors.invalidSession.title"),
@@ -98,12 +98,12 @@ export class ApiService extends StatsifyApiService {
 
     return super.getStatus(input).catch((err) => {
       if (!err.response || !err.response.data) throw this.unknownError();
-      const error = err.response.data as StatusNotFoundException | PlayerNotFoundException;
+      const error = err.response.data as ErrorResponse;
 
       if (error.message === "player") throw this.missingPlayer(type, tag);
 
       if (error.message === "status") {
-        const { displayName } = error as StatusNotFoundException;
+        const { displayName } = error as ErrorResponse<StatusNotFoundException["data"]>;
 
         throw new ErrorMessage(
           (t) => t("errors.noStatus.title"),
@@ -147,11 +147,11 @@ export class ApiService extends StatsifyApiService {
     return super.getGuild(input, resolvedType).catch((err) => {
       if (!err.response || !err.response.data) throw this.unknownError();
 
-      const error = err.response.data as GuildNotFoundException | PlayerNotFoundException;
+      const error = err.response.data as ErrorResponse;
 
       if (error.message === "guild") {
         if (resolvedType === GuildQuery.PLAYER) {
-          const displayName = (error as GuildNotFoundException).displayName;
+          const displayName = (error as ErrorResponse<GuildNotFoundException["data"]>).displayName;
 
           throw new ErrorMessage(
             (t) => t("errors.playerNotInGuild.title"),
@@ -180,14 +180,14 @@ export class ApiService extends StatsifyApiService {
 
   override getPlayerLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return super.getPlayerLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if ((err.response?.data as PlayerNotFoundException).statusCode === 404) return null;
+      if (err.response?.status === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
   }
 
   override getGuildLeaderboard(field: string, input: string | number, type: LeaderboardQuery) {
     return super.getGuildLeaderboard(field, input, type).catch((err: ApiRequestError) => {
-      if ((err.response?.data as GuildNotFoundException).statusCode === 404) return null;
+      if (err.response?.status === 404) return null;
       throw new ErrorMessage("errors.leaderboardNotFound");
     });
   }
@@ -205,7 +205,7 @@ export class ApiService extends StatsifyApiService {
     return super.getPlayerSkinTextures(input).catch((err) => {
       if (!err.response || !err.response.data) throw this.unknownError();
 
-      const error = err.response.data as PlayerNotFoundException;
+      const error = err.response.data as ErrorResponse;
       if (error.message === "player") throw this.missingPlayer(type, tag);
 
       throw this.unknownError();

@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node", "vitest/importMeta"]
+    "rootDir": "../..",
+    "types": ["node", "vitest/importMeta"],
+    "verbatimModuleSyntax": true
   },
-  "include": ["src", "../../config.schema.ts"]
+  "include": ["src", "../../config.schema.ts"],
+  "references": [{ "path": "../util" }]
 }

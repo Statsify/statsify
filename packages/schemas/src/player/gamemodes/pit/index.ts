@@ -22,10 +22,7 @@ import {
 } from "./util.js";
 import { add, ratio } from "@statsify/math";
 
-export const PIT_MODES = new GameModes([
-  { api: "overall" },
-  { hypixel: "PIT", formatted: "Pit" },
-] as const);
+export const PIT_MODES = new GameModes([{ api: "overall" }, { hypixel: "PIT", formatted: "Pit" }]);
 
 export type PitModes = ExtractGameModes<typeof PIT_MODES>;
 

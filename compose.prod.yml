@@ -119,6 +119,6 @@ volumes:
 
 secrets:
   config:
-    file: /home/config.js
+    file: /home/config.ts
   tunnel-token:
     file: /home/tunnel-token

@@ -18,7 +18,7 @@ export const QUAKE_MODES = new GameModes([
   { api: "overall" },
   { api: "solo", hypixel: "solo" },
   { api: "teams", hypixel: "teams" },
-] as const);
+]);
 
 export type QuakeModes = ExtractGameModes<typeof QUAKE_MODES>;
 

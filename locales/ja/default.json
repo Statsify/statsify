@@ -18,34 +18,34 @@
   "commands": {
     "available": "Minecraftのユーザー名が使用可能かを確認",
     "badge": "Change your badge for every profile",
-    "badge-reset": "Reset your profile badge",
+    "badge-reset": "プロフィールバッジをリセット",
     "badge-set": "新しいプロフィールバッジをアップロード",
-    "badge-view": "View your current profile badge",
-    "cape": "View someone's Minecraft and Optifine capes",
-    "quests-command": "View your {{name}} questing stats",
+    "badge-view": "現在のプロフィールバッジを表示",
+    "cape": "誰かのMinecraftとOptifineのマントを表示",
+    "quests-command": "{{name}} のクエスト統計を表示",
     "close": "Close the current support ticket",
     "colors": "Minecraft のカラーコード一覧を表示",
     "commands": "View Statsify command usage",
     "delete-player": "Delete a player from Statsify",
     "force-unverify": "Forcefully unverify a player",
     "force-verify": "Forcefully verify a player",
-    "game-counts": "View Hypixel current game counts",
+    "game-counts": "Hypixel の各ゲームでの現在のプレイヤー数を表示",
     "gtbhelper": "ヒントに基づいて想定し得る答えを表示します",
     "guild": "View your guild's stats",
     "guild-list": "ギルドのメンバー一覧を表示",
     "guild-member": "ギルドメンバーの統計を表示",
     "guild-overall": "ギルドの統計の概要を表示",
     "guild-top": "トップの GEXP貢献者を表示",
-    "help": "A basic description of what Statsify does for you and your server",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
-    "hypixel-command": "View your {{name}} stats",
+    "help": "Statsify でできることの基本的な説明",
+    "session-command": "{{name}} でのセッション統計を表示",
+    "session-delete": "セッション統計を消去",
+    "hypixel-command": "{{name}} での統計を表示",
     "invite": "Statsifyを招待",
     "language": "表示言語を変更",
     "leaderboard-command": "{{name}} のリーダーボードを表示",
     "ping": "Statsifyの製作者や貢献した人達を表示",
-    "rankings": "View your top leaderboard positions",
-    "rankings-command": "View your top {{name}} leaderboard positions",
+    "rankings": "リーダーボードでのあなたの上位順位を表示",
+    "rankings-command": "{{name}} のリーダーボードでのあなたの上位順位を表示",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}} のマイルストーンと見積もりを表示",
     "server": "Minecraftサーバーのステータスを表示",
@@ -71,17 +71,17 @@
     "uuid": "ユーザー名からMinecraft UUIDを取得",
     "verify": "DiscordとMinecraftアカウントをリンクする",
     "watchdog": "Hypixel ウォッチドッグban数を表示",
-    "reset-session": "Reset your session stats"
+    "reset-session": "セッション統計をリセット"
   },
   "config": {
     "badge": {
-      "profile": "This is how your badge will look on your profiles",
+      "profile": "プロフィールではバッジがこのように表示されます",
       "reset": "$t(emojis:config.reset) バッジのリセットに成功しました。",
       "set": "$t(emojis:config.success) バッジの更新に成功しました。",
       "view": "$t(emojis:config.view) 現在のバッジ:"
     },
     "footer": {
-      "profile": "This is how your footer will look on your profiles",
+      "profile": "プロフィールではフッターがこのように表示されます",
       "reset": "$t(emojis:config.reset) フッターのリセットに成功しました。",
       "set": "$t(emojis:config.success) フッターの更新に成功しました。"
     },
@@ -89,14 +89,14 @@
       "description": "$t(emojis:config.success) 言語を`{{locale}}`に更新しました。"
     },
     "theme": {
-      "profile": "This is how your theme will look on your profiles",
+      "profile": "プロフィールではテーマがこのように表示されます",
       "set": "$t(emojis:config.success) テーマの更新に成功しました。",
       "view": "$t(emojis:config.view) 現在のテーマ:"
     }
   },
   "cooldown": {
     "description": "`{{command}}`を再使用する前に`{{time}}`をお待ちください。\n\nクールダウンを減らす方法を[ここ](https://statsify.net/premium)から獲得できます",
-    "title": "Active Cooldown"
+    "title": "クールダウン中"
   },
   "embeds": {
     "available": {
@@ -129,20 +129,20 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel Game Counts"
+      "title": "Hypixel ゲーム別プレイヤー数"
     },
     "gtbhelper": {
       "title": "想定し得るgtbの答え"
     },
     "help": {
-      "description": "Need Support? Join our $t(socials.discord) and create a ticket to directly contact us.",
+      "description": "サポートが必要ですか？ Statsifyの $t(socials.discord) サーバーに参加し、チケットを作成することで直接やり取りを行えます。",
       "games": {
         "description": "Statsify は Hypixel で提供されるゲームの大半をサポートしています。そのゲームでのあなたの統計情報を確認するには `/[game]` を実行します。 例えば、`/bedwars`を実行してBedWarsの統計を確認することができます。",
         "title": "ゲーム"
       },
       "session": {
-        "description": "Statsify lets you check your stats as if you started playing today through `/session`. With `/reset session` you can reset your session stats and start a new session.",
-        "title": "Sessions"
+        "description": "Statsify では `/session` を使用することで、使用時点から今日までを集計した統計を確認できます。`/reset session` でセッション統計をリセットし、新しいセッションを始められます。",
+        "title": "セッション"
       },
       "leaderboards": {
         "description": "Statsifyは`/leaderboard`コマンドを通じて数千種ものリーダーボードを提供します。`/leaderboard`を実行し、ゲームモードを選択し、リーダーボードを選択して表示できます。 検索ボタンを押すことで、特定のプレイヤーや順位を検索できます。 上下ボタンを押すことで、さらにページが表示されます。",
@@ -165,7 +165,7 @@
       "translators": "翻訳者"
     },
     "socials": {
-      "author": "Player Socials"
+      "author": "連携しているソーシャルアカウント"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "description": "タグを `{{originalName}}` から `{{newName}}` へ改名しました。",
         "title": "Successfully Renamed"
       }
     }
@@ -184,7 +184,7 @@
       "title": "メッセージが長すぎます"
     },
     "guildLeaderboardNotFound": {
-      "description": "We couldn't find the `guild` you were looking for!",
+      "description": "お探しの`ギルド`は見つかりませんでした。",
       "title": "無効なギルド"
     },
     "higherTierRequiredForIcon": {
@@ -194,7 +194,7 @@
     "invalidGuild": {
       "description_id": "`{{tag}}`のIDを持つギルドが見つかりませんでした！",
       "description_name": "`{{tag}}`という名前のギルドが見つかりませんでした！",
-      "description_player": "A guild with the player `{{tag}}` could not be found!",
+      "description_player": "プレイヤー`{{tag}}`が所属するギルドは見つかりませんでした。",
       "title": "無効なギルドです"
     },
     "invalidPlayer": {
@@ -204,8 +204,8 @@
       "title": "無効なプレイヤー"
     },
     "invalidSession": {
-      "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "title": "無効なセッション",
+      "description": "**{{displayName}}** にはアクティブなセッションがありません。認証済みの状態で `/session` を実行するとセッションを作成できます。"
     },
     "invalidSearch": {
       "description": "あなたが探しているものが見つかりませんでした！\nユーザー名、uuid、またはdiscordのメンションを入力してください。",
@@ -224,15 +224,15 @@
       "title": "Invalid Ticket Channel"
     },
     "leaderboardEmpty": {
-      "description": "There is no more leaderboard data at this position!",
-      "title": "No Leaderboard Data At This Position"
+      "description": "この順位以降のリーダーボードデータはありません！",
+      "title": "この順位のリーダーボードデータはありません"
     },
     "leaderboardInvalidPosition": {
-      "description": "The leaderboard position you entered is invalid.",
-      "title": "Invalid Position"
+      "description": "無効な順位が入力されました。",
+      "title": "無効な順位"
     },
     "leaderboardNotFound": {
-      "description": "We can't find the `leaderboard` you are looking for!",
+      "description": "お探しの`リーダーボード`が見つかりません！",
       "title": "リーダーボードが見つかりません。"
     },
     "missingMentionVerification": {
@@ -240,16 +240,16 @@
       "title": "認証されていません"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "description": "**{{displayName}}** は**連携**されていません。本人が `/verify` を実行してアカウントを認証する必要があります。",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "ユーザー名を入力せずにコマンドを実行できるようにするには、認証する必要があります。`/verify`の実行を完了してから、もう一度やり直してください。",
-      "title": "Missing Verification"
+      "title": "連携されていません"
     },
     "noCape": {
-      "description": "**{{username}}** doesn't have any capes!",
-      "title": "Missing Cape"
+      "description": "**{{username}}** はマントを持っていません。",
+      "title": "マントがありません"
     },
     "noGTBSolutions": {
       "description": "ヒントに対する解が見つかりませんでした！",
@@ -264,7 +264,7 @@
       "title": "ステータスが見つかりません"
     },
     "playerLeaderboardNotFound": {
-      "description": "We couldn't find the `player` you were looking for!",
+      "description": "お探しの`プレイヤー`は見つかりませんでした。",
       "title": "無効なプレイヤー"
     },
     "playerNotInGuild": {
@@ -274,7 +274,7 @@
     "premiumRequired": {
       "description": "利用可能なすべての機能を[ここ](https://statsify.net/premium)から確認しましょう",
       "preview": "利用可能になる機能は[ここ](https://statsify.net/premium)から確認できます。以下に、どのような変更があるかの小さなプレビューがあります。",
-      "title": "Statsify {{tier}} is required to run this command"
+      "title": "このコマンドを実行するには Statsify {{tier}} が必要です"
     },
     "staffOnly": {
       "description": "このコマンドはスタッフのみが利用できます！",
@@ -282,8 +282,8 @@
       "title": "スタッフ専用"
     },
     "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
+      "description": "その名前のタグ、もしくはコマンドがすでに存在しています。",
+      "title": "既存のタグ名です"
     },
     "tagNotFound": {
       "description": "The tag you provided was not found!",
@@ -302,11 +302,11 @@
       "title": "サポートされていないファイル形式"
     }
   },
-  "here": "Here",
+  "here": "クリックしてサイトページに移動",
   "historical": {
-    "newSession": "**{{displayName}}**'s session stats have been checked for the first time on Statsify.",
-    "setSessionReset": "Successfully reset your session stats.",
-    "deleteSession": "Successfully deleted your session stats."
+    "newSession": "**{{displayName}}** のセッション統計が Statsify で初めて確認されました。",
+    "setSessionReset": "セッション統計をリセットしました。",
+    "deleteSession": "セッション統計を消去しました。"
   },
   "leaderboard": {
     "guildInput": {
@@ -321,8 +321,8 @@
       "placeholder": "プレイヤー名を入力して下さい。例: j4cobi"
     },
     "positionInput": {
-      "label": "Search by a Position",
-      "placeholder": "Enter a position, eg: 5000"
+      "label": "順位から検索",
+      "placeholder": "順位を入力してください。例: 5000"
     }
   },
   "minecraft": {
@@ -331,7 +331,7 @@
     "unavailable": "利用不可",
     "username": "ユーザー名"
   },
-  "overall": "Overall",
+  "overall": "全般",
   "players": "プレイヤー",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -342,12 +342,12 @@
     "achievementPoints": "実績ポイント",
     "adrenaline": "アドレナリン",
     "assists": "アシスト",
-    "alphaWins": "Alpha Wins",
+    "alphaWins": "第一感染者としての勝利数",
     "bblr": "BBLR",
-    "bedsBroken": "Beds Broken",
-    "bedsLost": "Beds Lost",
+    "bedsBroken": "ベッド破壊数",
+    "bedsLost": "ベッド損失数",
     "bestRound": "最高記録",
-    "bestTime": "最速",
+    "bestTime": "ベストタイム",
     "bestWinstreak": "最高連勝数",
     "bigShot": "ビッグショット",
     "blocksBroken": "壊したブロック",
@@ -357,16 +357,16 @@
     "bombsPlanted": "設置した爆弾",
     "bounty": "報奨金",
     "bountyKills": "懸賞首のキル",
-    "bowHits": "Bow Hits",
+    "bowHits": "矢を当てた回数",
     "bowKills": "弓のキル",
-    "bowShots": "Bow Shots",
+    "bowShots": "矢を射た回数",
     "boxesPickedUp": "収集された箱",
-    "bridging": "Bridging",
-    "bridgingRecords": "Bridging Records",
+    "bridging": "ブリッジ",
+    "bridgingRecords": "ブリッジ記録",
     "bronzeTrophies": "銅トロフィー",
     "candyFound": "見つけたキャンディ",
     "challenges": "チャレンジ",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "チェックポイント到達",
     "class": "クラス",
     "coins": "コイン",
     "contracts": "コントラクト",
@@ -374,18 +374,18 @@
     "damage": "ダメージ",
     "deaths": "死亡",
     "detectiveWins": "探偵としての勝利",
-    "diagonalLong": "Diagonal Long",
-    "diagonalMedium": "Diagonal Medium",
-    "diagonalShort": "Diagonal Short",
+    "diagonalLong": "斜め・100ブロック",
+    "diagonalMedium": "斜め・50ブロック",
+    "diagonalShort": "斜め・30ブロック",
     "diamonds": "ダイヤモンド",
-    "doorsOpened": "Doors Opened",
+    "doorsOpened": "開けたドア",
     "doublesWins": "ダブルズ勝数",
     "eggsFound": "発見した卵",
     "emeralds": "エメラルド",
-    "empireKills": "Defender Kills",
-    "emblem": "Emblem",
+    "empireKills": "防衛側キル数",
+    "emblem": "エンブレム",
     "ended": "終了",
-    "endurance": "Endurance",
+    "endurance": "エンデュランス",
     "event-level": "イベントのレベル",
     "event-exp": "イベント経験値",
     "exp": "経験値",
@@ -394,14 +394,14 @@
     "fastestDetectiveWin": "探偵としての最速勝利",
     "fastestMurdererWin": "殺人鬼としての最速の勝利",
     "fastestWin": "最速の勝利",
-    "fastestWoolCapture": "Fastest Wool Capture",
+    "fastestWoolCapture": "最速羊毛キャプチャ",
     "finalAssists": "ファイナルアシスト",
     "finalDeaths": "ファイナルデス",
     "finalKills": "ファイナルキル",
-    "fireballJumping": "Fireball Jumping",
+    "fireballJumping": "火の玉ジャンプ",
     "firstLogin": "初回ログイン日時",
     "fkdr": "FKDR",
-    "forcefieldTime": "Forcefield Time",
+    "forcefieldTime": "フォースフィールド時間",
     "fortune": "幸運",
     "game": "ゲーム",
     "game-total": "{{game}}の合計",
@@ -409,13 +409,13 @@
     "giftsFound": "発見したギフト",
     "giftsSent": "贈ったギフト",
     "goals": "ゴール",
-    "godfather": "Godfather",
-    "godlikes": "Godlikes",
+    "godfather": "ゴッドファーザー",
+    "godlikes": "ゴッドライク",
     "gold": "金",
-    "goldEarned": "Gold Earned",
+    "goldEarned": "獲得したゴールド",
     "goldPickedUp": "拾った金",
     "goldRate": "ゴールドレート",
-    "goldSpent": "Gold Spent",
+    "goldSpent": "使用したゴールド",
     "goldTrophies": "金のトロフィー",
     "grandPrixTokens": "GPトークン",
     "guild": {
@@ -424,73 +424,73 @@
       "daily": "デイリー",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "日付",
-      "daysAgo": "{{days}} days ago",
+      "daysAgo": "{{days}}日前",
       "gexp": "GEXP",
-      "gexpPerGame": "GEXP Per Game",
+      "gexpPerGame": "ゲームごとのGEXP",
       "guild": "ギルド",
       "guildMaster": "ギルドマスター",
       "joinedAt": "参加日時",
       "level": "ギルドレベル",
       "members": "ギルドメンバー",
-      "misc": "Miscellaneous",
+      "misc": "その他",
       "monthly": "マンスリー",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "ギルドクエスト",
       "rank": "ギルドランク",
       "scaledGexp": "スケーリングされたGEXP",
-      "thisMonth": "This Month",
-      "thisWeek": "This Week",
-      "today": "Today",
+      "thisMonth": "今月",
+      "thisWeek": "今週",
+      "today": "今日",
       "weekly": "ウィークリー",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
-      "yesterday": "Yesterday"
+      "yesterday": "昨日"
     },
     "hat": "帽子",
-    "heads": "Heads",
+    "heads": "ヘッド",
     "headsEaten": "食べたヘッド",
     "headshotKills": "ヘッドショットキル数",
     "headshots": "ヘッドショット",
     "headstart": "ヘッドスタート",
     "healing": "回復",
-    "heroKills": "Hero Kills",
+    "heroKills": "ヒーローでのキル",
     "heroWins": "ヒーロー勝利",
     "hidden": "非表示",
     "hiderWins": "隠れ側での勝利",
-    "highestKillstreak": "Highest Killstreak",
+    "highestKillstreak": "最高連続キル",
     "highestScoreFinals": "ファイナルの個人ベスト",
     "highestScoreQualifications": "予選の個人ベスト",
-    "highestStreak": "Highest Streak",
+    "highestStreak": "最高連続キル",
     "hits": "ヒット数",
-    "humans-killed": "Humans Killed",
+    "humans-killed": "殺した人間",
     "infectedWins": "感染者での勝利",
     "iron": "鉄",
-    "itemsPurchased": "Items Purchased",
+    "itemsPurchased": "購入したアイテム",
     "karma": "カルマ",
     "kdr": "KDR",
     "kicks": "キック数",
     "kills": "キル数",
     "killsAsInfected": "感染者としてのキル",
-    "killsAsMurderer": "Kills As Murderer",
+    "killsAsMurderer": "殺人鬼としてのキル",
     "killsAsSurvivor": "サバイバーとしてのキル",
-    "killsAsAlpha": "Kills as Alpha",
-    "killstreaks": "連続キル数",
+    "killsAsAlpha": "第一感染者としてのキル数",
+    "killstreaks": "連続キル達成回数",
     "kit": "現在のキット",
-    "knife": "Knife",
-    "knifeKills": "Knife Kills",
+    "knife": "選択中ナイフ",
+    "knifeKills": "ナイフでのキル",
     "kwr": "KWR",
     "lapsCompleted": "ラップ",
     "lastAction": "直近の操作",
     "lastActionTime": "直近の操作の日時",
-    "lastAliveGames": "Times Last Alive",
+    "lastAliveGames": "最後まで生存した回数",
     "lastGame": "最終ゲーム",
     "lastLogin": "最終ログイン",
     "layers": "レイヤー",
     "level": "レベル",
     "levelsGained": "獲得したレベル",
-    "lifetimeRenown": "Lifetime Renown",
+    "lifetimeRenown": "累計名声",
     "loginTime": "ログイン日時",
     "logoutTime": "ログアウト日時",
-    "longestGame": "Longest Game",
+    "longestGame": "最長ゲーム",
     "lootChests": "戦利品チェスト",
     "losses": "敗北回数",
     "magicalChests": "魔法のチェスト",
@@ -503,19 +503,19 @@
     "mode": "モード",
     "mostVampireKills": "最多のヴァンパイアのキル",
     "mounts": "マウント",
-    "murdererWins": "Murderer Wins",
+    "murdererWins": "殺人鬼としての勝利",
     "mysticsEnchanted": "エンチャントしたMystics",
     "mythic-favor": "Mythic Favor",
     "networkLevel": "レベル",
-    "notAvailable": "N/A",
+    "notAvailable": "なし",
     "objectives": "目標",
-    "offensive": "Offensive",
+    "offensive": "オフェンス",
     "offline": "オフライン",
     "online": "オンライン",
     "opals": "オパール",
     "overallWins": "合計勝利数",
-    "pearlClutching": "Pearl Clutching",
-    "perfectBuilds": "Perfect Builds",
+    "pearlClutching": "エンダーパールクラッチ",
+    "perfectBuilds": "パーフェクトビルド",
     "pingRange": "Ping幅",
     "playtime": "プレイ時間",
     "points": "ポイント",
@@ -524,9 +524,9 @@
     "powerupActivations": "パワーアップの起動",
     "powerups": "パワーアップ",
     "prefix": "プレフィックス",
-    "prevent": "Prevent",
+    "prevent": "軽減ダメージ",
     "progression": {
-      "exp": "EXP Progress",
+      "exp": "経験値の獲得状況",
       "gexp": "GEXPの獲得状況",
       "goldTrophy": "金のトロフィーの獲得状況",
       "kill": "キル状況",
@@ -535,9 +535,9 @@
     },
     "quests": "クエスト",
     "ranksGifted": "ギフトしたランク",
-    "rebelKills": "Attacker Kills",
-    "renown": "Renown",
-    "rewardStreak": "Reward Streak",
+    "rebelKills": "攻撃側キル数",
+    "renown": "名声",
+    "rewardStreak": "報酬連続日数",
     "roundWins": "ラウンド勝利",
     "rune": "ルーン",
     "score": "スコア",
@@ -545,41 +545,41 @@
     "shotAccuracy": "射撃精度",
     "shotsFired": "発射",
     "silver": "シルバー",
-    "silverTrophies": "Silver Trophies",
-    "slumberTickets": "Slumber Tickets",
+    "silverTrophies": "シルバートロフィー",
+    "slumberTickets": "スランバーチケット",
     "soloWins": "ソロ勝利数",
     "souls": "ソウル",
-    "coinConversions": "Coin Conversions",
+    "coinConversions": "コイン変換回数",
     "starsEarned": "獲得した星",
     "started": "開始",
     "status": "ステータス",
-    "straightLong": "Straight Long",
-    "straightMedium": "Straight Medium",
-    "straightShort": "Straight Short",
-    "successRate": "Success Rate",
-    "successes": "Successes",
+    "straightLong": "直線・100ブロック",
+    "straightMedium": "直線・50ブロック",
+    "straightShort": "直線・30ブロック",
+    "successRate": "成功率",
+    "successes": "成功回数",
     "suicides": "自殺",
     "superVotes": "スーパー投票",
     "superluck": "スーパーラック",
     "support": "サポート",
-    "survivals": "Survivals",
+    "survivals": "生存数",
     "survivorWins": "サバイバー勝利数",
     "tags": "タグ",
-    "tauntsUsed": "Taunts Used",
+    "tauntsUsed": "挑発の使用回数",
     "thrownKnifeKills": "投げナイフキル",
     "title": "タイトル",
     "tokens": "トークン",
     "total": "合計",
-    "totalSlumberTickets": "Total Slumber Tickets",
+    "totalSlumberTickets": "累計スランバーチケット",
     "totalTrophies": "トロフィーの合計",
     "trail": "軌跡",
-    "transfusion": "Transfusion",
+    "transfusion": "トランスフュージョン",
     "trapKills": "トラップキル数",
     "trigger": "トリガー",
     "tripleShot": "トリプルショット",
     "trophyRate": "トロフィーレート",
     "ultimate": "アルティメット",
-    "ultimatesCrafted": "Ultimates Crafted",
+    "ultimatesCrafted": "クラフトしたアルティメット",
     "utility": "ユーティリティ",
     "vampires-killed": "殺したヴァンパイア",
     "version": "バージョン",
@@ -591,62 +591,62 @@
     "witherKills": "殺したウィザー",
     "wlr": "WLR",
     "wool": "羊毛",
-    "woolCaptured": "Wool Captured",
-    "woolPickedUp": "Wool Picked Up",
+    "woolCaptured": "羊毛キャプチャ回数",
+    "woolPickedUp": "羊毛回収回数",
     "woolPlaced": "設置した羊毛",
     "zombieKills": "殺したゾンビ",
     "potionsBrewed": "醸造したポーション",
-    "positions": "Positions",
+    "positions": "順位",
     "powerupsCollected": "収集したパワーアップ",
     "roundsCompleted": "完了したラウンド",
-    "totalRounds": "Total Rounds",
+    "totalRounds": "合計ラウンド",
     "totalExp": "合計経験値",
-    "gamesFinished": "Games Finished",
-    "flawlessGames": "Flawless Games",
-    "fails": "Fails",
-    "mapsCompleted": "Maps Completed",
-    "arcadeWins": "Arcade Wins",
-    "spec": "Spec",
-    "capturePoints": "Capture Points",
-    "defendPoints": "Defend Points",
-    "draws": "Draws",
-    "sheepThrown": "Sheep Thrown",
-    "sheepKilled": "Sheep Killed",
-    "magicWool": "Magic Wool",
-    "flagCaptures": "Flag Captures",
-    "flagReturns": "Flag Returns",
-    "airTime": "Air Time",
-    "potionsSplashed": "Potions Splashed",
-    "powerOrbs": "Power Orbs",
-    "grenadeKills": "Grenade Kills"
+    "gamesFinished": "完了したゲーム",
+    "flawlessGames": "ノーミスゲーム",
+    "fails": "失敗回数",
+    "mapsCompleted": "クリアしたマップ",
+    "arcadeWins": "Arcade全体での勝利数",
+    "spec": "専門",
+    "capturePoints": "拠点占領数",
+    "defendPoints": "拠点防衛数",
+    "draws": "引き分け",
+    "sheepThrown": "投げた羊",
+    "sheepKilled": "倒した羊",
+    "magicWool": "マジックウール",
+    "flagCaptures": "旗の奪取",
+    "flagReturns": "旗の奪還",
+    "airTime": "滞空時間",
+    "potionsSplashed": "投げたポーション",
+    "powerOrbs": "パワーオーブ",
+    "grenadeKills": "グレネードキル"
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) **$t(socials.discord)** に参加して **20%カットされたクールダウン**を手に入れよう $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) **[ここ](<https://statsify.net/invite>)**をクリックして、Statisifyをあなたのサーバーに招待しよう！",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** にはプロフィールのカスタムバッチなどの追加機能があります。 **[ここ](<https://statsify.net/premium>)**から全ての特典を確認できます！",
+    "invite": "$t(emojis:socials.discord) **[ここ](<https://statsify.net/invite>)**をクリックして、Statsifyをあなたのサーバーに招待しよう！",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** にはプロフィールのカスタムバッジなどの追加機能があります。 **[ここ](<https://statsify.net/premium>)**から全ての特典を確認できます！",
     "rankings": "$t(emojis:logos.iron) **[Statsify Premium](<https://statsify.net/premium>)** で `/rankings` を実行してあなたのランキングでの位置を確認しよう！",
-    "verify": "$t(emojis:check) Run `/verify` to run commands without inputting your username as well as receive **10% lower cooldowns**",
-    "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
-    "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
+    "verify": "$t(emojis:check) `/verify` を実行すると、ユーザー名を入力せずにコマンドを使えて、**クールダウンも10%短く**なります",
+    "resetSession": "$t(emojis:reset) `/reset session` でセッション統計を**リセット**できます。",
+    "sessions": "$t(emojis:reset) セッションと `/session` で統計の推移を記録しよう。"
   },
   "verification": {
     "invalidCode": {
       "title": "認証コードが間違っています",
-      "description": "Check your verification code or try again by following these steps: ",
-      "button": "Watch Tutorial"
+      "description": "認証コードを確認するか、次の手順でもう一度お試しください: ",
+      "button": "チュートリアルを見る"
     },
     "instructions": {
-      "title": "Link your Minecraft Account to Statsify",
+      "title": "Minecraft アカウントを Statsify に連携",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
-        "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
-        "three": "Head back to **Discord** and click the button below, then type in your code"
+        "one": "**Minecraft** (`1.7.10` - `1.19.4`) を起動し、サーバーリストを開く",
+        "two": "**`verify.statsify.net`** に接続し、表示されたコードをコピー",
+        "three": "**Discord** に戻って下のボタンをクリックし、コードを入力"
       },
       "modal": {
-        "title": "Enter your Verification Code",
-        "input": "Verification Code"
+        "title": "認証コードを入力",
+        "input": "認証コード"
       },
-      "button": "Enter Verification Code"
+      "button": "認証コードを入力"
     },
     "notVerified": {
       "description": "認証の解除をするには認証をされていることが必要です！",

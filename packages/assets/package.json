@@ -4,7 +4,7 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:ci": "oxlint --format=github",
     "fmt": "oxfmt",
@@ -12,7 +12,6 @@
     "blur-backgrounds": "node src/blur-backgrounds.ts"
   },
   "dependencies": {
-    "@statsify/logger": "workspace:^",
     "@statsify/schemas": "workspace:^",
     "skia-canvas": "catalog:"
   }

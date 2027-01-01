@@ -6,7 +6,6 @@
  * https://github.com/Statsify/statsify/blob/main/LICENSE
  */
 
-import * as Sentry from "@sentry/node";
 import {
   type APIUser,
   ApplicationCommandOptionType,
@@ -17,12 +16,13 @@ import { CommandContext } from "./command.context.js";
 import { ErrorMessage } from "#util/error.message";
 import { type IMessage, Message } from "#messages";
 import { Interaction, type InteractionAttachment } from "#interaction";
-import { Logger } from "@statsify/logger";
 import { User, UserTier } from "@statsify/schemas";
 import { getAssetPath, getLogoPath } from "@statsify/assets";
 import { readFileSync } from "node:fs";
 import type { CommandResolvable } from "./command.resolvable.js";
 import type { InteractionServer, RestClient, WebsocketShard } from "tiny-discord";
+import { rootLogger } from "../logger.js";
+import type { Logger } from "@statsify/logger";
 
 export type InteractionHook = (
   interaction: Interaction
@@ -40,7 +40,7 @@ export interface ExecuteCommandOptions {
 
 export abstract class AbstractCommandListener {
   protected hooks: Map<string, InteractionHook>;
-  protected readonly logger = new Logger("CommandListener");
+  protected readonly logger: Logger = rootLogger.child({ context: "CommandListener" });
   #client: WebsocketShard | InteractionServer;
   #rest: RestClient;
   protected commands: Map<string, CommandResolvable>;
@@ -92,11 +92,11 @@ export abstract class AbstractCommandListener {
 
   listen() {
     if (this.#port !== undefined) {
-      this.logger.log(`Listening with InteractionServer on port ${this.#port}`);
+      this.logger.info(`Listening with InteractionServer on port ${this.#port}`);
       return (this.#client as InteractionServer).listen(this.#port as number);
     }
 
-    this.logger.log("Connecting to gateway with WebsocketShard");
+    this.logger.info("Connecting to gateway with WebsocketShard");
     return (this.#client as WebsocketShard).connect();
   }
 
@@ -136,8 +136,6 @@ export abstract class AbstractCommandListener {
     preconditions = [],
     message,
   }: ExecuteCommandOptions) {
-    const transaction = Sentry.getCurrentHub().getScope()?.getTransaction();
-
     try {
       for (const precondition of preconditions) {
         precondition();
@@ -146,7 +144,6 @@ export abstract class AbstractCommandListener {
       const response = await command.execute(context);
 
       if (typeof response !== "object") return;
-      transaction?.finish();
 
       const tip = response instanceof ErrorMessage || response?.ephemeral ? undefined : message;
 
@@ -156,14 +153,10 @@ export abstract class AbstractCommandListener {
         content: response?.content ?? tip?.content,
       });
     } catch (err) {
-      if (err instanceof Message) {
-        transaction?.finish();
-        return context.reply(err);
-      }
+      if (err instanceof Message) return context.reply(err);
 
       this.logger.error(`An error occurred when running "${commandName}"`);
       this.logger.error(err);
-      transaction?.finish();
     }
   }
 
@@ -324,7 +317,7 @@ export abstract class AbstractCommandListener {
       const data = event.data as WebsocketShard.ShardReady;
       const user = data.user as APIUser;
 
-      this.logger.log(`Connected to gateway with WebsocketShard on ${user.username}`);
+      this.logger.info(`Connected to gateway with WebsocketShard on ${user.username}`);
     });
 
     client.on("event", async (event) => {

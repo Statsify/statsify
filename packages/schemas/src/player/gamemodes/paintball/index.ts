@@ -14,7 +14,7 @@ import { Progression } from "#progression";
 import { ratio } from "@statsify/math";
 import type { APIData } from "@statsify/util";
 
-export const PAINTBALL_MODES = new GameModes([{ api: "overall" }] as const);
+export const PAINTBALL_MODES = new GameModes([{ api: "overall" }]);
 
 export type PaintballModes = ExtractGameModes<typeof PAINTBALL_MODES>;
 

@@ -27,8 +27,12 @@
       "dependsOn": ["^build", "@statsify/skin-renderer#build:napi"]
     },
     "typecheck": {
-      "outputs": [],
-      "dependsOn": ["^typecheck"]
+      "outputs": [".tsbuild/**"],
+      "dependsOn": ["^typecheck", "//#typecheck:root"]
+    },
+    "//#typecheck:root": {
+      "inputs": ["tsconfig.json", "vitest.config.ts", "vitest.shared.ts", "vite.swc.ts"],
+      "outputs": [".tsbuild/**"]
     },
     "test": {
       "outputs": [],

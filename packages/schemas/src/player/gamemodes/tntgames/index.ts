@@ -34,7 +34,7 @@ export const TNT_GAMES_MODES = new GameModes([
       { api: "arcaneWizard" },
     ],
   },
-] as const);
+]);
 
 export type TNTGamesModes = ExtractGameModes<typeof TNT_GAMES_MODES>;
 

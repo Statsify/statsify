@@ -3,5 +3,17 @@
   "compilerOptions": {
     "jsx": "preserve"
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "include": ["src", "tests", "vitest.config.ts", "words.json"],
+  "references": [
+    { "path": "../.." },
+    { "path": "../../packages/api-client" },
+    { "path": "../../packages/assets" },
+    { "path": "../../packages/config" },
+    { "path": "../../packages/discord" },
+    { "path": "../../packages/logger" },
+    { "path": "../../packages/math" },
+    { "path": "../../packages/rendering" },
+    { "path": "../../packages/schemas" },
+    { "path": "../../packages/util" }
+  ]
 }

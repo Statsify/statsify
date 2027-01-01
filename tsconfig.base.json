@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
-    "noEmit": true,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "${configDir}/.tsbuild",
     "allowJs": true,
     "erasableSyntaxOnly": true,
     "esModuleInterop": true,
