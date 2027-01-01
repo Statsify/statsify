@@ -52,6 +52,7 @@ export class TicketService {
   async init() {
     const modal = new ModalBuilder()
       .title("Create Ticket")
+      .customId("create-ticket-modal")
       .component(
         new ActionRowBuilder().component(
           new TextInputBuilder()
