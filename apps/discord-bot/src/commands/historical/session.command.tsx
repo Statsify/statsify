@@ -43,7 +43,6 @@ import {
   ApiService,
   Command,
   CommandContext,
-  EmbedBuilder,
   type LocalizeFunction,
   Page,
   paginate,
@@ -66,7 +65,6 @@ import { MurderMysteryProfile } from "../murdermystery/murdermystery.profile.js"
 import { PaintballProfile } from "../paintball/paintball.profile.js";
 import { PitProfile } from "../pit/pit.profile.js";
 import { QuakeProfile } from "../quake/quake.profile.js";
-import { STATUS_COLORS } from "@statsify/logger";
 import { SkyWarsProfile } from "../skywars/skywars.profile.js";
 import { SmashHeroesProfile } from "../smashheroes/smashheroes.profile.js";
 import { SpeedUHCProfile } from "../speeduhc/speeduhc.profile.js";
@@ -77,6 +75,7 @@ import { VampireZProfile } from "../vampirez/vampirez.profile.js";
 import { WallsProfile } from "../walls/walls.profile.js";
 import { WarlordsProfile } from "../warlords/warlords.profile.js";
 import { WoolGamesProfile } from "../woolgames/woolgames.profile.js";
+import { confirmSessionChange } from "#commands/reset.command";
 import { filterBlitzKits } from "../blitzsg/blitzsg.command.js";
 import { filterMegaWallsKits } from "../megawalls/megawalls.command.js";
 import { fromUnixTime } from "date-fns";
@@ -356,15 +355,15 @@ export class SessionCommand {
   }
 
   @SubCommand({ description: (t) => t("commands.session-delete"), ephemeral: true })
-  async delete(context: CommandContext) {
+  delete(context: CommandContext) {
     const userId = context.getInteraction().getUserId();
-    await this.#apiService.deletePlayerSession(userId);
 
-    const embed = new EmbedBuilder()
-      .color(STATUS_COLORS.success)
-      .description((t) => t("historical.deleteSession"));
-
-    return { embeds: [embed] };
+    return confirmSessionChange(context, {
+      warning: (t) => t("historical.deleteSessionWarning"),
+      button: (t) => t("historical.deleteSessionButton"),
+      success: (t) => t("historical.deleteSession"),
+      change: () => this.#apiService.deletePlayerSession(userId),
+    });
   }
 
   protected async run<T extends GamesWithBackgrounds>({
