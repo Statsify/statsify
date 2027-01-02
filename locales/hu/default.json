@@ -6,18 +6,14 @@
     "guild-query": "Egy guild név vagy guild tag",
     "guild-type": "A guild keresés típusa",
     "mojang-player": "Egy Minecraft felhasználónév vagy UUID",
-    "number": "Egy szám",
     "player-leaderboard": "Válassz egy toplistát",
     "reason": "The reason for closing the support ticket",
     "server": "Egy Minecraft szerver név vagy egy szerver IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Egy üzenet",
     "user": "Válassz egy Discord felhasználót"
   },
   "commands": {
     "available": "Nézd meg egy Minecraft felhasználónév elérhetőségét",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Profil Ikon Visszaállítása",
     "badge-set": "Új Profil Ikon Feltöltése",
     "badge-view": "Jelenlegi Profil Ikon Megtekintése",
@@ -25,13 +21,8 @@
     "quests-command": "Nézd meg a {{name}} küldetési statisztikáid",
     "close": "Close the current support ticket",
     "colors": "Minecraft színkódok listája",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Nézd meg a Hypixel játékosszámokat",
     "gtbhelper": "Megmutatja milyen megoldások lehetnek a segítség alapján GTB-ben",
-    "guild": "View your guild's stats",
     "guild-list": "Nézd meg a guilded tagjait",
     "guild-member": "Nézd meg a guilded tagjainak statisztikáit",
     "guild-overall": "Nézd meg a guilded összegzett statisztikáit",
@@ -46,18 +37,12 @@
     "ping": "Nézd meg a Statsify készítőit és támogatóit",
     "rankings": "Nézd meg a legjobb helyezéseid a toplistákon",
     "rankings-command": "Nézd meg a legjobb helyezéseid a {{name}} toplistákon",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Nézd meg a {{name}} mérföldköveid és becsléseid",
     "server": "Nézd meg egy Minecraft szerver státuszát",
     "skin": "Nézd meg valaki Minecraft skinjét",
     "socials": "Nézd meg valakinek a Hypixelhez kötött közösségi oldalait",
     "status": "Nézd meg valaki Hypixel státuszát",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Minecraft Betűtípusú Szöveg Generálása",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Profil dobozok megjelenésének átállítása",
     "theme-font": "Profilok betűtípusának átállítása",
     "theme-footer-icon": "Profil alsó ikonjának átállítása",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Profil Aljának Visszaállítása",
     "theme-palette": "Profilok színpalettájának átállítása",
     "theme-view": "Jelenlegi Profil Téma Megtekintése",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Kapcsold szét a Discord és Minecraft fiókjaid",
-    "user": "View someone's Statsify user info",
     "uuid": "Nézd meg valaki Minecraft UUID-ját",
     "verify": "Kapcsold össze a Discord és Minecraft fiókjaid",
     "watchdog": "Nézd meg a Hypixel Watchdog kitiltások számát",
@@ -116,18 +99,6 @@
       "title": "Minecraft Színkódok",
       "underline": "Aláhúzott"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel játékosszámok"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Közösségi Profilok"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Címke átnevezve: `{{originalName}}` → `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "A keresett szerver vagy nem létezik, vagy offline állapotban van!",
       "title": "Érvénytelen Minecraft Szerver"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> nincs **igazolva**. Ahhoz, hogy megtageld, használnia kell a `/verify` parancsot a fiókja igazolásához.",
       "title": "Hiányzó Igazolás"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** fiókja nincs **ellenőrizve**. A `/verify` parancs használatával tudja ezt megtenni.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Fiókod igazolása után a játékosneved elhagyásával is futtathatsz parancsokat. Az igazoláshoz használd a `/verify` parancsot, majd próbáld újra.",
@@ -275,19 +228,6 @@
       "description": "Nézd meg az összes prémium funkciót [itt](https://statsify.net/premium).",
       "preview": "Nézd meg az összes funkciót [itt](https://statsify.net/premium). Alább látható egy demonstráció a parancs működéséről.",
       "title": "Statsify {{tier}} szükséges a parancs futtatásához"
-    },
-    "staffOnly": {
-      "description": "Ez a parancs csak a Statsify Csapattagoknak elérhető!",
-      "preview": "Alább látható egy demonstráció, a parancs működéséről",
-      "title": "Csak Staff"
-    },
-    "tagNameTaken": {
-      "description": "Már létezik címke vagy parancs ezzel a névvel!",
-      "title": "Foglalt Címkenév"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

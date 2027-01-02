@@ -6,18 +6,14 @@
     "guild-query": "A guild name or guild member",
     "guild-type": "The type of guild search to perform",
     "mojang-player": "A Minecraft username or UUID",
-    "number": "A number",
     "player-leaderboard": "Choose a leaderboard",
     "reason": "The reason for closing the support ticket",
     "server": "A Minecraft server name or a server IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "A message",
     "user": "Choose a Discord user"
   },
   "commands": {
     "available": "Check the availability of a Minecraft username",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Reset your profile badge",
     "badge-set": "Upload a new profile badge",
     "badge-view": "View your current profile badge",
@@ -25,13 +21,8 @@
     "quests-command": "View your {{name}} questing stats",
     "close": "Close the current support ticket",
     "colors": "A list of Minecraft color codes",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "View Hypixel current game counts",
     "gtbhelper": "Generate a list of possible Guess The Build answers based on the given hint",
-    "guild": "View your guild's stats",
     "guild-list": "View the member list of your guild",
     "guild-member": "View your guild members' stats",
     "guild-overall": "View a summary of your guild's stats",
@@ -46,18 +37,12 @@
     "ping": "View Statsify's creators and contributors",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "View your top {{name}} leaderboard positions",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "View your {{name}} milestones and estimations",
     "server": "View Minecraft server status",
     "skin": "View someone's Minecraft skin",
     "socials": "View someone's Hypixel linked socials",
     "status": "View someone's Hypixel status",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Generate Minecraft text",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Change the appearance of the profile boxes",
     "theme-font": "Change the font of the profiles",
     "theme-footer-icon": "Change your profile's footer icon",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Reset your profile's footer",
     "theme-palette": "Change the color palette of the profiles",
     "theme-view": "View your current profile theme",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Unlink your Discord and Minecraft accounts",
-    "user": "View someone's Statsify user info",
     "uuid": "Get someone's Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
@@ -116,18 +99,6 @@
       "title": "Minecraft Color Codes",
       "underline": "Underline"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel Game Counts"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Player Socials"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "The server you are looking for either doesn't exist or is offline!",
       "title": "Invalid Minecraft Server"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -237,10 +194,6 @@
     },
     "missingMentionVerification": {
       "description": "<@{{tag}}> is not **verified**. To mention them, they must run `/verify` to verify their account.",
-      "title": "Missing Verification"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -275,19 +228,6 @@
       "description": "Check out all the available features [here](https://statsify.net/premium).",
       "preview": "Check out all the available features [here](https://statsify.net/premium). Below is a small preview of what the command does/changes.",
       "title": "Statsify {{tier}} is required to run this command"
-    },
-    "staffOnly": {
-      "description": "This command is only available to Statsify staff members!",
-      "preview": "Below is a small preview of how the command functions",
-      "title": "Staff Only"
-    },
-    "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

@@ -6,18 +6,14 @@
     "guild-query": "Un nombre de gremio o un miembro",
     "guild-type": "El tipo de búsqueda de gremio a realizar",
     "mojang-player": "Nombre de usuario en Minecraft o UUID",
-    "number": "Un número",
     "player-leaderboard": "Elige una tabla de clasificación",
     "reason": "The reason for closing the support ticket",
     "server": "El nombre de un servidor de Minecraft o su IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Un mensaje",
     "user": "Escoge un usuario de Discord"
   },
   "commands": {
     "available": "Comprueba la disponibilidad de un nombre de usuario de Minecraft",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Restablece tu insignia de perfil",
     "badge-set": "Sube una nueva insignia de perfil",
     "badge-view": "Ve tu insignia de perfil actual",
@@ -25,13 +21,8 @@
     "quests-command": "Ve tus estadísticas de misiones de {{name}}",
     "close": "Close the current support ticket",
     "colors": "Una lista de códigos de color de Minecraft",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Ve los recuentos de juegos actuales en Hypixel",
     "gtbhelper": "Genera una lista de posibles respuestas de Guess The Build basadas en la pista dada",
-    "guild": "View your guild's stats",
     "guild-list": "Ve la lista de miembros de tu guild",
     "guild-member": "Ve las estadísticas de los miembros de tu gremio",
     "guild-overall": "Ve un resumen de las estadísticas de tu gremio",
@@ -46,18 +37,12 @@
     "ping": "Ve a los creadores y colaboradores de Statsify",
     "rankings": "Ve tus posiciones en la tabla de clasificación",
     "rankings-command": "Ve tus mejores posiciones de clasificación en {{name}}",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Ve tus hitos y estimaciones de {{name}}",
     "server": "Ve el estado de un servidor de Minecraft",
     "skin": "Ve el skin de Minecraft de alguien",
     "socials": "Ve las sociales enlazadas a Hypixel de alguien",
     "status": "Ve el estado de alguien en Hypixel",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Generar texto de Minecraft",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Cambiar la apariencia de las cajas de perfil",
     "theme-font": "Cambiar la fuente de los perfiles",
     "theme-footer-icon": "Cambiar el icono de pie de página de tu perfil",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Restablece el pie de página de tu perfil",
     "theme-palette": "Cambia la paleta de colores de los perfiles",
     "theme-view": "Ve el tema actual de tu perfil",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Desvincula tu cuenta de Discord y Minecraft",
-    "user": "View someone's Statsify user info",
     "uuid": "Consigue el UUID de alguien",
     "verify": "Vincula tu cuenta de Discord y Minecraft",
     "watchdog": "Ve el recuento de baneos de Watchdog en Hypixel",
@@ -116,18 +99,6 @@
       "title": "Códigos de colores de Minecraft",
       "underline": "Subrayado"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Conteos de Hypixel"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Redes sociales del jugador"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "¡La etiqueta `{{originalName}}` ahora se llama `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "¡El servidor que buscas no existe o está desconectado!",
       "title": "Servidor de Minecraft no válido"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> no está **verificado**. Para mencionarlo, debe ejecutar `/verify` y verificar su cuenta.",
       "title": "Falta de verificación"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** no está **verificado**. Puede usar el comando `/verify` para verificar su cuenta.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Para poder ejecutar comandos sin proporcionar tu nombre de usuario, debes estar verificado. Para verificar ejecuta y completa `/verify` e inténtalo de nuevo.",
@@ -275,19 +228,6 @@
       "description": "Echa un vistazo a todas las características disponibles [aquí](https://statsify.net/premium).",
       "preview": "Echa un vistazo a todas las características disponibles [aquí](https://statsify.net/premium). A continuación se muestra una pequeña vista previa a los comandos/cambios.",
       "title": "Se requiere el tier {{tier}} para ejecutar este comando"
-    },
-    "staffOnly": {
-      "description": "¡Este comando sólo está disponible para los miembros del personal de Statsify!",
-      "preview": "Debajo hay una pequeña vista previa de cómo funciona el comando",
-      "title": "Solo personal"
-    },
-    "tagNameTaken": {
-      "description": "¡Ya existe una etiqueta o un comando con ese nombre!",
-      "title": "Nombre de etiqueta en uso"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

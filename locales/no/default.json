@@ -6,18 +6,14 @@
     "guild-query": "Et guild-navn eller guild-medlem",
     "guild-type": "Typen guild-søk som skal utføres",
     "mojang-player": "Et Minecraft-brukernavn eller UUID",
-    "number": "Et tall",
     "player-leaderboard": "Velg en toppliste",
     "reason": "The reason for closing the support ticket",
     "server": "Et Minecraft-servernavn eller server-IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "En melding",
     "user": "Velg en Discord-bruker"
   },
   "commands": {
     "available": "Sjekk tilgjengeligheten til et Minecraft brukernavn",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Tilbakestill profilmerket ditt",
     "badge-set": "Last opp et nytt profilmerke",
     "badge-view": "Vis ditt nåværende profilmerke",
@@ -25,13 +21,8 @@
     "quests-command": "Se din {{name}} statistikk for oppdrag",
     "close": "Close the current support ticket",
     "colors": "En liste over Minecraft-fargekoder",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Se Hypixels nåværende spilltall",
     "gtbhelper": "Genererer en liste med mulige Guess The Build-svar basert på det gitte hintet",
-    "guild": "View your guild's stats",
     "guild-list": "Se medlemslisten for din guild",
     "guild-member": "Se statistikk for guild-medlemmer",
     "guild-overall": "Se et sammendrag over din guilds statistikk",
@@ -46,18 +37,12 @@
     "ping": "Se Statsifys skapere og bidragsytere",
     "rankings": "Se dine toppliste-posisjoner",
     "rankings-command": "Se dine toppliste-posisjoner for {{name}}",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Se dine milepæler og estimater for {{name}}",
     "server": "Se status for Minecraft-server",
     "skin": "Se en spillers Minecraft-skin",
     "socials": "Se en spillers Hypixel-tilknyttede sosiale medier",
     "status": "Se en spillers Hypixel-status",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Generer Minecraft-tekst",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Endre utseendet på profilboksene",
     "theme-font": "Endre skrifttypen på profilene",
     "theme-footer-icon": "Endre ikonet i profilens bunntekst",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Nullstill profilens bunntekst",
     "theme-palette": "Endre profilens fargepalett",
     "theme-view": "Se ditt nåværende profiltema",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Fjern tilkoblingen mellom Discord- og Minecraft-brukeren din",
-    "user": "View someone's Statsify user info",
     "uuid": "Få en spillers Minecraft-UUID",
     "verify": "Koble sammen Discord- og Minecraft-brukeren din",
     "watchdog": "Se antall utestengt av Hypixel Watchdog",
@@ -116,18 +99,6 @@
       "title": "Minecraft-fargekoder",
       "underline": "Understreket"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel-spillantall"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Spillerens sosiale medier"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Taggen `{{originalName}}` har fått nytt navn: `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Serveren du ser etter eksisterer ikke eller er frakoblet!",
       "title": "Ugyldig Minecraft-server"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> er ikke **verifisert**. For å nevne dem må de kjøre `/verify` for å verifisere kontoen.",
       "title": "Manglende verifisering"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** er ikke **verifisert**. De må kjøre `/verify` for å bekrefte kontoen sin.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "For å kunne utføre kommandoer uten å skrive brukernavnet ditt, må du være verifisert. For å verifisere, utfør og fullfør `/verify` og deretter prøv på nytt.",
@@ -275,19 +228,6 @@
       "description": "Sjekk ut alle de tilgjengelige funksjonene [her](https://statsify.net/premium).",
       "preview": "Sjekk ut alle de tilgjengelige funksjonene [her](https://statsify.net/premium). Nedenfor ser du en liten forhåndsvisning av hva kommandoen gjør/endrer.",
       "title": "Statsify {{tier}} kreves for å utføre denne kommandoen"
-    },
-    "staffOnly": {
-      "description": "Denne kommandoen er kun tilgjengelig for Statsify-ansatte!",
-      "preview": "Nedenfor finner du en liten forhåndsvisning av hvordan kommandoen fungerer",
-      "title": "Kun ansatte"
-    },
-    "tagNameTaken": {
-      "description": "Det finnes allerede en tagg eller kommando med det navnet!",
-      "title": "Taggnavnet er tatt"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

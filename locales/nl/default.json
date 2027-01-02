@@ -6,18 +6,14 @@
     "guild-query": "Een guild naam of guild lid",
     "guild-type": "Het type guild zoekopdracht om uit te voeren",
     "mojang-player": "Een Minecraft gebruikersnaam of UUID",
-    "number": "Een getal",
     "player-leaderboard": "Kies een leaderboard",
     "reason": "The reason for closing the support ticket",
     "server": "Een Minecraft servernaam of het IP van een server",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Een bericht",
     "user": "Kies een Discord gebruiker"
   },
   "commands": {
     "available": "Controleer de beschikbaarheid van een Minecraft gebruikersnaam",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Reset je profiel badge",
     "badge-set": "Upload een nieuwe profiel badge",
     "badge-view": "Bekijk je huidige profiel badge",
@@ -25,13 +21,8 @@
     "quests-command": "Bekijk je {{name}} opdrachtstatistieken",
     "close": "Close the current support ticket",
     "colors": "Een lijst met Minecraft kleurcodes",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Bekijk het huidige aantal spelers in Hypixel spellen",
     "gtbhelper": "Genereer een lijst met mogelijke Guess The Build antwoorden gebaseerd op de gegeven hint",
-    "guild": "View your guild's stats",
     "guild-list": "Bekijk de ledenlijst van je guild",
     "guild-member": "Statistieken van je guild leden bekijken",
     "guild-overall": "Een samenvatting van je guild statistieken bekijken",
@@ -46,18 +37,12 @@
     "ping": "Bekijk Statsify's makers en bijdragers",
     "rankings": "Bekijk je top posities van de leaderboards",
     "rankings-command": "Bekijk je top {{name}} leaderboard posities",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Bekijk je {{name}} mijlpalen en inschattingen",
     "server": "Bekijk Minecraft server status",
     "skin": "Bekijk iemands Minecraft skin",
     "socials": "Bekijk iemands gelinkte Hypixel sociale media",
     "status": "Bekijk iemands Hypixel status",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Minecraft tekst genereren",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Het uiterlijk van de profielvakken wijzigen",
     "theme-font": "Het lettertype van de profielen wijzigen",
     "theme-footer-icon": "Verander het voettekst icoon van je profiel",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Reset de voettekst van je profiel",
     "theme-palette": "Het kleurenpalet van de profielen wijzigen",
     "theme-view": "Bekijk je huidige profielthema",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Ontkoppel je Discord en Minecraft accounts",
-    "user": "View someone's Statsify user info",
     "uuid": "Verkrijg iemands Minecraft UUID",
     "verify": "Koppel je Discord en Minecraft accounts",
     "watchdog": "Bekijk Hypixel Watchdog ban aantallen",
@@ -116,18 +99,6 @@
       "title": "Minecraft Kleurencodes",
       "underline": "Onderstreept"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel Spellen Aantallen"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Socials van de Speler"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "De tag `{{originalName}}` is hernoemd naar `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "De server waar je naar zocht, bestaat niet of is offline!",
       "title": "Ongeldige Minecraft Server"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> is niet **geverifieerd**. Om ze te vermelden, moeten ze `/verify` uitvoeren om hun account te verifiëren.",
       "title": "Verificatie Ontbreekt"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** is niet **geverifieerd**. Diegene moet `/verify` uitvoeren om het account te verifiëren.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Om commando's te gebruiken zonder je gebruikersnaam op te geven moet je geverifieerd zijn. Om te verifiëren, voer je `/verify` uit en voltooi je het. Probeer het daarna opnieuw.",
@@ -275,19 +228,6 @@
       "description": "Bekijk alle beschikbare features [hier](https://statsify.net/premium).",
       "preview": "Bekijk alle beschikbare features [hier](https://statsify.net/premium). Hieronder is een klein voorbeeld van wat het commando doet/verandert.",
       "title": "Statsify {{tier}} is vereist om dit commando te gebruiken"
-    },
-    "staffOnly": {
-      "description": "Dit commando is alleen toegankelijk voor Statsify personeel!",
-      "preview": "Hieronder is een klein voorbeeld van hoe het commando functioneert",
-      "title": "Alleen Personeel"
-    },
-    "tagNameTaken": {
-      "description": "Er bestaat al een tag of commando met die naam!",
-      "title": "Tagnaam Al In Gebruik"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

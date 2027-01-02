@@ -6,18 +6,14 @@
     "guild-query": "Một tên đoàn hoặc một thành viên đoàn",
     "guild-type": "Kiểu tìm kiếm đoàn để thực hiện",
     "mojang-player": "Một tên Minecraft hoặc UUID",
-    "number": "Một con số",
     "player-leaderboard": "Chọn một bảng xếp hạng",
     "reason": "The reason for closing the support ticket",
     "server": "Một tên máy chủ Minecraft hoặc một IP máy chủ",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Một tin nhắn",
     "user": "Chọn một người dùng Discord"
   },
   "commands": {
     "available": "Kiểm tra sự tồn tại của một tên Minecraft",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Làm lại danh hiệu hồ sơ của bạn",
     "badge-set": "Đăng một danh hiệu hồ sơ mới",
     "badge-view": "Xem danh hiệu hồ sơ hiện tại của bạn",
@@ -25,13 +21,8 @@
     "quests-command": "Xem thông tin nhiệm vụ {{name}} của bạn",
     "close": "Close the current support ticket",
     "colors": "Một danh sách mã màu của Minecraft",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Xem số người chơi hiện tại trong các trò chơi ở Hypixel",
     "gtbhelper": "Tạo ra một danh sách về khả năng đưa ra câu trả lời từ những gợi ý đã đưa trong Guess The Build",
-    "guild": "View your guild's stats",
     "guild-list": "Xem danh sách thành viên ở liên đoàn của bạn",
     "guild-member": "Xem thông tin các thành viên trong liên đoàn của bạn",
     "guild-overall": "Xem một bản tóm tắt thông tin về đoàn của bạn",
@@ -46,18 +37,12 @@
     "ping": "Xem những người sáng tác và những người đóng góp cho Statsify",
     "rankings": "Xem vị trí bảng xếp hạng của bạn",
     "rankings-command": "Xem vị trí {{name}} bảng xếp hạng của bạn",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Xem các cột mốc và ước tính về {{name}} của bạn",
     "server": "Xem trạng thái của máy chủ minecraft",
     "skin": "Xem nhân vật Minecraft của một ai đó",
     "socials": "Xem nền tảng xã hội đã được liên kết vào tài khoản của một ai đó trong Hypixel",
     "status": "Xem trạng thái của một ai đó trong Hypixel",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Tạo chữ cái Minecraft",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Thay đổi giao diện của các hồ sơ",
     "theme-font": "Thay đổi kiểu chữ của hồ sơ",
     "theme-footer-icon": "Thay đổi icon chân trang của hồ sơ của bạn",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Đặt lại chân trang hồ sơ của bạn",
     "theme-palette": "Thay đổi bảng màu của hồ sơ của bạn",
     "theme-view": "Xem chủ đề hiện tại của hồ sơ của bạn",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Hủy liên kết tài khoản Discord và Minecraft của bạn",
-    "user": "View someone's Statsify user info",
     "uuid": "Lấy Minecraft UUID của một ai đó",
     "verify": "Liên kết tài khoản Discord và Minecraft của bạn",
     "watchdog": "Xem số lượng mà Hypixel Watchdog đã ban",
@@ -116,18 +99,6 @@
       "title": "Mã màu minecraft",
       "underline": "Gạch chân"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Số người chơi theo trò chơi trên Hypixel"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Mạng xã hội của người chơi"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Tag `{{originalName}}` đã được đổi tên thành `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Máy chủ mà bạn đang tìm kiếm hiện không có hoặc đang ngoại tuyến!",
       "title": "Máy chủ Minecraft không hợp lệ"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> chưa được **xác minh**. Để đề cập họ, họ phải chạy `/verify` để xác minh tài khoản của họ.",
       "title": "Người này thiếu xác minh"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** chưa được **xác minh**. Họ cần dùng `/verify` để xác minh tài khoản.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Để chạy một câu lệnh mà không cần đưa tên tài khoản của bạn, bạn phải xác minh. Để xác minh, chạy và hoàn thành câu lệnh `/verify` và sau đó thử lại.",
@@ -275,19 +228,6 @@
       "description": "Hãy xem tất cả các tính năng đang có ở [đây](https://statsify.net/premium).",
       "preview": "Kiểm tra tất cả tính năng có sẵn ở [đây](https://statsify.net/premium). Dưới đây là một bản xem trước nhỏ về các câu lệnh có tính năng gì.",
       "title": "Cần có Statsify {{tier}} để chạy câu lệnh này"
-    },
-    "staffOnly": {
-      "description": "Câu lệnh này chỉ dành cho những nhân viên của Statsify!",
-      "preview": "Ở dưới là một số nhỏ phần xem trước về các chức năng của câu lệnh",
-      "title": "Chỉ dành cho nhân viên"
-    },
-    "tagNameTaken": {
-      "description": "Đã có tag hoặc lệnh trùng tên này rồi!",
-      "title": "Tên tag đã được dùng"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

@@ -6,18 +6,14 @@
     "guild-query": "A guild name or guild member",
     "guild-type": "The type of guild search to perform",
     "mojang-player": "Minecraft korisničko ime ili UUID",
-    "number": "Broj",
     "player-leaderboard": "Odaberite ljestvicu",
     "reason": "The reason for closing the support ticket",
     "server": "Minecraft server ime ili IP adresa servera",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Poruka",
     "user": "Izaberite Discord korisnika"
   },
   "commands": {
     "available": "Provjerite dostupnost Minecraft korisničkog imena",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Resetirajte svoju profilnu značku",
     "badge-set": "Upload a new profile badge",
     "badge-view": "Pogledajte svoju trenutnu profilnu značku",
@@ -25,13 +21,8 @@
     "quests-command": "View your {{name}} questing stats",
     "close": "Close the current support ticket",
     "colors": "Lista Minecraft kodova za boje",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Pogledajte broj igrača po igrama na Hypixelu",
     "gtbhelper": "Generate a list of possible Guess The Build answers based on the given hint",
-    "guild": "View your guild's stats",
     "guild-list": "View the member list of your guild",
     "guild-member": "View your guild members' stats",
     "guild-overall": "View a summary of your guild's stats",
@@ -46,18 +37,12 @@
     "ping": "Pogledajte Statsifyjeve kreatore i suradnike",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "Pogledajte Vaše najviše pozicije na ljestvicama za {{name}}",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "View your {{name}} milestones and estimations",
     "server": "Pogledajte status Minecraft servera",
     "skin": "Pogledajte nečiji Minecraft skin",
     "socials": "Pogledajte nečije društvene mreže povezane s Hypixelom",
     "status": "Pogledajte nečiji status na Hypixelu",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Generirajte Minecraft tekst",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Promijenite izgled profilnih kućica",
     "theme-font": "Promijenite font teksta na profilu",
     "theme-footer-icon": "Promijenite ikonu podnožja svog profila",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Resetirajte podnožje profila",
     "theme-palette": "Promijenite paletu boja profila",
     "theme-view": "Pogledajte svoju trenutnu temu profila",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Unlink your Discord and Minecraft accounts",
-    "user": "View someone's Statsify user info",
     "uuid": "Pogledajte nečiji Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
@@ -116,18 +99,6 @@
       "title": "Kodovi boja za Minecraft",
       "underline": "Podcrtano"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Broj igrača po igrama na Hypixelu"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Player Socials"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Server koji tražite ili ne postoji ili je offline!",
       "title": "Nevažeći Minecraft server"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> is not **verified**. To mention them, they must run `/verify` to verify their account.",
       "title": "Nedostaje verifikacija"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
@@ -275,19 +228,6 @@
       "description": "Pogledajte sve dostupne funkcije [ovdje](https://statsify.net/premium).",
       "preview": "Pogledajte sve dostupne funkcije [ovdje](https://statsify.net/premium). Ispod je mali pregled onoga što naredba radi/mijenja.",
       "title": "Statsify {{tier}} is required to run this command"
-    },
-    "staffOnly": {
-      "description": "Ova naredba dostupna je samo članovima osoblja Statsify!",
-      "preview": "Ispod je mali pregled kako naredba funkcionira",
-      "title": "Samo za osoblje"
-    },
-    "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

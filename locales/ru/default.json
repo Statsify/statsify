@@ -6,18 +6,14 @@
     "guild-query": "Название гильдии или участника гильдии",
     "guild-type": "Тип поиска гильдии для выполнения",
     "mojang-player": "Имя пользователя Minecraft или UUID",
-    "number": "Номер",
     "player-leaderboard": "Выберите таблицу лидеров",
     "reason": "The reason for closing the support ticket",
     "server": "Имя сервера Minecraft или IP сервера",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Сообщение",
     "user": "Выберите пользователя Discord"
   },
   "commands": {
     "available": "Проверьте доступность имени пользователя Minecraft",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Сбросить значок профиля",
     "badge-set": "Загрузите новый значок профиля",
     "badge-view": "Посмотреть текущий значок профиля",
@@ -25,13 +21,8 @@
     "quests-command": "Посмотреть свою статистику заданий {{name}}",
     "close": "Close the current support ticket",
     "colors": "Список цветовых кодов Minecraft",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Просмотреть текущее количество игроков в играх Hypixel",
     "gtbhelper": "Сгенерировать список возможных ответов Guess The Build на основе заданной подсказки",
-    "guild": "View your guild's stats",
     "guild-list": "Просмотреть список членов вашей гильдии",
     "guild-member": "Просмотреть статистику членов вашей гильдии",
     "guild-overall": "Просмотр сводки статистики вашей гильдии",
@@ -46,18 +37,12 @@
     "ping": "Просмотреть создателей и участников Statsify",
     "rankings": "Просмотреть свои лучшие позиции в таблице лидеров",
     "rankings-command": "Просмотреть свои лучшие позиции в таблице лидеров {{name}}",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Просмотр ваших {{name}} целей и расчётов",
     "server": "Просмотреть состояние сервера Minecraft",
     "skin": "Просмотреть чей-то скин в Minecraft",
     "socials": "Просмотреть чьи-то связанные соцсети Hypixel",
     "status": "Просмотреть чей-то статус Hypixel",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Сгенерировать текст Minecraft",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Изменить внешний вид поля профиля",
     "theme-font": "Изменить шрифт профилей",
     "theme-footer-icon": "Изменить значок нижнего колонтитула вашего профиля",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Сбросить нижний колонтитул вашего профиля",
     "theme-palette": "Изменить цветовую палитру профилей",
     "theme-view": "Посмотреть вашу текущую тему профиля",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Отвязать свои учётные записи Discord и Minecraft",
-    "user": "View someone's Statsify user info",
     "uuid": "Получить чей-то Minecraft UUID",
     "verify": "Привязать свои учётные записи Discord и Minecraft",
     "watchdog": "Посмотреть количество банов Hypixel Watchdog",
@@ -116,18 +99,6 @@
       "title": "Minecraft цветовые коды",
       "underline": "Подчёркивание"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Количество игроков в играх Hypixel"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Соцсети игрока"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Тег `{{originalName}}` переименован в `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Сервер, который вы ищете, либо не существует или недоступен!",
       "title": "Недействительный сервер Minecraft"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> не является **верифицированным**. Чтобы упомянуть их, они должны выполнить команду `/verify` для подтверждения своей учетной записи.",
       "title": "Отсутствующая верификация"
-    },
-    "missingPlayerVerification": {
-      "description": "Игрок **{{displayName}}** не **верифицирован**. Этот игрок должен воспользоваться командой `/verify`, чтобы верифицировать свой аккаунт.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Чтобы иметь возможность выполнять команды без имени пользователя, вы должны быть верифицированы. Для проверки выполните команду `/verify` и повторите попытку.",
@@ -275,19 +228,6 @@
       "description": "Посмотрите все доступные функции [здесь](https://statsify.net/premium).",
       "preview": "Ознакомьтесь со всеми доступными функциями [здесь](https://statsify.net/premium). Ниже приведен небольшой обзор того, что делает/изменяет команда.",
       "title": "Для выполнения этой команды требуется Statsify {{tier}}"
-    },
-    "staffOnly": {
-      "description": "Эта команда доступна только для сотрудников Statsify!",
-      "preview": "Ниже приведен небольшой предварительный обзор того, как функционируют команды",
-      "title": "Только для сотрудников"
-    },
-    "tagNameTaken": {
-      "description": "Тег или команда с таким названием уже существует!",
-      "title": "Название тега занято"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

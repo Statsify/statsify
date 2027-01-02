@@ -6,18 +6,14 @@
     "guild-query": "Guild název nebo její člen",
     "guild-type": "Způsob hledání",
     "mojang-player": "Minecraft jméno nebo UUID",
-    "number": "Číslo",
     "player-leaderboard": "Vyber žebříček",
     "reason": "The reason for closing the support ticket",
     "server": "Název Minecraft serveru nebo jeho IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Zpráva",
     "user": "Zvol Discord uživatele"
   },
   "commands": {
     "available": "Zkontrolovat dostupnost Minecraft jména",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Resetovat svůj profilový odznak",
     "badge-set": "Nahrát nový profilový odznak",
     "badge-view": "Zobrazit svůj aktuální profilový odznak",
@@ -25,13 +21,8 @@
     "quests-command": "Zobrazit {{name}} statistiky úkolů",
     "close": "Close the current support ticket",
     "colors": "Seznam barevných kódů v Minecraftu",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Zobrazit aktuální počet Hypixel hráčů ve hrách",
     "gtbhelper": "Vygenerovat seznam možných odpovědí v Guess The Build sestavených na základě dané nápovědy",
-    "guild": "View your guild's stats",
     "guild-list": "Zobrazit seznam členů guild",
     "guild-member": "Zobrazit statistiky guild člena",
     "guild-overall": "Zobrazit přehled guild statistik",
@@ -46,18 +37,12 @@
     "ping": "Zobrazit Statsify tvůrce a přispěvatele",
     "rankings": "Zobrazit nejlepší pozice v žebříčku",
     "rankings-command": "Zobrazit nejlepší {{name}} pozice v žebříčku",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Zobrazit {{name}} milníky a odhady",
     "server": "Zobrazit stav Minecraft serveru",
     "skin": "Zobrazit něčí Minecraft skin",
     "socials": "Zobrazit něčí Hypixel propojené sociální sítě",
     "status": "Zobrazit něčí Hypixel stav",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Vygenerovat Minecraft text",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Změnit vzhled profilových polí",
     "theme-font": "Změnit písmo profilů",
     "theme-footer-icon": "Změnit svoji profilovou ikonu zápatí",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Resetovat svoje zápatí profilu",
     "theme-palette": "Změnit paletu barev profilů",
     "theme-view": "Zobrazit svůj aktuální motiv profilu",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Zrušit propojení svého Discord a Minecraft účtu",
-    "user": "View someone's Statsify user info",
     "uuid": "Získat něčí Minecraft UUID",
     "verify": "Propojit svůj Discord a Minecraft účet",
     "watchdog": "Zobrazit počet Hypixel Watchdog banů",
@@ -116,18 +99,6 @@
       "title": "Barevné kódy v Minecraftu",
       "underline": "Podtrhnuté"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Počet Hypixel hráčů ve hrách"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Sociální sítě hráče"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Tag `{{originalName}}` byl přejmenován na `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Server, který hledáš, buď neexistuje, nebo je offline!",
       "title": "Neplatný Minecraft server"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "Uživatel <@{{tag}}> není **ověřený**. Jestli uživatele chceš označit, tak musí spustit příkaz `/verify` pro ověření jeho účtu.",
       "title": "Chybějící ověření"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** nemá **ověřený** účet. Musí ho ověřit příkazem `/verify`.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Abys mohl spouštět příkazy bez zadání svého jména, musíš být ověřen. Pro ověření spusť příkaz `/verify` a zkus to znovu.",
@@ -275,19 +228,6 @@
       "description": "Podívej se na všechny dostupné funkce [zde](https://statsify.net/premium).",
       "preview": "Podívej se na všechny dostupné funkce [zde](https://statsify.net/premium). Níže je malý náhled toho, co příkaz dělá/mění.",
       "title": "Pro spuštění tohoto příkazu je vyžadován Statsify {{tier}}"
-    },
-    "staffOnly": {
-      "description": "Tento příkaz je dostupný pouze pro členy vedení Statsify!",
-      "preview": "Níže je malý náhled funkce příkazu",
-      "title": "Pouze vedení"
-    },
-    "tagNameTaken": {
-      "description": "Tag nebo příkaz s tímto názvem už existuje!",
-      "title": "Název tagu je obsazený"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

@@ -2,76 +2,79 @@
   "arguments": {
     "choice": "Choose an option",
     "file": "Upload a file",
-    "gtbhelper": "The current hint",
-    "guild-query": "A guild name or guild member",
-    "guild-type": "The type of guild search to perform",
-    "mojang-player": "A Minecraft username or UUID",
-    "number": "A number",
-    "player-leaderboard": "Choose a leaderboard",
+    "gtbhelper": "The hint so far, with _ for each missing letter",
+    "guild-query": "A guild name, player or ID. Leave blank for your own guild",
+    "guild-type": "What you're searching by: name (default), player or ID",
+    "mojang-player": "A Minecraft username, UUID or @mention",
+    "text-size": "Text size, from 1 to 9 (default 2)",
+    "player-leaderboard": "The stat to rank by. Type to search",
     "reason": "The reason for closing the support ticket",
-    "server": "A Minecraft server name or a server IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
-    "text": "A message",
+    "server": "A Minecraft server name or IP, like mc.hypixel.net",
+    "text": "Your text. Add color with codes like &a (see /colors)",
     "user": "Choose a Discord user"
   },
   "commands": {
-    "available": "Check the availability of a Minecraft username",
-    "badge": "Change your badge for every profile",
+    "available": "Check if a Minecraft username is available",
     "badge-reset": "Reset your profile badge",
     "badge-set": "Upload a new profile badge",
-    "badge-view": "View your current profile badge",
-    "cape": "View someone's Minecraft and Optifine capes",
-    "quests-command": "View your {{name}} questing stats",
+    "badge-view": "View your profile badge",
+    "cape": "View someone's Minecraft and OptiFine capes",
+    "quests-command": "View {{name}} quests completed in each game",
     "close": "Close the current support ticket",
-    "colors": "A list of Minecraft color codes",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
-    "game-counts": "View Hypixel current game counts",
-    "gtbhelper": "Generate a list of possible Guess The Build answers based on the given hint",
-    "guild": "View your guild's stats",
-    "guild-list": "View the member list of your guild",
-    "guild-member": "View your guild members' stats",
-    "guild-overall": "View a summary of your guild's stats",
-    "guild-top": "View your top GEXP contributors",
-    "help": "A basic description of what Statsify does for you and your server",
-    "session-command": "View your {{name}} session stats",
-    "session-delete": "Delete your session stats",
-    "hypixel-command": "View your {{name}} stats",
-    "invite": "Invite Statsify",
-    "language": "Change the language you see responses in",
-    "leaderboard-command": "View {{name}} leaderboards",
+    "colors": "View Minecraft color and formatting codes",
+    "game-counts": "View player counts for each Hypixel game",
+    "gtbhelper": "Find Guess The Build answers that match a hint",
+    "guild-list": "View all guild members by rank",
+    "guild-member": "View a guild member's rank, join date and GEXP",
+    "guild-overall": "View a guild's level, GEXP and achievements",
+    "guild-top": "View a guild's top GEXP earners by day, week or month",
+    "help": "See what Statsify can do",
+    "session-command": "View {{name}} stats since the session started",
+    "session-delete": "Delete your session stats for every game",
+    "hypixel-command": "View {{name}} stats",
+    "modes-command": "View {{name}} stats by mode",
+    "arcade": "View stats for Dropper, Zombies, Party Games and other Arcade games",
+    "bedwars": "View BedWars stats by mode, plus challenges and practice",
+    "blitzsg": "View BlitzSG stats by kit",
+    "buildbattle": "View Build Battle, Guess The Build and Speed Builders stats",
+    "challenges": "View challenges completed in each game",
+    "duels": "View stats and titles for Bridge, UHC and other Duels modes",
+    "events": "View seasonal event levels, EXP and silver",
+    "general": "View someone's Hypixel network level, karma, achievement points and guild",
+    "megawalls": "View MegaWalls stats by class",
+    "parkour": "View Hypixel lobby parkour times",
+    "quests": "View quests completed in each game",
+    "skywars": "View SkyWars stats by mode, plus challenges",
+    "smashheroes": "View Smash Heroes stats by mode and hero",
+    "speeduhc": "View Speed UHC stats by mode and mastery",
+    "tntgames": "View stats for TNT Run, Wizards and other TNT Games",
+    "vampirez": "View VampireZ human and vampire stats",
+    "warlords": "View Warlords stats by mode and class",
+    "woolgames": "View Wool Wars, Sheep Wars and Capture the Wool stats",
+    "invite": "Add Statsify to your server",
+    "language": "Change the language Statsify replies in",
+    "leaderboard-command": "View {{name}} leaderboards by stat",
     "ping": "View Statsify's creators and contributors",
-    "rankings": "View your top leaderboard positions",
-    "rankings-command": "View your top {{name}} leaderboard positions",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
-    "ratios-command": "View your {{name}} milestones and estimations",
-    "server": "View Minecraft server status",
+    "rankings": "View someone's leaderboard positions in every game",
+    "rankings-command": "View someone's {{name}} leaderboard positions",
+    "ratios-command": "See how close someone is to their next {{name}} ratios",
+    "server": "View a Minecraft server's description and player count",
     "skin": "View someone's Minecraft skin",
-    "socials": "View someone's Hypixel linked socials",
-    "status": "View someone's Hypixel status",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
-    "text": "Generate Minecraft text",
-    "theme": "Change your theme for every profile",
-    "theme-boxes": "Change the appearance of the profile boxes",
-    "theme-font": "Change the font of the profiles",
-    "theme-footer-icon": "Change your profile's footer icon",
-    "theme-footer-message": "Change your profile's footer message. You can use https://rgb.birdflop.com to create text gradients.",
-    "theme-footer-reset": "Reset your profile's footer",
-    "theme-palette": "Change the color palette of the profiles",
-    "theme-view": "View your current profile theme",
-    "ticket-menu": "Send the ticket message to the channel",
-    "unverify": "Unlink your Discord and Minecraft accounts",
-    "user": "View someone's Statsify user info",
+    "socials": "View someone's Discord, YouTube and other socials",
+    "status": "See if someone's on Hypixel, plus their recent games",
+    "text": "Make an image of colored Minecraft text",
+    "theme-boxes": "Change the box style on your cards",
+    "theme-font": "Change the font on your cards",
+    "theme-footer-icon": "Change the footer icon on your cards",
+    "theme-footer-message": "Change the footer message on your cards. Make gradients at https://rgb.birdflop.com",
+    "theme-footer-reset": "Reset the footer on your cards",
+    "theme-palette": "Change the colors on your cards",
+    "theme-view": "View your current theme",
+    "unverify": "Unlink your Minecraft account from Statsify",
     "uuid": "Get someone's Minecraft UUID",
-    "verify": "Link your Discord and Minecraft accounts",
-    "watchdog": "View Hypixel Watchdog ban counts",
-    "reset-session": "Reset your session stats"
+    "verify": "Link your Minecraft account to see your stats without typing your username",
+    "watchdog": "View Watchdog and staff ban counts",
+    "reset-session": "Restart your session stats for every game"
   },
   "config": {
     "badge": {
@@ -116,18 +119,6 @@
       "title": "Minecraft Color Codes",
       "underline": "Underline"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel Game Counts"
     },
@@ -155,7 +146,7 @@
       "title": "Statsify Help"
     },
     "invite": {
-      "description": "Click the link below to invite Statsify to your discord server.",
+      "description": "Click the link below to invite Statsify to your Discord server.",
       "title": "Statsify Links"
     },
     "ping": {
@@ -166,16 +157,6 @@
     },
     "socials": {
       "author": "Player Socials"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -192,7 +173,7 @@
       "title": "Higher Tier Required"
     },
     "invalidGuild": {
-      "description_id": "A guild with the id of `{{tag}}` could not be found!",
+      "description_id": "A guild with the ID of `{{tag}}` could not be found!",
       "description_name": "A guild by the name of `{{tag}}` could not be found!",
       "description_player": "A guild with the player `{{tag}}` could not be found!",
       "title": "Invalid Guild"
@@ -200,24 +181,20 @@
     "invalidPlayer": {
       "description_username": "A player by the username of `{{tag}}` could not be found!",
       "description_uuid": "A player with the UUID of `{{tag}}` could not be found!",
-      "description_discordId": "A player with the discord id of `{{tag}}` could not be found!",
+      "description_discordId": "A player with the Discord ID of `{{tag}}` could not be found!",
       "title": "Invalid Player"
     },
     "invalidSession": {
       "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "description": "**{{displayName}}** has no active session. To start one, they need to complete `/verify`, then run `/session`."
     },
     "invalidSearch": {
-      "description": "We couldn't figure out what exactly you were looking for!\nEnter a username, uuid, or discord mention.",
+      "description": "We couldn't figure out what exactly you were looking for!\nEnter a username, UUID or Discord mention.",
       "title": "Invalid Search"
     },
     "invalidServer": {
       "description": "The server you are looking for either doesn't exist or is offline!",
       "title": "Invalid Minecraft Server"
-    },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
     },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
@@ -239,12 +216,8 @@
       "description": "<@{{tag}}> is not **verified**. To mention them, they must run `/verify` to verify their account.",
       "title": "Missing Verification"
     },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
-      "title": "Missing Verification"
-    },
     "missingSelfVerification": {
-      "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
+      "description": "Run `/verify` to link your Minecraft account and use commands without typing your username.",
       "title": "Missing Verification"
     },
     "noCape": {
@@ -276,19 +249,6 @@
       "preview": "Check out all the available features [here](https://statsify.net/premium). Below is a small preview of what the command does/changes.",
       "title": "Statsify {{tier}} is required to run this command"
     },
-    "staffOnly": {
-      "description": "This command is only available to Statsify staff members!",
-      "preview": "Below is a small preview of how the command functions",
-      "title": "Staff Only"
-    },
-    "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
-    },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",
       "title": "Ticket Already Exists"
@@ -311,18 +271,18 @@
   "leaderboard": {
     "guildInput": {
       "label": "Search by a Guild",
-      "placeholder": "Enter a guild's name, eg: Quote"
+      "placeholder": "Enter a guild's name, e.g. Quote"
     },
     "modal": {
       "title": "Leaderboard Search"
     },
     "playerInput": {
       "label": "Search by a Player",
-      "placeholder": "Enter a player's name, eg: j4cobi"
+      "placeholder": "Enter a player's name, e.g. j4cobi"
     },
     "positionInput": {
       "label": "Search by a Position",
-      "placeholder": "Enter a position, eg: 5000"
+      "placeholder": "Enter a position, e.g. 5000"
     }
   },
   "minecraft": {
@@ -470,7 +430,7 @@
     "kicks": "Kicks",
     "kills": "Kills",
     "killsAsInfected": "Kills as Infected",
-    "killsAsMurderer": "Kills As Murderer",
+    "killsAsMurderer": "Kills as Murderer",
     "killsAsSurvivor": "Kills as Survivor",
     "killsAsAlpha": "Kills as Alpha",
     "killstreaks": "Killstreaks",
@@ -625,7 +585,7 @@
     "invite": "$t(emojis:socials.discord) Click **[here](<https://statsify.net/invite>)** to invite Statsify to your own server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** offers additional features such as personalized profile badges. Find the full list of benefits **[here](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) View your top leaderboard positions with **[Statsify Premium](<https://statsify.net/premium>)** by using `/rankings`",
-    "verify": "$t(emojis:check) Run `/verify` to run commands without inputting your username as well as receive **10% lower cooldowns**",
+    "verify": "$t(emojis:check) Link your Minecraft account with `/verify` to skip typing your username and get **10% lower cooldowns**",
     "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
     "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
   },
@@ -638,7 +598,7 @@
     "instructions": {
       "title": "Link your Minecraft Account to Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
+        "one": "Open **Minecraft** (any version) and go to the server list",
         "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
         "three": "Head back to **Discord** and click the button below, then type in your code"
       },

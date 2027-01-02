@@ -6,18 +6,14 @@
     "guild-query": "Un nom ou membre de guilde",
     "guild-type": "Le type de recherche de guilde à effectuer",
     "mojang-player": "Un nom d'utilisateur ou UUID Minecraft",
-    "number": "Un nombre",
     "player-leaderboard": "Choisir un classement",
     "reason": "The reason for closing the support ticket",
     "server": "Un nom ou une IP de serveur Minecraft",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Un message",
     "user": "Choisir un utilisateur Discord"
   },
   "commands": {
     "available": "Vérifier la disponibilité d'un nom d'utilisateur Minecraft",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Réinitialiser votre badge de profil",
     "badge-set": "Déposez un nouveau badge de profil",
     "badge-view": "Voir votre badge de profil actuel",
@@ -25,13 +21,8 @@
     "quests-command": "Voir vos stats {{name}} de quêtes",
     "close": "Close the current support ticket",
     "colors": "Une liste des codes de couleur Minecraft",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Voir le nombre actuel de joueurs sur chacun des jeux d'Hypixel",
     "gtbhelper": "Générer une liste de réponses possibles pour le jeu \"Guess The Build\" basée sur l'indice donné",
-    "guild": "View your guild's stats",
     "guild-list": "Voir la liste des membres de votre guilde",
     "guild-member": "Voir les stats des membres de votre guilde",
     "guild-overall": "Voir un sommaire des stats de votre guilde",
@@ -46,18 +37,12 @@
     "ping": "Voir les créateurs et contributeurs de Statsify",
     "rankings": "Voir vos meilleures positions dans les classements",
     "rankings-command": "Voir vos meilleures positions dans les classements en {{name}}",
-    "ratios": "Voir vos Ratios, Milestones & Estimations du mode de jeu",
     "ratios-command": "Voir vos étapes clés et estimations en {{name}}",
     "server": "Voir le statut d'un serveur Minecraft",
     "skin": "Voir le skin Minecraft de quelqu'un",
     "socials": "Voir les réseaux sociaux de quelqu'un qui sont liés à Hypixel",
     "status": "Voir le statut Hypixel de quelqu'un",
-    "tags": "Gérer les tags de support",
-    "tags-create": "Créer un tag de support",
-    "tags-delete": "Supprimer un tag de support",
-    "tags-rename": "Renommer un tag de support",
     "text": "Générer du texte Minecraft",
-    "theme": "Changer votre thème pour chaque profil",
     "theme-boxes": "Changer l'apparence des boîtes de profil",
     "theme-font": "Changer la police des profils",
     "theme-footer-icon": "Modifier l'icône de pied de page de votre profil",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Réinitialiser le pied de page de votre profil",
     "theme-palette": "Changer la palette de couleurs des profils",
     "theme-view": "Voir votre thème de profil actuel",
-    "ticket-menu": "Envoyer le message du ticket au channel",
     "unverify": "Dissocier vos comptes Discord et Minecraft",
-    "user": "Voir les informations d'un utilisateur Statsify",
     "uuid": "Obtenir l'UUID Minecraft de quelqu'un",
     "verify": "Associer vos comptes Discord et Minecraft",
     "watchdog": "Voir le nombre de bannissements du Watchdog d'Hypixel",
@@ -116,18 +99,6 @@
       "title": "Codes couleur de Minecraft",
       "underline": "Souligné"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** a été retiré de la base de données et des classements.",
-      "title": "Joueur Supprimé"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> à été dissocié de **{{displayName}}** !",
-      "title": "Dissocié Par Force"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> a été vérifié avec force à **{{displayName}}** !",
-      "title": "Forcer La Vérification"
-    },
     "gameCounts": {
       "title": "Nombre de joueurs par jeu sur Hypixel"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Réseaux sociaux du joueur"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` a été supprimé !",
-        "title": "Supprimé Avec Succès"
-      },
-      "rename": {
-        "description": "Le tag `{{originalName}}` a été renommé en `{{newName}}` !",
-        "title": "Renommé Avec Succès"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Le serveur que vous cherchez n'existe pas ou est hors ligne !",
       "title": "Serveur Minecraft invalide"
     },
-    "invalidTagName": {
-      "description": "Le nom de tag que vous avez entré n'est pas valide. Il n'est pas possible de créer une commande slash avec ce nom de tag.",
-      "title": "Nom de Tag Invalide"
-    },
     "invalidTicketChannel": {
       "description": "Vous devez être dans un salon de ticket pour utiliser cette commande !",
       "title": "Salon de Ticket Invalide"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> n'est pas **vérifié**. Pour le mentionner, il doit exécuter `/verify` pour vérifier son compte.",
       "title": "Vérification manquante"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** n'est pas **vérifié**. Il doit taper `/verify` afin de vérifier son compte.",
-      "title": "Vérification Manquante"
     },
     "missingSelfVerification": {
       "description": "Pour pouvoir exécuter des commandes sans votre nom d'utilisateur, vous devez être vérifié. Pour se faire vérifier, exécutez et complétez `/verify` et essayez à nouveau.",
@@ -275,19 +228,6 @@
       "description": "Découvrez toutes les fonctionnalités disponibles [ici](https://statsify.net/premium).",
       "preview": "Découvrez toutes les fonctionnalités disponibles [ici](https://statsify.net/premium). Vous trouverez ci-dessous un petit aperçu de ce que la commande fait/change.",
       "title": "Il faut avoir le niveau {{tier}} de Statsify pour exécuter cette commande"
-    },
-    "staffOnly": {
-      "description": "Cette commande est uniquement disponible pour les membres du staff de Statsify !",
-      "preview": "Ci-dessous se trouve un petit aperçu du fonctionnement de la commande",
-      "title": "Réservé au staff"
-    },
-    "tagNameTaken": {
-      "description": "Un tag ou une commande portant ce nom existe déjà !",
-      "title": "Nom de tag déjà pris"
-    },
-    "tagNotFound": {
-      "description": "Le tag que vous avez fourni n'a pas été trouvé !",
-      "title": "Tag Non Trouvé"
     },
     "ticketAlreadyExists": {
       "description": "Vous avez déjà un ticket ouvert ici !",
