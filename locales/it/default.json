@@ -71,7 +71,7 @@
     "uuid": "Ottieni l'UUID Minecraft di un utente",
     "verify": "Collega il tuo account Discord a quello di Minecraft",
     "watchdog": "Visualizza il conteggio dei ban del \"Watchdog\" di Hypixel",
-    "reset-session": "Ripristina la tua sessione di statistiche"
+    "reset-session": "Resetta le statistiche della tua sessione"
   },
   "config": {
     "badge": {
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Per favore aspetta `{{time}}` prima di riutilizzare `{{command}}`.\n\nImpara come ridurre il cooldown [qui](https://statsify.net/premium)",
+    "description": "Aspetta `{{time}}` prima di usare di nuovo `{{command}}`.\n\nScopri come ridurre il cooldown [qui](https://statsify.net/premium)",
     "title": "Cooldown Attivo"
   },
   "embeds": {
@@ -145,11 +145,11 @@
         "title": "Sessioni"
       },
       "leaderboards": {
-        "description": "Statsify offre migliaia di leaderboard attraverso il comando `/leaderboard`. Esegui `/leaderboard`, poi scegli la modalità di gioco, e scegli la classifica da vedere. Puoi cliccare il bottone ricerca per cercare specifici giocatori o posizioni. Puoi anche cliccare i bottoni \"sopra\" e \"sotto\" per vedere altre pagine.",
+        "description": "Statsify offre migliaia di classifiche attraverso il comando `/leaderboard`. Esegui `/leaderboard`, poi scegli la modalità di gioco, e scegli la classifica da vedere. Puoi cliccare il bottone ricerca per cercare specifici giocatori o posizioni. Puoi anche cliccare i bottoni su e giù per vedere altre pagine.",
         "title": "Classifiche"
       },
       "minecraft": {
-        "description": "Puoi visualizzare le informazioni generali di Minecraft come ad esempio skin, UUID, mantelli attraverso i comandi rispettivi `/skin`, `/uuid`, e `/cape`. Statsify ha anche comandi per generare un testo di Minecraft attraverso `/text`. Visualizza i colori di Minecraft attraverso `/colors` e l'anteprima di un server Minecraft attraverso `/server`.",
+        "description": "Con `/skin`, `/uuid` e `/cape` puoi vedere informazioni generali di Minecraft, come skin, UUID e mantelli. Statsify ha anche comandi per generare testo di Minecraft con `/text`. Guarda i colori di Minecraft con `/colors` e l'anteprima dei server Minecraft con `/server`.",
         "title": "Minecraft"
       },
       "title": "Aiuto di Statsify"
@@ -194,18 +194,18 @@
     "invalidGuild": {
       "description_id": "Una gilda con l'id di `{{tag}}` non può esser trovata!",
       "description_name": "Una gilda con il nome di `{{tag}}` non può esser trovata!",
-      "description_player": "Una gilda con il giocatore `{{tag}}` non può esser trovata!",
+      "description_player": "Nessuna gilda trovata con il giocatore `{{tag}}`!",
       "title": "Gilda non valida"
     },
     "invalidPlayer": {
       "description_username": "Un giocatore dal nome utente di `{{tag}}` non può esser trovato!",
-      "description_uuid": "Un giocatore con l'UUID di `{{tag}}` non può esser trovato!",
+      "description_uuid": "Nessun giocatore trovato con l'UUID `{{tag}}`!",
       "description_discordId": "Un giocatore con l'id discord `{{tag}}` non può esser trovato!",
       "title": "Giocatore non valido"
     },
     "invalidSession": {
-      "title": "Sessione Invalida",
-      "description": "**{{displayName}}** non ha sessioni attive. Può fare una sessione eseguendo `/session` mentre è verificato."
+      "title": "Sessione non valida",
+      "description": "**{{displayName}}** non ha sessioni attive. Se è verificato, può crearne una con `/session`."
     },
     "invalidSearch": {
       "description": "Non abbiamo potuto capire precisamente cosa stavi cercando!\nInserisci un nome utente, uuid, o una menzione Discord.",
@@ -225,7 +225,7 @@
     },
     "leaderboardEmpty": {
       "description": "Non ci sono più dati della classifica in questo punto!",
-      "title": "Nessuna informazione delle classifiche in questo punto"
+      "title": "Nessun dato in classifica a questa posizione"
     },
     "leaderboardInvalidPosition": {
       "description": "La posizione in classifica che hai inserito non è valida.",
@@ -236,7 +236,7 @@
       "title": "Classifica non trovata"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> non è **verificato**. Per menzionarlo, deve eseguire `/verify` per verificare il suo account.",
+      "description": "<@{{tag}}> non è **verificato**. Potrai menzionarlo solo dopo che avrà verificato il suo account con `/verify`.",
       "title": "Verifica mancante"
     },
     "missingPlayerVerification": {
@@ -244,7 +244,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Per essere in grado di eseguire comandi senza fornire il tuo nome utente, devi essere verificato. Per verificarti esegui e completa `/verify` e dopo riprova nuovamente.",
+      "description": "Per usare i comandi senza inserire il tuo nome utente devi essere verificato. Esegui `/verify`, completa la verifica e poi riprova.",
       "title": "Verifica mancante"
     },
     "noCape": {
@@ -252,12 +252,12 @@
       "title": "Mantello mancante"
     },
     "noGTBSolutions": {
-      "description": "Non abbiamo trovato nessuna soluzione con l'indizio procurato!",
+      "description": "Non abbiamo trovato nessuna soluzione con l'indizio fornito!",
       "title": "Nessuna soluzione per \"Guess The Build\""
     },
     "noRankings": {
-      "description": "**{{displayName}}** Non ha rank!",
-      "title": "Nessun Rank"
+      "description": "**{{displayName}}** non ha posizioni in classifica!",
+      "title": "Nessuna posizione in classifica"
     },
     "noStatus": {
       "description": "Lo stato Hypixel di **{{displayName}}** non è stato trovato!",
@@ -269,10 +269,10 @@
     },
     "playerNotInGuild": {
       "description": "**{{displayName}}** non è in una gilda!",
-      "title": "Gilda invalida"
+      "title": "Gilda non valida"
     },
     "premiumRequired": {
-      "description": "Controlla tutte le novità disponibili [qui](https://statsify.net/premium).",
+      "description": "Scopri tutte le funzionalità disponibili [qui](https://statsify.net/premium).",
       "preview": "Controlla tutte le funzionalità disponibili [qui](https://statsify.net/premium). Sotto c'è una piccola anteprima di cosa il comando fa/cambia.",
       "title": "Il livello {{tier}} di Statsify è necessario per eseguire questo comando"
     },
@@ -294,7 +294,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Qualcosa è andato storto, cortesemente riprova più tardi. Se questo persiste, fai una segnalazione nel nostro [Discord](<https://statsify.net/discord>).",
+      "description": "Qualcosa è andato storto, riprova più tardi. Se il problema continua, segnalalo nel nostro [Discord](<https://statsify.net/discord>).",
       "title": "Si è verificato un errore ignoto"
     },
     "unsupportedFileType": {
@@ -304,14 +304,14 @@
   },
   "here": "Qui",
   "historical": {
-    "newSession": "La sessione di statistiche di **{{displayName}}** è stata controllata per la prima volta su Statsify.",
-    "setSessionReset": "La tua sessione di statistiche è stata ripristinata con successo.",
+    "newSession": "È la prima volta che le statistiche della sessione di **{{displayName}}** vengono visualizzate su Statsify.",
+    "setSessionReset": "Hai resettato le statistiche della tua sessione.",
     "deleteSession": "Statistiche della sessione eliminate con successo."
   },
   "leaderboard": {
     "guildInput": {
       "label": "Ricerca per gilda",
-      "placeholder": "Inserisci il nome di una gilda, es.: Citazione"
+      "placeholder": "Inserisci il nome di una gilda, es.: Quote"
     },
     "modal": {
       "title": "Ricerca Classifica"
@@ -327,7 +327,7 @@
   },
   "minecraft": {
     "available": "Disponibile",
-    "trimmedUUID": "UUID Rifilato",
+    "trimmedUUID": "UUID Senza Trattini",
     "unavailable": "Non Disponibile",
     "username": "Nome Utente"
   },
@@ -379,13 +379,13 @@
     "diagonalShort": "Diagonale Corta",
     "diamonds": "Diamanti",
     "doorsOpened": "Porte Aperte",
-    "doublesWins": "Vittorie in Coppie",
+    "doublesWins": "Vittorie in Coppia",
     "eggsFound": "Uova Trovate",
     "emeralds": "Smeraldi",
     "empireKills": "Uccisioni da Difensore",
     "emblem": "Stemma",
     "ended": "Finito",
-    "endurance": "Durata",
+    "endurance": "Resistenza",
     "event-level": "Livello Evento",
     "event-exp": "EXP eventi",
     "exp": "EXP",
@@ -394,7 +394,7 @@
     "fastestDetectiveWin": "Vittoria da Investigatore più veloce",
     "fastestMurdererWin": "Vittoria da Assassino più veloce",
     "fastestWin": "Vittoria più veloce",
-    "fastestWoolCapture": "Cattura di Lana più veloce",
+    "fastestWoolCapture": "Cattura di Lana Più Veloce",
     "finalAssists": "Assist Finali",
     "finalDeaths": "Morti Finali",
     "finalKills": "Uccisioni Finali",
@@ -403,18 +403,18 @@
     "fkdr": "FKDR",
     "forcefieldTime": "Tempo Del Forcefield",
     "fortune": "Fortuna",
-    "game": "Partita",
+    "game": "Gioco",
     "game-total": "{{game}} Totale",
     "gamesPlayed": "Partite Giocate",
     "giftsFound": "Regali trovati",
     "giftsSent": "Regali Inviati",
     "goals": "Goal",
-    "godfather": "Padrone",
+    "godfather": "Padrino",
     "godlikes": "Godlikes",
     "gold": "Oro",
     "goldEarned": "Oro Guadagnato",
     "goldPickedUp": "Oro raccolto",
-    "goldRate": "Tasso d'Oro",
+    "goldRate": "Tasso Trofei d'Oro",
     "goldSpent": "Oro Speso",
     "goldTrophies": "Trofei D'Oro",
     "grandPrixTokens": "Gettoni GP",
@@ -436,7 +436,7 @@
       "monthly": "Mensile",
       "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Missioni Gilda",
-      "rank": "Rank della Gilda",
+      "rank": "Rank nella Gilda",
       "scaledGexp": "GEXP Scalata",
       "thisMonth": "Questo Mese",
       "thisWeek": "Questa Settimana",
@@ -451,7 +451,7 @@
     "headshotKills": "Uccisioni con Colpi alla testa",
     "headshots": "Colpi alla testa",
     "headstart": "Vantaggio",
-    "healing": "Guarigione",
+    "healing": "Cure",
     "heroKills": "Uccisioni da Eroe",
     "heroWins": "Vittorie da Eroe",
     "hidden": "Nascosto",
@@ -480,16 +480,16 @@
     "kwr": "KWR",
     "lapsCompleted": "Giri",
     "lastAction": "Ultima Azione",
-    "lastActionTime": "Tempo Ultima Azione",
+    "lastActionTime": "Ora Ultima Azione",
     "lastAliveGames": "Volte Ultimo in Vita",
-    "lastGame": "Ultima Partita",
+    "lastGame": "Ultimo Gioco",
     "lastLogin": "Ultimo Login",
     "layers": "Strati",
     "level": "Livello",
     "levelsGained": "Livelli Ottenuti",
-    "lifetimeRenown": "Fama Totale",
-    "loginTime": "Tempo di Login",
-    "logoutTime": "Tempo di Logout",
+    "lifetimeRenown": "Renown Totale",
+    "loginTime": "Ora del Login",
+    "logoutTime": "Ora del Logout",
     "longestGame": "Partita Più Lunga",
     "lootChests": "Loot Chest",
     "losses": "Perse",
@@ -504,14 +504,14 @@
     "mostVampireKills": "Record Vampiri Uccisi",
     "mounts": "Cavalcature",
     "murdererWins": "Vittorie da Assassino",
-    "mysticsEnchanted": "Mistica Incantata",
+    "mysticsEnchanted": "Mystic Incantati",
     "mythic-favor": "Favore Mitico",
     "networkLevel": "Livello Network",
     "notAvailable": "N/D",
     "objectives": "Obiettivi",
     "offensive": "Offensivo",
-    "offline": "Inattivo",
-    "online": "Attivo",
+    "offline": "Offline",
+    "online": "Online",
     "opals": "Opali",
     "overallWins": "Vittorie Complessive",
     "pearlClutching": "Pearl Clutching",
@@ -536,12 +536,12 @@
     "quests": "Missioni",
     "ranksGifted": "Rank Regalati",
     "rebelKills": "Uccisioni da Attaccante",
-    "renown": "Fama",
+    "renown": "Renown",
     "rewardStreak": "Serie di Ricompense",
     "roundWins": "Vittorie Round",
     "rune": "Runa",
     "score": "Punteggio",
-    "seekerWins": "Vittorie da Ricercatore",
+    "seekerWins": "Vittorie da Seeker",
     "shotAccuracy": "Precisione Colpi",
     "shotsFired": "Colpi Sparati",
     "silver": "Argento",
@@ -553,10 +553,10 @@
     "starsEarned": "Stelle Guadagnate",
     "started": "Iniziato",
     "status": "Stato",
-    "straightLong": "Dritto Lungo",
-    "straightMedium": "Dritto Medio",
-    "straightShort": "Dritto Corto",
-    "successRate": "Tasso Successo",
+    "straightLong": "Retta Lunga",
+    "straightMedium": "Retta Media",
+    "straightShort": "Retta Corta",
+    "successRate": "Tasso di Successo",
     "successes": "Successi",
     "suicides": "Suicidi",
     "superVotes": "Voti Super",
@@ -564,7 +564,7 @@
     "support": "Supporto",
     "survivals": "Sopravvivenze",
     "survivorWins": "Vittorie da Sopravvissuto",
-    "tags": "Tags",
+    "tags": "Giocatori Toccati",
     "tauntsUsed": "Provocazioni Usate",
     "thrownKnifeKills": "Uccisioni Lancio Coltello",
     "title": "Titolo",
@@ -575,7 +575,7 @@
     "trail": "Scia",
     "transfusion": "Trasfusione",
     "trapKills": "Uccisioni Trappola",
-    "trigger": "Innesco",
+    "trigger": "Grilletto",
     "tripleShot": "Colpo Triplo",
     "trophyRate": "Tasso Trofeo",
     "ultimate": "Ultimate",
@@ -587,7 +587,7 @@
     "wallsFaced": "Muri Affrontati",
     "wins": "Vittorie",
     "winstreak": "Winstreak",
-    "witherDamage": "Danno Wither",
+    "witherDamage": "Danni ai Wither",
     "witherKills": "Uccisioni Wither",
     "wlr": "WLR",
     "wool": "Lana",
@@ -602,7 +602,7 @@
     "totalRounds": "Round Totali",
     "totalExp": "EXP Totale",
     "gamesFinished": "Partite Terminate",
-    "flawlessGames": "Giochi Flawless",
+    "flawlessGames": "Partite Flawless",
     "fails": "Tentativi Falliti",
     "mapsCompleted": "Mappe Completate",
     "arcadeWins": "Vittorie Arcade",
@@ -621,13 +621,13 @@
     "grenadeKills": "Uccisioni con Granata"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Unisciti al nostro **$t(socials.discord)** e ottieni **cooldown 20% più brevi** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Unisciti al nostro **$t(socials.discord)** e ottieni **cooldown del 20% più brevi** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Clicca **[qui](<https://statsify.net/invite>)** per invitare Statsify nel tuo server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** offre funzionalità aggiuntive ad esempio emblemi profilo personalizzati. Trova l'elenco completo dei vantaggi **[qui](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Visualizza le tue migliori posizioni sulla classifica con **[Statsify Premium](<https://statsify.net/premium>)** usando `/rankings`",
-    "verify": "$t(emojis:check) Esegui `/verify` per eseguire comandi senza inserire il tuo nome utente oltre che a ricevere **cooldown 10% più brevi**",
+    "rankings": "$t(emojis:logos.iron) Visualizza le tue migliori posizioni in classifica con **[Statsify Premium](<https://statsify.net/premium>)** usando `/rankings`",
+    "verify": "$t(emojis:check) Esegui `/verify` per eseguire comandi senza inserire il tuo nome utente oltre che per ricevere **cooldown del 10% più brevi**",
     "resetSession": "$t(emojis:reset) È possibile **resettare** le statistiche della sessione con `/reset session`.",
-    "sessions": "$t(emojis:reset) Traccia i progressi delle tue statistiche con Sessioni e `/session`."
+    "sessions": "$t(emojis:reset) Tieni traccia dei progressi delle tue statistiche con le sessioni e `/session`."
   },
   "verification": {
     "invalidCode": {
