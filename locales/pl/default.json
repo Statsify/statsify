@@ -7,7 +7,7 @@
     "guild-type": "Typ wyszukiwania gildii do wykonania",
     "mojang-player": "Nazwa użytkownika Minecraft lub UUID",
     "number": "Liczba",
-    "player-leaderboard": "Wybierz tablice wyników",
+    "player-leaderboard": "Wybierz tablicę wyników",
     "reason": "The reason for closing the support ticket",
     "server": "Nazwa serwera Minecraft lub IP serwera",
     "tags-content": "The content of the tag",
@@ -109,7 +109,7 @@
       "color": "Kolor",
       "italic": "Kursywa",
       "mainHex": "Główny Hex",
-      "obfuscated": "Ukryte",
+      "obfuscated": "Losowe znaki",
       "reset": "Reset",
       "shadowHex": "Hex Cienia",
       "strikethrough": "Przekreślenie",
@@ -129,7 +129,7 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Liczniki Gier Hypixel"
+      "title": "Liczba graczy w grach Hypixel"
     },
     "gtbhelper": {
       "title": "Możliwe rozwiązania GTB"
@@ -137,19 +137,19 @@
     "help": {
       "description": "Potrzebujesz pomocy? Wejdź na nasz serwer $t(socials.discord) i utwórz ticket, aby skontaktować się z nami bezpośrednio.",
       "games": {
-        "description": "Statsify obsługuje większość gier oferowanych na Hypixel. Aby sprawdzić swoje statystyki w grze wpisz `/[game]`. Na przykład możesz wpisać `/bedwars` aby sprawdzić swoje statystyki BedWars.",
+        "description": "Statsify obsługuje większość gier oferowanych na Hypixel. Aby sprawdzić swoje statystyki w grze, wpisz `/[game]`. Na przykład możesz wpisać `/bedwars`, aby sprawdzić swoje statystyki BedWars.",
         "title": "Gry"
       },
       "session": {
-        "description": "Statsify pozwala ci sprawdzać jak twoje statystyki wyglądałyby, gdybyś zaczął grać dzisiaj używając `/session`. Używając `/reset session` możesz zresetować swoje statystyki sesji i rozpocząć nową sesję.",
+        "description": "Statsify pozwala ci sprawdzać, jak twoje statystyki wyglądałyby, gdybyś zaczął grać dzisiaj, używając `/session`. Używając `/reset session`, możesz zresetować swoje statystyki sesji i rozpocząć nową sesję.",
         "title": "Sesje"
       },
       "leaderboards": {
-        "description": "Statsify oferuje tysiące tablic wyników za pomocą komendy `/leaderboard`. Wpisz `/leaderboard`, a następnie wybierz tryb gry oraz wybierz tablicę wyników, aby ją wyświetlić. Możesz nacisnąć przycisk wyszukiwania, aby wyszukać określonego gracza lub pozycji. Możesz również wcisnąć przyciski w górę i w dół, aby wyświetlić więcej stron.",
+        "description": "Statsify oferuje tysiące tablic wyników za pomocą komendy `/leaderboard`. Wpisz `/leaderboard`, a następnie wybierz tryb gry oraz wybierz tablicę wyników, aby ją wyświetlić. Możesz nacisnąć przycisk wyszukiwania, aby wyszukać określonego gracza lub pozycję. Możesz również wcisnąć przyciski w górę i w dół, aby wyświetlić więcej stron.",
         "title": "Tablice wyników"
       },
       "minecraft": {
-        "description": "Możesz przeglądać ogólne informacje Minecraft, takie jak skórki, UUID, pelerynki używając `/skin`, `/uuid`, i `/cape`. Statsify posiada również polecenia do generowania tekstu Minecraft, używając `/text`. Zobacz kolory Minecraft przez `/colors` i podgląd serwerów Minecraft używając `/server`.",
+        "description": "Możesz przeglądać ogólne informacje Minecraft, takie jak skórki, UUID, pelerynki, używając `/skin`, `/uuid` i `/cape`. Statsify posiada również polecenia do generowania tekstu Minecraft, używając `/text`. Zobacz kolory Minecraft przez `/colors` i podgląd serwerów Minecraft, używając `/server`.",
         "title": "Minecraft"
       },
       "title": "Pomoc Statsify"
@@ -200,19 +200,19 @@
     "invalidPlayer": {
       "description_username": "Nie znaleziono gracza o nazwie `{{tag}}`!",
       "description_uuid": "Nie można znaleźć gracza z UUID `{{tag}}`!",
-      "description_discordId": "Nie można odnaleźć gracza o id discorda `{{tag}}`!",
+      "description_discordId": "Nie można odnaleźć gracza o id Discorda `{{tag}}`!",
       "title": "Niepoprawny gracz"
     },
     "invalidSession": {
       "title": "Nieprawidłowa sesja",
-      "description": "**{{displayName}}** nie ma aktywnych sesji. Może on stworzyć nową sesję używając komendy `/session` po zweryfikowaniu konta."
+      "description": "**{{displayName}}** nie ma aktywnych sesji. Może on stworzyć nową sesję, używając komendy `/session` po zweryfikowaniu konta."
     },
     "invalidSearch": {
       "description": "Nie mogliśmy dowiedzieć się, czego dokładnie szukałeś!\nWprowadź nazwę użytkownika, uuid lub oznacz go na Discordzie.",
       "title": "Nieprawidłowe wyszukiwanie"
     },
     "invalidServer": {
-      "description": "Serwer którego szukasz nie istnieje lub jest offline!",
+      "description": "Serwer, którego szukasz, nie istnieje lub jest offline!",
       "title": "Nieprawidłowy serwer Minecraft"
     },
     "invalidTagName": {
@@ -233,14 +233,14 @@
     },
     "leaderboardNotFound": {
       "description": "Nie możemy znaleźć `tablicy wyników`, której szukasz!",
-      "title": "Tablica wyników nie znaleziona"
+      "title": "Tablica wyników nieznaleziona"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> nie jest **zweryfikowany**. Aby o nim wspomnieć, musi uruchomić `/verify`, aby zweryfikować swoje konto.",
+      "description": "Konto <@{{tag}}> nie jest **zweryfikowane**. Aby można było oznaczyć tę osobę, musi ona najpierw zweryfikować konto, używając `/verify`.",
       "title": "Brak weryfikacji"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** nie jest **zweryfikowany**. Musi on(a) dokonać weryfikacji używając `/verify`.",
+      "description": "**{{displayName}}** nie jest **zweryfikowany**. Musi on(a) dokonać weryfikacji, używając `/verify`.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
@@ -260,7 +260,7 @@
       "title": "Brak rankingów"
     },
     "noStatus": {
-      "description": "Nie można odnaleźć statusu Hypixel dla **{{displayName}}**!",
+      "description": "Nie udało nam się znaleźć statusu **{{displayName}}** na Hypixel!",
       "title": "Nie znaleziono statusu"
     },
     "playerLeaderboardNotFound": {
@@ -294,11 +294,11 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Coś poszło nie tak. Spróbuj ponownie później. Jeśli to się powtarza, zgłoś to na naszym [Discord](<https://statsify.net/discord>).",
+      "description": "Coś poszło nie tak. Spróbuj ponownie później. Jeśli to się powtarza, zgłoś to na naszym [Discordzie](<https://statsify.net/discord>).",
       "title": "Wystąpił nieznany błąd"
     },
     "unsupportedFileType": {
-      "description": "Plik, który przesłałeś nie jest obsługiwany w tej komendzie!",
+      "description": "Plik, który przesłałeś, nie jest obsługiwany w tej komendzie!",
       "title": "Nieobsługiwany typ pliku"
     }
   },
@@ -317,7 +317,7 @@
       "title": "Szukaj w tablicy wyników"
     },
     "playerInput": {
-      "label": "Szukaj poprzez gracza",
+      "label": "Szukaj według gracza",
       "placeholder": "Wprowadź nazwę gracza, np. j4cobi"
     },
     "positionInput": {
@@ -326,9 +326,9 @@
     }
   },
   "minecraft": {
-    "available": "Dostępny",
-    "trimmedUUID": "Skrócone UUID",
-    "unavailable": "Niedostępny",
+    "available": "Dostępna",
+    "trimmedUUID": "UUID bez myślników",
+    "unavailable": "Niedostępna",
     "username": "Nazwa użytkownika"
   },
   "overall": "Ogólne",
@@ -355,7 +355,7 @@
     "blocksRan": "Przebiegnięte bloki",
     "bombsDefused": "Rozbrojone Bomby",
     "bombsPlanted": "Podłożone bomby",
-    "bounty": "Nagroda",
+    "bounty": "Nagroda za głowę",
     "bountyKills": "Zabójstwa graczy z nagrodą za zabicie",
     "bowHits": "Trafienia z łuku",
     "bowKills": "Zabójstwa z Łuku",
@@ -414,7 +414,7 @@
     "gold": "Złoto",
     "goldEarned": "Zdobyte złoto",
     "goldPickedUp": "Podniesione Złoto",
-    "goldRate": "Wskaźnik złota",
+    "goldRate": "Wskaźnik złotych trofeów",
     "goldSpent": "Wydane złoto",
     "goldTrophies": "Złote trofea",
     "grandPrixTokens": "Tokeny GP",
@@ -436,7 +436,7 @@
       "monthly": "Miesięczny",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Zadania Gildii",
-      "rank": "Ranga Gildii",
+      "rank": "Ranga w gildii",
       "scaledGexp": "Skalowany GEXP",
       "thisMonth": "W tym miesiącu",
       "thisWeek": "W tym tygodniu",
@@ -454,7 +454,7 @@
     "healing": "Leczenie",
     "heroKills": "Zabójstwa jako bohater",
     "heroWins": "Wygrane jako Bohater",
-    "hidden": "Ukryte",
+    "hidden": "Ukryty",
     "hiderWins": "Wygrane jako Chowający się",
     "highestKillstreak": "Najwyższy ciąg zabójstw",
     "highestScoreFinals": "Najlepszy wynik osobisty w finale",
@@ -488,20 +488,20 @@
     "level": "Poziom",
     "levelsGained": "Zdobyte poziomy",
     "lifetimeRenown": "Łączna reputacja",
-    "loginTime": "Czas logowania",
-    "logoutTime": "Czas wylogowania",
+    "loginTime": "Zalogowano",
+    "logoutTime": "Wylogowano",
     "longestGame": "Najdłuższa gra",
     "lootChests": "Loot Chesty",
     "losses": "Przegrane",
     "magicalChests": "Magiczne Skrzynie",
     "magicalKeys": "Magiczne klucze",
     "map": "Mapa",
-    "mastery": "Opanowanie",
+    "mastery": "Maestria",
     "maxPoints": "Maksymalny wynik",
     "maxWave": "Maksymalna fala",
     "mlg": "MLG",
     "mode": "Tryb",
-    "mostVampireKills": "Najwięcej zabitych Wampirów",
+    "mostVampireKills": "Najwięcej zabitych wampirów",
     "mounts": "Osiodłane smoki",
     "murdererWins": "Wygrane jako Morderca",
     "mysticsEnchanted": "Zaczarowane Mystics",
@@ -521,10 +521,10 @@
     "points": "Punkty",
     "poopCollected": "Zebrana Kupa",
     "powerKicks": "Mocne Kopnięcia",
-    "powerupActivations": "Aktywacje ulepszeń",
-    "powerups": "Ulepszenia",
+    "powerupActivations": "Aktywacje wzmocnień",
+    "powerups": "Wzmocnienia",
     "prefix": "Prefiks",
-    "prevent": "Zapobieganie",
+    "prevent": "Zablokowane",
     "progression": {
       "exp": "Pasek postępu EXP",
       "gexp": "Pasek postępu GEXP",
@@ -562,9 +562,9 @@
     "superVotes": "Super Głosy",
     "superluck": "Superszczęście",
     "support": "Wsparcie",
-    "survivals": "Przetrwania",
+    "survivals": "Przetrwane gry",
     "survivorWins": "Wygrane jako Ocalały",
-    "tags": "Tagi",
+    "tags": "Złapani gracze",
     "tauntsUsed": "Użyte okrzyki",
     "thrownKnifeKills": "Zabójstwa z rzutu nożem",
     "title": "Tytuł",
@@ -575,19 +575,19 @@
     "trail": "Ślad",
     "transfusion": "Transfuzja",
     "trapKills": "Zabójstwa z Pułapek",
-    "trigger": "Wyzwalacz",
+    "trigger": "Spust",
     "tripleShot": "Potrójny Strzał",
     "trophyRate": "Wskaźnik Trofeów",
     "ultimate": "Ostateczny atak",
     "ultimatesCrafted": "Wykonane superprzedmioty",
-    "utility": "Narzędzie",
+    "utility": "Użyteczność",
     "vampires-killed": "Wampiry zabite",
     "version": "Wersja",
     "votes": "Głosy",
     "wallsFaced": "Napotkane Ściany",
     "wins": "Wygrane",
     "winstreak": "Seria wygranych",
-    "witherDamage": "Obrażenia Withera",
+    "witherDamage": "Obrażenia na Witherach",
     "witherKills": "Zabójstwa Withera",
     "wlr": "WLR",
     "wool": "Wełna",
@@ -597,7 +597,7 @@
     "zombieKills": "Zabójstwa Zombie",
     "potionsBrewed": "Mikstury wytworzone",
     "positions": "Pozycje",
-    "powerupsCollected": "Zebrane ulepszenia",
+    "powerupsCollected": "Zebrane wzmocnienia",
     "roundsCompleted": "Ukończone rundy",
     "totalRounds": "Wszystkie rundy",
     "totalExp": "Razem punktów doświadczenia",
@@ -621,19 +621,19 @@
     "grenadeKills": "Zabójstwa granatem"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Dołącz do naszego **$t(socials.discord)** i otrzymaj **20% mniej czasu odnowienia** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Wejdź na nasz **$t(socials.discord)** i otrzymaj **20% mniej czasu odnowienia** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Kliknij **[tutaj](<https://statsify.net/invite>)**, aby zaprosić Statsify na swój własny serwer!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** oferuje dodatkowe funkcje, takie jak spersonalizowane odznaki profilowe. Znajdź pełną listę korzyści **[tutaj](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Zobacz swoje pozycje w rankingach z **[Statsify Premium](<https://statsify.net/premium>)** używając `/rankings`",
-    "verify": "$t(emojis:check) Wpisz `/verify` aby wpisywać komendy bez wprowadzania nazwy użytkownika oraz otrzymuj **10% mniej czasu odnowienia**",
-    "resetSession": "$t(emojis:reset) Możesz **zresetować** swoje statystyki sesji używając `/reset session`.",
-    "sessions": "$t(emojis:reset) Śledź zmiany w swoich statystykach używając sesji i `/session`."
+    "rankings": "$t(emojis:logos.iron) Zobacz swoje najlepsze pozycje w rankingach z **[Statsify Premium](<https://statsify.net/premium>)**, używając `/rankings`",
+    "verify": "$t(emojis:check) Wpisz `/verify`, aby wpisywać komendy bez wprowadzania nazwy użytkownika oraz otrzymuj **10% mniej czasu odnowienia**",
+    "resetSession": "$t(emojis:reset) Możesz **zresetować** swoje statystyki sesji, używając `/reset session`.",
+    "sessions": "$t(emojis:reset) Śledź zmiany w swoich statystykach, używając sesji i `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Nieprawidłowy kod weryfikacyjny",
-      "description": "Sprawdź swój kod weryfikacyjny lub spróbuj ponownie wykonując następujące kroki: ",
-      "button": "Oglądnij poradnik"
+      "description": "Sprawdź swój kod weryfikacyjny lub spróbuj ponownie, wykonując następujące kroki: ",
+      "button": "Obejrzyj poradnik"
     },
     "instructions": {
       "title": "Połącz swoje konto Minecraft ze Statsify",
@@ -649,11 +649,11 @@
       "button": "Wprowadź kod weryfikacyjny"
     },
     "notVerified": {
-      "description": "Musisz być zweryfikowany, zanim będziesz w stanie cofnąć weryfikację!",
-      "title": "Nie zweryfikowany"
+      "description": "Aby cofnąć weryfikację, musisz najpierw mieć zweryfikowane konto!",
+      "title": "Niezweryfikowany"
     },
     "requiredVerification": {
-      "description": "Aby użyć tej komendy musisz zostać zweryfikowany. Wpisz `/verify`, aby zweryfikować swoje konto.",
+      "description": "Aby użyć tej komendy, musisz zostać zweryfikowany. Wpisz `/verify`, aby zweryfikować swoje konto.",
       "title": "Wymagana weryfikacja"
     },
     "successfulUnverification": "Pomyślnie cofnięto weryfikację Twojego konta!",
