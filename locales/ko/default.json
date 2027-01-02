@@ -6,18 +6,14 @@
     "guild-query": "길드 이름 또는 길드 구성원",
     "guild-type": "검색하고자 하는 길드 유형",
     "mojang-player": "Minecraft 사용자 이름 또는 UUID",
-    "number": "숫자",
     "player-leaderboard": "순위표를 고르세요",
     "reason": "The reason for closing the support ticket",
     "server": "Minecraft 서버 이름 또는 서버 IP 주소",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "메시지",
     "user": "Discord 사용자를 고르세요"
   },
   "commands": {
     "available": "Minecraft 사용자 이름 사용 가능 여부를 확인해요",
-    "badge": "Change your badge for every profile",
     "badge-reset": "내 프로필 배지를 초기화해요",
     "badge-set": "새 프로필 배지를 업로드해요",
     "badge-view": "내 프로필 배지를 봐요",
@@ -25,13 +21,8 @@
     "quests-command": "{{name}}의 퀘스트 전적을 봐요",
     "close": "This is a test to see if hidden translations get uploaded, hopefully, they do Not!",
     "colors": "Minecraft 색상 코드 목록을 확인해요",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Hypixel의 현재 게임별 플레이어 수를 봐요",
     "gtbhelper": "주어진 힌트로 가능한 Guess The Build의 정답 목록을 생성해요",
-    "guild": "View your guild's stats",
     "guild-list": "길드의 구성원 목록을 봐요",
     "guild-member": "길드 구성원의 전적을 봐요",
     "guild-overall": "길드 전적의 요약본을 봐요",
@@ -46,18 +37,12 @@
     "ping": "Statsify의 개발자와 기여자를 봐요",
     "rankings": "순위표 순위를 봐요",
     "rankings-command": "{{name}}의 순위표 순위를 봐요",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}}의 진행도와 예상 수치를 봐요",
     "server": "Minecraft 서버 상태를 봐요",
     "skin": "다른 사람의 Minecraft 스킨을 봐요",
     "socials": "Hypixel에 연결한 다른 사람의 소셜 미디어 계정을 봐요",
     "status": "다른 사람의 Hypixel 상태를 봐요",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Minecraft 문자를 생성해요",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "프로필 상자의 외관을 변경해요",
     "theme-font": "프로필의 글꼴을 변경해요",
     "theme-footer-icon": "프로필 하단 아이콘을 변경해요",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "프로필 하단을 초기화해요",
     "theme-palette": "프로필의 색상 팔레트를 변경해요",
     "theme-view": "내 프로필 테마를 봐요",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Discord와 Minecraft 계정의 연결을 해제해요",
-    "user": "View someone's Statsify user info",
     "uuid": "다른 사람의 Minecraft UUID를 확인해요",
     "verify": "Discord와 Minecraft 계정을 연결해요",
     "watchdog": "Hypixel Watchdog이 한 차단 횟수를 봐요",
@@ -116,18 +99,6 @@
       "title": "Minecraft 색상 코드",
       "underline": "밑줄 글자"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel 게임별 플레이어 수"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "플레이어의 소셜 미디어를 봐요"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "태그 `{{originalName}}`의 이름을 `{{newName}}`으로 변경했어요!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "찾으시는 서버가 존재하지 않거나 오프라인이에요!",
       "title": "잘못된 Minecraft 서버"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}>님은 **인증되지 않았어요**. 멘션하려면, `/verify` 명령어로 계정을 인증해야 해요.",
       "title": "인증 필요"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}**님은 **인증되지 않았어요**. `/verify` 명령어로 계정을 인증해야 해요.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "사용자 이름을 입력하지 않고 명령어를 실행하려면, 인증하셔야 해요. 인증하려면 `/verify` 명령어를 실행하고 인증을 완료하고 나서 다시 시도해 주세요.",
@@ -275,19 +228,6 @@
       "description": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요.",
       "preview": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요. 아래는 이 명령어가 무엇을 하거나/변경하는지에 관한 간략한 미리 보기예요.",
       "title": "이 명령어를 실행하려면 Statsify {{tier}}이(가) 필요함"
-    },
-    "staffOnly": {
-      "description": "이 명령어는 Statsify 관리자 멤버만 사용할 수 있어요!",
-      "preview": "아래는 이 명령어가 무엇을 하는지에 관한 간략한 미리 보기예요",
-      "title": "관리자 전용"
-    },
-    "tagNameTaken": {
-      "description": "같은 이름의 태그나 명령어가 존재해요!",
-      "title": "사용 중인 태그 이름"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

@@ -6,18 +6,14 @@
     "guild-query": "ชื่อกิลด์หรือสมาชิกกิลด์",
     "guild-type": "ประเภทของการค้นหากิลด์ที่จะดำเนินการ",
     "mojang-player": "ชื่อผู้ใช้ Minecraft หรือ UUID",
-    "number": "หมายเลข",
     "player-leaderboard": "เลือกกระดานผู้นำ",
     "reason": "The reason for closing the support ticket",
     "server": "ชื่อเซิร์ฟเวอร์ Minecraft หรือ IP ของเซิร์ฟเวอร์",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "ข้อความ",
     "user": "เลือกผู้ใช้ Discord"
   },
   "commands": {
     "available": "ตรวจสอบความพร้อมใช้งานของชื่อผู้ใช้ Minecraft",
-    "badge": "Change your badge for every profile",
     "badge-reset": "รีเซ็ตตราโปรไฟล์ของคุณ",
     "badge-set": "อัปโหลดป้ายโปรไฟล์ใหม่",
     "badge-view": "ดูตราสัญลักษณ์โปรไฟล์ปัจจุบันของคุณ",
@@ -25,13 +21,8 @@
     "quests-command": "ดูสถิติภารกิจของคุณ {{name}}",
     "close": "Close the current support ticket",
     "colors": "รายการรหัสสี Minecraft",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "ดูจำนวนผู้เล่นปัจจุบันในแต่ละเกมของ Hypixel",
     "gtbhelper": "สร้างรายการคำตอบ Guess The Build ที่เป็นไปได้ตามคำใบ้ที่กำหนด",
-    "guild": "View your guild's stats",
     "guild-list": "ดูรายชื่อสมาชิกกิลด์ของคุณ",
     "guild-member": "ดูสถิติสมาชิกกิลด์ของคุณ",
     "guild-overall": "ดูสรุปสถิติกิลด์ของคุณ",
@@ -46,18 +37,12 @@
     "ping": "ดูผู้สร้างและผู้มีส่วนร่วมของ Statsify",
     "rankings": "ดูตำแหน่งกระดานผู้นำด้านบนของคุณ",
     "rankings-command": "ดูตำแหน่งลีดเดอร์บอร์ด {{name}} อันดับแรกของคุณ",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "ดูเหตุการณ์สำคัญและการประมาณค่า {{name}} ของคุณ",
     "server": "ดูสถานะเซิร์ฟเวอร์ Minecraft",
     "skin": "ดูสกิน Minecraft ของใครบางคน",
     "socials": "ดูโซเชียลที่เชื่อมโยงกับ Hypixel ของใครบางคน",
     "status": "ดูสถานะ Hypixel ของใครบางคน",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "สร้างข้อความ Minecraft",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "เปลี่ยนรูปลักษณ์ของกล่องโปรไฟล์",
     "theme-font": "เปลี่ยนแบบอักษรของโปรไฟล์",
     "theme-footer-icon": "เปลี่ยนไอคอนส่วนท้ายของโปรไฟล์ของคุณ",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "รีเซ็ตส่วนท้ายของโปรไฟล์ของคุณ",
     "theme-palette": "เปลี่ยนจานสีของโปรไฟล์",
     "theme-view": "ดูธีมโปรไฟล์ปัจจุบันของคุณ",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "ยกเลิกการเชื่อมโยงบัญชี Discord และ Minecraft ของคุณ",
-    "user": "View someone's Statsify user info",
     "uuid": "รับ Minecraft UUID ของใครบางคน",
     "verify": "เชื่อมโยงบัญชี Discord และ Minecraft ของคุณ",
     "watchdog": "ดูจำนวนการแบน Hypixel Watchdog",
@@ -116,18 +99,6 @@
       "title": "รหัสสี Minecraft",
       "underline": "ขีดเส้นใต้"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "จำนวนผู้เล่นแต่ละเกมใน Hypixel"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "โซเชียลของผู้เล่น"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "แท็ก `{{originalName}}` ถูกเปลี่ยนชื่อเป็น `{{newName}}` แล้ว!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "เซิร์ฟเวอร์ที่คุณกำลังมองหาไม่มีอยู่หรือออฟไลน์อยู่!",
       "title": "เซิร์ฟเวอร์ Minecraft ไม่ถูกต้อง"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> ไม่ได้รับการ **ยืนยัน**. หากต้องการพูดถึงพวกเขาพวกเขาต้องเรียกใช้ `/verify` เพื่อยืนยันบัญชีของตน.",
       "title": "ไม่มีการยืนยัน"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** ยังไม่ได้รับการ**ยืนยัน** พวกเขาต้องรันคำสั่ง `/verify` เพื่อยืนยันบัญชีของตน",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "เพื่อให้สามารถรันคำสั่งโดยไม่ต้องระบุชื่อผู้ใช้ของคุณ คุณต้องได้รับการยืนยัน. หากต้องการยืนยัน ให้รันและดำเนินการ `/verify` ให้เสร็จสิ้น จากนั้นลองอีกครั้ง.",
@@ -275,19 +228,6 @@
       "description": "ตรวจสอบคุณสมบัติที่มีทั้งหมด [ที่นี่](https://statsify.net/premium).",
       "preview": "ดูฟีเจอร์ทั้งหมดที่มีได้ที่ [ที่นี่](https://statsify.net/premium) ด้านล่างคือตัวอย่างเล็กน้อยของสิ่งที่คำสั่งนี้ทำหรือเปลี่ยนแปลง",
       "title": "จำเป็นต้องมี Statsify {{tier}} เพื่อเรียกใช้คำสั่งนี้"
-    },
-    "staffOnly": {
-      "description": "คำสั่งนี้มีให้เฉพาะพนักงาน Statsify เท่านั้น!",
-      "preview": "ด้านล่างนี้คือตัวอย่างเล็กๆ น้อยๆ เกี่ยวกับวิธีการทำงานของคำสั่ง",
-      "title": "เฉพาะพนักงานเท่านั้น"
-    },
-    "tagNameTaken": {
-      "description": "มีแท็กหรือคำสั่งที่ใช้ชื่อนี้อยู่แล้ว!",
-      "title": "ชื่อแท็กถูกใช้แล้ว"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

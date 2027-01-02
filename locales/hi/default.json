@@ -6,18 +6,14 @@
     "guild-query": "गिल्ड का नाम या गिल्ड मेंबर",
     "guild-type": "गिल्ड सर्च का प्रकार",
     "mojang-player": "A Minecraft username or UUID",
-    "number": "एक नंबर",
     "player-leaderboard": "एक लीडरबोर्ड चुनें",
     "reason": "The reason for closing the support ticket",
     "server": "A Minecraft server name or a server IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "एक मैसेज",
     "user": "Choose a Discord user"
   },
   "commands": {
     "available": "Check the availability of a Minecraft username",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Reset your profile badge",
     "badge-set": "Upload a new profile badge",
     "badge-view": "अपना वर्तमान प्रोफ़ाइल बैज देखें",
@@ -25,13 +21,8 @@
     "quests-command": "अपने {{name}} के क्वेस्टिंग स्टैट्स देखे",
     "close": "Close the current support ticket",
     "colors": "A list of Minecraft color codes",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "View Hypixel current game counts",
     "gtbhelper": "Generate a list of possible Guess The Build answers based on the given hint",
-    "guild": "View your guild's stats",
     "guild-list": "अपने गिल्ड की मेंबर की सूची देखें",
     "guild-member": "अपने गिल्ड सदस्यों के स्टैट्स देखे",
     "guild-overall": "अपने गिल्ड के स्टैट्स का सारांश देखें",
@@ -46,18 +37,12 @@
     "ping": "Statsify के निर्माताओं और योगदानकर्ताओं को देखें",
     "rankings": "View your top leaderboard positions",
     "rankings-command": "अपने शीर्ष {{name}} लीडरबोर्ड पोजीशन देखें",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "अपने {{name}} माइलस्टोन और एस्टिमेशंस देखें",
     "server": "View Minecraft server status",
     "skin": "View someone's Minecraft skin",
     "socials": "View someone's Hypixel linked socials",
     "status": "View someone's Hypixel status",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Generate Minecraft text",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "प्रोफ़ाइल बक्सों का स्वरूप बदलें",
     "theme-font": "प्रोफाइल का फॉन्ट बदले",
     "theme-footer-icon": "अपने प्रोफ़ाइल का फ़ुटर आइकन बदले",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "अपना प्रोफ़ाइल फूटर रीसेट करे",
     "theme-palette": "प्रोफ़ाइल का कलर पैलेट बदले",
     "theme-view": "अपनी वर्तमान प्रोफ़ाइल थीम देखे",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Unlink your Discord and Minecraft accounts",
-    "user": "View someone's Statsify user info",
     "uuid": "Get someone's Minecraft UUID",
     "verify": "Link your Discord and Minecraft accounts",
     "watchdog": "View Hypixel Watchdog ban counts",
@@ -116,18 +99,6 @@
       "title": "Minecraft Color Codes",
       "underline": "Underline"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel Game Counts"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Player Socials"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "आप जिस सर्वर की तलाश कर रहे हैं वह या तो मौजूद नहीं है या ऑफ़लाइन है!",
       "title": "Invalid Minecraft Server"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> is not **verified**. To mention them, they must run `/verify` to verify their account.",
       "title": "मिसिंग वेरिफिकेशन"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
@@ -275,19 +228,6 @@
       "description": "सभी उपलब्ध सुविधाओं की जाँच [यहाँ](https://statsify.net/premium) करें।",
       "preview": "सभी उपलब्ध सुविधाओं की जाँच [यहाँ](https://statsify.net/premium) करें। कमांड क्या करता है, इसका एक छोटा सा प्रिव्यू नीचे दिया गया है।",
       "title": "इस कमांड को चलाने के लिए Statsify {{tier}} की आवश्यकता है"
-    },
-    "staffOnly": {
-      "description": "यह कमांड केवल Statsify स्टाफ सदस्यों के लिए उपलब्ध है!",
-      "preview": "कमांड कैसे काम करता है इसका एक छोटा सा प्रीव्यू नीचे दिया गया है",
-      "title": "केवल स्टाफ"
-    },
-    "tagNameTaken": {
-      "description": "A tag or command with that name already exists!",
-      "title": "Tag Name Taken"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

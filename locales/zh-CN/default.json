@@ -6,18 +6,14 @@
     "guild-query": "一个公会名称或公会成员",
     "guild-type": "要执行的公会的搜索类型",
     "mojang-player": "一个我的世界的用户名或UUID",
-    "number": "一个数字",
     "player-leaderboard": "选择一个排行榜",
     "reason": "The reason for closing the support ticket",
     "server": "一个我的世界的服务器名称或一个服务器的IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "一条信息",
     "user": "选择一个Discord用户"
   },
   "commands": {
     "available": "查看我的世界用户名的可用性",
-    "badge": "Change your badge for every profile",
     "badge-reset": "重置您个人资料的徽章",
     "badge-set": "上传一个新的徽章",
     "badge-view": "查看您当前个人资料的徽章",
@@ -25,13 +21,8 @@
     "quests-command": "查看您的{{name}}任务统计数据",
     "close": "Close the current support ticket",
     "colors": "我的世界颜色代码列表",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "查看Hypixel所有游戏人数",
     "gtbhelper": "根据给定的提示，生成一个可能的 建筑猜猜乐 的答案列表",
-    "guild": "View your guild's stats",
     "guild-list": "查看您的公会的成员名单",
     "guild-member": "查看您的公会成员的数据",
     "guild-overall": "查看你的公会的统计资料摘要",
@@ -46,18 +37,12 @@
     "ping": "查看Statsify的创建者和贡献者",
     "rankings": "查看你在排行榜上的位置",
     "rankings-command": "查看你在{{name}}排行榜上的排名",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "查看您的{{name}}里程碑和估计值",
     "server": "查看我的世界服务器状态",
     "skin": "查看玩家的我的世界皮肤",
     "socials": "查看玩家绑定Hypixel的社交网站",
     "status": "查看玩家Hypixel的状态",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "生成我的世界的文本",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "更改配置文件框的外观",
     "theme-font": "改变配置文件的字体",
     "theme-footer-icon": "更改个人资料的页脚图标",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "重置您的个人资料页脚",
     "theme-palette": "改变配置文件的调色板",
     "theme-view": "查看您当前个人资料的主题",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "解除您的Discord和我的世界账户的绑定",
-    "user": "View someone's Statsify user info",
     "uuid": "获取玩家的我的世界UUID",
     "verify": "绑定您的Discord到您的我的世界账户",
     "watchdog": "查看Hypixel看门狗封禁次数",
@@ -116,18 +99,6 @@
       "title": "我的世界的颜色代码",
       "underline": "下划线"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel各游戏总人数"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "玩家社交媒体"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "标签 `{{originalName}}` 已重命名为 `{{newName}}`！",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "您要找的服务器要么不存在，要么离线了！",
       "title": "无效的我的世界服务器"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}>未被**验证**。要@他们，他们必须先执行`/verify`来验证他们的账户。",
       "title": "没有验证"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** 尚未**验证**。他们必须执行 `/verify` 命令来验证他们的账户。",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "要想在不提供用户名的情况下执行命令，您必须先经过验证。要验证，请执行并完成`/verify`，然后稍后再试。",
@@ -275,19 +228,6 @@
       "description": "点击[这里](https://statsify.net/premium)可以查看所有可用的功能。",
       "preview": "点击[这里](https://statsify.net/premium)可以查看所有可用的功能。以下是命令所做或者改变的一个小的预览。",
       "title": "执行此命令需要Statsify {{tier}}"
-    },
-    "staffOnly": {
-      "description": "此命令仅适用于Statsify的工作人员！",
-      "preview": "下面是对该命令功能的一个小预览",
-      "title": "仅限工作人员"
-    },
-    "tagNameTaken": {
-      "description": "已存在同名的标签或命令！",
-      "title": "标签名称已被占用"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

@@ -6,18 +6,14 @@
     "guild-query": "Ένα guild όνομα ή guild μέλος",
     "guild-type": "Ο τύπος αναζήτησης guild για εκτέλεση",
     "mojang-player": "Ένα όνομα χρήστη ή UUID του Minecraft",
-    "number": "Ένας αριθμός",
     "player-leaderboard": "Επίλεξε ένα πίνακα κατάταξης",
     "reason": "The reason for closing the support ticket",
     "server": "Ένα όνομα ενός Minecraft διακομιστή ή μία IP διακομιστή",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Ένα μήνυμα",
     "user": "Επίλεξε έναν Discord χρήστη"
   },
   "commands": {
     "available": "Έλεγξε τη διαθεσιμότητα ενός Minecraft ονόματος χρήστη",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Επανέφερε το σήμα του προφίλ σου",
     "badge-set": "Ανέβασε ένα νέο σήμα προφίλ",
     "badge-view": "Δες το τρέχον σήμα του προφίλ σου",
@@ -25,13 +21,8 @@
     "quests-command": "Δες τα στατιστικά αποστολών του {{name}}",
     "close": "Close the current support ticket",
     "colors": "Μια λίστα Minecraft με κωδικούς χρώματος",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Δες τις τρέχουσες μετρήσεις παικτών στα παιχνίδια του Hypixel",
     "gtbhelper": "Δημιούργησε μια λίστα με πιθανές απαντήσεις Guess The Build με βάση τη δεδομένη υπόδειξη",
-    "guild": "View your guild's stats",
     "guild-list": "Δες τη λίστα μελών του Guild σου",
     "guild-member": "Δες τα στατιστικά μελών της guild σου",
     "guild-overall": "Δες μια περίληψη στατιστικών της guild σου",
@@ -46,18 +37,12 @@
     "ping": "Δες τους δημιουργούς και τους συνεισφέροντες του Statsify",
     "rankings": "Δες τις κορυφαίες θέσεις σου στις κατατάξεις",
     "rankings-command": "Δες τις κορυφαίες θέσεις σου στην {{name}} κατάταξη",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Δες τα {{name}} ορόσημα και τις εκτιμήσεις σου",
     "server": "Δες την κατάσταση του Minecraft διακομιστή",
     "skin": "Δες την Minecraft εμφάνιση κάποιου",
     "socials": "Δες τα Hypixel συνδεδεμένα socials κάποιου",
     "status": "Δες την Hypixel κατάσταση κάποιου",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Δημιούργησε Minecraft κείμενο",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Άλλαξε την εμφάνιση των πλαισίων στο προφίλ",
     "theme-font": "Άλλαξε τη γραμματοσειρά των προφίλ",
     "theme-footer-icon": "Άλλαξε το εικονίδιο υποσέλιδου του προφίλ σου",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Επανάφερε το υποσέλιδο του προφίλ σου",
     "theme-palette": "Άλλαξε τη χρωματική παλέτα των προφίλ",
     "theme-view": "Δες το τρέχον θέμα του προφίλ σου",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Αποσύνδεσε τους Discord και Minecraft λογαριασμούς",
-    "user": "View someone's Statsify user info",
     "uuid": "Απόκτησε το Minecraft UUID κάποιου",
     "verify": "Σύνδεσε τους Discord και Minecraft λογαριασμούς",
     "watchdog": "Δες την καταμέτρηση αποκλεισμών του Hypixel Watchdog",
@@ -116,18 +99,6 @@
       "title": "Minecraft Κωδικοί Χρωμάτων",
       "underline": "Υπογράμμιση"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel Καταμέτρηση Παιχνιδιού"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Κοινωνικά Δίκτυα Παίκτη"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Η ετικέτα `{{originalName}}` μετονομάστηκε σε `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Ο server που αναζητάς είτε δεν υπάρχει είτε είναι εκτός σύνδεσης!",
       "title": "Μη Έγκυρος Minecraft Διακομιστής"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "Ο <@{{tag}}> δεν είναι **επαληθευμένος**. Για να τον αναφέρεις, πρέπει να γράψει `/verify` για να επαληθεύσει τον λογαριασμό του.",
       "title": "Λείπει Επαλήθευση"
-    },
-    "missingPlayerVerification": {
-      "description": "Ο **{{displayName}}** δεν είναι **επαληθευμένος**. Πρέπει να γράψει `/verify` για να επαληθεύσει τον λογαριασμό του.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Για να μπορείς να γράψεις εντολές χωρίς να παρέχεις το όνομα χρήστη σου, πρέπει να είσαι επαληθευμένος. Για επαλήθευση, γράψε και ολοκλήρωσε `/verify` και μετά δοκίμασε ξανά.",
@@ -275,19 +228,6 @@
       "description": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [εδώ](https://statsify.net/premium).",
       "preview": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [εδώ](https://statsify.net/premium). Παρακάτω βρίσκεται μια μικρή προεπισκόπηση για το τι κάνει/αλλάζει η εντολή.",
       "title": "Το Statsify {{tier}} απαιτείται για την εκτέλεση αυτής της εντολής"
-    },
-    "staffOnly": {
-      "description": "Αυτή η εντολή είναι μόνο διαθέσιμη στα μέλη του προσωπικού του Statsify!",
-      "preview": "Παρακάτω είναι μια μικρή προεπισκόπηση του τρόπου λειτουργίας της εντολής",
-      "title": "Μόνο Προσωπικό"
-    },
-    "tagNameTaken": {
-      "description": "Υπάρχει ήδη ετικέτα ή εντολή με αυτό το όνομα!",
-      "title": "Το Όνομα Ετικέτας Υπάρχει Ήδη"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

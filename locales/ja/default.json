@@ -6,18 +6,14 @@
     "guild-query": "ギルド名または属するプレイヤーのユーザー名",
     "guild-type": "検索クエリの種類",
     "mojang-player": "Minecraftのユーザー名またはUUID",
-    "number": "数字",
     "player-leaderboard": "リーダーボードを選択",
     "reason": "The reason for closing the support ticket",
     "server": "Minecraftのサーバー名またはサーバーアドレス",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "文字列",
     "user": "Discordユーザーを選択"
   },
   "commands": {
     "available": "Minecraftのユーザー名が使用可能かを確認",
-    "badge": "Change your badge for every profile",
     "badge-reset": "プロフィールバッジをリセット",
     "badge-set": "新しいプロフィールバッジをアップロード",
     "badge-view": "現在のプロフィールバッジを表示",
@@ -25,13 +21,8 @@
     "quests-command": "{{name}} のクエスト統計を表示",
     "close": "Close the current support ticket",
     "colors": "Minecraft のカラーコード一覧を表示",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Hypixel の各ゲームでの現在のプレイヤー数を表示",
     "gtbhelper": "ヒントに基づいて想定し得る答えを表示します",
-    "guild": "View your guild's stats",
     "guild-list": "ギルドのメンバー一覧を表示",
     "guild-member": "ギルドメンバーの統計を表示",
     "guild-overall": "ギルドの統計の概要を表示",
@@ -46,18 +37,12 @@
     "ping": "Statsifyの製作者や貢献した人達を表示",
     "rankings": "リーダーボードでのあなたの上位順位を表示",
     "rankings-command": "{{name}} のリーダーボードでのあなたの上位順位を表示",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}} のマイルストーンと見積もりを表示",
     "server": "Minecraftサーバーのステータスを表示",
     "skin": "誰かのMinecraftスキンを表示",
     "socials": "誰かの HypixelにリンクされたSNSを表示",
     "status": "誰かの Hypixelステータスを表示",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Minecraft風テキストを生成",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "プロフィールボックスの外観を変更する",
     "theme-font": "プロフィールのフォントを変更",
     "theme-footer-icon": "プロフィールのフッターアイコンを変更",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "プロフィールのフッターをリセット",
     "theme-palette": "プロフィールのカラーパレットを変更",
     "theme-view": "現在のプロフィールのテーマを表示",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "DiscordとMinecraftアカウントの連携を解除する",
-    "user": "View someone's Statsify user info",
     "uuid": "ユーザー名からMinecraft UUIDを取得",
     "verify": "DiscordとMinecraftアカウントをリンクする",
     "watchdog": "Hypixel ウォッチドッグban数を表示",
@@ -116,18 +99,6 @@
       "title": "Minecraft のカラーコード",
       "underline": "下線"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel ゲーム別プレイヤー数"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "連携しているソーシャルアカウント"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "タグを `{{originalName}}` から `{{newName}}` へ改名しました。",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "探しているサーバーが存在しないか、オフラインです！",
       "title": "無効な Minecraft サーバー"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> は **認証済み**ではありません。アカウントを確認するには、<@{{tag}}>が `/verify` を実行する必要があります。",
       "title": "認証されていません"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** は**連携**されていません。本人が `/verify` を実行してアカウントを認証する必要があります。",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "ユーザー名を入力せずにコマンドを実行できるようにするには、認証する必要があります。`/verify`の実行を完了してから、もう一度やり直してください。",
@@ -275,19 +228,6 @@
       "description": "利用可能なすべての機能を[ここ](https://statsify.net/premium)から確認しましょう",
       "preview": "利用可能になる機能は[ここ](https://statsify.net/premium)から確認できます。以下に、どのような変更があるかの小さなプレビューがあります。",
       "title": "このコマンドを実行するには Statsify {{tier}} が必要です"
-    },
-    "staffOnly": {
-      "description": "このコマンドはスタッフのみが利用できます！",
-      "preview": "以下は、コマンドの機能の簡単なプレビューです。",
-      "title": "スタッフ専用"
-    },
-    "tagNameTaken": {
-      "description": "その名前のタグ、もしくはコマンドがすでに存在しています。",
-      "title": "既存のタグ名です"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

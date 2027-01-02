@@ -1,7 +1,9 @@
 {
   "arguments": {
     "guild-leaderboard": "$t(arguments.player-leaderboard)",
-    "player": "$t(arguments.mojang-player)"
+    "player": "$t(arguments.mojang-player)",
+    "tags-content": "The content of the tag",
+    "tags-name": "The name of the tag"
   },
   "commands": {
     "arenabrawl": "$t(commands.modes-command, { \"name\": \"Arena Brawl\" })",
@@ -113,11 +115,47 @@
     "ratios-woolgames": "$t(commands.ratios-command, { \"name\": \"WoolGames\" })",
     "turbokartracers": "$t(commands.hypixel-command, { \"name\": \"Turbo Kart Racers\" })",
     "uhc": "$t(commands.modes-command, { \"name\": \"UHC\" })",
-    "walls": "$t(commands.hypixel-command, { \"name\": \"Walls\" })"
+    "walls": "$t(commands.hypixel-command, { \"name\": \"Walls\" })",
+    "badge": "Manage your profile badge",
+    "commands": "View Statsify command usage",
+    "delete-player": "Delete a player from Statsify",
+    "force-unverify": "Forcefully unverify a player",
+    "force-verify": "Forcefully verify a player",
+    "guild": "View a guild's stats",
+    "ratios": "See how close someone is to their next ratios",
+    "tags": "Manage support tags",
+    "tags-create": "Create a support tag",
+    "tags-delete": "Delete a support tag",
+    "tags-rename": "Rename a support tag",
+    "theme": "Change the look of your cards",
+    "ticket-menu": "Send the Create Ticket message to the ticket channel",
+    "user": "View someone's Statsify user info"
   },
   "embeds": {
+    "deletePlayer": {
+      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
+      "title": "Player Deleted"
+    },
+    "forceUnverify": {
+      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
+      "title": "Force Unverified"
+    },
+    "forceVerify": {
+      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
+      "title": "Force Verified"
+    },
     "ping": {
       "pong": "Pong!"
+    },
+    "tags": {
+      "deleted": {
+        "description": "`{{tag}}` has been deleted!",
+        "title": "Successfully Deleted"
+      },
+      "rename": {
+        "description": "The tag `{{originalName}}` has been renamed to `{{newName}}`!",
+        "title": "Successfully Renamed"
+      }
     }
   },
   "errors": {
@@ -140,15 +178,36 @@
       "preview": "$t(errors.premiumRequired.preview)",
       "title": "$t(errors.premiumRequired.title, { \"tier\": \"Gold\" })"
     },
+    "invalidTagName": {
+      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
+      "title": "Invalid Tag Name"
+    },
     "ironOnly": {
       "description": "$t(errors.premiumRequired.description)",
       "preview": "$t(errors.premiumRequired.preview)",
       "title": "$t(errors.premiumRequired.title, { \"tier\": \"Iron\" })"
     },
+    "missingPlayerVerification": {
+      "description": "**{{displayName}}** is not **verified**. They must run `/verify` to verify their account.",
+      "title": "Missing Verification"
+    },
     "netheriteOnly": {
       "description": "$t(errors.premiumRequired.description)",
       "preview": "$t(errors.premiumRequired.preview)",
       "title": "$t(errors.premiumRequired.title, { \"tier\": \"Netherite\" })"
+    },
+    "staffOnly": {
+      "description": "This command is only available to Statsify staff members!",
+      "preview": "Below is a small preview of how the command functions",
+      "title": "Staff Only"
+    },
+    "tagNameTaken": {
+      "description": "A tag or command with that name already exists!",
+      "title": "Tag Name Taken"
+    },
+    "tagNotFound": {
+      "description": "The tag you provided was not found!",
+      "title": "Tag Not Found"
     }
   },
   "minecraft": {

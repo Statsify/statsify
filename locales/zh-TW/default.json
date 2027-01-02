@@ -6,18 +6,14 @@
     "guild-query": "一個公會名稱或公會成員",
     "guild-type": "要搜尋的公會類型",
     "mojang-player": "一個當個創世神的使用者名稱或是UUID",
-    "number": "一個數字",
     "player-leaderboard": "選擇一個排行榜",
     "reason": "The reason for closing the support ticket",
     "server": "一個當個創世神的伺服器名稱或是IP",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "一條訊息",
     "user": "選擇一位Discord使用者"
   },
   "commands": {
     "available": "查看一個當個創世神的使用者名稱是否可使用",
-    "badge": "Change your badge for every profile",
     "badge-reset": "重置您的個人資料徽章",
     "badge-set": "上傳一個新的徽章到您的個人資料",
     "badge-view": "查看您目前個人資料的徽章",
@@ -25,13 +21,8 @@
     "quests-command": "查看您的{{name}}任務統計數據",
     "close": "Close the current support ticket",
     "colors": "列出當個創世神的顏色代碼",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "查看目前所有Hypixel遊戲的遊玩人數",
     "gtbhelper": "根據提示，生成可能的 你蓋我猜 的答案名單",
-    "guild": "View your guild's stats",
     "guild-list": "查看您的公會的成員名單",
     "guild-member": "查看您的公會成員的統計數據",
     "guild-overall": "查看您的公會統計數據的摘要",
@@ -46,18 +37,12 @@
     "ping": "查看Statsify的創作者和貢獻者",
     "rankings": "查看您在所有Hypixel排行榜的最高排名",
     "rankings-command": "查看您在{{name}}的最高排行榜排名",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "查看玩家在{{name}}的比率里程碑和估計值",
     "server": "查看當個創世神的伺服器狀態",
     "skin": "查看玩家當個創世神的外觀",
     "socials": "查看玩家連結到Hypixel的社群媒體",
     "status": "查看玩家最近Hypixel的狀態",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "生成當個創世神的字體文本",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "更改個人資料的外框樣式",
     "theme-font": "更改個人資料的字體",
     "theme-footer-icon": "更改您的個人資料的頁腳圖標",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "重置您的個人資料的頁腳",
     "theme-palette": "改變您的個人資料的色調",
     "theme-view": "查看您目前的個人資料主題",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "取消您的Discord到當個創世神帳戶的連結",
-    "user": "View someone's Statsify user info",
     "uuid": "獲取玩家當個創世神的UUID",
     "verify": "連結您的Discord到當個創世神帳戶",
     "watchdog": "查看Hypixel Watchdog查禁總計",
@@ -116,18 +99,6 @@
       "title": "當個創世神的顏色代碼",
       "underline": "下劃線"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel各遊戲玩家總計"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "玩家社群媒體"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "標籤 `{{originalName}}` 已重新命名為 `{{newName}}`！",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "您所搜尋的伺服器不存在或是離線！",
       "title": "無效的當個創世神伺服器"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}>未被**驗證**。要提及他們，他們必須首先執行`/verify`指令來驗證他們的賬戶。",
       "title": "缺少驗證"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** 尚未**驗證**。對方必須執行 `/verify` 來驗證帳戶。",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "為了在不提供使用名的情況下執行指令，您必須先經過驗證。請執行`/verify`並完成指令，然後再試一次。",
@@ -275,19 +228,6 @@
       "description": "點擊[這裡](https://statsify.net/premium)可以查看所有可用功能。",
       "preview": "點擊[這裡](https://statsify.net/premium)可以查看所有可用功能。以下是此指令所做或更改內容的小預覽。",
       "title": "執行此指令需要Statsify {{tier}}"
-    },
-    "staffOnly": {
-      "description": "此指令僅適用於Statsify的職員！",
-      "preview": "下面是一些指令功能的小預覽",
-      "title": "只供職員使用"
-    },
-    "tagNameTaken": {
-      "description": "已有相同名稱的標籤或指令！",
-      "title": "標籤名稱已被使用"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

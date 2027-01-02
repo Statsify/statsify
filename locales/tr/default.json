@@ -6,18 +6,14 @@
     "guild-query": "Guild ismi veya üyesi",
     "guild-type": "Gerçekleştirilecek guild arama tipi",
     "mojang-player": "Minecraft kullanıcı adı veya UUID'si",
-    "number": "Bir sayı",
     "player-leaderboard": "Bir leaderboard seçin",
     "reason": "The reason for closing the support ticket",
     "server": "Bir Minecraft sunucu adı veya IP'si",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Bir mesaj",
     "user": "Bir Discord kullanıcısı seçin"
   },
   "commands": {
     "available": "Bir Minecraft kullanıcı adının kullanılabilirliğini kontrol edin",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Profil rozetinizi sıfırlayın",
     "badge-set": "Yeni bir profil rozeti yükleyin",
     "badge-view": "Mevcut profil rozetinizi görüntüleyin",
@@ -25,13 +21,8 @@
     "quests-command": "{{name}} görev istatistiklerinizi görüntüleyin",
     "close": "Close the current support ticket",
     "colors": "Minecraft renk kodlarının listesi",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Hypixel mevcut oyuncu sayılarını görüntüleyin",
     "gtbhelper": "Verilen ipucuna göre mümkün olan Guess The Build cevaplarının listesini oluşturun",
-    "guild": "View your guild's stats",
     "guild-list": "Guild'inizin üye listesini görüntüleyin",
     "guild-member": "Guild üyelerinizin istatistiklerini görüntüleyin",
     "guild-overall": "Guild'inizin istatistiklerinin bir özetini görüntüleyin",
@@ -46,18 +37,12 @@
     "ping": "Statsify'ın kurucularını ve yardımcılarını görüntüleyin",
     "rankings": "En yüksek leaderboard pozisyonlarınızı görüntüleyin",
     "rankings-command": "En yüksek {{name}} leaderboard pozisyonlarınızı görüntüleyin",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "{{name}} milestone ve tahminlerinizi görüntüleyin",
     "server": "Minecraft sunucu statüsünü görüntüleyin",
     "skin": "Birinin Minecraft dış görünüşünü görüntüleyin",
     "socials": "Birinin Hypixel'a bağlantılı sosyal medya hesaplarını görüntüleyin",
     "status": "Birinin Hypixel statüsünü görüntüleyin",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Minecraft yazısı oluşturun",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Profil kutularının görünüşünü değiştirin",
     "theme-font": "Profillerin yazı tipini değiştirin",
     "theme-footer-icon": "Profilinizin alt bilgi ikonunu değiştirin",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Profilinizin alt bilgisini sıfırlayın",
     "theme-palette": "Profillerin renk paletini değiştirin",
     "theme-view": "Mevcut profil temanızı görüntüleyin",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Discord ve Minecraft hesaplarınızın bağlantısını kaldırın",
-    "user": "View someone's Statsify user info",
     "uuid": "Birinin Minecraft UUID'sini alın",
     "verify": "Discord ve Minecraft hesaplarınızı bağlayın",
     "watchdog": "Hypixel Watchdog yasaklama sayılarını görüntüleyin",
@@ -116,18 +99,6 @@
       "title": "Minecraft Renk Kodları",
       "underline": "Altı çizili"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Hypixel Oyuncu Sayıları"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Oyuncunun Sosyal Medyası"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "`{{originalName}}` etiketinin adı `{{newName}}` olarak değiştirildi!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Aradığınız sunucu ya yok ya da çevrimdışı!",
       "title": "Geçersiz Minecraft Sunucusu"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> **doğrulanmamış**. Onu @etiketlemek için onun `/verify` komutu ile doğrulanması gerekir.",
       "title": "Eksik Doğrulama"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** oyuncusu **doğrulanmamış**. `/verify` komutu ile hesabını doğrulaması gerekir.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Kullanıcı adınızı yazmadan komutları kullanabilmek için doğrulanmış olmanız gerekir. Doğrulanmak için `/verify` komutunu kullanın ve tekrar deneyin.",
@@ -275,19 +228,6 @@
       "description": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz.",
       "preview": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz. Aşağıda komutun ne yaptığının/değiştirdiğinin küçük bir ön izlenimi bulunmakta.",
       "title": "Bu komutu kullanabilmek için Statsify {{tier}} gerekli"
-    },
-    "staffOnly": {
-      "description": "Bu komut sadece Statsify personelleri tarafından kullanılabilir!",
-      "preview": "Aşağıda komutun nasıl çalıştığı hakkında küçük bir ön izlenim bulunmakta",
-      "title": "Sadece Personel"
-    },
-    "tagNameTaken": {
-      "description": "Bu isimde bir etiket veya komut zaten var!",
-      "title": "Etiket Adı Kullanımda"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",

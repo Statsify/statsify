@@ -6,18 +6,14 @@
     "guild-query": "Numele Guild-ului sau membru al guild-ului",
     "guild-type": "Tipul de căutare de guild de efectuat",
     "mojang-player": "Numele jucătorului de Minecraft sau UUID",
-    "number": "Un număr",
     "player-leaderboard": "Alege un clasament",
     "reason": "The reason for closing the support ticket",
     "server": "Un nume de server de Minecraft sau un IP de server",
-    "tags-content": "The content of the tag",
-    "tags-name": "The name of the tag",
     "text": "Un mesaj",
     "user": "Alege un utilizator de Discord"
   },
   "commands": {
     "available": "Verifică disponibilitatea unui nume de utilizator de Minecraft",
-    "badge": "Change your badge for every profile",
     "badge-reset": "Resetează-ți insigna profilului",
     "badge-set": "Încărcați o insignă nouă pentru profil",
     "badge-view": "Vezi insigna profilului tău curentă",
@@ -25,13 +21,8 @@
     "quests-command": "Vezi statisticile tale de misiuni pentru {{name}}",
     "close": "Close the current support ticket",
     "colors": "O listă de coduri de culori din Minecraft",
-    "commands": "View Statsify command usage",
-    "delete-player": "Delete a player from Statsify",
-    "force-unverify": "Forcefully unverify a player",
-    "force-verify": "Forcefully verify a player",
     "game-counts": "Vizualizați numărul de jucători pe jocurile de pe Hypixel",
     "gtbhelper": "Generează o listă cu posibile Guess The Build pe baza indiciului dat",
-    "guild": "View your guild's stats",
     "guild-list": "Vezi lista de membri ai guild-ului tău",
     "guild-member": "Vezi statisticile membrilor guild-ului tău",
     "guild-overall": "Vezi un rezumat al statisticilor guild-ului tău",
@@ -46,18 +37,12 @@
     "ping": "Vezi creatorii și contribuitorii Statsify-ului",
     "rankings": "Vezi pozițiile dumneavoastră de top ale clasamentului",
     "rankings-command": "Vezi pozițiile tale din clasamentul {{name}}",
-    "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Vizualizați reperele și estimările dumneavoastră {{name}}",
     "server": "Vezi starea serverului de Minecraft",
     "skin": "Vezi skin-ul unei persoane pe Minecraft",
     "socials": "Vezi socialele conectate pe Hypixel ale unei persoane",
     "status": "Vezi starea pe Hypixel a unei persoane",
-    "tags": "Manage support tags",
-    "tags-create": "Create a support tag",
-    "tags-delete": "Delete a support tag",
-    "tags-rename": "Rename a support tag",
     "text": "Generează text Minecraft",
-    "theme": "Change your theme for every profile",
     "theme-boxes": "Schimbă aspectul casetelor de profil",
     "theme-font": "Schimbă fontul profilelor",
     "theme-footer-icon": "Schimbă footer-ul profilului",
@@ -65,9 +50,7 @@
     "theme-footer-reset": "Resetează footer-ul profilului tău",
     "theme-palette": "Schimbă paleta de culori a profilelor",
     "theme-view": "Vezi tema profilului tău curent",
-    "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Deconectează conturile tale Discord și Minecraft",
-    "user": "View someone's Statsify user info",
     "uuid": "Ia UUID-ul de Minecraft al unei persoane",
     "verify": "Conectează conturile tale Discord și Minecraft",
     "watchdog": "Vezi numărul de ban-uri de la Hypixel Watchdog",
@@ -116,18 +99,6 @@
       "title": "Coduri de culoare Minecraft",
       "underline": "Subliniere"
     },
-    "deletePlayer": {
-      "description": "**{{displayName}}** has been removed from the database and leaderboards.",
-      "title": "Player Deleted"
-    },
-    "forceUnverify": {
-      "description": "<@{{id}}> has been unverified from **{{displayName}}**!",
-      "title": "Force Unverified"
-    },
-    "forceVerify": {
-      "description": "<@{{id}}> has been forcefully verified to **{{displayName}}**!",
-      "title": "Force Verified"
-    },
     "gameCounts": {
       "title": "Numărul de jucători pe Hypixel"
     },
@@ -166,16 +137,6 @@
     },
     "socials": {
       "author": "Rețelele sociale ale jucătorului"
-    },
-    "tags": {
-      "deleted": {
-        "description": "`{{tag}}` has been deleted!",
-        "title": "Successfully Deleted"
-      },
-      "rename": {
-        "description": "Tag-ul `{{originalName}}` a fost redenumit în `{{newName}}`!",
-        "title": "Successfully Renamed"
-      }
     }
   },
   "errors": {
@@ -215,10 +176,6 @@
       "description": "Serverul pe care îl cauți fie nu există, fie este offline!",
       "title": "Server de Minecraft invalid"
     },
-    "invalidTagName": {
-      "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
-      "title": "Invalid Tag Name"
-    },
     "invalidTicketChannel": {
       "description": "You must be in a ticket channel to use this command!",
       "title": "Invalid Ticket Channel"
@@ -238,10 +195,6 @@
     "missingMentionVerification": {
       "description": "<@{{tag}}> nu este **verificat**. Pentru a-l menționa, trebuie să execute `/verify` pentru a-și verifica contul.",
       "title": "Lipsește Verificarea"
-    },
-    "missingPlayerVerification": {
-      "description": "**{{displayName}}** nu este **verificat**. Trebuie să execute `/verify` pentru a-și verifica contul.",
-      "title": "Missing Verification"
     },
     "missingSelfVerification": {
       "description": "Pentru a putea rula comenzi fără a vă furniza numele de utilizator, trebuie să fiți verificat. Pentru a vă verifica, executați și completați `/verify` și apoi încercați din nou.",
@@ -275,19 +228,6 @@
       "description": "Vezi toate caracteristicile disponibile [aici](https://statsify.net/premium).",
       "preview": "Verificați toate caracteristicile disponibile [aici](https://statsify.net/premium). Mai jos este o mică previzualizare a ce face/schimbă comanda.",
       "title": "Statsify {{tier}} este necesar pentru a rula această comandă"
-    },
-    "staffOnly": {
-      "description": "Această comandă este disponibilă doar pentru membrii Staff-ului Statsify!",
-      "preview": "Mai jos este o mică previzualizare a felului în care comenzile funcţionează",
-      "title": "Numai Staff"
-    },
-    "tagNameTaken": {
-      "description": "Există deja un tag sau o comandă cu acest nume!",
-      "title": "Nume de tag deja folosit"
-    },
-    "tagNotFound": {
-      "description": "The tag you provided was not found!",
-      "title": "Tag Not Found"
     },
     "ticketAlreadyExists": {
       "description": "You already have a ticket open here!",
