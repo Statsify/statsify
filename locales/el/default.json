@@ -7,9 +7,9 @@
     "guild-type": "Ο τύπος αναζήτησης guild για εκτέλεση",
     "mojang-player": "Ένα όνομα χρήστη ή UUID του Minecraft",
     "number": "Ένας αριθμός",
-    "player-leaderboard": "Επίλεξε ένα πίνακα κατάταξης",
+    "player-leaderboard": "Επίλεξε έναν πίνακα κατάταξης",
     "reason": "The reason for closing the support ticket",
-    "server": "Ένα όνομα ενός Minecraft διακομιστή ή μία IP διακομιστή",
+    "server": "Το όνομα ή η IP ενός διακομιστή Minecraft",
     "tags-content": "The content of the tag",
     "tags-name": "The name of the tag",
     "text": "Ένα μήνυμα",
@@ -18,7 +18,7 @@
   "commands": {
     "available": "Έλεγξε τη διαθεσιμότητα ενός Minecraft ονόματος χρήστη",
     "badge": "Change your badge for every profile",
-    "badge-reset": "Επανέφερε το σήμα του προφίλ σου",
+    "badge-reset": "Επανάφερε το σήμα του προφίλ σου",
     "badge-set": "Ανέβασε ένα νέο σήμα προφίλ",
     "badge-view": "Δες το τρέχον σήμα του προφίλ σου",
     "cape": "Δες τις Minecraft και Optifine κάπες κάποιου",
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Παρακαλώ περίμενε `{{time}}` πριν επαναχρησιμοποιήσεις `{{command}}`.\n\nΜάθε πώς να μειώνεις τον χρόνο επαναφόρτισης [εδώ](https://statsify.net/premium)",
+    "description": "Περίμενε `{{time}}` πριν χρησιμοποιήσεις ξανά το `{{command}}`.\n\nΜάθε πώς να μειώσεις τον χρόνο επαναφόρτισης [εδώ](https://statsify.net/premium)",
     "title": "Ενεργός Χρόνος Επαναφόρτισης"
   },
   "embeds": {
@@ -129,7 +129,7 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel Καταμέτρηση Παιχνιδιού"
+      "title": "Παίκτες ανά Παιχνίδι στο Hypixel"
     },
     "gtbhelper": {
       "title": "Πιθανές GTB Λύσεις"
@@ -137,7 +137,7 @@
     "help": {
       "description": "Χρειάζεσαι βοήθεια; Μπες στο $t(socials.discord) μας και άνοιξε ένα ticket για να επικοινωνήσεις απευθείας μαζί μας.",
       "games": {
-        "description": "Το Statsify υποστηρίζει την πλειοψηφία των παιχνιδιών που προσφέρονται στον Hypixel. Για να ελέγξεις τα στατιστικά σου σε ένα παιχνίδι γράψε `/[game]`. Για παράδειγμα, μπορείς να γράψεις `/bedwars` για να ελέγξεις τα BedWars στατιστικά σου.",
+        "description": "Το Statsify υποστηρίζει τα περισσότερα παιχνίδια του Hypixel. Για να δεις τα στατιστικά σου σε ένα παιχνίδι, γράψε `/[game]`. Για παράδειγμα, γράψε `/bedwars` για να δεις τα στατιστικά σου στο BedWars.",
         "title": "Παιχνίδια"
       },
       "session": {
@@ -145,7 +145,7 @@
         "title": "Συνεδρίες"
       },
       "leaderboards": {
-        "description": "Το Statsify προσφέρει χιλιάδες κατατάξεις μέσω της `/leaderboard` εντολής. Γράψε `/leaderboard`, μετά επίλεξε το gamemode, και επίλεξε μία κατάταξη για προβολή. Μπορείς να πατήσεις το κουμπί αναζήτησης για έναν συγκεκριμένο παίκτη ή θέση. Μπορείς επίσης να πατήσεις τα πάνω και κάτω κουμπιά για να δεις περισσότερες σελίδες.",
+        "description": "Το Statsify προσφέρει χιλιάδες κατατάξεις μέσω της `/leaderboard` εντολής. Γράψε `/leaderboard`, μετά επίλεξε το gamemode, και επίλεξε μία κατάταξη για προβολή. Μπορείς να πατήσεις το κουμπί αναζήτησης για έναν συγκεκριμένο παίκτη ή θέση. Μπορείς επίσης να πατήσεις τα κουμπιά «πάνω» και «κάτω» για να δεις περισσότερες σελίδες.",
         "title": "Κατατάξεις"
       },
       "minecraft": {
@@ -160,8 +160,8 @@
     },
     "ping": {
       "contributors": "Συνεισφέροντες",
-      "core": "Πυρήνας",
-      "title": "Statsify Εύσημα",
+      "core": "Βασική Ομάδα",
+      "title": "Statsify Συντελεστές",
       "translators": "Μεταφραστές"
     },
     "socials": {
@@ -208,7 +208,7 @@
       "description": "Ο **{{displayName}}** δεν έχει καμία ενεργή συνεδρία. Μπορεί να κάνει μια συνεδρία γράφοντας `/session` ενώ είναι επαληθευμένος."
     },
     "invalidSearch": {
-      "description": "Δεν μπορέσαμε να καταλάβουμε τι ακριβώς έψαχνες!\nΓράψε ένα όνομα χρήστη, uuid ή discord αναφορά.",
+      "description": "Δεν καταλάβαμε τι ακριβώς έψαχνες!\nΓράψε ένα όνομα χρήστη, ένα UUID ή ένα mention από το Discord.",
       "title": "Μη Έγκυρη Αναζήτηση"
     },
     "invalidServer": {
@@ -236,7 +236,7 @@
       "title": "Η Κατάταξη Δε Βρέθηκε"
     },
     "missingMentionVerification": {
-      "description": "Ο <@{{tag}}> δεν είναι **επαληθευμένος**. Για να τον αναφέρεις, πρέπει να γράψει `/verify` για να επαληθεύσει τον λογαριασμό του.",
+      "description": "Ο <@{{tag}}> δεν είναι **επαληθευμένος**. Για να τον κάνεις mention, πρέπει πρώτα να γράψει `/verify` και να επαληθεύσει τον λογαριασμό του.",
       "title": "Λείπει Επαλήθευση"
     },
     "missingPlayerVerification": {
@@ -244,7 +244,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Για να μπορείς να γράψεις εντολές χωρίς να παρέχεις το όνομα χρήστη σου, πρέπει να είσαι επαληθευμένος. Για επαλήθευση, γράψε και ολοκλήρωσε `/verify` και μετά δοκίμασε ξανά.",
+      "description": "Για να χρησιμοποιείς εντολές χωρίς να γράφεις το όνομα χρήστη σου, πρέπει να είσαι επαληθευμένος. Γράψε `/verify`, ολοκλήρωσε την επαλήθευση και δοκίμασε ξανά.",
       "title": "Λείπει Επαλήθευση"
     },
     "noCape": {
@@ -260,7 +260,7 @@
       "title": "Καμία Κατάταξη"
     },
     "noStatus": {
-      "description": "Η Hypixel κατάσταση του **{{displayName}}** δε βρέθηκε!",
+      "description": "Δεν βρήκαμε την κατάσταση του **{{displayName}}** στο Hypixel!",
       "title": "Κατάσταση Δε Βρέθηκε"
     },
     "playerLeaderboardNotFound": {
@@ -272,9 +272,9 @@
       "title": "Μη Έγκυρη Guild"
     },
     "premiumRequired": {
-      "description": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [εδώ](https://statsify.net/premium).",
-      "preview": "Έλεγξε όλα τα διαθέσιμα χαρακτηριστικά [εδώ](https://statsify.net/premium). Παρακάτω βρίσκεται μια μικρή προεπισκόπηση για το τι κάνει/αλλάζει η εντολή.",
-      "title": "Το Statsify {{tier}} απαιτείται για την εκτέλεση αυτής της εντολής"
+      "description": "Δες όλες τις διαθέσιμες λειτουργίες [εδώ](https://statsify.net/premium).",
+      "preview": "Δες όλες τις διαθέσιμες λειτουργίες [εδώ](https://statsify.net/premium). Παρακάτω είναι μια μικρή προεπισκόπηση του τι κάνει/αλλάζει η εντολή.",
+      "title": "Χρειάζεσαι Statsify {{tier}} για να χρησιμοποιήσεις αυτή την εντολή"
     },
     "staffOnly": {
       "description": "Αυτή η εντολή είναι μόνο διαθέσιμη στα μέλη του προσωπικού του Statsify!",
@@ -294,7 +294,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Κάτι πήγε στραβά, δοκίμασε ξανά αργότερα. Εάν επιμένει, ανάφερέ το στο [Discord](<https://statsify.net/discord>).",
+      "description": "Κάτι πήγε στραβά, δοκίμασε ξανά αργότερα. Αν το πρόβλημα συνεχιστεί, ανάφερέ το στο [Discord](<https://statsify.net/discord>) μας.",
       "title": "Ένα Άγνωστο Σφάλμα Προέκυψε"
     },
     "unsupportedFileType": {
@@ -367,7 +367,7 @@
     "candyFound": "Καραμέλες που Βρέθηκαν",
     "challenges": "Προκλήσεις",
     "checkpoints": "Σημεία Ελέγχου",
-    "class": "Κατηγορία",
+    "class": "Κλάση",
     "coins": "Νομίσματα",
     "contracts": "Συμβόλαια",
     "correctGuesses": "Σωστές Μαντεψιές",
@@ -410,18 +410,18 @@
     "giftsSent": "Απεσταλμένα Gifts",
     "goals": "Γκολ",
     "godfather": "Νονός",
-    "godlikes": "Θεϊκά",
+    "godlikes": "Godlikes",
     "gold": "Χρυσός",
-    "goldEarned": "Χρυσό που Αποκτήθηκε",
+    "goldEarned": "Χρυσός που Αποκτήθηκε",
     "goldPickedUp": "Μαζεμένος Χρυσός",
-    "goldRate": "Ποσοστό Χρυσού",
-    "goldSpent": "Χρυσό που Δαπανήθηκε",
+    "goldRate": "Ποσοστό Χρυσών",
+    "goldSpent": "Χρυσός που Δαπανήθηκε",
     "goldTrophies": "Χρυσά Τρόπαια",
-    "grandPrixTokens": "GP Ανταμοιβές",
+    "grandPrixTokens": "GP Tokens",
     "guild": {
-      "averageMemberGexp": "Μέσο Μέλος GEXP",
+      "averageMemberGexp": "Μέσο GEXP ανά Μέλος",
       "createdOn": "Δημιουργήθηκε Στις",
-      "daily": "Καθημερινά",
+      "daily": "Ημερήσιο",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
       "date": "Ημερομηνία",
       "daysAgo": "Πριν από {{days}} ημέρες",
@@ -433,15 +433,15 @@
       "level": "Guild Επίπεδο",
       "members": "Guild Μέλη",
       "misc": "Διάφορα",
-      "monthly": "Μηνιαία",
+      "monthly": "Μηνιαίο",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guild Αποστολές",
       "rank": "Guild Rank",
-      "scaledGexp": "Κλίμακα GEXP",
+      "scaledGexp": "Προσαρμοσμένο GEXP",
       "thisMonth": "Αυτόν τον Μήνα",
       "thisWeek": "Αυτή την Εβδομάδα",
       "today": "Σήμερα",
-      "weekly": "Εβδομαδιαία",
+      "weekly": "Εβδομαδιαίο",
       "weekly-gexp": "$t(stats.guild.weekly) $t(stats.guild.gexp)",
       "yesterday": "Χθες"
     },
@@ -487,7 +487,7 @@
     "layers": "Στρώματα",
     "level": "Επίπεδο",
     "levelsGained": "Αποκτημένα Επίπεδα",
-    "lifetimeRenown": "Φήμη Διάρκειας Ζωής",
+    "lifetimeRenown": "Συνολικό Renown",
     "loginTime": "Ώρα Σύνδεσης",
     "logoutTime": "Ώρα Αποσύνδεσης",
     "longestGame": "Μεγαλύτερο Παιχνίδι",
@@ -496,7 +496,7 @@
     "magicalChests": "Μαγικά Σεντούκια",
     "magicalKeys": "Μαγικά Κλειδιά",
     "map": "Χάρτης",
-    "mastery": "Επιδεξιότητα",
+    "mastery": "Mastery",
     "maxPoints": "Μέγιστη Βαθμολογία",
     "maxWave": "Μέγιστο Κύμα",
     "mlg": "MLG",
@@ -516,8 +516,8 @@
     "overallWins": "Συνολικές Νίκες",
     "pearlClutching": "Pearl Clutching",
     "perfectBuilds": "Τέλειες Κατασκευές",
-    "pingRange": "Εμβέλεια του Ping",
-    "playtime": "Ώρα Παιχνιδιού",
+    "pingRange": "Εύρος Ping",
+    "playtime": "Χρόνος Παιχνιδιού",
     "points": "Πόντοι",
     "poopCollected": "Συλλεγμένα Κακάκια",
     "powerKicks": "Δυνατές Κλωτσιές",
@@ -536,7 +536,7 @@
     "quests": "Αποστολές",
     "ranksGifted": "Δωρισμένα Ranks",
     "rebelKills": "Σκοτωμοί ως Επιτιθέμενος",
-    "renown": "Φήμη",
+    "renown": "Renown",
     "rewardStreak": "Σερί Ανταμοιβής",
     "roundWins": "Νίκες Γύρου",
     "rune": "Ρούνος",
@@ -565,14 +565,14 @@
     "survivals": "Επιβιώσεις",
     "survivorWins": "Νίκες ως Επιζών",
     "tags": "Tags",
-    "tauntsUsed": "Χλευασμοί",
+    "tauntsUsed": "Χρήσεις Taunt",
     "thrownKnifeKills": "Σκοτωμοί με Ρίψη Μαχαιριού",
     "title": "Τίτλος",
-    "tokens": "Μάρκες",
+    "tokens": "Tokens",
     "total": "Σύνολο",
     "totalSlumberTickets": "Συνολικά Slumber Εισιτήρια",
     "totalTrophies": "Συνολικά Τρόπαια",
-    "trail": "Μονοπάτι",
+    "trail": "Trail",
     "transfusion": "Μετάγγιση",
     "trapKills": "Σκοτωμοί Με Παγίδα",
     "trigger": "Σκανδάλη",
@@ -580,19 +580,19 @@
     "trophyRate": "Ποσοστό Τροπαίου",
     "ultimate": "Υπέρτατη",
     "ultimatesCrafted": "Φτιαγμένα Ultimates",
-    "utility": "Χρησιμότητα",
+    "utility": "Βοηθητική",
     "vampires-killed": "Σκοτωμένα Βαμπίρ",
     "version": "Έκδοση",
     "votes": "Ψήφοι",
-    "wallsFaced": "Walls που αντιμετωπίστηκαν",
+    "wallsFaced": "Τοίχοι που Αντιμετωπίστηκαν",
     "wins": "Νίκες",
     "winstreak": "Σερί Νικών",
     "witherDamage": "Wither Ζημιά",
     "witherKills": "Wither Σκοτωμοί",
     "wlr": "WLR",
     "wool": "Μαλλί",
-    "woolCaptured": "Αιχμαλωτισμένα Μαλλιά",
-    "woolPickedUp": "Μαζεμένα Μαλλιά",
+    "woolCaptured": "Αιχμαλωτισμένο Μαλλί",
+    "woolPickedUp": "Μαζεμένο Μαλλί",
     "woolPlaced": "Τοποθετημένα Wool",
     "zombieKills": "Zombie Σκοτωμοί",
     "potionsBrewed": "Παρασκευασμένα Φίλτρα",
@@ -607,15 +607,15 @@
     "mapsCompleted": "Ολοκληρωμένοι Χάρτες",
     "arcadeWins": "Arcade Νίκες",
     "spec": "Spec",
-    "capturePoints": "Αιχμαλώτιση Πόντων",
-    "defendPoints": "Υπεράσπιση Πόντων",
+    "capturePoints": "Κατάληψη Σημείων",
+    "defendPoints": "Υπεράσπιση Σημείων",
     "draws": "Ισοπαλίες",
     "sheepThrown": "Πρόβατα που Ρίχτηκαν",
     "sheepKilled": "Πρόβατα Που Σκοτώθηκαν",
     "magicWool": "Μαγικό Μαλλί",
     "flagCaptures": "Αιχμαλωτίσεις Σημαίας",
     "flagReturns": "Επιστροφές Σημαίας",
-    "airTime": "Χρόνος Αέρος",
+    "airTime": "Χρόνος στον Αέρα",
     "potionsSplashed": "Φίλτρα που Ρίχτηκαν",
     "powerOrbs": "Σφαίρες Ισχύος",
     "grenadeKills": "Σκοτωμοί με Χειροβομβίδες"
@@ -633,12 +633,12 @@
     "invalidCode": {
       "title": "Μη Έγκυρος Κωδικός Επαλήθευσης",
       "description": "Έλεγξε τον κωδικό επαλήθευσης ή προσπάθησε ξανά ακολουθώντας αυτά τα βήματα: ",
-      "button": "Παρακολούθηση Σεμιναρίου"
+      "button": "Παρακολούθηση Tutorial"
     },
     "instructions": {
       "title": "Σύνδεσε τον Minecraft λογαριασμό σου στο Statsify",
       "steps": {
-        "one": "Άνοιξε **Minecraft** (`1.7.10` - `1.19.4`) και πήγαινε στη λίστα διακομιστών",
+        "one": "Άνοιξε το **Minecraft** (`1.7.10` - `1.19.4`) και πήγαινε στη λίστα διακομιστών",
         "two": "Συνδέσου στο **`verify.statsify.net`** και αντίγραψε τον κωδικό που εμφανίζεται",
         "three": "Πήγαινε πίσω στο **Discord**, κάνε κλικ στο παρακάτω κουμπί και πληκτρολόγησε τον κωδικό σου"
       },
@@ -656,7 +656,7 @@
       "description": "Για να χρησιμοποιήσεις αυτήν την εντολή, πρέπει να είσαι επαληθευμένος. Εκτέλεσε `/verify` για να επαληθεύσεις τον λογαριασμό σου.",
       "title": "Απαιτείται Επαλήθευση"
     },
-    "successfulUnverification": "Ο λογαριασμός σου ξε-επαληθεύτηκε επιτυχώς!",
-    "successfulVerification": "Είσαι πλέον επαληθευμένος στο **{{displayName}}**"
+    "successfulUnverification": "Η επαλήθευση του λογαριασμού σου καταργήθηκε επιτυχώς!",
+    "successfulVerification": "Είσαι πλέον επαληθευμένος ως **{{displayName}}**"
   }
 }
