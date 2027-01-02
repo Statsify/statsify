@@ -3,8 +3,8 @@
     "choice": "选择一个选项",
     "file": "上传一个文件",
     "gtbhelper": "目前提示",
-    "guild-query": "一个公会名称或公会成员",
-    "guild-type": "要执行的公会的搜索类型",
+    "guild-query": "公会名称或公会成员",
+    "guild-type": "要执行的公会搜索类型",
     "mojang-player": "一个我的世界的用户名或UUID",
     "number": "一个数字",
     "player-leaderboard": "选择一个排行榜",
@@ -75,13 +75,13 @@
   },
   "config": {
     "badge": {
-      "profile": "这就是您的徽章在您的个人资料上的样子",
+      "profile": "您的徽章在个人资料上的效果如下：",
       "reset": "$t(emojis:config.reset) 成功地重置了您的徽章。",
       "set": "$t(emojis:config.success) 成功地更新了您的徽章。",
       "view": "$t(emojis:config.view) 您目前的徽章："
     },
     "footer": {
-      "profile": "这就是您的页脚在您的个人资料上的样子",
+      "profile": "您的页脚在个人资料上的效果如下：",
       "reset": "$t(emojis:config.reset) 成功地重置了您的页脚。",
       "set": "$t(emojis:config.success) 成功地更新了您的页脚。"
     },
@@ -89,7 +89,7 @@
       "description": "$t(emojis:config.success) 成功地将您的语言更新为`{{locale}}`。"
     },
     "theme": {
-      "profile": "这就是您的主题在您的个人资料上的样子",
+      "profile": "您的主题在个人资料上的效果如下：",
       "set": "$t(emojis:config.success) 成功地更新了您的主题。",
       "view": "$t(emojis:config.view) 您目前的主题："
     }
@@ -111,9 +111,9 @@
       "mainHex": "前景色 Hex",
       "obfuscated": "随机字符",
       "reset": "重置文字样式",
-      "shadowHex": "背景色 Hex",
+      "shadowHex": "阴影色 Hex",
       "strikethrough": "删除线",
-      "title": "我的世界的颜色代码",
+      "title": "我的世界颜色代码",
       "underline": "下划线"
     },
     "deletePlayer": {
@@ -132,7 +132,7 @@
       "title": "Hypixel各游戏总人数"
     },
     "gtbhelper": {
-      "title": "可能是 建筑猜猜乐 的解决方案"
+      "title": "可能是建筑猜猜乐的答案"
     },
     "help": {
       "description": "需要帮助吗？加入我们的 $t(socials.discord) 服务器并创建工单，即可直接联系我们。",
@@ -149,7 +149,7 @@
         "title": "排行榜"
       },
       "minecraft": {
-        "description": "您可以通过执行`/skin`、`/uuid`和`/cape`分别查看我的世界的一般信息，如皮肤、UUID、披风。Statsify也可以通过执行`/text`生成我的世界文本的命令。 通过执行`/colors`查看我的世界的颜色列表，通过执行`/server`来预览我的世界服务器。",
+        "description": "您可以通过执行`/skin`、`/uuid`和`/cape`分别查看我的世界的一般信息，如皮肤、UUID、披风。Statsify也可以通过执行`/text`生成我的世界文本。通过执行`/colors`查看我的世界的颜色列表，通过执行`/server`来预览我的世界服务器。",
         "title": "我的世界"
       },
       "title": "Statsify帮助"
@@ -188,7 +188,7 @@
       "title": "无效的公会"
     },
     "higherTierRequiredForIcon": {
-      "description": "您需要购买更高的等级来解锁此图标！",
+      "description": "您需要购买更高的Premium等级来解锁此图标！",
       "title": "需要更高的等级"
     },
     "invalidGuild": {
@@ -200,15 +200,15 @@
     "invalidPlayer": {
       "description_username": "无法找到一位名为`{{tag}}`的玩家！",
       "description_uuid": "无法找到UUID为`{{tag}}`的玩家！",
-      "description_discordId": "无法找到一个Discord用户为`{{tag}}`的玩家！",
+      "description_discordId": "无法找到Discord ID为`{{tag}}`的玩家！",
       "title": "无效的玩家"
     },
     "invalidSession": {
       "title": "无效的会话",
-      "description": "**{{displayName}}** 没有活跃的会话。他们可以在验证后执行 `/session` 命令来创建会话。"
+      "description": "**{{displayName}}** 没有活跃的会话。对方可以在验证后执行 `/session` 命令来创建会话。"
     },
     "invalidSearch": {
-      "description": "我们不知道您到底在寻找什么！\n请输入一位玩家名、UUID或者@一位Discord用户。",
+      "description": "没看懂您要找的是什么！\n请输入用户名、UUID，或者@一位Discord用户。",
       "title": "无效的搜索"
     },
     "invalidServer": {
@@ -236,15 +236,15 @@
       "title": "未找到排行榜"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}>未被**验证**。要@他们，他们必须先执行`/verify`来验证他们的账户。",
+      "description": "<@{{tag}}>未被**验证**。要@对方，对方必须先执行`/verify`来验证自己的账户。",
       "title": "没有验证"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** 尚未**验证**。他们必须执行 `/verify` 命令来验证他们的账户。",
+      "description": "**{{displayName}}** 尚未**验证**。对方必须执行 `/verify` 命令来验证自己的账户。",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "要想在不提供用户名的情况下执行命令，您必须先经过验证。要验证，请执行并完成`/verify`，然后稍后再试。",
+      "description": "要想在不提供用户名的情况下执行命令，您必须先经过验证。要验证，请执行并完成`/verify`，然后再试一次。",
       "title": "没有验证"
     },
     "noCape": {
@@ -252,15 +252,15 @@
       "title": "没有披风"
     },
     "noGTBSolutions": {
-      "description": "我们无法找到任何关于此提示的解决方案！",
-      "title": "查不到任何 建筑猜猜乐 的解决方案"
+      "description": "没有找到符合此提示的答案！",
+      "title": "查不到任何建筑猜猜乐的答案"
     },
     "noRankings": {
       "description": "**{{displayName}}**没有排名！",
       "title": "没有排名"
     },
     "noStatus": {
-      "description": "无法找到**{{displayName}}**Hypixel的状态！",
+      "description": "无法找到**{{displayName}}**的Hypixel状态！",
       "title": "未找到状态"
     },
     "playerLeaderboardNotFound": {
@@ -268,17 +268,17 @@
       "title": "无效的玩家"
     },
     "playerNotInGuild": {
-      "description": "**{{displayName}}**不在一个公会里！",
+      "description": "**{{displayName}}**不在任何公会里！",
       "title": "无效的公会"
     },
     "premiumRequired": {
       "description": "点击[这里](https://statsify.net/premium)可以查看所有可用的功能。",
-      "preview": "点击[这里](https://statsify.net/premium)可以查看所有可用的功能。以下是命令所做或者改变的一个小的预览。",
+      "preview": "点击[这里](https://statsify.net/premium)可以查看所有可用的功能。以下是该命令的作用或改动的小预览。",
       "title": "执行此命令需要Statsify {{tier}}"
     },
     "staffOnly": {
       "description": "此命令仅适用于Statsify的工作人员！",
-      "preview": "下面是对该命令功能的一个小预览",
+      "preview": "以下是该命令功能的简单预览",
       "title": "仅限工作人员"
     },
     "tagNameTaken": {
@@ -295,7 +295,7 @@
     },
     "unknown": {
       "description": "出了点问题，请稍后再试。如果这种情况持续存在，请在我们的[Discord](<https://statsify.net/discord>)里报告此事。",
-      "title": "出现了一个未知的错误"
+      "title": "出现未知错误"
     },
     "unsupportedFileType": {
       "description": "你上传的文件不是此命令所支持的文件类型！",
@@ -327,9 +327,9 @@
   },
   "minecraft": {
     "available": "可用",
-    "trimmedUUID": "修饰过的UUID",
-    "unavailable": "无法获得",
-    "username": "帐号名称"
+    "trimmedUUID": "无连字符的UUID",
+    "unavailable": "不可用",
+    "username": "用户名"
   },
   "overall": "总览",
   "players": "玩家",
@@ -340,7 +340,7 @@
   },
   "stats": {
     "achievementPoints": "成就点数",
-    "adrenaline": "增长速度技能数",
+    "adrenaline": "增长速度技能等级",
     "assists": "助攻",
     "alphaWins": "母体胜场",
     "bblr": "BBLR",
@@ -385,7 +385,7 @@
     "empireKills": "守卫者击杀数",
     "emblem": "徽章",
     "ended": "结束于",
-    "endurance": "增益幅度技能数",
+    "endurance": "增益幅度技能等级",
     "event-level": "活动等级",
     "event-exp": "活动经验",
     "exp": "经验",
@@ -402,15 +402,15 @@
     "firstLogin": "首次登录",
     "fkdr": "FKDR",
     "forcefieldTime": "反射彩弹时间",
-    "fortune": "额外硬币技能数",
+    "fortune": "额外硬币技能等级",
     "game": "游戏",
     "game-total": "{{game}}总数",
     "gamesPlayed": "游戏次数",
     "giftsFound": "找到礼物",
     "giftsSent": "送礼数",
-    "goals": "得分",
-    "godfather": "额外生命技能数",
-    "godlikes": "完美游戏次数",
+    "goals": "进球数",
+    "godfather": "额外生命技能等级",
+    "godlikes": "超神次数",
     "gold": "黄金",
     "goldEarned": "获得的金币",
     "goldPickedUp": "捡起的金锭数",
@@ -419,7 +419,7 @@
     "goldTrophies": "黄金奖杯",
     "grandPrixTokens": "GP 代币",
     "guild": {
-      "averageMemberGexp": "平均公会成员的经验值",
+      "averageMemberGexp": "成员平均公会经验",
       "createdOn": "创建时间",
       "daily": "每日",
       "daily-gexp": "$t(stats.guild.daily)$t(stats.guild.gexp)",
@@ -436,7 +436,7 @@
       "monthly": "每月",
       "monthly-gexp": "$t(stats.guild.monthly)$t(stats.guild.gexp)",
       "quests": "公会任务",
-      "rank": "公会Rank",
+      "rank": "公会职位",
       "scaledGexp": "按比例的公会经验",
       "thisMonth": "本月",
       "thisWeek": "本周",
@@ -450,7 +450,7 @@
     "headsEaten": "食用的头颅数",
     "headshotKills": "爆头击杀数",
     "headshots": "爆头数",
-    "headstart": "重生额外硬币技能数",
+    "headstart": "重生额外硬币技能等级",
     "healing": "回复生命值",
     "heroKills": "英雄击杀数",
     "heroWins": "英雄胜利数",
@@ -498,7 +498,7 @@
     "map": "地图",
     "mastery": "精通",
     "maxPoints": "最佳分数",
-    "maxWave": "最佳纪录",
+    "maxWave": "最高波数",
     "mlg": "MLG",
     "mode": "模式",
     "mostVampireKills": "最多吸血鬼击杀数",
@@ -560,7 +560,7 @@
     "successes": "成功次数",
     "suicides": "自杀数",
     "superVotes": "超级选票",
-    "superluck": "增加雪球技能数",
+    "superluck": "增加雪球技能等级",
     "support": "辅助技能",
     "survivals": "存活次数",
     "survivorWins": "幸存者胜利数",
@@ -573,13 +573,13 @@
     "totalSlumberTickets": "梦境票券总数",
     "totalTrophies": "总奖杯数",
     "trail": "轨迹",
-    "transfusion": "兑换额外金币技能数",
+    "transfusion": "兑换额外金币技能等级",
     "trapKills": "陷阱击杀数",
     "trigger": "射击延迟",
     "tripleShot": "三重射",
     "trophyRate": "获得奖杯率",
     "ultimate": "高级技能",
-    "ultimatesCrafted": "合成配方次数",
+    "ultimatesCrafted": "合成神器次数",
     "utility": "实用技能",
     "vampires-killed": "吸血鬼击杀数",
     "version": "版本",
@@ -587,7 +587,7 @@
     "wallsFaced": "游玩回合数",
     "wins": "胜场",
     "winstreak": "连胜",
-    "witherDamage": "凋灵伤害数",
+    "witherDamage": "对凋灵伤害数",
     "witherKills": "凋灵击杀数",
     "wlr": "WLR",
     "wool": "羊毛",
@@ -623,8 +623,8 @@
   "tips": {
     "discord": "$t(emojis:socials.discord) 加入我们的**$t(socials.discord)**可以获得**减少20%的冷却时间** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) 点击**[这里](<https://statsify.net/invite>)**来邀请Statsify到您的服务器里！",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)**提供额外的功能，如个性化的档案徽章。点击**[这里](<https://statsify.net/premium>)**可以找到所有的好处的功能清单！",
-    "rankings": "$t(emojis:logos.iron) 获得**[Statsify Premium](<https://statsify.net/premium>)**并通过执行`/rankings`可以查看您在排行榜上的位置",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)**提供额外的功能，如个性化的个人资料徽章。点击**[这里](<https://statsify.net/premium>)**可以找到所有好处的清单！",
+    "rankings": "$t(emojis:logos.iron) 获得**[Statsify Premium](<https://statsify.net/premium>)**并通过执行`/rankings`可以查看您在排行榜上的最高位置",
     "verify": "$t(emojis:check) 执行`/verify`可以在不输入用户名的情况下执行命令，也可以获得**减少10%的冷却时间**。",
     "resetSession": "$t(emojis:reset) 你可以执行 `/reset session` 命令**重置**你的会话统计数据。",
     "sessions": "$t(emojis:reset) 使用会话和 `/session` 命令追踪你的统计数据进度。"
@@ -649,11 +649,11 @@
       "button": "输入验证码"
     },
     "notVerified": {
-      "description": "你必须经过验证才能解除验证!",
+      "description": "您需要先完成验证，才能解除验证！",
       "title": "未验证"
     },
     "requiredVerification": {
-      "description": "要执行此命令，你必须先经过验证。执行`/verify`来验证您的账户。",
+      "description": "要执行此命令，您必须先经过验证。执行`/verify`来验证您的账户。",
       "title": "需要验证"
     },
     "successfulUnverification": "成功地解除了您的账户的验证！",

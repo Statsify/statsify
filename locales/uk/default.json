@@ -86,7 +86,7 @@
       "set": "$t(emojis:config.success) Успішно оновлено нижній колонтитул."
     },
     "language": {
-      "description": "$t(emojis:config.success) Успішно оновлено вашу мову до `{{locale}}`."
+      "description": "$t(emojis:config.success) Мову змінено на `{{locale}}`."
     },
     "theme": {
       "profile": "Ось як виглядатиме тема на ваших профілях",
@@ -95,12 +95,12 @@
     }
   },
   "cooldown": {
-    "description": "Зачекайте, будь ласка, `{{time}}`, перш ніж знову використовувати `{{command}}`.\n\nДізнайтеся, як скоротити час, [тут](https://statsify.net/premium)",
+    "description": "Зачекайте, будь ласка, `{{time}}`, перш ніж знову використати `{{command}}`.\n\nЯк скоротити перезаряджання, можна дізнатися [тут](https://statsify.net/premium)",
     "title": "Активне перезаряджання"
   },
   "embeds": {
     "available": {
-      "blocked": "Якщо тільки ім'я не заблоковано Mojang тимчасово або назавжди.",
+      "blocked": "Хіба що Mojang тимчасово або назавжди заблокувала це ім'я.",
       "invalidCharacters": "Неприпустимі символи",
       "tooLong": "Занадто довге"
     },
@@ -110,7 +110,7 @@
       "italic": "Курсив",
       "mainHex": "Колір тексту",
       "obfuscated": "Заплутаний",
-      "reset": "Скинуте",
+      "reset": "Скидання",
       "shadowHex": "Колір тіні",
       "strikethrough": "Закреслений",
       "title": "Коди кольорів Minecraft",
@@ -129,7 +129,7 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Кількість гравців у іграх Hypixel"
+      "title": "Кількість гравців в іграх Hypixel"
     },
     "gtbhelper": {
       "title": "Можливі рішення GTB"
@@ -137,26 +137,26 @@
     "help": {
       "description": "Потрібна допомога? Заходьте в наш $t(socials.discord) і створіть тікет, щоб зв'язатися з нами напряму.",
       "games": {
-        "description": "Statsify підтримує більшість ігор, що пропонуються на Hypixel. Щоб перевірити статистику у грі, виконайте команду `/[game]`. Наприклад, ви можете запустити `/bedwars`, щоб перевірити статистику BedWars.",
+        "description": "Statsify підтримує більшість ігор Hypixel. Щоб переглянути свою статистику в грі, введіть `/[game]`. Наприклад, `/bedwars` покаже вашу статистику BedWars.",
         "title": "Ігри"
       },
       "session": {
-        "description": "Statsify дозволяє вам дивитися Вашу статистику так, ніби ви почали грати сьогодні через `/session`. За допомогою `/reset session` ви можете скинути Вашу статистику сесії та почати нову сесію.",
+        "description": "Statsify дозволяє вам дивитися вашу статистику так, ніби ви почали грати сьогодні через `/session`. За допомогою `/reset session` ви можете скинути вашу статистику сесії та почати нову сесію.",
         "title": "Сесії"
       },
       "leaderboards": {
-        "description": "Statsify пропонує тисячі таблиць лідерів через команду `/leaderboard`. Використайте `/leaderboard`, потім виберіть ігровий режим та виберіть таблицю лідерів. Ви можете натиснути кнопку пошуку для пошуку певного гравця або позиції. Ви також можете натиснути кнопки вгору та вниз, щоб переглянути більше сторінок.",
+        "description": "У Statsify є тисячі таблиць лідерів, їх можна відкрити командою `/leaderboard`. Введіть `/leaderboard`, потім виберіть режим гри та потрібну таблицю лідерів. Щоб знайти певного гравця або позицію, натисніть кнопку пошуку. Щоб переглянути інші сторінки, натискайте кнопки «вгору» та «вниз».",
         "title": "Таблиці лідерів"
       },
       "minecraft": {
-        "description": "Ви можете переглядати загальну інформацію Minecraft, таку як скіни, UUID та плащі через `/skin`, `/uuid` та `/cape` відповідно. Statsify також має команди для створення тексту Minecraft через `/text`. Перегляд кольорів Minecraft через `/colors` та попередній перегляд серверів Minecraft через `/server`.",
+        "description": "Загальну інформацію про Minecraft, наприклад скіни, UUID та плащі, можна переглянути командами `/skin`, `/uuid` та `/cape`. Команда `/text` створює текст у стилі Minecraft, `/colors` показує кольори Minecraft, а `/server` дає попередній перегляд серверів Minecraft.",
         "title": "Minecraft"
       },
-      "title": "Statsify Допомога"
+      "title": "Допомога зі Statsify"
     },
     "invite": {
-      "description": "Натисніть посилання нижче, щоб запросити Statsify в свій discord сервер.",
-      "title": "Statsify посилання"
+      "description": "Натисніть посилання нижче, щоб запросити Statsify на свій Discord-сервер.",
+      "title": "Посилання Statsify"
     },
     "ping": {
       "contributors": "Учасники",
@@ -188,11 +188,11 @@
       "title": "Недійсна гільдія"
     },
     "higherTierRequiredForIcon": {
-      "description": "Вам потрібно придбати більш високий преміум рівень щоб розблокувати цей значок!",
+      "description": "Вам потрібно придбати більш високий преміум-рівень, щоб розблокувати цей значок!",
       "title": "Вимагається більш високий рівень"
     },
     "invalidGuild": {
-      "description_id": "Гільдія з id `{{tag}}` не може бути знайдена!",
+      "description_id": "Гільдію з id `{{tag}}` не знайдено!",
       "description_name": "Гільдія під назвою `{{tag}}` не може бути знайдена!",
       "description_player": "Гільдія з гравцем на ім'я `{{tag}}` не може бути знайдена!",
       "title": "Недійсна гільдія"
@@ -205,10 +205,10 @@
     },
     "invalidSession": {
       "title": "Недійсна сесія",
-      "description": "У **{{displayName}}** немає активних сесій. Вони можуть створити сесію, запустивши команду `/session`, будучи перевіреними."
+      "description": "У гравця **{{displayName}}** немає активних сесій. Цей гравець може почати сесію командою `/session`, якщо пройде верифікацію."
     },
     "invalidSearch": {
-      "description": "Ми не змогли з'ясувати, що саме ви шукали!\nВведіть ім'я користувача, uuid або discord.",
+      "description": "Ми не змогли з'ясувати, що саме ви шукали!\nВведіть ім'я користувача, uuid або згадку в Discord.",
       "title": "Невірний пошук"
     },
     "invalidServer": {
@@ -236,15 +236,15 @@
       "title": "Таблиця лідерів не знайдена"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> не є **верифікованим**. Щоб згадати їх, вони повинні виконати команду `/verify` для підтвердження облікового запису.",
+      "description": "<@{{tag}}> не є **верифікованим**. Щоб цього користувача можна було згадати, він повинен виконати команду `/verify` для підтвердження облікового запису.",
       "title": "Відсутня верифікація"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** не є **підтвердженим**. Він повинний використати `/verify`, щоб підтвердити свій обліковий запис.",
+      "description": "**{{displayName}}** не є **підтвердженим**. Він повинен використати `/verify`, щоб підтвердити свій обліковий запис.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Щоб мати змогу виконувати команди без імені користувача, ви маєте бути верифіковані. Для перевірки виконайте команду `/verify` і спробуйте ще раз.",
+      "description": "Щоб мати змогу виконувати команди без імені користувача, ви маєте бути верифіковані. Для верифікації виконайте команду `/verify` і спробуйте ще раз.",
       "title": "Відсутня верифікація"
     },
     "noCape": {
@@ -268,12 +268,12 @@
       "title": "Недійсний Гравець"
     },
     "playerNotInGuild": {
-      "description": "**{{displayName}}** не є в гільдії!",
+      "description": "**{{displayName}}** не в гільдії!",
       "title": "Недійсна гільдія"
     },
     "premiumRequired": {
       "description": "Перегляньте всі доступні функції [тут](https://statsify.net/premium).",
-      "preview": "Ознайомтеся з усіма доступними функціями [тут](https://statsify.net/premium). Нижче наведено невеликий огляд того, що робить/змінює команда.",
+      "preview": "Усі доступні функції можна переглянути [тут](https://statsify.net/premium). Нижче невеликий приклад того, що робить або змінює ця команда.",
       "title": "Для виконання цієї команди потрібен Statsify {{tier}}"
     },
     "staffOnly": {
@@ -304,7 +304,7 @@
   },
   "here": "Тут",
   "historical": {
-    "newSession": "**{{displayName}}** Статистика сесії була вперше перевірена за допомогою Statsify.",
+    "newSession": "Статистика сесії **{{displayName}}** була вперше перевірена за допомогою Statsify.",
     "setSessionReset": "Успішно скинуто статистику сеансу.",
     "deleteSession": "Статистику сесії успішно видалено."
   },
@@ -314,7 +314,7 @@
       "placeholder": "Введіть ім'я гільдії, наприклад: The Blood Lust"
     },
     "modal": {
-      "title": "Пошук лідерів"
+      "title": "Пошук у таблиці лідерів"
     },
     "playerInput": {
       "label": "Пошук за гравцем",
@@ -341,7 +341,7 @@
   "stats": {
     "achievementPoints": "Очки досягнень",
     "adrenaline": "Адреналін",
-    "assists": "Сприянь",
+    "assists": "Асистів",
     "alphaWins": "Перемоги як Альфа",
     "bblr": "BBLR",
     "bedsBroken": "Ліжок зламано",
@@ -395,11 +395,11 @@
     "fastestMurdererWin": "Найшвидша перемога за вбивцю",
     "fastestWin": "Найшвидша перемога",
     "fastestWoolCapture": "Найшвидше захоплення вовни",
-    "finalAssists": "Фінальних сприянь",
+    "finalAssists": "Фінальних асистів",
     "finalDeaths": "Фінальних смертей",
     "finalKills": "Фінальних вбивств",
     "fireballJumping": "Fireball Jumping",
-    "firstLogin": "Перший логін",
+    "firstLogin": "Перший вхід",
     "fkdr": "FKDR",
     "forcefieldTime": "Часу в Силовому полі",
     "fortune": "Фортуна",
@@ -436,7 +436,7 @@
       "monthly": "За місяць",
       "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Квести гільдії",
-      "rank": "Ранг гільдії",
+      "rank": "Ранг у гільдії",
       "scaledGexp": "Масштабований GEXP",
       "thisMonth": "Цього місяця",
       "thisWeek": "Цього тижня",
@@ -455,7 +455,7 @@
     "heroKills": "Вбивства як герой",
     "heroWins": "Перемог за героя",
     "hidden": "Прихований",
-    "hiderWins": "Перемог за ховаючих",
+    "hiderWins": "Перемог за тих, хто ховається",
     "highestKillstreak": "Найвища серія вбивств",
     "highestScoreFinals": "Особистий рекорд у фіналі",
     "highestScoreQualifications": "Особистий рекорд в кваліфікації",
@@ -471,7 +471,7 @@
     "kills": "Вбивств",
     "killsAsInfected": "Вбивств за інфікованого",
     "killsAsMurderer": "Вбивств за вбивцю",
-    "killsAsSurvivor": "Вбивств за невинного",
+    "killsAsSurvivor": "Вбивств за вцілілого",
     "killsAsAlpha": "Вбивства як Альфа",
     "killstreaks": "Серій вбивств",
     "kit": "Поточний набір",
@@ -481,7 +481,7 @@
     "lapsCompleted": "Кругів",
     "lastAction": "Остання дія",
     "lastActionTime": "Час останньої дії",
-    "lastAliveGames": "Разів за останнього у живих",
+    "lastAliveGames": "Разів вижив останнім",
     "lastGame": "Остання гра",
     "lastLogin": "Останній вхід",
     "layers": "Шарів",
@@ -547,11 +547,11 @@
     "silver": "Срібло",
     "silverTrophies": "Срібних трофеїв",
     "slumberTickets": "Сонні квитки",
-    "soloWins": "Перемог в соло",
+    "soloWins": "Перемог у соло",
     "souls": "Душі",
     "coinConversions": "Конвертацій монет",
     "starsEarned": "Зірок зароблено",
-    "started": "Розпочав",
+    "started": "Розпочато",
     "status": "Статус",
     "straightLong": "Довга пряма",
     "straightMedium": "Середня пряма",
@@ -559,14 +559,14 @@
     "successRate": "Успішність",
     "successes": "Вдалих спроб",
     "suicides": "Самогубств",
-    "superVotes": "Супер голосів",
+    "superVotes": "Суперголосів",
     "superluck": "Superluck",
     "support": "Підтримка",
     "survivals": "Виживань",
     "survivorWins": "Перемог за вцілілих",
-    "tags": "Теги",
+    "tags": "Спіймано гравців",
     "tauntsUsed": "Використано глузувань",
-    "thrownKnifeKills": "Вбивств із кинутим ножем",
+    "thrownKnifeKills": "Вбивств кинутим ножем",
     "title": "Титул",
     "tokens": "Токенів",
     "total": "Всього",
@@ -578,7 +578,7 @@
     "trigger": "Тригер",
     "tripleShot": "Потрійних пострілів",
     "trophyRate": "Шанс трофеїв",
-    "ultimate": "Здатність",
+    "ultimate": "Ульта",
     "ultimatesCrafted": "Ультимативних створено",
     "utility": "Утиліта",
     "vampires-killed": "Вбито вампірів",
@@ -595,7 +595,7 @@
     "woolPickedUp": "Вовна піднята",
     "woolPlaced": "Вовни розміщено",
     "zombieKills": "Зомбі вбито",
-    "potionsBrewed": "Зіллів зварено",
+    "potionsBrewed": "Зіль зварено",
     "positions": "Позиції",
     "powerupsCollected": "Зібрано бонусів",
     "roundsCompleted": "Раунди завершено",
@@ -605,7 +605,7 @@
     "flawlessGames": "Бездоганні ігри",
     "fails": "Невдач",
     "mapsCompleted": "Мапи завершено",
-    "arcadeWins": "Arcade перемоги",
+    "arcadeWins": "Перемог в Arcade",
     "spec": "Спеціалізація",
     "capturePoints": "Захоплено точок",
     "defendPoints": "Захищено точок",
@@ -616,17 +616,17 @@
     "flagCaptures": "Захоплено прапорів",
     "flagReturns": "Повернуто прапорів",
     "airTime": "Час у повітрі",
-    "potionsSplashed": "Використано вибухових зіллів",
+    "potionsSplashed": "Використано вибухових зіль",
     "powerOrbs": "Куль сили",
     "grenadeKills": "Вбивства гранатою"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Приєднуйтеся до нашого **$t(socials.discord)** та отримуйте **перезаряджання на 20% нижче** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Приєднуйтеся до нашого **$t(socials.discord)** та отримуйте **перезаряджання на 20% коротше** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Натисніть **[тут](<https://statsify.net/invite>)**, щоб запросити Statsify на свій сервер!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** пропонує додаткові можливості, такі як персоналізовані піктограми профілю. Знайдіть повний перелік переваг **[тут](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Перегляньте свої найвищі позиції в таблиці лідерів за допомогою **[Statsify Premium](<https://statsify.net/premium>)**, використовуючи `/rankings`",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** дає додаткові можливості, наприклад персональні значки профілю. Повний перелік переваг **[тут](<https://statsify.net/premium>)**!",
+    "rankings": "$t(emojis:logos.iron) Зі **[Statsify Premium](<https://statsify.net/premium>)** можна переглянути свої найвищі позиції в таблицях лідерів командою `/rankings`",
     "verify": "$t(emojis:check) Запустіть `/verify` для виконання команд без вставки імені користувача та отримайте **перезаряджання на 10% нижче**",
-    "resetSession": "$t(emojis:reset) Ви можете **скинути** вашу сесію за допомогою команди `/reset session`.",
+    "resetSession": "$t(emojis:reset) Ви можете **скинути** свою статистику сесії за допомогою команди `/reset session`.",
     "sessions": "$t(emojis:reset) Відстежуйте свою статистику за допомогою сесій та `/session`."
   },
   "verification": {
@@ -636,7 +636,7 @@
       "button": "Переглянути інструкцію"
     },
     "instructions": {
-      "title": "Пов'яжіть ваш обліковий запис Minecraft з Statsify",
+      "title": "Пов'яжіть ваш обліковий запис Minecraft зі Statsify",
       "steps": {
         "one": "Відкрийте **Minecraft** (`1.7.10` - `1.19.4`) та перейдіть до списку серверів",
         "two": "Підключіться до **`verify.statsify.net`** та скопіюйте відображений код",
@@ -653,10 +653,10 @@
       "title": "Не верифікований"
     },
     "requiredVerification": {
-      "description": "Щоб використовувати цю команду, ви маєте бути верифіковані. Запустіть `/verify` для підтвердження облікового запису.",
+      "description": "Щоб користуватися цією командою, потрібно пройти верифікацію. Введіть `/verify`, щоб підтвердити свій обліковий запис.",
       "title": "Потрібна верифікація"
     },
     "successfulUnverification": "Успішно скасована верифікація вашого облікового запису!",
-    "successfulVerification": "Тепер ви прив'язані до **{{displayName}}**"
+    "successfulVerification": "Тепер ваш обліковий запис прив'язано до **{{displayName}}**"
   }
 }

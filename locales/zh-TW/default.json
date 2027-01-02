@@ -4,7 +4,7 @@
     "file": "上傳一份檔案",
     "gtbhelper": "目前提示",
     "guild-query": "一個公會名稱或公會成員",
-    "guild-type": "要搜尋的公會類型",
+    "guild-type": "公會的搜尋方式",
     "mojang-player": "一個當個創世神的使用者名稱或是UUID",
     "number": "一個數字",
     "player-leaderboard": "選擇一個排行榜",
@@ -100,7 +100,7 @@
   },
   "embeds": {
     "available": {
-      "blocked": "除非該使用名被Mojang暫時或是永久封鎖。",
+      "blocked": "除非該使用者名稱被Mojang暫時或是永久封鎖。",
       "invalidCharacters": "無效的字元",
       "tooLong": "過長"
     },
@@ -110,8 +110,8 @@
       "italic": "斜體",
       "mainHex": "前景色 Hex",
       "obfuscated": "隨機字元",
-      "reset": "重置文本樣式",
-      "shadowHex": "背景色 Hex",
+      "reset": "重置文字樣式",
+      "shadowHex": "陰影色 Hex",
       "strikethrough": "刪除線",
       "title": "當個創世神的顏色代碼",
       "underline": "下劃線"
@@ -132,7 +132,7 @@
       "title": "Hypixel各遊戲玩家總計"
     },
     "gtbhelper": {
-      "title": "可能是 你蓋我猜 的解決方案"
+      "title": "可能是你蓋我猜的答案"
     },
     "help": {
       "description": "需要協助嗎？加入我們的 $t(socials.discord) 伺服器並建立客服單，即可直接聯絡我們。",
@@ -145,11 +145,11 @@
         "title": "Sessions"
       },
       "leaderboards": {
-        "description": "Statsify的`/leaderboard`指令提供數千個排行榜。執行`/leaderboard`，然後選擇遊戲模式，然後選擇要查看的排行榜。您可以點擊搜索按鈕來查看特定的玩家或排行榜位置。您還可以通過使用上下按鍵來查看更多頁面。",
+        "description": "Statsify的`/leaderboard`指令提供數千個排行榜。執行`/leaderboard`，然後選擇遊戲模式，然後選擇要查看的排行榜。您可以點擊搜尋按鈕來查看特定的玩家或排行榜位置。您還可以透過使用上下按鍵來查看更多頁面。",
         "title": "排行榜"
       },
       "minecraft": {
-        "description": "您可以分別通過執行`/skin`、`/uuid`和`/cape`指令來查看一般玩家當個創世神的資訊，例如外觀、UUID、披風。Statsify還具有執行`/text`生成當個創世神文本樣式的指令。通過執行`/colors`來查看當個創世神的顏色代碼，並通過`/server`來預覽當個創世神的伺服器。",
+        "description": "您可以分別透過執行`/skin`、`/uuid`和`/cape`指令來查看當個創世神的一般資訊，例如外觀、UUID、披風。Statsify還具有執行`/text`產生當個創世神文字樣式的指令。透過執行`/colors`來查看當個創世神的顏色代碼，並透過`/server`來預覽當個創世神的伺服器。",
         "title": "當個創世神"
       },
       "title": "Statsify幫助"
@@ -188,19 +188,19 @@
       "title": "無效的公會"
     },
     "higherTierRequiredForIcon": {
-      "description": "您需要購買高級等級才能解鎖此圖標！",
+      "description": "您需要購買更高的Premium等級才能解鎖此圖標！",
       "title": "需要更高的等級"
     },
     "invalidGuild": {
-      "description_id": "無法搜尋一個ID為`{{tag}}`的公會！",
-      "description_name": "無法搜尋名為`{{tag}}`的公會！",
-      "description_player": "無法搜尋玩家`{{tag}}`的公會！",
+      "description_id": "找不到ID為`{{tag}}`的公會！",
+      "description_name": "找不到名為`{{tag}}`的公會！",
+      "description_player": "找不到玩家`{{tag}}`的公會！",
       "title": "無效的公會"
     },
     "invalidPlayer": {
-      "description_username": "無法搜尋一位使用名為`{{tag}}`的玩家！",
-      "description_uuid": "無法搜尋一位UUID為`{{tag}}`的玩家！",
-      "description_discordId": "無法搜尋一位Discord使用者為`{{tag}}`的玩家！",
+      "description_username": "找不到使用者名稱為`{{tag}}`的玩家！",
+      "description_uuid": "找不到UUID為`{{tag}}`的玩家！",
+      "description_discordId": "找不到Discord ID為`{{tag}}`的玩家！",
       "title": "無效的玩家"
     },
     "invalidSession": {
@@ -208,7 +208,7 @@
       "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
     },
     "invalidSearch": {
-      "description": "我們不了解您在搜尋什麼資訊！\n請輸入一位使用名、UUID或是提及一位Discord用戶。",
+      "description": "我們不了解您在搜尋什麼資訊！\n請輸入使用者名稱、UUID或是提及一位Discord用戶。",
       "title": "無效的搜尋"
     },
     "invalidServer": {
@@ -236,7 +236,7 @@
       "title": "未找到排行榜"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}>未被**驗證**。要提及他們，他們必須首先執行`/verify`指令來驗證他們的賬戶。",
+      "description": "<@{{tag}}>未被**驗證**。要提及對方，對方必須首先執行`/verify`指令來驗證自己的帳戶。",
       "title": "缺少驗證"
     },
     "missingPlayerVerification": {
@@ -244,7 +244,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "為了在不提供使用名的情況下執行指令，您必須先經過驗證。請執行`/verify`並完成指令，然後再試一次。",
+      "description": "為了在不提供使用者名稱的情況下執行指令，您必須先經過驗證。請執行`/verify`並完成指令，然後再試一次。",
       "title": "缺少驗證"
     },
     "noCape": {
@@ -252,15 +252,15 @@
       "title": "缺少披風"
     },
     "noGTBSolutions": {
-      "description": "我們搜尋不到任何關於此提示的解決方案！",
-      "title": "毫無 你蓋我猜 的解決方案"
+      "description": "我們搜尋不到任何關於此提示的答案！",
+      "title": "找不到你蓋我猜的答案"
     },
     "noRankings": {
       "description": "**{{displayName}}**沒有排行！",
       "title": "沒有排行"
     },
     "noStatus": {
-      "description": "無法搜尋**{{displayName}}**Hypixel的狀態！",
+      "description": "找不到**{{displayName}}**的Hypixel狀態！",
       "title": "未找到狀態"
     },
     "playerLeaderboardNotFound": {
@@ -273,12 +273,12 @@
     },
     "premiumRequired": {
       "description": "點擊[這裡](https://statsify.net/premium)可以查看所有可用功能。",
-      "preview": "點擊[這裡](https://statsify.net/premium)可以查看所有可用功能。以下是此指令所做或更改內容的小預覽。",
+      "preview": "點擊[這裡](https://statsify.net/premium)可以查看所有可用功能。以下是此指令效果的簡單預覽。",
       "title": "執行此指令需要Statsify {{tier}}"
     },
     "staffOnly": {
       "description": "此指令僅適用於Statsify的職員！",
-      "preview": "下面是一些指令功能的小預覽",
+      "preview": "下面是此指令功能的小預覽",
       "title": "只供職員使用"
     },
     "tagNameTaken": {
@@ -298,8 +298,8 @@
       "title": "發生一個未知錯誤"
     },
     "unsupportedFileType": {
-      "description": "您上傳的文件不是此指令所支持的文件類型！",
-      "title": "不支持的文件類型"
+      "description": "您上傳的檔案不是此指令所支援的檔案類型！",
+      "title": "不支援的檔案類型"
     }
   },
   "here": "這裡",
@@ -318,7 +318,7 @@
     },
     "playerInput": {
       "label": "以玩家搜尋",
-      "placeholder": "輸入一位玩家的使用名，例如：j4cobi"
+      "placeholder": "輸入玩家的使用者名稱，例如：j4cobi"
     },
     "positionInput": {
       "label": "以排行榜排名搜尋",
@@ -327,7 +327,7 @@
   },
   "minecraft": {
     "available": "可使用",
-    "trimmedUUID": "裁剪過的UUID",
+    "trimmedUUID": "無連字號的UUID",
     "unavailable": "不可使用",
     "username": "用戶名"
   },
@@ -405,12 +405,12 @@
     "fortune": "額外硬幣技能值",
     "game": "遊戲",
     "game-total": "{{game}}總計",
-    "gamesPlayed": "遊玩過的遊戲",
+    "gamesPlayed": "遊戲場數",
     "giftsFound": "發現禮物數",
     "giftsSent": "送出禮物數",
     "goals": "進球數",
     "godfather": "額外生命技能值",
-    "godlikes": "無死通過次數",
+    "godlikes": "超神次數",
     "gold": "黃金數",
     "goldEarned": "獲得黃金數",
     "goldPickedUp": "撿起金錠數",
@@ -436,8 +436,8 @@
       "monthly": "每月",
       "monthly-gexp": "$t(stats.guild.monthly)$t(stats.guild.gexp)",
       "quests": "公會任務數",
-      "rank": "公會Rank",
-      "scaledGexp": "以比例值的公會經驗",
+      "rank": "公會職位",
+      "scaledGexp": "按比例計算的公會經驗值",
       "thisMonth": "本月",
       "thisWeek": "本週",
       "today": "今天",
@@ -458,7 +458,7 @@
     "hiderWins": "躲藏者勝利數",
     "highestKillstreak": "最高連續擊殺數",
     "highestScoreFinals": "決賽個人最佳分數",
-    "highestScoreQualifications": "淘汰賽個人最佳分數",
+    "highestScoreQualifications": "預賽個人最佳分數",
     "highestStreak": "最高連殺數",
     "hits": "擊中數",
     "humans-killed": "人類擊殺數",
@@ -489,7 +489,7 @@
     "levelsGained": "獲得等級",
     "lifetimeRenown": "累計聲望",
     "loginTime": "登入時間",
-    "logoutTime": "離線時間",
+    "logoutTime": "登出時間",
     "longestGame": "最長對局",
     "lootChests": "Loot Chest 數",
     "losses": "敗場數",
@@ -498,7 +498,7 @@
     "map": "地圖",
     "mastery": "精通",
     "maxPoints": "最佳分數",
-    "maxWave": "最佳紀錄",
+    "maxWave": "最高波數",
     "mlg": "MLG",
     "mode": "模式",
     "mostVampireKills": "最佳吸血鬼擊殺數",
@@ -579,7 +579,7 @@
     "tripleShot": "三連射",
     "trophyRate": "獲得獎盃率",
     "ultimate": "頂級技能",
-    "ultimatesCrafted": "製作次數",
+    "ultimatesCrafted": "神裝製作次數",
     "utility": "實用技能",
     "vampires-killed": "吸血鬼擊殺數",
     "version": "版本",
@@ -587,7 +587,7 @@
     "wallsFaced": "遊玩回合數",
     "wins": "獲勝數",
     "winstreak": "連勝記錄",
-    "witherDamage": "凋零怪傷害量",
+    "witherDamage": "對凋零怪傷害量",
     "witherKills": "凋零怪擊殺數",
     "wlr": "W/L比",
     "wool": "羊毛",
@@ -625,7 +625,7 @@
     "invite": "$t(emojis:socials.discord) 點擊**[這裡](<https://statsify.net/invite>)**來邀請Statsify到您自己的伺服器！",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)**提供額外的功能，例如客製化個人資料徽章。點擊**[這裡](<https://statsify.net/premium>)**來查找完整的福利清單！",
     "rankings": "$t(emojis:logos.iron) 擁有**[Statsify Premium](<https://statsify.net/premium>)**並執行`/rankings`可以查看您在排行榜中的最高排行",
-    "verify": "$t(emojis:check) 執行`/verify`可以在不輸入使用名的情況下執行命令，並獲得**降低10%的冷卻時間**",
+    "verify": "$t(emojis:check) 執行`/verify`可以在不輸入使用者名稱的情況下執行指令，並獲得**降低10%的冷卻時間**",
     "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
     "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
   },
@@ -653,7 +653,7 @@
       "title": "未驗證"
     },
     "requiredVerification": {
-      "description": "要執行此指令，您必須先通過驗證。執行`/verify`來驗證您的賬戶。",
+      "description": "要執行此指令，您必須先通過驗證。執行`/verify`來驗證您的帳戶。",
       "title": "需要驗證"
     },
     "successfulUnverification": "成功取消驗證您的帳戶！",

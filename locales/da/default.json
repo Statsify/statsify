@@ -4,7 +4,7 @@
     "file": "Upload en fil",
     "gtbhelper": "Det aktuelle hint",
     "guild-query": "Et guild-navn eller et guild-medlem",
-    "guild-type": "Typen af guild-søgning der skal udføres",
+    "guild-type": "Typen af guild-søgning",
     "mojang-player": "Et Minecraft-brugernavn eller UUID",
     "number": "Et tal",
     "player-leaderboard": "Vælg en rangliste",
@@ -49,7 +49,7 @@
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Se dine milepæle og estimater for {{name}}",
     "server": "Vis status for en Minecraft-server",
-    "skin": "Se nogens Minecraft-skin",
+    "skin": "Se en spillers Minecraft-skin",
     "socials": "Se de sociale medier, en spiller har linket på Hypixel",
     "status": "Se nogens Hypixel-status",
     "tags": "Manage support tags",
@@ -68,7 +68,7 @@
     "ticket-menu": "Send the ticket message to the channel",
     "unverify": "Fjern forbindelsen mellem dine Discord- og Minecraft-konti",
     "user": "View someone's Statsify user info",
-    "uuid": "Få nogens Minecraft-UUID",
+    "uuid": "Find en spillers Minecraft-UUID",
     "verify": "Forbind dine Discord- og Minecraft-konti",
     "watchdog": "Se antallet af Watchdog-bans på Hypixel",
     "reset-session": "Nulstil dine sessionsstatistikker"
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Vent venligst `{{time}}`, før du bruger `{{command}}` igen.\n\nSe, hvordan du kan reducere cooldowns [her](https://statsify.net/premium)",
+    "description": "Vent `{{time}}`, før du bruger `{{command}}` igen.\n\nSe [her](https://statsify.net/premium), hvordan du får kortere cooldowns",
     "title": "Aktiv cooldown"
   },
   "embeds": {
@@ -141,15 +141,15 @@
         "title": "Spil"
       },
       "session": {
-        "description": "Med `/session` lader Statsify dig tjekke dine statistikker, som om du begyndte at spille i dag. Med `/reset session` kan du nulstille dine sessionsstatistikker og starte en ny session.",
+        "description": "Med `/session` kan du tjekke dine statistikker på Statsify, som om du begyndte at spille i dag. Med `/reset session` kan du nulstille dine sessionsstatistikker og starte en ny session.",
         "title": "Sessioner"
       },
       "leaderboards": {
-        "description": "Statsify tilbyder tusindvis af ranglister gennem `/leaderboard`-kommandoen. Brug `/leaderboard`, vælg en spiltilstand, og vælg den rangliste, du vil se. Du kan trykke på søgeknappen for at søge efter en bestemt spiller eller position. Du kan også trykke på op- og ned-knapperne for at se flere sider.",
+        "description": "Statsify har tusindvis af ranglister, som du finder med `/leaderboard`-kommandoen. Brug `/leaderboard`, vælg en spiltilstand, og vælg den rangliste, du vil se. Tryk på søgeknappen for at søge efter en bestemt spiller eller position, eller brug op- og ned-knapperne til at se flere sider.",
         "title": "Ranglister"
       },
       "minecraft": {
-        "description": "Du kan se generel Minecraft-information som skins, UUID'er og kapper via henholdsvis `/skin`, `/uuid` og `/cape`. Statsify har også kommandoer til at generere Minecraft-tekst via `/text`. Se Minecraft-farver via `/colors`, og se en forhåndsvisning af Minecraft-servere via `/server`.",
+        "description": "Med `/skin`, `/uuid` og `/cape` kan du se generel Minecraft-information som skins, UUID'er og kapper. Statsify har også kommandoer til at lave Minecraft-tekst med `/text`. Du kan se Minecraft-farver med `/colors` og få en forhåndsvisning af Minecraft-servere med `/server`.",
         "title": "Minecraft"
       },
       "title": "Statsify-hjælp"
@@ -192,15 +192,15 @@
       "title": "Højere niveau kræves"
     },
     "invalidGuild": {
-      "description_id": "En guild med id'et `{{tag}}` kunne ikke findes!",
-      "description_name": "En guild med navnet `{{tag}}` kunne ikke findes!",
-      "description_player": "En guild med spilleren `{{tag}}` kunne ikke findes!",
+      "description_id": "Vi kunne ikke finde en guild med id'et `{{tag}}`!",
+      "description_name": "Vi kunne ikke finde en guild med navnet `{{tag}}`!",
+      "description_player": "Vi kunne ikke finde en guild med spilleren `{{tag}}`!",
       "title": "Ugyldig guild"
     },
     "invalidPlayer": {
-      "description_username": "En spiller med brugernavnet `{{tag}}` kunne ikke findes!",
-      "description_uuid": "En spiller med UUID'et `{{tag}}` kunne ikke findes!",
-      "description_discordId": "En spiller med Discord-id'et `{{tag}}` kunne ikke findes!",
+      "description_username": "Vi kunne ikke finde en spiller med brugernavnet `{{tag}}`!",
+      "description_uuid": "Vi kunne ikke finde en spiller med UUID'et `{{tag}}`!",
+      "description_discordId": "Vi kunne ikke finde en spiller med Discord-id'et `{{tag}}`!",
       "title": "Ugyldig spiller"
     },
     "invalidSession": {
@@ -212,7 +212,7 @@
       "title": "Ugyldig søgning"
     },
     "invalidServer": {
-      "description": "Serveren, du leder efter, eksisterer enten ikke eller er offline!",
+      "description": "Serveren, du leder efter, findes ikke eller er offline!",
       "title": "Ugyldig Minecraft-server"
     },
     "invalidTagName": {
@@ -252,7 +252,7 @@
       "title": "Mangler kappe"
     },
     "noGTBSolutions": {
-      "description": "Vi kunne ikke finde nogen løsninger på det angivne hint!",
+      "description": "Vi kunne ikke finde nogen løsninger, der passer til hintet!",
       "title": "Ingen Guess The Build-løsninger"
     },
     "noRankings": {
@@ -260,7 +260,7 @@
       "title": "Ingen rangeringer"
     },
     "noStatus": {
-      "description": "Hypixel-statussen for **{{displayName}}** kunne ikke findes!",
+      "description": "Vi kunne ikke finde Hypixel-statussen for **{{displayName}}**!",
       "title": "Status ikke fundet"
     },
     "playerLeaderboardNotFound": {
@@ -273,12 +273,12 @@
     },
     "premiumRequired": {
       "description": "Se alle de tilgængelige funktioner [her](https://statsify.net/premium).",
-      "preview": "Se alle de tilgængelige funktioner [her](https://statsify.net/premium). Nedenfor er en lille forhåndsvisning af, hvad kommandoen gør/ændrer.",
-      "title": "Statsify {{tier}} kræves for at bruge denne kommando"
+      "preview": "Se alle de tilgængelige funktioner [her](https://statsify.net/premium). Nedenfor kan du se et lille eksempel på, hvad kommandoen gør/ændrer.",
+      "title": "Du skal have Statsify {{tier}} for at bruge denne kommando"
     },
     "staffOnly": {
       "description": "Denne kommando er kun tilgængelig for Statsify-teamet!",
-      "preview": "Nedenfor er en lille forhåndsvisning af, hvordan kommandoen fungerer",
+      "preview": "Nedenfor kan du se et lille eksempel på, hvordan kommandoen fungerer",
       "title": "Kun for staff"
     },
     "tagNameTaken": {
@@ -298,7 +298,7 @@
       "title": "Der opstod en ukendt fejl"
     },
     "unsupportedFileType": {
-      "description": "Den fil, du uploadede, er ikke en understøttet filtype til denne kommando!",
+      "description": "Denne kommando understøtter ikke filtypen på den fil, du uploadede!",
       "title": "Filtypen understøttes ikke"
     }
   },
@@ -349,7 +349,7 @@
     "bestRound": "Bedste runde",
     "bestTime": "Bedste tid",
     "bestWinstreak": "Bedste winstreak",
-    "bigShot": "Stort skud",
+    "bigShot": "Big Shot",
     "blocksBroken": "Blokke ødelagt",
     "blocksPlaced": "Blokke placeret",
     "blocksRan": "Blokke løbet",
@@ -373,7 +373,7 @@
     "correctGuesses": "Korrekte gæt",
     "damage": "Skade",
     "deaths": "Dødsfald",
-    "detectiveWins": "Detektivsejre",
+    "detectiveWins": "Sejre som detektiv",
     "diagonalLong": "Diagonal (lang)",
     "diagonalMedium": "Diagonal (mellem)",
     "diagonalShort": "Diagonal (kort)",
@@ -414,7 +414,7 @@
     "gold": "Guld",
     "goldEarned": "Guld optjent",
     "goldPickedUp": "Guld samlet op",
-    "goldRate": "Guldrate",
+    "goldRate": "Guldprocent",
     "goldSpent": "Guld brugt",
     "goldTrophies": "Guldtrofæer",
     "grandPrixTokens": "GP Tokens",
@@ -453,7 +453,7 @@
     "headstart": "Headstart",
     "healing": "Healing",
     "heroKills": "Heltedrab",
-    "heroWins": "Heltesejre",
+    "heroWins": "Sejre som helt",
     "hidden": "Skjult",
     "hiderWins": "Hider-sejre",
     "highestKillstreak": "Højeste killstreak",
@@ -481,7 +481,7 @@
     "lapsCompleted": "Omgange",
     "lastAction": "Seneste handling",
     "lastActionTime": "Tid for seneste handling",
-    "lastAliveGames": "Gange sidst i live",
+    "lastAliveGames": "Sidste overlevende",
     "lastGame": "Seneste spil",
     "lastLogin": "Seneste login",
     "layers": "Lag",
@@ -503,7 +503,7 @@
     "mode": "Tilstand",
     "mostVampireKills": "Flest vampyrer dræbt",
     "mounts": "Mounts",
-    "murdererWins": "Mordersejre",
+    "murdererWins": "Sejre som morder",
     "mysticsEnchanted": "Mystics fortryllet",
     "mythic-favor": "Mythic Favor",
     "networkLevel": "Netværksniveau",
@@ -519,7 +519,7 @@
     "pingRange": "Ping-interval",
     "playtime": "Spilletid",
     "points": "Point",
-    "poopCollected": "Lort opsamlet",
+    "poopCollected": "Bæ samlet op",
     "powerKicks": "Kraftspark",
     "powerupActivations": "Power-up-aktiveringer",
     "powerups": "Power-ups",
@@ -562,7 +562,7 @@
     "superVotes": "Superstemmer",
     "superluck": "Superluck",
     "support": "Support",
-    "survivals": "Overlevelser",
+    "survivals": "Gange overlevet",
     "survivorWins": "Sejre som overlevende",
     "tags": "Tags",
     "tauntsUsed": "Taunts brugt",
@@ -576,15 +576,15 @@
     "transfusion": "Transfusion",
     "trapKills": "Fældedrab",
     "trigger": "Trigger",
-    "tripleShot": "Tredobbelt skud",
-    "trophyRate": "Trofærate",
+    "tripleShot": "Triple Shot",
+    "trophyRate": "Trofæprocent",
     "ultimate": "Ultimate",
     "ultimatesCrafted": "Ultimates craftet",
     "utility": "Utility",
     "vampires-killed": "Vampyrer dræbt",
     "version": "Version",
     "votes": "Stemmer",
-    "wallsFaced": "Vægge mødt",
+    "wallsFaced": "Antal vægge",
     "wins": "Sejre",
     "winstreak": "Winstreak",
     "witherDamage": "Wither-skade",
@@ -603,7 +603,7 @@
     "totalExp": "EXP i alt",
     "gamesFinished": "Spil gennemført",
     "flawlessGames": "Fejlfri spil",
-    "fails": "Fejl",
+    "fails": "Fejlede forsøg",
     "mapsCompleted": "Gennemførte kort",
     "arcadeWins": "Arcade-sejre",
     "spec": "Spec",
@@ -623,7 +623,7 @@
   "tips": {
     "discord": "$t(emojis:socials.discord) Bliv medlem af vores **$t(socials.discord)**, og få **20% kortere cooldowns** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klik **[her](<https://statsify.net/invite>)** for at invitere Statsify til din egen server!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** tilbyder ekstra funktioner som personlige profilbadges. Se hele listen over fordele **[her](<https://statsify.net/premium>)**!",
+    "premium": "$t(emojis:logos.gold) Med **[Statsify Premium](<https://statsify.net/premium>)** får du ekstra funktioner som personlige profilbadges. Se hele listen over fordele **[her](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Se dine bedste ranglistepositioner med **[Statsify Premium](<https://statsify.net/premium>)** ved at bruge `/rankings`",
     "verify": "$t(emojis:check) Brug `/verify`, så du kan bruge kommandoer uden at skrive dit brugernavn og samtidig få **10% kortere cooldowns**",
     "resetSession": "$t(emojis:reset) Du kan **nulstille** dine sessionsstatistikker med `/reset session`.",

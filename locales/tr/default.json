@@ -43,7 +43,7 @@
     "invite": "Statsify'ı davet edin",
     "language": "Yanıtları gördüğünüz dili değiştirin",
     "leaderboard-command": "{{name}} leaderboardlarını görüntüleyin",
-    "ping": "Statsify'ın kurucularını ve yardımcılarını görüntüleyin",
+    "ping": "Statsify'ın kurucularını ve katkıda bulunanları görüntüleyin",
     "rankings": "En yüksek leaderboard pozisyonlarınızı görüntüleyin",
     "rankings-command": "En yüksek {{name}} leaderboard pozisyonlarınızı görüntüleyin",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
@@ -86,7 +86,7 @@
       "set": "$t(emojis:config.success) Alt bilginiz başarıyla güncellendi."
     },
     "language": {
-      "description": "$t(emojis:config.success) Diliniz `{{locale}}`'ye güncellendi."
+      "description": "$t(emojis:config.success) Diliniz `{{locale}}` olarak güncellendi."
     },
     "theme": {
       "profile": "Profilinizde tema böyle görünecek",
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Lütfen `{{command}}` komutunu tekrar kullanmadan önce `{{time}}` bekleyin\n\nCooldown azaltmayı [buradan](https://statsify.net/premium) öğrenebilirsiniz",
+    "description": "`{{command}}` komutunu tekrar kullanmak için lütfen `{{time}}` bekleyin.\n\nCooldown'u nasıl azaltabileceğinizi [buradan](https://statsify.net/premium) öğrenebilirsiniz.",
     "title": "Aktif Cooldown"
   },
   "embeds": {
@@ -109,7 +109,7 @@
       "color": "Renk",
       "italic": "İtalik",
       "mainHex": "Ana Renk Kodu",
-      "obfuscated": "Karma",
+      "obfuscated": "Karışık",
       "reset": "Sıfırlama",
       "shadowHex": "Gölge Renk Kodu",
       "strikethrough": "Üstü çizili",
@@ -137,7 +137,7 @@
     "help": {
       "description": "Yardıma mı ihtiyacınız var? Bize doğrudan ulaşmak için $t(socials.discord) sunucumuza katılın ve bir ticket açın.",
       "games": {
-        "description": "Statsify Hypixel'daki çoğu oyunu destekler. Bir oyundaki istatistiklerinizi görmek için `/[oyun]` yazın. Örneğin BedWars istatistiklerinizi görmek için `/bedwars` yazabilirsiniz.",
+        "description": "Statsify Hypixel'deki çoğu oyunu destekler. Bir oyundaki istatistiklerinizi görmek için `/[oyun]` yazın. Örneğin BedWars istatistiklerinizi görmek için `/bedwars` yazabilirsiniz.",
         "title": "Oyunlar"
       },
       "session": {
@@ -145,7 +145,7 @@
         "title": "Oturumlar"
       },
       "leaderboards": {
-        "description": "Statsify `/leaderboard` komutu ile binlerce leaderboard sunar. `/leaderboard` yazın, sonra oyun modunu seçin, ve görüntülenecek leaderboard seçin. Belirli bir oyuncuyu veya pozisyonu aramak için arama butonuna tıklayabilirsiniz. Ayrıca yukarı ve aşağı butonlarına tıklayarak daha fazla sayfa görüntüleyebilirsiniz.",
+        "description": "Statsify `/leaderboard` komutu ile binlerce leaderboard sunar. `/leaderboard` yazın, sonra oyun modunu seçin ve görüntülenecek bir leaderboard seçin. Belirli bir oyuncuyu veya pozisyonu aramak için arama butonuna tıklayabilirsiniz. Ayrıca yukarı ve aşağı butonlarına tıklayarak daha fazla sayfa görüntüleyebilirsiniz.",
         "title": "Leaderboardlar"
       },
       "minecraft": {
@@ -159,8 +159,8 @@
       "title": "Statsify Bağlantıları"
     },
     "ping": {
-      "contributors": "Yardımcılar",
-      "core": "Çekirdek",
+      "contributors": "Katkıda Bulunanlar",
+      "core": "Çekirdek Ekip",
       "title": "Statsify Credits",
       "translators": "Çevirenler"
     },
@@ -188,8 +188,8 @@
       "title": "Geçersiz Guild"
     },
     "higherTierRequiredForIcon": {
-      "description": "Bu ikonu açmak için daha yüksek bir premium aşama almanız gerekir!",
-      "title": "Daha Yüksek Aşama Gerekli"
+      "description": "Bu ikonu açmak için daha yüksek bir premium kademe almanız gerekir!",
+      "title": "Daha Yüksek Kademe Gerekli"
     },
     "invalidGuild": {
       "description_id": "`{{tag}}` id'sine sahip bir guild bulunamadı!",
@@ -205,10 +205,10 @@
     },
     "invalidSession": {
       "title": "Geçersiz Oturum",
-      "description": "**{{displayName}}** oyuncusunun aktif bir oturumu yok. Doğrulanmışken`/session` komutu ile bir oturum açabilirler."
+      "description": "**{{displayName}}** oyuncusunun aktif bir oturumu yok. Doğrulanmışken `/session` komutu ile bir oturum açabilir."
     },
     "invalidSearch": {
-      "description": "Aradığınız şeyi tam olarak bulamadık!\nBir kullanıcı adı, uuid veya discord etiketi girin.",
+      "description": "Tam olarak ne aradığınızı anlayamadık!\nBir kullanıcı adı, uuid veya discord etiketi girin.",
       "title": "Geçersiz Arama"
     },
     "invalidServer": {
@@ -260,25 +260,25 @@
       "title": "Sıralama Yok"
     },
     "noStatus": {
-      "description": "**{{displayName}}** adlı oyuncunun Hypixel statüsü bulunamadı!",
-      "title": "Statü Bulunamadı"
+      "description": "**{{displayName}}** adlı oyuncunun Hypixel durumu bulunamadı!",
+      "title": "Durum Bulunamadı"
     },
     "playerLeaderboardNotFound": {
       "description": "Aradığınız `oyuncu`yu bulamadık!",
       "title": "Geçersiz Oyuncu"
     },
     "playerNotInGuild": {
-      "description": "**{{displayName}}** bir guild'in içinde değil!",
+      "description": "**{{displayName}}** hiçbir guild'e üye değil!",
       "title": "Geçersiz Guild"
     },
     "premiumRequired": {
       "description": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz.",
-      "preview": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz. Aşağıda komutun ne yaptığının/değiştirdiğinin küçük bir ön izlenimi bulunmakta.",
+      "preview": "Tüm özelliklere [buradan](https://statsify.net/premium) bakabilirsiniz. Aşağıda komutun ne yaptığını/değiştirdiğini gösteren küçük bir ön izleme var.",
       "title": "Bu komutu kullanabilmek için Statsify {{tier}} gerekli"
     },
     "staffOnly": {
       "description": "Bu komut sadece Statsify personelleri tarafından kullanılabilir!",
-      "preview": "Aşağıda komutun nasıl çalıştığı hakkında küçük bir ön izlenim bulunmakta",
+      "preview": "Aşağıda komutun nasıl çalıştığı hakkında küçük bir ön izleme bulunmakta",
       "title": "Sadece Personel"
     },
     "tagNameTaken": {
@@ -304,7 +304,7 @@
   },
   "here": "Buraya tıklayın",
   "historical": {
-    "newSession": "**{{displayName}}**'in oturum istatistikleri Statsify'da ilk defa görüntülendi.",
+    "newSession": "**{{displayName}}** adlı oyuncunun oturum istatistikleri Statsify'da ilk defa görüntülendi.",
     "setSessionReset": "Oturum istatistikleriniz başarıyla sıfırlandı.",
     "deleteSession": "Oturum istatistikleriniz başarıyla silindi."
   },
@@ -326,9 +326,9 @@
     }
   },
   "minecraft": {
-    "available": "Mevcut",
+    "available": "Boşta",
     "trimmedUUID": "Kısaltılmış UUID",
-    "unavailable": "Meşgul",
+    "unavailable": "Alınmış",
     "username": "Kullanıcı Adı"
   },
   "overall": "Genel",
@@ -356,19 +356,19 @@
     "bombsDefused": "Etkisiz Hale Getirilen Bomba",
     "bombsPlanted": "Yerleştirilen Bomba",
     "bounty": "Bounty",
-    "bountyKills": "Bounty Öldürme",
+    "bountyKills": "Bounty Öldürmeleri",
     "bowHits": "İsabetli Ok",
-    "bowKills": "Yay Öldürme",
+    "bowKills": "Yay Öldürmeleri",
     "bowShots": "Atılan Ok",
     "boxesPickedUp": "Toplanan Kutu",
     "bridging": "Bridging",
     "bridgingRecords": "Bridging Rekorları",
-    "bronzeTrophies": "Bronz Madalyalar",
+    "bronzeTrophies": "Bronz Kupalar",
     "candyFound": "Bulunan Şekerler",
     "challenges": "Mücadeleler",
     "checkpoints": "Kontrol Noktaları",
     "class": "Sınıf",
-    "coins": "Altınlar",
+    "coins": "Coinler",
     "contracts": "Sözleşmeler",
     "correctGuesses": "Doğru Tahminler",
     "damage": "Hasar",
@@ -383,19 +383,19 @@
     "eggsFound": "Bulunan Yumurtalar",
     "emeralds": "Zümrütler",
     "empireKills": "Defender Öldürmeleri",
-    "emblem": "Rozet",
+    "emblem": "Amblem",
     "ended": "Bitti",
     "endurance": "Endurance",
     "event-level": "Event Seviyesi",
     "event-exp": "Event EXP",
     "exp": "EXP",
     "expGained": "Elde Edilen EXP",
-    "extraUltimates": "Fazla Ultimate",
+    "extraUltimates": "Ekstra Ultimate",
     "fastestDetectiveWin": "En Hızlı Dedektif Kazanması",
     "fastestMurdererWin": "En Hızlı Katil Kazanması",
     "fastestWin": "En Hızlı Kazanma",
     "fastestWoolCapture": "En Hızlı Yakalama",
-    "finalAssists": "Final Assistler",
+    "finalAssists": "Final Asistler",
     "finalDeaths": "Final Ölümler",
     "finalKills": "Final Öldürmeler",
     "fireballJumping": "Fireball Jumping",
@@ -414,9 +414,9 @@
     "gold": "Altın",
     "goldEarned": "Kazanılan Altın",
     "goldPickedUp": "Toplanan Altın",
-    "goldRate": "Altın Madalya Oranı",
+    "goldRate": "Altın Kupa Oranı",
     "goldSpent": "Harcanan Altın",
-    "goldTrophies": "Altın Madalyalar",
+    "goldTrophies": "Altın Kupalar",
     "grandPrixTokens": "GP Jetonları",
     "guild": {
       "averageMemberGexp": "Ortalama Üye GEXP'si",
@@ -452,13 +452,13 @@
     "headshots": "Headshotlar",
     "headstart": "Headstart",
     "healing": "Şifa",
-    "heroKills": "Kahraman Öldürme",
+    "heroKills": "Kahraman Öldürmeleri",
     "heroWins": "Kahraman Kazanmaları",
     "hidden": "Gizli",
     "hiderWins": "Saklanan Kazanmaları",
     "highestKillstreak": "En Yüksek Killstreak",
-    "highestScoreFinals": "Finaller Kişisel En İyi Skor",
-    "highestScoreQualifications": "Qualifiers Kişisel En İyi Skor",
+    "highestScoreFinals": "Finallerde Kişisel En İyi Skor",
+    "highestScoreQualifications": "Elemelerde Kişisel En İyi Skor",
     "highestStreak": "En Yüksek Streak",
     "hits": "Vuruşlar",
     "humans-killed": "Öldürülen İnsan",
@@ -487,7 +487,7 @@
     "layers": "Katmanlar",
     "level": "Seviye",
     "levelsGained": "Elde Edilen Seviyeler",
-    "lifetimeRenown": "Tüm Zamanların Toplam Renown",
+    "lifetimeRenown": "Tüm Zamanların Toplam Renown'u",
     "loginTime": "Giriş Zamanı",
     "logoutTime": "Çıkış Zamanı",
     "longestGame": "En Uzun Oyun",
@@ -501,15 +501,15 @@
     "maxWave": "Maksimum Dalga",
     "mlg": "MLG",
     "mode": "Mod",
-    "mostVampireKills": "En Çok Vampir Öldürmeleri",
-    "mounts": "Binişler",
+    "mostVampireKills": "En Çok Vampir Öldürme",
+    "mounts": "Binekler",
     "murdererWins": "Katil Kazanmaları",
-    "mysticsEnchanted": "Büyülenen Mistikler",
+    "mysticsEnchanted": "Büyülenen Mystic'ler",
     "mythic-favor": "Mitik Favor",
     "networkLevel": "Network Seviyesi",
     "notAvailable": "Yok",
-    "objectives": "Objektifler",
-    "offensive": "Saldırgan",
+    "objectives": "Hedefler",
+    "offensive": "Saldırı",
     "offline": "Çevrimdışı",
     "online": "Çevrimiçi",
     "opals": "Opallar",
@@ -528,7 +528,7 @@
     "progression": {
       "exp": "EXP İlerlemesi",
       "gexp": "GEXP İlerlemesi",
-      "goldTrophy": "Altın Madalya İlerlemesi",
+      "goldTrophy": "Altın Kupa İlerlemesi",
       "kill": "Öldürme İlerlemesi",
       "score": "Skor İlerlemesi",
       "win": "Kazanma İlerlemesi"
@@ -543,16 +543,16 @@
     "score": "Skor",
     "seekerWins": "Arayan Kazanmaları",
     "shotAccuracy": "Atış Doğruluğu",
-    "shotsFired": "Ateşlenen Atış",
+    "shotsFired": "Yapılan Atış",
     "silver": "Gümüş",
-    "silverTrophies": "Gümüş Madalyalar",
+    "silverTrophies": "Gümüş Kupalar",
     "slumberTickets": "Slumber Bileti",
     "soloWins": "Solo Kazanmalar",
     "souls": "Ruhlar",
-    "coinConversions": "Altın Dönüşümleri",
+    "coinConversions": "Coin Dönüşümleri",
     "starsEarned": "Elde Edilen Yıldızlar",
     "started": "Başladığı Zaman",
-    "status": "Statü",
+    "status": "Durum",
     "straightLong": "Düz Uzun",
     "straightMedium": "Düz Orta",
     "straightShort": "Düz Kısa",
@@ -566,18 +566,18 @@
     "survivorWins": "Sağ Kalan Kazanmaları",
     "tags": "Tagler",
     "tauntsUsed": "Kullanılan Tauntlar",
-    "thrownKnifeKills": "Atılan Bıçak Öldürme",
+    "thrownKnifeKills": "Atılan Bıçak Öldürmeleri",
     "title": "Unvan",
     "tokens": "Jetonlar",
     "total": "Toplam",
     "totalSlumberTickets": "Toplam Slumber Bileti",
-    "totalTrophies": "Toplam Madalyalar",
+    "totalTrophies": "Toplam Kupalar",
     "trail": "İz",
     "transfusion": "Transfusion",
-    "trapKills": "Tuzak Öldürme",
-    "trigger": "Tetikleme",
+    "trapKills": "Tuzak Öldürmeleri",
+    "trigger": "Tetik",
     "tripleShot": "Triple Shot",
-    "trophyRate": "Madalya Oranı",
+    "trophyRate": "Kupa Oranı",
     "ultimate": "Ultimate",
     "ultimatesCrafted": "Üretilen Ultimate",
     "utility": "Yardımcı",
@@ -632,18 +632,18 @@
   "verification": {
     "invalidCode": {
       "title": "Geçersiz Doğrulanma Kodu",
-      "description": "Doğrulanma kodunu kontrol et ya da bu aşamaları takip ederek yeniden dene: ",
+      "description": "Doğrulanma kodunuzu kontrol edin ya da bu aşamaları takip ederek yeniden deneyin: ",
       "button": "Kılavuz İzle"
     },
     "instructions": {
-      "title": "Minecraft Hesabını Statsify'a Bağla",
+      "title": "Minecraft Hesabınızı Statsify'a Bağlayın",
       "steps": {
         "one": "**Minecraft**'ı (`1.7.10` - `1.19.4`) açın ve sunucu listesine gidin",
-        "two": "**`verify.statsify.net`** sunucusuna bağlan ve gösterilen kodu kopyala",
-        "three": "**Discord**'a geri gel ve alttaki düğmeye tıkla, sonra kodunu yaz"
+        "two": "**`verify.statsify.net`** sunucusuna bağlanın ve gösterilen kodu kopyalayın",
+        "three": "**Discord**'a geri gelin ve alttaki düğmeye tıklayın, sonra kodunuzu yazın"
       },
       "modal": {
-        "title": "Doğrulanma Kodunu gir",
+        "title": "Doğrulanma Kodunuzu Girin",
         "input": "Doğrulama Kodu"
       },
       "button": "Doğrulanma Kodu Gir"
@@ -657,6 +657,6 @@
       "title": "Doğrulanma Gerekli"
     },
     "successfulUnverification": "Hesabınızdaki doğrulama başarıyla kaldırıldı!",
-    "successfulVerification": "Artık **{{displayName}}** adlı kullanıcıya doğrulandınız"
+    "successfulVerification": "Artık **{{displayName}}** olarak doğrulandınız"
   }
 }

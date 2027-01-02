@@ -6,7 +6,7 @@
     "guild-query": "Название гильдии или участника гильдии",
     "guild-type": "Тип поиска гильдии для выполнения",
     "mojang-player": "Имя пользователя Minecraft или UUID",
-    "number": "Номер",
+    "number": "Число",
     "player-leaderboard": "Выберите таблицу лидеров",
     "reason": "The reason for closing the support ticket",
     "server": "Имя сервера Minecraft или IP сервера",
@@ -38,12 +38,12 @@
     "guild-top": "Посмотреть список лучших вкладчиков GEXP",
     "help": "Основное описание того, что Statsify делает для вас и вашего сервера",
     "session-command": "Посмотреть статистику игровой сессии в {{name}}",
-    "session-delete": "Удалить статистику своей сессии",
+    "session-delete": "Удалить статистику игровой сессии",
     "hypixel-command": "Посмотреть свою статистику {{name}}",
     "invite": "Пригласить Statsify",
     "language": "Изменить язык, на котором вы видите ответы",
     "leaderboard-command": "Посмотреть таблицу лидеров в {{name}}",
-    "ping": "Просмотреть создателей и участников Statsify",
+    "ping": "Узнать, кто создал Statsify и помогает проекту",
     "rankings": "Просмотреть свои лучшие позиции в таблице лидеров",
     "rankings-command": "Просмотреть свои лучшие позиции в таблице лидеров {{name}}",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
@@ -76,26 +76,26 @@
   "config": {
     "badge": {
       "profile": "Вот как будет выглядеть ваш значок на ваших профилях",
-      "reset": "$t(emojis:config.reset) Ваш значок успешно сброшен.",
-      "set": "$t(emojis:config.success) Ваш значок успешно обновлён.",
+      "reset": "$t(emojis:config.reset) Значок сброшен.",
+      "set": "$t(emojis:config.success) Значок обновлён.",
       "view": "$t(emojis:config.view) Ваш текущий значок:"
     },
     "footer": {
       "profile": "Вот как будет выглядеть нижний колонтитул на ваших профилях",
-      "reset": "$t(emojis:config.reset) Ваш нижний колонтитул успешно сброшен.",
-      "set": "$t(emojis:config.success) Ваш нижний колонтитул успешно обновлён."
+      "reset": "$t(emojis:config.reset) Нижний колонтитул сброшен.",
+      "set": "$t(emojis:config.success) Нижний колонтитул обновлён."
     },
     "language": {
-      "description": "$t(emojis:config.success) Ваш язык успешно изменён на `{{locale}}`."
+      "description": "$t(emojis:config.success) Язык изменён на `{{locale}}`."
     },
     "theme": {
       "profile": "Вот как будет выглядеть тема на ваших профилях",
-      "set": "$t(emojis:config.success) Ваша тема успешно обновлена.",
+      "set": "$t(emojis:config.success) Тема обновлена.",
       "view": "$t(emojis:config.view) Ваша текущая тема:"
     }
   },
   "cooldown": {
-    "description": "Пожалуйста, подождите `{{time}}`, прежде чем снова использовать `{{command}}`.\n\nУзнайте, как уменьшить время, [здесь](https://statsify.net/premium)",
+    "description": "Пожалуйста, подождите `{{time}}`, прежде чем снова использовать `{{command}}`.\n\nКак сократить перезарядку, можно узнать [здесь](https://statsify.net/premium)",
     "title": "Активная перезарядка"
   },
   "embeds": {
@@ -113,7 +113,7 @@
       "reset": "Сброс",
       "shadowHex": "Цвет тени",
       "strikethrough": "Зачёркнутый",
-      "title": "Minecraft цветовые коды",
+      "title": "Цветовые коды Minecraft",
       "underline": "Подчёркивание"
     },
     "deletePlayer": {
@@ -155,7 +155,7 @@
       "title": "Помощь Statsify"
     },
     "invite": {
-      "description": "Нажмите на ссылку ниже, чтобы пригласить Statsify в свой discord сервер.",
+      "description": "Нажмите на ссылку ниже, чтобы пригласить Statsify на свой Discord-сервер.",
       "title": "Ссылки Statsify"
     },
     "ping": {
@@ -188,7 +188,7 @@
       "title": "Неверная гильдия"
     },
     "higherTierRequiredForIcon": {
-      "description": "Чтобы разблокировать этот значок, необходимо приобрести более высокий уровень премиум!",
+      "description": "Чтобы разблокировать этот значок, необходимо приобрести более высокий уровень премиума!",
       "title": "Требуется более высокий уровень"
     },
     "invalidGuild": {
@@ -208,11 +208,11 @@
       "description": "У игрока **{{displayName}}** нет активных игровых сессий. Этот игрок может начать игровую сессию с помощью команды `/session`, но только при условии, что он верифицирован."
     },
     "invalidSearch": {
-      "description": "Мы не смогли выяснить, что именно вы искали!\nВведите имя пользователя, uuid, или discord.",
+      "description": "Мы не смогли выяснить, что именно вы искали!\nВведите имя пользователя, uuid или упоминание в Discord.",
       "title": "Неверный поиск"
     },
     "invalidServer": {
-      "description": "Сервер, который вы ищете, либо не существует или недоступен!",
+      "description": "Сервер, который вы ищете, либо не существует, либо недоступен!",
       "title": "Недействительный сервер Minecraft"
     },
     "invalidTagName": {
@@ -236,7 +236,7 @@
       "title": "Таблица лидеров не найдена"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> не является **верифицированным**. Чтобы упомянуть их, они должны выполнить команду `/verify` для подтверждения своей учетной записи.",
+      "description": "<@{{tag}}> не является **верифицированным**. Чтобы этого пользователя можно было упомянуть, он должен выполнить команду `/verify` для подтверждения своей учетной записи.",
       "title": "Отсутствующая верификация"
     },
     "missingPlayerVerification": {
@@ -244,7 +244,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Чтобы иметь возможность выполнять команды без имени пользователя, вы должны быть верифицированы. Для проверки выполните команду `/verify` и повторите попытку.",
+      "description": "Чтобы иметь возможность выполнять команды без имени пользователя, вы должны быть верифицированы. Для верификации выполните команду `/verify` и повторите попытку.",
       "title": "Отсутствующая верификация"
     },
     "noCape": {
@@ -260,7 +260,7 @@
       "title": "Нет рейтинга"
     },
     "noStatus": {
-      "description": "Последний Hypixel статус игрока **{{displayName}}** не найден!",
+      "description": "Не удалось найти статус игрока **{{displayName}}** на Hypixel!",
       "title": "Статус не найден"
     },
     "playerLeaderboardNotFound": {
@@ -269,16 +269,16 @@
     },
     "playerNotInGuild": {
       "description": "**{{displayName}}** не в гильдии!",
-      "title": "Недопустимая гильдия"
+      "title": "Неверная гильдия"
     },
     "premiumRequired": {
       "description": "Посмотрите все доступные функции [здесь](https://statsify.net/premium).",
-      "preview": "Ознакомьтесь со всеми доступными функциями [здесь](https://statsify.net/premium). Ниже приведен небольшой обзор того, что делает/изменяет команда.",
+      "preview": "Все доступные функции можно посмотреть [здесь](https://statsify.net/premium). Ниже небольшой пример того, что делает или меняет эта команда.",
       "title": "Для выполнения этой команды требуется Statsify {{tier}}"
     },
     "staffOnly": {
       "description": "Эта команда доступна только для сотрудников Statsify!",
-      "preview": "Ниже приведен небольшой предварительный обзор того, как функционируют команды",
+      "preview": "Ниже приведен небольшой предварительный обзор того, как функционирует команда",
       "title": "Только для сотрудников"
     },
     "tagNameTaken": {
@@ -304,9 +304,9 @@
   },
   "here": "Здесь",
   "historical": {
-    "newSession": "Статистика сессии **{{displayName}}** впервые проверена в Statsify.",
-    "setSessionReset": "Статистика сессии успешно сброшена.",
-    "deleteSession": "Статистика сессии успешно удалена."
+    "newSession": "Статистику игровой сессии **{{displayName}}** впервые посмотрели в Statsify.",
+    "setSessionReset": "Статистика игровой сессии сброшена.",
+    "deleteSession": "Статистика игровой сессии удалена."
   },
   "leaderboard": {
     "guildInput": {
@@ -314,7 +314,7 @@
       "placeholder": "Введите имя гильдии, например: Rebel"
     },
     "modal": {
-      "title": "Поиск таблицы лидеров"
+      "title": "Поиск по таблице лидеров"
     },
     "playerInput": {
       "label": "Поиск по игроку",
@@ -358,7 +358,7 @@
     "bounty": "Награда",
     "bountyKills": "Убийств с наградой",
     "bowHits": "Попаданий из лука",
-    "bowKills": "Убийств с лука",
+    "bowKills": "Убийств из лука",
     "bowShots": "Выстрелов из лука",
     "boxesPickedUp": "Ящиков собрано",
     "bridging": "Bridging",
@@ -399,7 +399,7 @@
     "finalDeaths": "Финальных смертей",
     "finalKills": "Финальных убийств",
     "fireballJumping": "Fireball Jumping",
-    "firstLogin": "Первый логин",
+    "firstLogin": "Первый вход",
     "fkdr": "FKDR",
     "forcefieldTime": "Времени в Силовом поле",
     "fortune": "Fortune",
@@ -436,7 +436,7 @@
       "monthly": "Месячный",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Задания гильдии",
-      "rank": "Ранг гильдии",
+      "rank": "Ранг в гильдии",
       "scaledGexp": "Масштабированный GEXP",
       "thisMonth": "В этом месяце",
       "thisWeek": "На этой неделе",
@@ -481,7 +481,7 @@
     "lapsCompleted": "Кругов",
     "lastAction": "Последнее действие",
     "lastActionTime": "Время последнего действия",
-    "lastAliveGames": "Раз последним выжившим",
+    "lastAliveGames": "Раз остался последним",
     "lastGame": "Последняя игра",
     "lastLogin": "Последний вход",
     "layers": "Слоев",
@@ -501,7 +501,7 @@
     "maxWave": "Макс. Волна",
     "mlg": "MLG",
     "mode": "Режим",
-    "mostVampireKills": "Наибольшее число убийств вампиров",
+    "mostVampireKills": "Рекорд убийств вампиров",
     "mounts": "Залезаний",
     "murdererWins": "Побед за убийцу",
     "mysticsEnchanted": "Мистиков зачаровано",
@@ -551,7 +551,7 @@
     "souls": "Душ",
     "coinConversions": "Конвертаций монет",
     "starsEarned": "Звёзд заработано",
-    "started": "Начал",
+    "started": "Начато",
     "status": "Статус",
     "straightLong": "Длинная прямая",
     "straightMedium": "Средняя прямая",
@@ -559,14 +559,14 @@
     "successRate": "Успешность",
     "successes": "Удачных попыток",
     "suicides": "Суицидов",
-    "superVotes": "Супер голосов",
+    "superVotes": "Суперголосов",
     "superluck": "Superluck",
     "support": "Поддержка",
     "survivals": "Выживаний",
     "survivorWins": "Побед за выживших",
-    "tags": "Тегов",
+    "tags": "Осалено игроков",
     "tauntsUsed": "Использовано насмешек",
-    "thrownKnifeKills": "Убийств с брошенным ножом",
+    "thrownKnifeKills": "Убийств брошенным ножом",
     "title": "Титул",
     "tokens": "Токенов",
     "total": "Всего",
@@ -578,7 +578,7 @@
     "trigger": "Триггер",
     "tripleShot": "Тройных выстрелов",
     "trophyRate": "Шанс трофея",
-    "ultimate": "Способность",
+    "ultimate": "Ульта",
     "ultimatesCrafted": "Ультимейтов создано",
     "utility": "Утилита",
     "vampires-killed": "Убито вампиров",
@@ -621,10 +621,10 @@
     "grenadeKills": "Убийств гранатой"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Присоединяйтесь к нашему **$t(socials.discord)** и получайте **перезарядку на 20% ниже** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Присоединяйтесь к нашему **$t(socials.discord)** и получайте **перезарядку на 20% короче** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Нажмите **[здесь](<https://statsify.net/invite>)**, чтобы пригласить Statsify на свой сервер!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** предлагает дополнительные возможности, такие как персонализированные значки профиля. Найдите полный список преимуществ **[здесь](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Просматривайте свои лучшие позиции в таблицах лидеров с **[Statsify Premium](<https://statsify.net/premium>)**, используя `/rankings`",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** даёт дополнительные возможности, например персональные значки профиля. Полный список преимуществ **[здесь](<https://statsify.net/premium>)**!",
+    "rankings": "$t(emojis:logos.iron) С **[Statsify Premium](<https://statsify.net/premium>)** можно посмотреть свои лучшие позиции в таблицах лидеров командой `/rankings`",
     "verify": "$t(emojis:check) Запустите `/verify` для выполнения команд без вставки имени пользователя и получите **перезарядку на 10% ниже**",
     "resetSession": "$t(emojis:reset) Чтобы **сбросить** статистику игровой сессии, воспользуйтесь командой `/reset session`.",
     "sessions": "$t(emojis:reset) Отслеживайте изменения в вашей статистике с помощью игровых сессий и команды `/session`."
@@ -632,7 +632,7 @@
   "verification": {
     "invalidCode": {
       "title": "Неверный код привязки",
-      "description": "Проверьте правильность введения кода привязки или попробуйте снова, выполнив следующие действия: ",
+      "description": "Проверьте код привязки или попробуйте снова, выполнив эти шаги: ",
       "button": "Посмотреть инструкцию"
     },
     "instructions": {
@@ -640,7 +640,7 @@
       "steps": {
         "one": "Откройте **Minecraft** (`1.7.10` - `1.19.4`) и перейдите в список серверов",
         "two": "Подключитесь к **`verify.statsify.net`** и скопируйте код, который отобразится",
-        "three": "Вернитесь в **Discord** и нажмите на кнопку ниже, и введите полученный код"
+        "three": "Вернитесь в **Discord** и нажмите на кнопку ниже, а затем введите полученный код"
       },
       "modal": {
         "title": "Введите полученный код привязки",
@@ -649,14 +649,14 @@
       "button": "Введите код привязки"
     },
     "notVerified": {
-      "description": "Вы должны быть привязаны, прежде чем вы сможете отвязаться!",
+      "description": "Ваш аккаунт должен быть привязан, прежде чем вы сможете его отвязать!",
       "title": "Не привязано"
     },
     "requiredVerification": {
-      "description": "Чтобы использовать эту команду, вы должны быть привязаны. Запустите `/verify` для подтверждения аккаунта.",
+      "description": "Чтобы использовать эту команду, ваш аккаунт должен быть привязан. Запустите `/verify` для подтверждения аккаунта.",
       "title": "Требуется привязка"
     },
     "successfulUnverification": "Ваш аккаунт успешно отвязан!",
-    "successfulVerification": "Теперь вы привязаны к **{{displayName}}**"
+    "successfulVerification": "Теперь ваш аккаунт привязан к **{{displayName}}**"
   }
 }

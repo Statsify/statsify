@@ -109,7 +109,7 @@
       "color": "Couleur",
       "italic": "Italique",
       "mainHex": "Hex principal",
-      "obfuscated": "Offusqué",
+      "obfuscated": "Obfusqué",
       "reset": "Réinitialisation",
       "shadowHex": "Hex de l'ombre",
       "strikethrough": "Barré",
@@ -141,7 +141,7 @@
         "title": "Jeux"
       },
       "session": {
-        "description": "Statsify vous permet de voir vos stats, comme si vous aviez commencé à jouer aujourd'hui, grâce à `/session`. La commande `/reset session` vous permet de réinitialiser votre session, ainsi que d'en recommencer une nouvelle.",
+        "description": "Avec `/session`, Statsify affiche vos stats comme si vous aviez commencé à jouer aujourd'hui. Avec `/reset session`, vous pouvez réinitialiser vos stats de session et commencer une nouvelle session.",
         "title": "Sessions"
       },
       "leaderboards": {
@@ -149,7 +149,7 @@
         "title": "Classements"
       },
       "minecraft": {
-        "description": "Vous pouvez afficher les informations générales de Minecraft comme les skins, les UUIDs, les capes via `/skin`, `/uuid`, et `/cape` respectivement. Statsify a également des commandes pour générer du texte Minecraft avec `/text`. Affichez les couleurs de Minecraft via `/colors` et prévisualisez les serveurs Minecraft via `/server`.",
+        "description": "Vous pouvez consulter des informations générales sur Minecraft : les skins avec `/skin`, les UUID avec `/uuid` et les capes avec `/cape`. Statsify a aussi des commandes pour générer du texte Minecraft avec `/text`. Affichez les couleurs de Minecraft avec `/colors` et l'aperçu d'un serveur Minecraft avec `/server`.",
         "title": "Minecraft"
       },
       "title": "Aide de Statsify"
@@ -185,7 +185,7 @@
     },
     "guildLeaderboardNotFound": {
       "description": "Nous n'avons pas trouvé la `guilde` que vous cherchiez !",
-      "title": "Guilde Invalide"
+      "title": "Guilde invalide"
     },
     "higherTierRequiredForIcon": {
       "description": "Vous devez acheter un niveau premium plus élevé afin de débloquer cette icône !",
@@ -198,17 +198,17 @@
       "title": "Guilde invalide"
     },
     "invalidPlayer": {
-      "description_username": "Nous n'avons pas pu trouver de joueur portant le nom d'utilisateur `{{tag}}`!",
-      "description_uuid": "Nous n'avons pas pu trouver de joueur avec l'UUID `{{tag}}`!",
-      "description_discordId": "Nous n'avons pas pu trouver de joueur avec l'identifiant Discord `{{tag}}`!",
+      "description_username": "Nous n'avons pas pu trouver de joueur portant le nom d'utilisateur `{{tag}}` !",
+      "description_uuid": "Nous n'avons pas pu trouver de joueur avec l'UUID `{{tag}}` !",
+      "description_discordId": "Nous n'avons pas pu trouver de joueur avec l'identifiant Discord `{{tag}}` !",
       "title": "Joueur invalide"
     },
     "invalidSession": {
       "title": "Session invalide",
-      "description": "**{{displayName}}** n'a pas de session active. Il peut en créer une en tapant `/session` en étant vérifié."
+      "description": "**{{displayName}}** n'a pas de session active. Une fois vérifié, il peut en créer une en tapant `/session`."
     },
     "invalidSearch": {
-      "description": "Nous n'avons pas pu trouver ce que vous cherchiez !\nEntrez un nom d'utilisateur, uuid, ou mention discord.",
+      "description": "Nous n'avons pas pu trouver ce que vous cherchiez !\nEntrez un nom d'utilisateur, un UUID ou une mention Discord.",
       "title": "Recherche invalide"
     },
     "invalidServer": {
@@ -236,7 +236,7 @@
       "title": "Leaderboard introuvable"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> n'est pas **vérifié**. Pour le mentionner, il doit exécuter `/verify` pour vérifier son compte.",
+      "description": "<@{{tag}}> n'est pas **vérifié**. Vous pourrez mentionner cette personne une fois qu'elle aura vérifié son compte avec `/verify`.",
       "title": "Vérification manquante"
     },
     "missingPlayerVerification": {
@@ -244,7 +244,7 @@
       "title": "Vérification Manquante"
     },
     "missingSelfVerification": {
-      "description": "Pour pouvoir exécuter des commandes sans votre nom d'utilisateur, vous devez être vérifié. Pour se faire vérifier, exécutez et complétez `/verify` et essayez à nouveau.",
+      "description": "Pour pouvoir exécuter des commandes sans votre nom d'utilisateur, vous devez être vérifié. Pour vous faire vérifier, exécutez et complétez `/verify` et essayez à nouveau.",
       "title": "Vérification manquante"
     },
     "noCape": {
@@ -304,7 +304,7 @@
   },
   "here": "Ici",
   "historical": {
-    "newSession": "Les stats de session de **{{displayName}}** ont été vérifiées pour la première fois sur Statsify.",
+    "newSession": "Les stats de session de **{{displayName}}** ont été consultées pour la première fois sur Statsify.",
     "setSessionReset": "Vous avez bien réinitialisé vos stats de session.",
     "deleteSession": "Vous avez bien supprimé vos stats de session."
   },
@@ -327,7 +327,7 @@
   },
   "minecraft": {
     "available": "Disponible",
-    "trimmedUUID": "UUID Coupé",
+    "trimmedUUID": "UUID sans tirets",
     "unavailable": "Indisponible",
     "username": "Nom d'utilisateur"
   },
@@ -347,7 +347,7 @@
     "bedsBroken": "Lits Détruits",
     "bedsLost": "Lits Perdus",
     "bestRound": "Meilleure manche",
-    "bestTime": "Meilleurs temps",
+    "bestTime": "Meilleur temps",
     "bestWinstreak": "Meilleure winstreak",
     "bigShot": "Tir Large",
     "blocksBroken": "Blocs cassés",
@@ -393,7 +393,7 @@
     "extraUltimates": "Ultimates bonus",
     "fastestDetectiveWin": "Victoire la plus rapide en détective",
     "fastestMurdererWin": "Victoire la plus rapide en meurtrier",
-    "fastestWin": "Meilleure victoire",
+    "fastestWin": "Temps record",
     "fastestWoolCapture": "Capture la plus rapide",
     "finalAssists": "Assistances finales",
     "finalDeaths": "Morts finales",
@@ -403,13 +403,13 @@
     "fkdr": "FKDR",
     "forcefieldTime": "Temps de forcefield",
     "fortune": "Fortune",
-    "game": "Partie",
+    "game": "Jeu",
     "game-total": "Total en {{game}}",
     "gamesPlayed": "Parties jouées",
     "giftsFound": "Cadeaux trouvés",
     "giftsSent": "Cadeaux envoyés",
     "goals": "Buts",
-    "godfather": "Soutien",
+    "godfather": "Parrain",
     "godlikes": "Godlikes",
     "gold": "Or",
     "goldEarned": "Or récolté",
@@ -451,14 +451,14 @@
     "headshotKills": "Tirs mortels dans la tête",
     "headshots": "Tirs dans la tête",
     "headstart": "Avance",
-    "healing": "Guérison",
+    "healing": "Soins",
     "heroKills": "Éliminations en héros",
     "heroWins": "Victoires en héros",
     "hidden": "Caché",
     "hiderWins": "Victoires en camoufleur",
-    "highestKillstreak": "Meilleure killstreak",
+    "highestKillstreak": "Meilleure série d'éliminations",
     "highestScoreFinals": "Meilleur score personnel en finale",
-    "highestScoreQualifications": "Meilleur score en épreuve de qualification",
+    "highestScoreQualifications": "Meilleur score personnel en qualification",
     "highestStreak": "Série la plus élevée",
     "hits": "Coups",
     "humans-killed": "Humains tués",
@@ -625,7 +625,7 @@
     "invite": "$t(emojis:socials.discord) Cliquez **[ici](<https://statsify.net/invite>)** pour inviter Statsify sur votre propre serveur !",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** offre des fonctionnalités supplémentaires, telles que les badges de profil personnalisés. Trouvez **[ici](<https://statsify.net/premium>)** la liste complète des avantages !",
     "rankings": "$t(emojis:logos.iron) Regardez vos meilleures positions dans les leaderboards avec **[Statsify Premium](<https://statsify.net/premium>)** en utilisant `/rankings`",
-    "verify": "$t(emojis:check) Exécutez `/verify` pour exécuter des commandes sans entrer votre nom d'utilisateur et recevez **10% de temps de recharge réduits**",
+    "verify": "$t(emojis:check) Exécutez `/verify` pour exécuter des commandes sans entrer votre nom d'utilisateur et recevez **10% de temps de recharge en moins**",
     "resetSession": "$t(emojis:reset) Vous pouvez **réinitialiser** vos stats de session avec `/reset session`.",
     "sessions": "$t(emojis:reset) Suivez la progression de vos stats avec les Sessions et `/session`."
   },

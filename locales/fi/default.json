@@ -43,7 +43,7 @@
     "invite": "Kutsu Statsify",
     "language": "Vaihda kieltä, jolla näet vastaukset",
     "leaderboard-command": "Näytä tulostaulukot: {{name}}",
-    "ping": "Näytä Statsifyn kehittäjät ja osallistujat",
+    "ping": "Näytä Statsifyn kehittäjät ja avustajat",
     "rankings": "Näytä kärkisijasi tulostaulukoilla",
     "rankings-command": "Näytä kärkisijasi {{name}} tulostaulukoilla",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
@@ -66,7 +66,7 @@
     "theme-palette": "Muuta profiilien väripalettia",
     "theme-view": "Tarkastele nykyistä profiiliteemaa",
     "ticket-menu": "Send the ticket message to the channel",
-    "unverify": "Poista Discord- ja Minecraft-tilisi linkitys",
+    "unverify": "Poista Discord- ja Minecraft-tiliesi linkitys",
     "user": "View someone's Statsify user info",
     "uuid": "Hanki jonkun Minecraft-UUID",
     "verify": "Linkitä Discord- ja Minecraft-tilisi",
@@ -108,13 +108,13 @@
       "bold": "Lihavointi",
       "color": "Väri",
       "italic": "Kursivointi",
-      "mainHex": "Pääheksi",
+      "mainHex": "Pääheksa",
       "obfuscated": "Salattu",
       "reset": "Nollaa",
-      "shadowHex": "Varjoheksi",
+      "shadowHex": "Varjoheksa",
       "strikethrough": "Yliviivattu",
       "title": "Minecraft-värikoodit",
-      "underline": "Alleviivaa"
+      "underline": "Alleviivattu"
     },
     "deletePlayer": {
       "description": "**{{displayName}}** has been removed from the database and leaderboards.",
@@ -129,7 +129,7 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel-pelimäärät"
+      "title": "Hypixel-pelien pelaajamäärät"
     },
     "gtbhelper": {
       "title": "Mahdolliset GTB-ratkaisut"
@@ -137,7 +137,7 @@
     "help": {
       "description": "Tarvitsetko apua? Liity $t(socials.discord)-palvelimeemme ja avaa tiketti, niin saat meihin suoraan yhteyden.",
       "games": {
-        "description": "Statsify tukee suurinta osaa Hypixelin peleistä. Voit tarkistaa tilastosi pelissä komennolla `/[game]`. Voit esimerkiksi suorittaa `/bedwars` tarkistaaksesi BedWars tilastosi.",
+        "description": "Statsify tukee suurinta osaa Hypixelin peleistä. Voit tarkistaa tilastosi pelissä komennolla `/[game]`. Voit esimerkiksi suorittaa `/bedwars` tarkistaaksesi BedWars-tilastosi.",
         "title": "Pelit"
       },
       "session": {
@@ -145,18 +145,18 @@
         "title": "Istunnot"
       },
       "leaderboards": {
-        "description": "Statsify tarjoaa tuhansia tulostaulukoita `/leaderboard` komennon kautta. Tee `/leaderboard`, sitten valitse pelitila, ja valitse tulostaulukko, jota haluat katsella. Käytä hakupainiketta etsiäksesi tiettyä pelaajaa tai sijoitusta. Voit myös painaa ylös ja alas painikkeita nähdäksesi lisää sivuja.",
+        "description": "Statsify tarjoaa tuhansia tulostaulukoita `/leaderboard`-komennon kautta. Tee `/leaderboard`, sitten valitse pelitila, ja valitse tulostaulukko, jota haluat katsella. Käytä hakupainiketta etsiäksesi tiettyä pelaajaa tai sijoitusta. Voit myös painaa ylös- ja alas-painikkeita nähdäksesi lisää sivuja.",
         "title": "Tulostaulukot"
       },
       "minecraft": {
-        "description": "Voit tarkastella Minecraftin yleisiä tietoja, kuten skinejä, UUID-tunnuksia ja viittoja `/skin`, `/uuid` ja `/cape` -toimintojen kautta. Statsifyllä on myös komentoja Minecraft-tekstin luomiseen `/text`:n kautta. Minecraftin värejä voi tarkastella komennolla `/colors` ja Minecraft-palvelimia esikatsella komennolla `/server`.",
+        "description": "Voit tarkastella Minecraftin yleisiä tietoja, kuten skinejä, UUID-tunnuksia ja viittoja `/skin`-, `/uuid`- ja `/cape`-toimintojen kautta. Statsifyllä on myös komentoja Minecraft-tekstin luomiseen `/text`:n kautta. Minecraftin värejä voi tarkastella komennolla `/colors` ja Minecraft-palvelimia esikatsella komennolla `/server`.",
         "title": "Minecraft"
       },
-      "title": "Statsify ohjeet"
+      "title": "Statsify-ohjeet"
     },
     "invite": {
       "description": "Klikkaa alla olevaa linkkiä kutsuaksesi Statsifyn Discord-palvelimellesi.",
-      "title": "Statsify linkit"
+      "title": "Statsify-linkit"
     },
     "ping": {
       "contributors": "Avustajat",
@@ -236,7 +236,7 @@
       "title": "Tulostaulukkoa ei löytynyt"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> ei ole **vahvistettu**. Jos haluat mainita heidät, heidän on suoritettava `/verify` tilinsä vahvistamiseksi.",
+      "description": "<@{{tag}}> ei ole **vahvistettu**. Jos haluat mainita hänet, hänen on suoritettava `/verify` tilinsä vahvistamiseksi.",
       "title": "Puuttuva vahvistus"
     },
     "missingPlayerVerification": {
@@ -244,7 +244,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "Jotta voit suorittaa komentoja ilman käyttäjätunnusta, sinut on vahvistettava. Vahvistaaksesi itsesi, tee `/verify` ja yritä sitten uudelleen.",
+      "description": "Sinun täytyy vahvistaa tilisi, jotta voit käyttää komentoja antamatta käyttäjänimeäsi. Vahvista tilisi komennolla `/verify` ja yritä sitten uudelleen.",
       "title": "Puuttuva vahvistus"
     },
     "noCape": {
@@ -277,7 +277,7 @@
       "title": "Statsify {{tier}} vaaditaan tämän komennon suorittamiseen"
     },
     "staffOnly": {
-      "description": "Tämä komento on saatavilla vain Statsify henkilökunnalle!",
+      "description": "Tämä komento on saatavilla vain Statsifyn henkilökunnalle!",
       "preview": "Alla on pieni esikatselu siitä, miten komento toimii",
       "title": "Vain henkilökunnalle"
     },
@@ -298,13 +298,13 @@
       "title": "Tuntematon virhe tapahtui"
     },
     "unsupportedFileType": {
-      "description": "Tiedosto, jonka latasit ei ole tuettu tiedostotyyppi tälle komennolle!",
+      "description": "Tiedosto, jonka latasit, ei ole tuettu tiedostotyyppi tälle komennolle!",
       "title": "Tiedostotyyppiä ei tueta"
     }
   },
   "here": "Tästä",
   "historical": {
-    "newSession": "Pelaajan **{{displayName}}** istuntotilastot tarkistettiin Statsifyssa ensimmäistä kertaa.",
+    "newSession": "Pelaajan **{{displayName}}** istuntotilastoja katsottiin Statsifyssa ensimmäistä kertaa.",
     "setSessionReset": "Istuntotilastosi nollattiin.",
     "deleteSession": "Istuntotilastosi poistettiin."
   },
@@ -314,7 +314,7 @@
       "placeholder": "Anna guildin nimi, esim: Quote"
     },
     "modal": {
-      "title": "Tulostaulukko haku"
+      "title": "Tulostaulukkohaku"
     },
     "playerInput": {
       "label": "Hae pelaajan mukaan",
@@ -369,7 +369,7 @@
     "checkpoints": "Tarkistuspisteet",
     "class": "Luokka",
     "coins": "Kolikot",
-    "contracts": "Sopimukset",
+    "contracts": "Toimeksiannot",
     "correctGuesses": "Oikeita arvauksia",
     "damage": "Vahinkoa",
     "deaths": "Kuolemia",
@@ -436,7 +436,7 @@
       "monthly": "Kuukausittainen",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
       "quests": "Guildin tehtävät",
-      "rank": "Arvo guildissa",
+      "rank": "Rankki guildissa",
       "scaledGexp": "Skaalattu GEXP",
       "thisMonth": "Tässä kuussa",
       "thisWeek": "Tällä viikolla",
@@ -480,7 +480,7 @@
     "kwr": "KWR",
     "lapsCompleted": "Kierrosta suoritettu",
     "lastAction": "Viimeisin toiminta",
-    "lastActionTime": "Viimeisin toiminta-aika",
+    "lastActionTime": "Viimeisimmän toiminnan aika",
     "lastAliveGames": "Kertoja viimeisenä elossa",
     "lastGame": "Viimeisin peli",
     "lastLogin": "Viimeisin kirjautuminen",
@@ -573,7 +573,7 @@
     "totalSlumberTickets": "Slumber Tickets yhteensä",
     "totalTrophies": "Pokaalia yhteensä",
     "trail": "Jälki",
-    "transfusion": "Transfuusiot",
+    "transfusion": "Transfuusio",
     "trapKills": "Ansatapot",
     "trigger": "Liipaisin",
     "tripleShot": "Kolmoislaukaus",
@@ -595,7 +595,7 @@
     "woolPickedUp": "Villaa poimittu",
     "woolPlaced": "Villaa asetettu",
     "zombieKills": "Zombitapot",
-    "potionsBrewed": "Juomia valmistettu",
+    "potionsBrewed": "Taikajuomia valmistettu",
     "positions": "Sijoitus",
     "powerupsCollected": "Kerätyt Power-Ups",
     "roundsCompleted": "Suoritetut Kierrokset",
@@ -607,8 +607,8 @@
     "mapsCompleted": "Karttoja läpäisty",
     "arcadeWins": "Arcade-voittoja",
     "spec": "Spec",
-    "capturePoints": "Pisteitä vallattu",
-    "defendPoints": "Pisteitä puolustettu",
+    "capturePoints": "Alueita vallattu",
+    "defendPoints": "Alueita puolustettu",
     "draws": "Tasapelejä",
     "sheepThrown": "Lampaita heitetty",
     "sheepKilled": "Lampaita tapettu",
@@ -616,7 +616,7 @@
     "flagCaptures": "Lipunryöstöt",
     "flagReturns": "Lipunpalautukset",
     "airTime": "Ilma-aika",
-    "potionsSplashed": "Juomia heitetty",
+    "potionsSplashed": "Taikajuomia heitetty",
     "powerOrbs": "Power Orbs",
     "grenadeKills": "Kranaattitapot"
   },
@@ -624,10 +624,10 @@
     "discord": "$t(emojis:socials.discord) Liity **$t(socials.discord)**-palvelimeemme ja saat **20% lyhyemmät odotusajat** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klikkaa **[tästä](<https://statsify.net/invite>)** kutsuaksesi Statsifyn omalle palvelimellesi!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** tarjoaa lisäominaisuuksia, kuten henkilökohtaiset profiilimerkit. Löydät täyden luettelon eduista **[täältä](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Tarkastele parhaita sijoituksiasi tulostaulukoilla **[Statsify Premium](<https://statsify.net/premium>)** -tilauksella käyttämällä `/rankings`-komentoa",
-    "verify": "$t(emojis:check) Tee `/verify` suorittaaksesi komentoja antamatta käyttäjänimeäsi sekä saadaksesi **10% lyhyemmät odotusajat**",
+    "rankings": "$t(emojis:logos.iron) **[Statsify Premium](<https://statsify.net/premium>)** -tilauksella näet parhaat sijoituksesi tulostaulukoissa komennolla `/rankings`",
+    "verify": "$t(emojis:check) Vahvista tilisi komennolla `/verify`, niin voit käyttää komentoja antamatta käyttäjänimeäsi ja saat **10% lyhyemmät odotusajat**",
     "resetSession": "$t(emojis:reset) Voit **nollata** istuntotilastosi komennolla `/reset session`.",
-    "sessions": "$t(emojis:reset) Seuraa tilastojesi kehitystä istunnoilla ja komennolla `/session`."
+    "sessions": "$t(emojis:reset) Seuraa tilastojesi kehitystä istuntojen ja `/session`-komennon avulla."
   },
   "verification": {
     "invalidCode": {

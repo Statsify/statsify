@@ -3,7 +3,7 @@
     "choice": "Vyber jednu možnost",
     "file": "Nahraj soubor",
     "gtbhelper": "Aktuální nápověda",
-    "guild-query": "Guild název nebo její člen",
+    "guild-query": "Název guild nebo její člen",
     "guild-type": "Způsob hledání",
     "mojang-player": "Minecraft jméno nebo UUID",
     "number": "Číslo",
@@ -109,7 +109,7 @@
       "color": "Barva",
       "italic": "Kurzíva",
       "mainHex": "Hlavní hex",
-      "obfuscated": "Zmatené",
+      "obfuscated": "Náhodné znaky",
       "reset": "Reset",
       "shadowHex": "Hex stínu",
       "strikethrough": "Přeškrtnuté",
@@ -137,7 +137,7 @@
     "help": {
       "description": "Potřebuješ pomoct? Připoj se na náš $t(socials.discord) a založ ticket – tak nás kontaktuješ přímo.",
       "games": {
-        "description": "Statsify podporuje většinu her na Hypixelu. Pro zjištění tvých statistik použij `/[game]`. Použij například `/bedwars` pro zjištění BedWars statistik.",
+        "description": "Statsify podporuje většinu her na Hypixelu. Svoje statistiky v konkrétní hře zobrazíš příkazem `/[game]`. Například `/bedwars` ti ukáže tvoje statistiky z BedWars.",
         "title": "Hry"
       },
       "session": {
@@ -155,13 +155,13 @@
       "title": "Statsify nápověda"
     },
     "invite": {
-      "description": "Klikni na odkaz dole pro pozvání Statsify na tvůj Discord server.",
+      "description": "Klikni na odkaz dole pro pozvání Statsify na svůj Discord server.",
       "title": "Statsify odkazy"
     },
     "ping": {
       "contributors": "Přispěvatelé",
-      "core": "Základ",
-      "title": "Statsify zásluha",
+      "core": "Hlavní tým",
+      "title": "Tvůrci Statsify",
       "translators": "Překladatelé"
     },
     "socials": {
@@ -180,7 +180,7 @@
   },
   "errors": {
     "footerTooLong": {
-      "description": "Napsaná zpráva je příliš dlouhá. Musí mít, mimo barevné kódy, méně než 50 znaků.",
+      "description": "Tvoje zpráva je příliš dlouhá. Bez barevných kódů musí mít méně než 50 znaků.",
       "title": "Zpráva je příliš dlouhá"
     },
     "guildLeaderboardNotFound": {
@@ -208,7 +208,7 @@
       "description": "**{{displayName}}** nemá žádné aktivní období. Může ho začít příkazem `/session`, pokud má ověřený účet."
     },
     "invalidSearch": {
-      "description": "Nemohli jsme nalézt to, co hledáš!\nNapiš jméno, uuid nebo někoho označ.",
+      "description": "Nepochopili jsme, co přesně hledáš!\nNapiš jméno nebo UUID, nebo někoho označ na Discordu.",
       "title": "Neplatné hledání"
     },
     "invalidServer": {
@@ -236,7 +236,7 @@
       "title": "Žebříček nebyl nalezen"
     },
     "missingMentionVerification": {
-      "description": "Uživatel <@{{tag}}> není **ověřený**. Jestli uživatele chceš označit, tak musí spustit příkaz `/verify` pro ověření jeho účtu.",
+      "description": "Uživatel <@{{tag}}> není **ověřený**. Jestli uživatele chceš označit, tak musí spustit příkaz `/verify` pro ověření svého účtu.",
       "title": "Chybějící ověření"
     },
     "missingPlayerVerification": {
@@ -294,7 +294,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Něco se pokazilo, zkus to prosím znovu později. Pokud to přetrvává, nahlaste to na našem [Discordu](<https://statsify.net/discord>).",
+      "description": "Něco se pokazilo, zkus to prosím znovu později. Pokud to přetrvává, nahlas to na našem [Discordu](<https://statsify.net/discord>).",
       "title": "Došlo k neznámé chybě"
     },
     "unsupportedFileType": {
@@ -304,7 +304,7 @@
   },
   "here": "Zde",
   "historical": {
-    "newSession": "Statistiky hráče **{{displayName}}** za období byly ve Statsify zkontrolovány poprvé.",
+    "newSession": "Statistiky hráče **{{displayName}}** za období byly ve Statsify zobrazeny poprvé.",
     "setSessionReset": "Tvoje statistiky za období byly úspěšně vyresetovány.",
     "deleteSession": "Tvoje statistiky za období byly úspěšně smazány."
   },
@@ -326,9 +326,9 @@
     }
   },
   "minecraft": {
-    "available": "Dostupný",
-    "trimmedUUID": "Oříznuté UUID",
-    "unavailable": "Nedostupný",
+    "available": "Dostupné",
+    "trimmedUUID": "UUID bez pomlček",
+    "unavailable": "Nedostupné",
     "username": "Jméno"
   },
   "overall": "Celkově",
@@ -401,7 +401,7 @@
     "fireballJumping": "Fireball Jumping",
     "firstLogin": "První přihlášení",
     "fkdr": "FKDR",
-    "forcefieldTime": "Čas strávený v Forcefield",
+    "forcefieldTime": "Čas ve Forcefieldu",
     "fortune": "Fortune",
     "game": "Hra",
     "game-total": "Celkem v {{game}}",
@@ -413,7 +413,7 @@
     "godlikes": "Godlikes",
     "gold": "Zlato",
     "goldEarned": "Získané zlato",
-    "goldPickedUp": "Sebraná zlata",
+    "goldPickedUp": "Sebrané zlato",
     "goldRate": "Míra zlatých trofejí",
     "goldSpent": "Utracené zlato",
     "goldTrophies": "Zlaté trofeje",
@@ -448,13 +448,13 @@
     "hat": "Čepice",
     "heads": "Hlavy",
     "headsEaten": "Snědené hlavy",
-    "headshotKills": "Střely do hlavy",
+    "headshotKills": "Zabití střelou do hlavy",
     "headshots": "Střely do hlavy",
     "headstart": "Headstart",
     "healing": "Léčení",
     "heroKills": "Zabití za hrdinu",
     "heroWins": "Výhry za hrdinu",
-    "hidden": "Skryté",
+    "hidden": "Skrytý",
     "hiderWins": "Výhry za schovávající",
     "highestKillstreak": "Nejvyšší série zabití",
     "highestScoreFinals": "Osobní nejlepší skóre ve finále",
@@ -488,8 +488,8 @@
     "level": "Level",
     "levelsGained": "Získané levely",
     "lifetimeRenown": "Proslulost celkem",
-    "loginTime": "Doba přihlášení",
-    "logoutTime": "Doba odhlášení",
+    "loginTime": "Čas přihlášení",
+    "logoutTime": "Čas odhlášení",
     "longestGame": "Nejdelší hra",
     "lootChests": "Loot Chests",
     "losses": "Prohry",
@@ -521,10 +521,10 @@
     "points": "Body",
     "poopCollected": "Sebrané bobky",
     "powerKicks": "Úderné kopy",
-    "powerupActivations": "Aktivace vylepšení",
-    "powerups": "Vylepšení",
+    "powerupActivations": "Aktivace power-upů",
+    "powerups": "Power-upy",
     "prefix": "Prefix",
-    "prevent": "Zabránění",
+    "prevent": "Zablokováno",
     "progression": {
       "exp": "Progres XP",
       "gexp": "Progres GEXP",
@@ -584,21 +584,21 @@
     "vampires-killed": "Zabití upíři",
     "version": "Verze",
     "votes": "Hlasy",
-    "wallsFaced": "Čelené zdi",
+    "wallsFaced": "Počet zdí",
     "wins": "Výhry",
     "winstreak": "Série výher",
     "witherDamage": "Poškození withera",
     "witherKills": "Zabití witherů",
     "wlr": "WLR",
-    "wool": "Vlny",
+    "wool": "Vlna",
     "woolCaptured": "Ukořistěná vlna",
     "woolPickedUp": "Sebraná vlna",
-    "woolPlaced": "Položené vlny",
+    "woolPlaced": "Položená vlna",
     "zombieKills": "Zabití zombií",
     "potionsBrewed": "Uvařené lektvary",
     "positions": "Pozice",
-    "powerupsCollected": "Sebraná vylepšení",
-    "roundsCompleted": "Dokončena kola",
+    "powerupsCollected": "Sebrané power-upy",
+    "roundsCompleted": "Dokončená kola",
     "totalRounds": "Celkem kol",
     "totalExp": "Celkem XP",
     "gamesFinished": "Dokončené hry",
@@ -624,7 +624,7 @@
     "discord": "$t(emojis:socials.discord) Připoj se na náš **$t(socials.discord)** a získej **20% nižší časový limit** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klikni **[zde](<https://statsify.net/invite>)** pro pozvání Statsify na svůj server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** nabízí dodatečné funkce jako například personalizované odznaky na profilu. Celý seznam výhod najdeš **[zde](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Zobraz si svoje přední pozice v žebříčku s **[Statsify Premium](<https://statsify.net/premium>)** použitím příkazu `/rankings`",
+    "rankings": "$t(emojis:logos.iron) Zobraz si svoje přední pozice v žebříčku se **[Statsify Premium](<https://statsify.net/premium>)** použitím příkazu `/rankings`",
     "verify": "$t(emojis:check) Napiš `/verify` pro spouštění příkazů bez zadávání svého jména a také získej **10% nižší časový limit**",
     "resetSession": "$t(emojis:reset) Statistiky za období můžeš **vyresetovat** pomocí `/reset session`.",
     "sessions": "$t(emojis:reset) Sleduj svůj pokrok ve statistikách za období pomocí `/session`."

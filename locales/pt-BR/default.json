@@ -198,17 +198,17 @@
       "title": "Guild inválida"
     },
     "invalidPlayer": {
-      "description_username": "Um jogador pelo nome de usuário de `{{tag}}` não pôde ser encontrado!",
+      "description_username": "Não encontramos nenhum jogador com o nome `{{tag}}`!",
       "description_uuid": "Um jogador com o UUID de `{{tag}}` não pôde ser encontrado!",
       "description_discordId": "Um jogador com o id de discord de `{{tag}}` não pôde ser encontrado!",
       "title": "Jogador inválido"
     },
     "invalidSession": {
       "title": "Sessão inválida",
-      "description": "**{{displayName}}** não tem sessões ativas. Ele pode iniciar uma sessão executando `/session` enquanto é verificado."
+      "description": "**{{displayName}}** não tem nenhuma sessão ativa. Para iniciar uma, o jogador precisa estar verificado e usar `/session`."
     },
     "invalidSearch": {
-      "description": "Não conseguimos entender exatamente o que você estava procurando!\nInsira um nome de usuário, UUID, ou Discord.",
+      "description": "Não entendemos o que você está procurando!\nDigite um nome de usuário ou UUID, ou mencione alguém do Discord.",
       "title": "Pesquisa inválida"
     },
     "invalidServer": {
@@ -236,7 +236,7 @@
       "title": "Pódio não encontrado"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> não é **verificado**. Para mencioná-lo, ele deve executar `/verify` para verificar a conta dele.",
+      "description": "<@{{tag}}> ainda não está **verificado**. Você só poderá mencionar essa pessoa depois que ela verificar a conta com `/verify`.",
       "title": "Não verificado"
     },
     "missingPlayerVerification": {
@@ -260,7 +260,7 @@
       "title": "Sem Ranking"
     },
     "noStatus": {
-      "description": "O status do Hypixel de **{{displayName}}** não pode ser encontrado!",
+      "description": "Não conseguimos encontrar o status de **{{displayName}}** no Hypixel!",
       "title": "Status não encontrado"
     },
     "playerLeaderboardNotFound": {
@@ -273,7 +273,7 @@
     },
     "premiumRequired": {
       "description": "Confira todos os recursos disponíveis [aqui](https://statsify.net/premium).",
-      "preview": "Confira todos os recursos disponíveis [aqui](https://statsify.net/premium). Abaixo está uma breve prévia do que cada comando faz/muda.",
+      "preview": "Confira todos os recursos disponíveis [aqui](https://statsify.net/premium). Abaixo está uma breve prévia do que o comando faz/muda.",
       "title": "Statsify {{tier}} é necessário para executar este comando"
     },
     "staffOnly": {
@@ -294,7 +294,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Algo deu errado, tente novamente mais tarde. Se persistir, reporte isto em nosso [Discord](<https://statsify.net/discord>).",
+      "description": "Algo deu errado, tente novamente mais tarde. Se o problema continuar, avise no nosso [Discord](<https://statsify.net/discord>).",
       "title": "Ocorreu um erro desconhecido"
     },
     "unsupportedFileType": {
@@ -327,7 +327,7 @@
   },
   "minecraft": {
     "available": "Disponível",
-    "trimmedUUID": "UUID aparado",
+    "trimmedUUID": "UUID sem hífens",
     "unavailable": "Indisponível",
     "username": "Usuário"
   },
@@ -342,7 +342,7 @@
     "achievementPoints": "Pontos de conquista",
     "adrenaline": "Adrenalina",
     "assists": "Assistências",
-    "alphaWins": "Vitórias como Alfa",
+    "alphaWins": "Vitórias como alfa",
     "bblr": "BBLR",
     "bedsBroken": "Camas destruídas",
     "bedsLost": "Camas perdidas",
@@ -410,7 +410,7 @@
     "giftsSent": "Presentes enviados",
     "goals": "Gols",
     "godfather": "Godfather",
-    "godlikes": "Divinos",
+    "godlikes": "Godlikes",
     "gold": "Ouros",
     "goldEarned": "Ouro ganho",
     "goldPickedUp": "Ouro coletado",
@@ -420,7 +420,7 @@
     "grandPrixTokens": "GP Tokens",
     "guild": {
       "averageMemberGexp": "Média de GEXP dos membros",
-      "createdOn": "Criado em",
+      "createdOn": "Criada em",
       "daily": "Diário",
       "daily-gexp": "$t(stats.guild.gexp) $t(stats.guild.daily)",
       "date": "Data",
@@ -437,7 +437,7 @@
       "monthly-gexp": "$t(stats.guild.gexp) $t(stats.guild.monthly)",
       "quests": "Missões da guild",
       "rank": "Rank na guild",
-      "scaledGexp": "GEXP em escala",
+      "scaledGexp": "GEXP ajustado",
       "thisMonth": "Este mês",
       "thisWeek": "Esta semana",
       "today": "Hoje",
@@ -451,8 +451,8 @@
     "headshotKills": "Abates com Headshot",
     "headshots": "Tiros na cabeça",
     "headstart": "Vantagem inicial",
-    "healing": "Curar",
-    "heroKills": "Abates como Herói",
+    "healing": "Cura",
+    "heroKills": "Abates como herói",
     "heroWins": "Vitórias como Herói",
     "hidden": "Oculto",
     "hiderWins": "Vitórias como escondedor",
@@ -462,7 +462,7 @@
     "highestStreak": "Maior Sequência",
     "hits": "Acertos",
     "humans-killed": "Humanos mortos",
-    "infectedWins": "Vitórias como Infectado",
+    "infectedWins": "Vitórias como infectado",
     "iron": "Ferros",
     "itemsPurchased": "Itens comprados",
     "karma": "Karma",
@@ -472,8 +472,8 @@
     "killsAsInfected": "Eliminações como Infectado",
     "killsAsMurderer": "Eliminações como Assassino",
     "killsAsSurvivor": "Eliminações como Sobrevivente",
-    "killsAsAlpha": "Abates como Alfa",
-    "killstreaks": "Sequências de Abates",
+    "killsAsAlpha": "Abates como alfa",
+    "killstreaks": "Sequências de abates",
     "kit": "Kit atual",
     "knife": "Faca",
     "knifeKills": "Abates com faca",
@@ -488,8 +488,8 @@
     "level": "Nível",
     "levelsGained": "Níveis Adquiridos",
     "lifetimeRenown": "Renome total",
-    "loginTime": "Tempo de Login",
-    "logoutTime": "Tempo de Logout",
+    "loginTime": "Hora do login",
+    "logoutTime": "Hora do logout",
     "longestGame": "Partida mais longa",
     "lootChests": "Loot Chests",
     "losses": "Derrotas",
@@ -505,7 +505,7 @@
     "mounts": "Montarias",
     "murdererWins": "Vitórias como assassino",
     "mysticsEnchanted": "Místicos encantados",
-    "mythic-favor": "Favor místico",
+    "mythic-favor": "Favor mítico",
     "networkLevel": "Hypixel Level",
     "notAvailable": "N/D",
     "objectives": "Objetivos",
@@ -516,7 +516,7 @@
     "overallWins": "Vitórias gerais",
     "pearlClutching": "Pearl Clutching",
     "perfectBuilds": "Construções perfeitas",
-    "pingRange": "Alcance de ping",
+    "pingRange": "Faixa de ping",
     "playtime": "Tempo de jogo",
     "points": "Pontos",
     "poopCollected": "Fezes recolhidas",
@@ -524,7 +524,7 @@
     "powerupActivations": "Poderes ativados",
     "powerups": "Poderes",
     "prefix": "Prefixo",
-    "prevent": "Prevenido",
+    "prevent": "Dano evitado",
     "progression": {
       "exp": "Progresso de EXP",
       "gexp": "Progresso de GEXP",
@@ -541,7 +541,7 @@
     "roundWins": "Rodadas ganhas",
     "rune": "Runa",
     "score": "Pontuação",
-    "seekerWins": "Vitórias como procurador",
+    "seekerWins": "Vitórias como caçador",
     "shotAccuracy": "Precisão de tiros",
     "shotsFired": "Tiros",
     "silver": "Pratas",
@@ -549,7 +549,7 @@
     "slumberTickets": "Ingressos",
     "soloWins": "Vitórias Solo",
     "souls": "Almas",
-    "coinConversions": "Conversão de coins",
+    "coinConversions": "Conversões de coins",
     "starsEarned": "Estrelas ganhas",
     "started": "Iniciou",
     "status": "Status",
@@ -611,7 +611,7 @@
     "defendPoints": "Pontos defendidos",
     "draws": "Empates",
     "sheepThrown": "Ovelhas lançadas",
-    "sheepKilled": "Ovelhas mortas",
+    "sheepKilled": "Ovelhas abatidas",
     "magicWool": "Lã mágica",
     "flagCaptures": "Bandeiras capturadas",
     "flagReturns": "Bandeiras recuperadas",
@@ -621,9 +621,9 @@
     "grenadeKills": "Abates com granada"
   },
   "tips": {
-    "discord": "$t(emojis:socials.discord) Entre no nosso **$t(socials.discord)** e receba **menos 20% de tempo de espera** $t(emojis:heart)",
+    "discord": "$t(emojis:socials.discord) Entre no nosso **$t(socials.discord)** e tenha **20% menos tempo de espera** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Clique **[aqui](<https://statsify.net/invite>)** para convidar o Statsify para seu próprio servidor!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** oferece recursos adicionais como emblemas de perfis personalizados. Encontre a lista completa de benefícios **[aqui](<https://statsify.net/premium>)**!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** oferece recursos adicionais como emblemas de perfil personalizados. Encontre a lista completa de benefícios **[aqui](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Veja suas posições nos pódios com **[Statsify Premium](<https://statsify.net/premium>)** usando `/rankings`",
     "verify": "$t(emojis:check) Execute `/verify` para executar comandos sem precisar inserir seu nome de usuário e receba **menos 10% de tempo de espera**",
     "resetSession": "$t(emojis:reset) Você pode **redefinir** as estatísticas da sua sessão usando `/reset session`.",
@@ -639,7 +639,7 @@
       "title": "Vincule sua conta do Minecraft ao Statsify",
       "steps": {
         "one": "Abra o **Minecraft** (`1.7.10` - `1.19.4`) e vá até a lista de servidores",
-        "two": "Conecte-se à **`verify.statsify.net`** e copie o código exibido",
+        "two": "Conecte-se a **`verify.statsify.net`** e copie o código exibido",
         "three": "Volte para o **Discord** e clique no botão abaixo, então digite seu código"
       },
       "modal": {

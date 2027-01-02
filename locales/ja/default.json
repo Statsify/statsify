@@ -129,7 +129,7 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel ゲーム別プレイヤー数"
+      "title": "Hypixelゲーム別プレイヤー数"
     },
     "gtbhelper": {
       "title": "想定し得るgtbの答え"
@@ -205,7 +205,7 @@
     },
     "invalidSession": {
       "title": "無効なセッション",
-      "description": "**{{displayName}}** にはアクティブなセッションがありません。認証済みの状態で `/session` を実行するとセッションを作成できます。"
+      "description": "**{{displayName}}** には進行中のセッションがありません。本人がアカウントを認証して `/session` を実行すると、セッションを開始できます。"
     },
     "invalidSearch": {
       "description": "あなたが探しているものが見つかりませんでした！\nユーザー名、uuid、またはdiscordのメンションを入力してください。",
@@ -224,7 +224,7 @@
       "title": "Invalid Ticket Channel"
     },
     "leaderboardEmpty": {
-      "description": "この順位以降のリーダーボードデータはありません！",
+      "description": "この順位以降のリーダーボードデータはありません。",
       "title": "この順位のリーダーボードデータはありません"
     },
     "leaderboardInvalidPosition": {
@@ -232,11 +232,11 @@
       "title": "無効な順位"
     },
     "leaderboardNotFound": {
-      "description": "お探しの`リーダーボード`が見つかりません！",
+      "description": "お探しの`リーダーボード`は見つかりませんでした。",
       "title": "リーダーボードが見つかりません。"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> は **認証済み**ではありません。アカウントを確認するには、<@{{tag}}>が `/verify` を実行する必要があります。",
+      "description": "<@{{tag}}>は**認証**されていません。メンションで指定するには、本人が`/verify`を実行してアカウントを認証する必要があります。",
       "title": "認証されていません"
     },
     "missingPlayerVerification": {
@@ -304,7 +304,7 @@
   },
   "here": "クリックしてサイトページに移動",
   "historical": {
-    "newSession": "**{{displayName}}** のセッション統計が Statsify で初めて確認されました。",
+    "newSession": "**{{displayName}}** のセッション統計をStatsifyで確認するのは今回が初めてです。",
     "setSessionReset": "セッション統計をリセットしました。",
     "deleteSession": "セッション統計を消去しました。"
   },
@@ -352,7 +352,7 @@
     "bigShot": "ビッグショット",
     "blocksBroken": "壊したブロック",
     "blocksPlaced": "設置したブロック",
-    "blocksRan": "歩いたブロック数",
+    "blocksRan": "走ったブロック数",
     "bombsDefused": "解除した爆弾",
     "bombsPlanted": "設置した爆弾",
     "bounty": "報奨金",
@@ -414,7 +414,7 @@
     "gold": "金",
     "goldEarned": "獲得したゴールド",
     "goldPickedUp": "拾った金",
-    "goldRate": "ゴールドレート",
+    "goldRate": "金トロフィー率",
     "goldSpent": "使用したゴールド",
     "goldTrophies": "金のトロフィー",
     "grandPrixTokens": "GPトークン",
@@ -564,10 +564,10 @@
     "support": "サポート",
     "survivals": "生存数",
     "survivorWins": "サバイバー勝利数",
-    "tags": "タグ",
+    "tags": "タッチ回数",
     "tauntsUsed": "挑発の使用回数",
     "thrownKnifeKills": "投げナイフキル",
-    "title": "タイトル",
+    "title": "称号",
     "tokens": "トークン",
     "total": "合計",
     "totalSlumberTickets": "累計スランバーチケット",
@@ -577,7 +577,7 @@
     "trapKills": "トラップキル数",
     "trigger": "トリガー",
     "tripleShot": "トリプルショット",
-    "trophyRate": "トロフィーレート",
+    "trophyRate": "トロフィー獲得率",
     "ultimate": "アルティメット",
     "ultimatesCrafted": "クラフトしたアルティメット",
     "utility": "ユーティリティ",
@@ -622,12 +622,12 @@
   },
   "tips": {
     "discord": "$t(emojis:socials.discord) **$t(socials.discord)** に参加して **20%カットされたクールダウン**を手に入れよう $t(emojis:heart)",
-    "invite": "$t(emojis:socials.discord) **[ここ](<https://statsify.net/invite>)**をクリックして、Statsifyをあなたのサーバーに招待しよう！",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** にはプロフィールのカスタムバッジなどの追加機能があります。 **[ここ](<https://statsify.net/premium>)**から全ての特典を確認できます！",
+    "invite": "$t(emojis:socials.discord) **[ここ](<https://statsify.net/invite>)**をクリックして、Statsifyを自分のサーバーに招待しよう！",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** にはプロフィールのカスタムバッジなどの追加機能があります。**[ここ](<https://statsify.net/premium>)**から全ての特典を確認できます！",
     "rankings": "$t(emojis:logos.iron) **[Statsify Premium](<https://statsify.net/premium>)** で `/rankings` を実行してあなたのランキングでの位置を確認しよう！",
     "verify": "$t(emojis:check) `/verify` を実行すると、ユーザー名を入力せずにコマンドを使えて、**クールダウンも10%短く**なります",
     "resetSession": "$t(emojis:reset) `/reset session` でセッション統計を**リセット**できます。",
-    "sessions": "$t(emojis:reset) セッションと `/session` で統計の推移を記録しよう。"
+    "sessions": "$t(emojis:reset) `/session` のセッション機能で統計の推移を記録しよう。"
   },
   "verification": {
     "invalidCode": {
@@ -636,7 +636,7 @@
       "button": "チュートリアルを見る"
     },
     "instructions": {
-      "title": "Minecraft アカウントを Statsify に連携",
+      "title": "MinecraftアカウントをStatsifyに連携",
       "steps": {
         "one": "**Minecraft** (`1.7.10` - `1.19.4`) を起動し、サーバーリストを開く",
         "two": "**`verify.statsify.net`** に接続し、表示されたコードをコピー",

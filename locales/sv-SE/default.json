@@ -3,17 +3,17 @@
     "choice": "Välj ett alternativ",
     "file": "Ladda upp en fil",
     "gtbhelper": "Den nuvarande ledtråden",
-    "guild-query": "Ett guild namn eller en guild medlem",
-    "guild-type": "Typen av guild sökning att utföra",
-    "mojang-player": "Ett Minecraft användarnamn eller UUID",
+    "guild-query": "Ett guildnamn eller en guildmedlem",
+    "guild-type": "Typen av guildsökning att utföra",
+    "mojang-player": "Ett Minecraft-användarnamn eller UUID",
     "number": "En siffra",
     "player-leaderboard": "Välj en rankningslista",
     "reason": "The reason for closing the support ticket",
-    "server": "Ett Minecraft servernamn eller en server IP",
+    "server": "Ett Minecraft-servernamn eller en server-IP",
     "tags-content": "The content of the tag",
     "tags-name": "The name of the tag",
     "text": "Ett meddelande",
-    "user": "Välj en Discord användare"
+    "user": "Välj en Discord-användare"
   },
   "commands": {
     "available": "Kontrollera tillgängligheten av ett Minecraft användarnamn",
@@ -42,14 +42,14 @@
     "hypixel-command": "Visa statistik för {{name}}",
     "invite": "Bjud in Statsify",
     "language": "Ändra språket du ser svar på",
-    "leaderboard-command": "Visa {{name}} rankningslistor",
-    "ping": "Visa Statsify's skapare och bidragsgivare",
+    "leaderboard-command": "Visa {{name}}-rankningslistor",
+    "ping": "Visa Statsifys skapare och medverkande",
     "rankings": "Visa dina topprankningslistor",
     "rankings-command": "Visa dina toppositioner på {{name}}",
     "ratios": "View your Gamemode Ratio Milestones & Estimations",
     "ratios-command": "Visa dina {{name}} milstolpar och uppskattningar",
     "server": "Visa Minecraft server status",
-    "skin": "Se någons Minecraft skin",
+    "skin": "Se någons Minecraft-skin",
     "socials": "Visa någons Hypixel länkade sociala medier",
     "status": "Visa någons Hypixel status",
     "tags": "Manage support tags",
@@ -66,12 +66,12 @@
     "theme-palette": "Ändra färgpaletten på profilerna",
     "theme-view": "Visa ditt nuvarande profiltema",
     "ticket-menu": "Send the ticket message to the channel",
-    "unverify": "Koppla från dina Discord och Minecraft konton",
+    "unverify": "Koppla från dina Discord- och Minecraft-konton",
     "user": "View someone's Statsify user info",
-    "uuid": "Skaffa någons Minecraft UUID",
-    "verify": "Länka ditt Discord och dina Minecraft konton",
+    "uuid": "Skaffa någons Minecraft-UUID",
+    "verify": "Länka dina Discord- och Minecraft-konton",
     "watchdog": "Visa Hypixel Watchdog ban räkning",
-    "reset-session": "Återställ din sessions statistik"
+    "reset-session": "Återställ din sessionsstatistik"
   },
   "config": {
     "badge": {
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Vänligen vänta `{{time}}` innan du återanvänder `{{command}}`.\n\nLär dig hur man minskar cooldowns [här](https://statsify.net/premium)",
+    "description": "Vänta `{{time}}` innan du använder `{{command}}` igen.\n\nLäs hur du får kortare cooldowns [här](https://statsify.net/premium)",
     "title": "Aktiv Cooldown"
   },
   "embeds": {
@@ -108,13 +108,13 @@
       "bold": "Fet",
       "color": "Färg",
       "italic": "Kursiv",
-      "mainHex": "Huvud Hex",
-      "obfuscated": "Obfuscerad",
+      "mainHex": "Huvud-hex",
+      "obfuscated": "Obfuskerad",
       "reset": "Återställ",
-      "shadowHex": "Skugg Hex",
+      "shadowHex": "Skugg-hex",
       "strikethrough": "Genomstruken",
-      "title": "Minecraft färgkoder",
-      "underline": "Understryk"
+      "title": "Minecraft-färgkoder",
+      "underline": "Understruken"
     },
     "deletePlayer": {
       "description": "**{{displayName}}** has been removed from the database and leaderboards.",
@@ -129,19 +129,19 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel Spel Antal"
+      "title": "Antal spelare per Hypixel-spel"
     },
     "gtbhelper": {
-      "title": "Möjliga GTB Lösningar"
+      "title": "Möjliga GTB-lösningar"
     },
     "help": {
       "description": "Behöver du hjälp? Gå med i vår $t(socials.discord) och skapa en ticket för att kontakta oss direkt.",
       "games": {
-        "description": "Statsify stöder de flesta spel som erbjuds på Hypixel. För att kolla din statistik i ett spel kör `/[game]`. Till exempel kan du köra `/bedwars` för att kolla din BedWars statistik.",
+        "description": "Statsify stöder de flesta spelen på Hypixel. Kör `/[game]` för att kolla din statistik i ett spel. Till exempel kan du köra `/bedwars` för att kolla din BedWars-statistik.",
         "title": "Spel"
       },
       "session": {
-        "description": "Statsify låter dig se din statistik som om du började spela idag via `/session`. Med `/reset session` kan du återställa din sessions statistik samt påbörja en ny session.",
+        "description": "Statsify låter dig se din statistik som om du började spela idag via `/session`. Med `/reset session` kan du återställa din sessionsstatistik samt påbörja en ny session.",
         "title": "Sessioner"
       },
       "leaderboards": {
@@ -149,14 +149,14 @@
         "title": "Rankningslistor"
       },
       "minecraft": {
-        "description": "Du kan se generell Minecraft-information som skinn, UUID, mantlar genom `/skin`, `/uuid`, respektive `/cape`. Statsify har också kommandon för att generera Minecraft text genom `/text`. Visa Minecraft färger genom `/colors` och förhandsgranska Minecraft servrar genom `/server`.",
+        "description": "Du kan se allmän Minecraft-information som skins, UUID:n och mantlar med `/skin`, `/uuid` och `/cape`. Statsify har också kommandon för att skapa Minecraft-text med `/text`. Se Minecraft-färger med `/colors` och förhandsgranska Minecraft-servrar med `/server`.",
         "title": "Minecraft"
       },
-      "title": "Statsify Hjälp"
+      "title": "Statsify-hjälp"
     },
     "invite": {
-      "description": "Klicka på länken nedan för att bjuda in Statsify till din discord server.",
-      "title": "Statsify Länkar"
+      "description": "Klicka på länken nedan för att bjuda in Statsify till din Discord-server.",
+      "title": "Statsify-länkar"
     },
     "ping": {
       "contributors": "Medverkande",
@@ -184,36 +184,36 @@
       "title": "Meddelande för långt"
     },
     "guildLeaderboardNotFound": {
-      "description": "Vi kunde inte hitta den `guild` du letade efter!",
-      "title": "Ogiltig Guild"
+      "description": "Vi kunde inte hitta det `guild` du letade efter!",
+      "title": "Ogiltigt Guild"
     },
     "higherTierRequiredForIcon": {
       "description": "Du måste köpa en högre premiumnivå för att låsa upp denna ikon!",
       "title": "Högre Nivå Krävs"
     },
     "invalidGuild": {
-      "description_id": "Ett guild med id av `{{tag}}` kunde inte hittas!",
+      "description_id": "Ett guild med id `{{tag}}` kunde inte hittas!",
       "description_name": "Ett guild med namnet `{{tag}}` kunde inte hittas!",
       "description_player": "Det gick inte att hitta ett guild med spelaren `{{tag}}`!",
-      "title": "Ogiltig Guild"
+      "title": "Ogiltigt Guild"
     },
     "invalidPlayer": {
       "description_username": "En spelare med användarnamnet `{{tag}}` kunde inte hittas!",
-      "description_uuid": "En spelare med UUID av `{{tag}}` kunde inte hittas!",
-      "description_discordId": "Det gick inte att hitta en spelare med discord-id för `{{tag}}`!",
+      "description_uuid": "En spelare med UUID `{{tag}}` kunde inte hittas!",
+      "description_discordId": "Det gick inte att hitta en spelare med Discord-id `{{tag}}`!",
       "title": "Ogiltig spelare"
     },
     "invalidSession": {
       "title": "Ogiltig Session",
-      "description": "**{{displayName}}** har inga aktiva sessioner. De kan skapa en session genom att köra `/session` när de är verifierade."
+      "description": "**{{displayName}}** har inga aktiva sessioner. Spelaren kan skapa en session genom att köra `/session` när kontot är verifierat."
     },
     "invalidSearch": {
-      "description": "Vi kunde inte räkna ut exakt vad du letade efter!\nAnge ett användarnamn, uuid, eller Discord-omnämnande.",
+      "description": "Vi kunde inte lista ut exakt vad du letade efter!\nAnge ett användarnamn, UUID eller Discord-omnämnande.",
       "title": "Ogiltig sökning"
     },
     "invalidServer": {
       "description": "Servern du letar efter finns inte eller är offline!",
-      "title": "Ogiltig Minecraft Server"
+      "title": "Ogiltig Minecraft-server"
     },
     "invalidTagName": {
       "description": "The tag name you provided is invalid. It is not possible to create a slash command with this tag name.",
@@ -224,8 +224,8 @@
       "title": "Invalid Ticket Channel"
     },
     "leaderboardEmpty": {
-      "description": "Det finns inga fler rankningslistor-data i denna position!",
-      "title": "Ingen topplista data på denna position"
+      "description": "Det finns ingen mer rankningsdata på denna position!",
+      "title": "Ingen topplistedata på denna position"
     },
     "leaderboardInvalidPosition": {
       "description": "Placeringen du angav på rankningslistan är ogiltig.",
@@ -236,15 +236,15 @@
       "title": "Rankningslistan hittades inte"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> är inte **verifierad**. För att nämna dem måste de köra `/verify` för att verifiera sitt konto.",
+      "description": "<@{{tag}}> är inte **verifierad**. Spelaren måste köra `/verify` och verifiera sitt konto för att kunna nämnas.",
       "title": "Verifiering saknas"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** är inte **verifierad**. De måste köra `/verify` för att verifiera sitt konto.",
+      "description": "**{{displayName}}** är inte **verifierad**. Spelaren måste köra `/verify` för att verifiera sitt konto.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "För att kunna köra kommandon utan att ange ditt användarnamn måste du verifieras. För att verifiera kör kommandot `/verify` och försök sedan igen.",
+      "description": "För att kunna köra kommandon utan att ange ditt användarnamn måste du vara verifierad. För att verifiera dig, kör kommandot `/verify` och försök sedan igen.",
       "title": "Verifiering saknas"
     },
     "noCape": {
@@ -253,18 +253,18 @@
     },
     "noGTBSolutions": {
       "description": "Vi kunde inte hitta några lösningar för den angivna ledtråden!",
-      "title": "Inga Guess The Build Lösningar"
+      "title": "Inga Guess The Build-lösningar"
     },
     "noRankings": {
       "description": "**{{displayName}}** har inga rankningar!",
       "title": "Inga rankningar"
     },
     "noStatus": {
-      "description": "**{{displayName}}**s Hypixel status kunde inte hittas!",
+      "description": "**{{displayName}}**s Hypixel-status kunde inte hittas!",
       "title": "Status kunde inte hittas"
     },
     "playerLeaderboardNotFound": {
-      "description": "Vi kunde inte hitta den `spelaren` du letade efter!",
+      "description": "Vi kunde inte hitta `spelaren` du letade efter!",
       "title": "Ogiltig spelare"
     },
     "playerNotInGuild": {
@@ -277,7 +277,7 @@
       "title": "Statsify {{tier}} krävs för att köra detta kommando"
     },
     "staffOnly": {
-      "description": "Detta kommando är endast tillgängligt för Statsify staff medlemmar!",
+      "description": "Detta kommando är endast tillgängligt för medlemmar i Statsifys staff!",
       "preview": "Nedan är en liten förhandsgranskning av hur kommandot fungerar",
       "title": "Endast staff"
     },
@@ -304,8 +304,8 @@
   },
   "here": "Här",
   "historical": {
-    "newSession": "**{{displayName}}**s sessions statistik har blivit checkad för första gången på Statsify.",
-    "setSessionReset": "Lyckades med återställningen av din sessions statistik.",
+    "newSession": "**{{displayName}}**s sessionsstatistik har blivit checkad för första gången på Statsify.",
+    "setSessionReset": "Lyckades med återställningen av din sessionsstatistik.",
     "deleteSession": "Din sessionsstatistik har raderats."
   },
   "leaderboard": {
@@ -326,9 +326,9 @@
     }
   },
   "minecraft": {
-    "available": "Tillgänglig",
+    "available": "Tillgängligt",
     "trimmedUUID": "Trimmad UUID",
-    "unavailable": "Inte tillgänglig",
+    "unavailable": "Inte tillgängligt",
     "username": "Användarnamn"
   },
   "overall": "Totalt",
@@ -339,32 +339,32 @@
     "website": "[Website](https://statsify.net/)"
   },
   "stats": {
-    "achievementPoints": "Prestation Poäng",
+    "achievementPoints": "Prestationspoäng",
     "adrenaline": "Adrenalin",
     "assists": "Assister",
-    "alphaWins": "Alfa Vinster",
+    "alphaWins": "Alfavinster",
     "bblr": "BBLR",
     "bedsBroken": "Sängar brutna",
     "bedsLost": "Sängar förlorade",
     "bestRound": "Bästa runda",
     "bestTime": "Bästa tid",
     "bestWinstreak": "Bästa Winstreak",
-    "bigShot": "Stort Skott",
+    "bigShot": "Stort skott",
     "blocksBroken": "Block Förstörda",
     "blocksPlaced": "Block placerade",
-    "blocksRan": "Blocks Sprungna",
+    "blocksRan": "Block Sprungna",
     "bombsDefused": "Bomber Desarmerade",
     "bombsPlanted": "Bomber planterade",
     "bounty": "Bounty",
     "bountyKills": "Bounty Kills",
     "bowHits": "Bågträffar",
-    "bowKills": "Båg Kills",
+    "bowKills": "Bågkills",
     "bowShots": "Bågskott",
     "boxesPickedUp": "Lådor samlade",
     "bridging": "Bridging",
     "bridgingRecords": "Bridging-rekord",
-    "bronzeTrophies": "Brons Troféer",
-    "candyFound": "Godis hittade",
+    "bronzeTrophies": "Bronstroféer",
+    "candyFound": "Godis hittat",
     "challenges": "Utmaningar",
     "checkpoints": "Checkpoints",
     "class": "Klass",
@@ -373,26 +373,26 @@
     "correctGuesses": "Rätta gissningar",
     "damage": "Skada",
     "deaths": "Dödsfall",
-    "detectiveWins": "Detektiv Vinster",
+    "detectiveWins": "Detektivvinster",
     "diagonalLong": "Diagonal lång",
     "diagonalMedium": "Diagonal medel",
     "diagonalShort": "Diagonal kort",
     "diamonds": "Diamanter",
     "doorsOpened": "Dörrar öppnade",
-    "doublesWins": "Dubbel vinster",
+    "doublesWins": "Doubles-vinster",
     "eggsFound": "Ägg hittade",
     "emeralds": "Smaragder",
-    "empireKills": "Försvarare Kills",
+    "empireKills": "Försvararkills",
     "emblem": "Emblem",
     "ended": "Avslutad",
     "endurance": "Uthållighet",
-    "event-level": "Event nivå",
-    "event-exp": "Evenemang EXP",
+    "event-level": "Eventnivå",
+    "event-exp": "Evenemangs-EXP",
     "exp": "EXP",
     "expGained": "EXP vunnet",
     "extraUltimates": "Extra ultimater",
-    "fastestDetectiveWin": "Snabbaste Detektiv Vinst",
-    "fastestMurdererWin": "Snabbaste mördare Vinst",
+    "fastestDetectiveWin": "Snabbaste detektivvinst",
+    "fastestMurdererWin": "Snabbaste mördarvinst",
     "fastestWin": "Snabbaste vinst",
     "fastestWoolCapture": "Snabbaste Ullfångst",
     "finalAssists": "Final Assister",
@@ -401,7 +401,7 @@
     "fireballJumping": "Fireball Jumping",
     "firstLogin": "Första inloggning",
     "fkdr": "FKDR",
-    "forcefieldTime": "Forcefield Tid",
+    "forcefieldTime": "Forcefield-tid",
     "fortune": "Fortune",
     "game": "Spel",
     "game-total": "{{game}} Totalt",
@@ -414,12 +414,12 @@
     "gold": "Guld",
     "goldEarned": "Guld Tjänat",
     "goldPickedUp": "Guld upplockat",
-    "goldRate": "Guld Rate",
+    "goldRate": "Guldprocent",
     "goldSpent": "Guld Spenderat",
-    "goldTrophies": "Guld Troféer",
+    "goldTrophies": "Guldtroféer",
     "grandPrixTokens": "GP Tokens",
     "guild": {
-      "averageMemberGexp": "Genomsnittlig medlems GEXP",
+      "averageMemberGexp": "Genomsnittlig medlems-GEXP",
       "createdOn": "Skapad den",
       "daily": "Daglig",
       "daily-gexp": "$t(stats.guild.daily) $t(stats.guild.gexp)",
@@ -428,10 +428,10 @@
       "gexp": "GEXP",
       "gexpPerGame": "GEXP per spel",
       "guild": "Guild",
-      "guildMaster": "Guild mästare",
+      "guildMaster": "Guildmästare",
       "joinedAt": "Gick med",
-      "level": "Guild nivå",
-      "members": "Guild Medlemmar",
+      "level": "Guildnivå",
+      "members": "Guildmedlemmar",
       "misc": "Övrigt",
       "monthly": "Månadsvis",
       "monthly-gexp": "$t(stats.guild.monthly) $t(stats.guild.gexp)",
@@ -452,8 +452,8 @@
     "headshots": "Headshots",
     "headstart": "Försprång",
     "healing": "Healing",
-    "heroKills": "Hjälte Kills",
-    "heroWins": "Hjälte Vinster",
+    "heroKills": "Hjältekills",
+    "heroWins": "Hjältevinster",
     "hidden": "Gömd",
     "hiderWins": "Gömmarvinster",
     "highestKillstreak": "Högsta Killstreak",
@@ -462,7 +462,7 @@
     "highestStreak": "Högsta Streak",
     "hits": "Träffar",
     "humans-killed": "Människor dödade",
-    "infectedWins": "Infekterade vinster",
+    "infectedWins": "Vinster som infekterad",
     "iron": "Järn",
     "itemsPurchased": "Föremål köpta",
     "karma": "Karma",
@@ -476,36 +476,36 @@
     "killstreaks": "Killstreaks",
     "kit": "Nuvarande Kit",
     "knife": "Kniv",
-    "knifeKills": "Kniv Kills",
+    "knifeKills": "Knivkills",
     "kwr": "KWR",
     "lapsCompleted": "Varv",
     "lastAction": "Senaste åtgärd",
-    "lastActionTime": "Senaste åtgärds tid",
-    "lastAliveGames": "Gånger Sista i Liv",
+    "lastActionTime": "Tid för senaste åtgärd",
+    "lastAliveGames": "Gånger sist vid liv",
     "lastGame": "Senaste spelet",
     "lastLogin": "Senaste inloggning",
     "layers": "Lager",
     "level": "Nivå",
     "levelsGained": "Nivåer uppnådda",
     "lifetimeRenown": "Total Renown",
-    "loginTime": "Inloggningstid",
-    "logoutTime": "Utloggningstid",
+    "loginTime": "Loggade in",
+    "logoutTime": "Loggade ut",
     "longestGame": "Längsta Runda",
-    "lootChests": "Loot Kistor",
+    "lootChests": "Lootkistor",
     "losses": "Förluster",
     "magicalChests": "Magiska kistor",
     "magicalKeys": "Magiska nycklar",
     "map": "Karta",
     "mastery": "Mästeri",
-    "maxPoints": "Max Poäng",
-    "maxWave": "Max Våg",
+    "maxPoints": "Maxpoäng",
+    "maxWave": "Maxvåg",
     "mlg": "MLG",
     "mode": "Läge",
-    "mostVampireKills": "Mest Vampyr Kills",
+    "mostVampireKills": "Flest vampyrkills",
     "mounts": "Mounts",
-    "murdererWins": "Mördar Vinster",
+    "murdererWins": "Mördarvinster",
     "mysticsEnchanted": "Mystics Förtrollade",
-    "mythic-favor": "Mytisk Favor",
+    "mythic-favor": "Mythic Favor",
     "networkLevel": "Nätverksnivå",
     "notAvailable": "Saknas",
     "objectives": "Mål",
@@ -516,38 +516,38 @@
     "overallWins": "Totala vinster",
     "pearlClutching": "Pearl Clutching",
     "perfectBuilds": "Perfekta Byggen",
-    "pingRange": "Ping intervall",
+    "pingRange": "Pingintervall",
     "playtime": "Speltid",
     "points": "Poäng",
-    "poopCollected": "Bajs samlad",
+    "poopCollected": "Bajs samlat",
     "powerKicks": "Kraftsparkar",
-    "powerupActivations": "Power-Up Aktiveringar",
+    "powerupActivations": "Power-Up-aktiveringar",
     "powerups": "Power-Ups",
     "prefix": "Prefix",
     "prevent": "Förhindrat",
     "progression": {
-      "exp": "EXP framsteg",
-      "gexp": "GEXP framsteg",
-      "goldTrophy": "Guld Trofé framsteg",
-      "kill": "Kill framsteg",
-      "score": "Poäng framsteg",
-      "win": "Vinst framsteg"
+      "exp": "EXP-framsteg",
+      "gexp": "GEXP-framsteg",
+      "goldTrophy": "Guldtroféframsteg",
+      "kill": "Kill-framsteg",
+      "score": "Poängframsteg",
+      "win": "Vinstframsteg"
     },
     "quests": "Uppdrag",
     "ranksGifted": "Ranker skänkta",
-    "rebelKills": "Attackerar Kills",
+    "rebelKills": "Angriparkills",
     "renown": "Renown",
     "rewardStreak": "Belöningsstreak",
-    "roundWins": "Rund vinster",
+    "roundWins": "Rundor vunna",
     "rune": "Rune",
     "score": "Poäng",
-    "seekerWins": "Sökar Vinster",
-    "shotAccuracy": "Skott Noggrannhet",
+    "seekerWins": "Sökarvinster",
+    "shotAccuracy": "Skottnoggrannhet",
     "shotsFired": "Skott avfyrade",
     "silver": "Silver",
-    "silverTrophies": "Silver Troféer",
+    "silverTrophies": "Silvertroféer",
     "slumberTickets": "Slummerbiljetter",
-    "soloWins": "Solo Vinster",
+    "soloWins": "Solovinster",
     "souls": "Själar",
     "coinConversions": "Konverteringar av mynt",
     "starsEarned": "Stjärnor tjänade",
@@ -559,42 +559,42 @@
     "successRate": "Andel lyckade",
     "successes": "Lyckade",
     "suicides": "Självmord",
-    "superVotes": "Super röster",
+    "superVotes": "Superröster",
     "superluck": "Superlycka",
     "support": "Stöd",
     "survivals": "Överlevnader",
-    "survivorWins": "Överlevar vinster",
-    "tags": "Taggar",
+    "survivorWins": "Överlevarvinster",
+    "tags": "Taggningar",
     "tauntsUsed": "Taunts använda",
-    "thrownKnifeKills": "Kastad Kniv Kills",
+    "thrownKnifeKills": "Kills med kastkniv",
     "title": "Titel",
     "tokens": "Tokens",
     "total": "Total",
     "totalSlumberTickets": "Totala Slummerbiljetter",
-    "totalTrophies": "Totala Troféer",
+    "totalTrophies": "Totala troféer",
     "trail": "Spår",
     "transfusion": "Transfusion",
-    "trapKills": "Fälla kills",
-    "trigger": "Utlösare",
-    "tripleShot": "Trippel Skott",
-    "trophyRate": "Trofé procent",
+    "trapKills": "Kills med fällor",
+    "trigger": "Avtryckare",
+    "tripleShot": "Trippelskott",
+    "trophyRate": "Troféprocent",
     "ultimate": "Ultimat",
     "ultimatesCrafted": "Ultimates Tillverkade",
     "utility": "Verktyg",
     "vampires-killed": "Vampyrer Dödade",
     "version": "Version",
     "votes": "Röster",
-    "wallsFaced": "Väggar konfronterade",
+    "wallsFaced": "Väggar mötta",
     "wins": "Vinster",
     "winstreak": "Winstreak",
-    "witherDamage": "Wither Skada",
-    "witherKills": "Wither Kills",
+    "witherDamage": "Skada på Withers",
+    "witherKills": "Witherkills",
     "wlr": "WLR",
     "wool": "Ull",
-    "woolCaptured": "Ull Fångat",
-    "woolPickedUp": "Ull Upplockat",
+    "woolCaptured": "Ull fångad",
+    "woolPickedUp": "Ull upplockad",
     "woolPlaced": "Ull placerad",
-    "zombieKills": "Zombie Kills",
+    "zombieKills": "Zombiekills",
     "potionsBrewed": "Brygder Bryggda",
     "positions": "Positioner",
     "powerupsCollected": "Power-Ups Samlade",
@@ -605,7 +605,7 @@
     "flawlessGames": "Felfria Rundor",
     "fails": "Misslyckanden",
     "mapsCompleted": "Kartor Avklarade",
-    "arcadeWins": "Arkadvinster",
+    "arcadeWins": "Arcade-vinster",
     "spec": "Spec",
     "capturePoints": "Punkter erövrade",
     "defendPoints": "Punkter försvarade",
@@ -623,16 +623,16 @@
   "tips": {
     "discord": "$t(emojis:socials.discord) Gå med i vår **$t(socials.discord)** och få **20% lägre cooldowns** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klicka **[här](<https://statsify.net/invite>)** för att bjuda in Statsify till din egen server!",
-    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** erbjuder ytterligare funktioner så som personliga profilmärken. Hitta hela listan över förmåner **[här](<https://statsify.net/premium>)**!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** erbjuder ytterligare funktioner såsom personliga profilmärken. Hitta hela listan över förmåner **[här](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) Se dina topprankningspositioner med **[Statsify Premium](<https://statsify.net/premium>)** genom att använda `/rankings`",
     "verify": "$t(emojis:check) Kör `/verify` för att köra kommandon utan att mata in ditt användarnamn samt få **10% lägre cooldowns**",
-    "resetSession": "$t(emojis:reset) Du kan **återställa** din sessions statistik med `/reset session`.",
+    "resetSession": "$t(emojis:reset) Du kan **återställa** din sessionsstatistik med `/reset session`.",
     "sessions": "$t(emojis:reset) Håll reda på din statistikprogression med Sessioner och `/session`."
   },
   "verification": {
     "invalidCode": {
       "title": "Ogiltig verifieringskod",
-      "description": "Kontrollera din verifikationskod eller försök igen genom att följa dessa steg: ",
+      "description": "Kontrollera din verifieringskod eller försök igen genom att följa dessa steg: ",
       "button": "Titta på Handledning"
     },
     "instructions": {
@@ -643,20 +643,20 @@
         "three": "Gå tillbaka till **Discord** och klicka på knappen nedan, skriv sedan in din kod"
       },
       "modal": {
-        "title": "Ange din Verifikationskod",
-        "input": "Verifikationskod"
+        "title": "Ange din verifieringskod",
+        "input": "Verifieringskod"
       },
-      "button": "Ange Verifikationskod"
+      "button": "Ange verifieringskod"
     },
     "notVerified": {
-      "description": "Du måste vara verifierad innan du kan avverifiera!",
+      "description": "Du måste vara verifierad innan du kan avverifiera dig!",
       "title": "Inte verifierad"
     },
     "requiredVerification": {
       "description": "För att använda detta kommando måste du vara verifierad. Kör `/verify` för att verifiera ditt konto.",
       "title": "Verifiering krävs"
     },
-    "successfulUnverification": "Overifierade ditt konto!",
-    "successfulVerification": "Du är nu verifierad till **{{displayName}}**"
+    "successfulUnverification": "Avverifierade ditt konto!",
+    "successfulVerification": "Du är nu verifierad som **{{displayName}}**"
   }
 }
