@@ -42,7 +42,7 @@
     "hypixel-command": "Se din {{name}}-statistikk",
     "invite": "Inviter Statsify",
     "language": "Endre språket du ser svar på",
-    "leaderboard-command": "Se {{name}} topplister",
+    "leaderboard-command": "Se {{name}}-topplister",
     "ping": "Se Statsifys skapere og bidragsytere",
     "rankings": "Se dine toppliste-posisjoner",
     "rankings-command": "Se dine toppliste-posisjoner for {{name}}",
@@ -95,7 +95,7 @@
     }
   },
   "cooldown": {
-    "description": "Vennligst vent `{{time}}` før du bruker `{{command}}` igjen.\n\nFinn ut hvordan du kan redusere cooldowns [her](https://statsify.net/premium)",
+    "description": "Vent `{{time}}` før du bruker `{{command}}` igjen.\n\nFinn ut hvordan du får kortere cooldowns [her](https://statsify.net/premium)",
     "title": "Aktiv cooldown"
   },
   "embeds": {
@@ -129,7 +129,7 @@
       "title": "Force Verified"
     },
     "gameCounts": {
-      "title": "Hypixel-spillantall"
+      "title": "Antall spillere per Hypixel-spill"
     },
     "gtbhelper": {
       "title": "Mulige GTB-løsninger"
@@ -145,7 +145,7 @@
         "title": "Økter"
       },
       "leaderboards": {
-        "description": "Statsify tilbyr tusenvis av topplister gjennom `/leaderboard`-kommandoen. Utfør `/leaderboard`, velg spilltype, og velg topplisten du ønsker å se. Du kan trykke på søkeknappen for å søke etter en spesifikk spiller eller posisjon. Du kan se flere sider ved å trykke opp- og ned-knappene.",
+        "description": "Statsify tilbyr tusenvis av topplister gjennom `/leaderboard`-kommandoen. Utfør `/leaderboard`, velg spilltype, og velg topplisten du ønsker å se. Du kan trykke på søkeknappen for å søke etter en spesifikk spiller eller posisjon. Du kan se flere sider ved å trykke på opp- og ned-knappene.",
         "title": "Topplister"
       },
       "minecraft": {
@@ -155,7 +155,7 @@
       "title": "Statsify-hjelp"
     },
     "invite": {
-      "description": "Klikk lenken nedenfor for å invitere Statsify til din Discord-server.",
+      "description": "Klikk på lenken nedenfor for å invitere Statsify til din Discord-server.",
       "title": "Statsify-lenker"
     },
     "ping": {
@@ -205,7 +205,7 @@
     },
     "invalidSession": {
       "title": "Ugyldig økt",
-      "description": "**{{displayName}}** har ingen aktive økter. De kan starte en økt ved å kjøre `/session` når de er verifisert."
+      "description": "**{{displayName}}** har ingen aktive økter. Spilleren kan starte en økt ved å kjøre `/session` når kontoen er verifisert."
     },
     "invalidSearch": {
       "description": "Vi kunne ikke finne ut hva du ser etter!\nSkriv inn et brukernavn, UUID, eller Discord-tag.",
@@ -236,15 +236,15 @@
       "title": "Toppliste ikke funnet"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}> er ikke **verifisert**. For å nevne dem må de kjøre `/verify` for å verifisere kontoen.",
+      "description": "<@{{tag}}> er ikke **verifisert**. For å kunne nevnes må spilleren kjøre `/verify` for å verifisere kontoen.",
       "title": "Manglende verifisering"
     },
     "missingPlayerVerification": {
-      "description": "**{{displayName}}** er ikke **verifisert**. De må kjøre `/verify` for å bekrefte kontoen sin.",
+      "description": "**{{displayName}}** er ikke **verifisert**. Spilleren må kjøre `/verify` for å bekrefte kontoen sin.",
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "For å kunne utføre kommandoer uten å skrive brukernavnet ditt, må du være verifisert. For å verifisere, utfør og fullfør `/verify` og deretter prøv på nytt.",
+      "description": "For å kunne utføre kommandoer uten å skrive brukernavnet ditt, må du være verifisert. For å verifisere deg, utfør og fullfør `/verify`, og prøv deretter på nytt.",
       "title": "Manglende verifisering"
     },
     "noCape": {
@@ -294,7 +294,7 @@
       "title": "Ticket Already Exists"
     },
     "unknown": {
-      "description": "Noe gikk galt, vennligst prøv igjen senere. Hvis problemet vedvarer, rapporter dette i vår [Discord](<https://statsify.net/discord>).",
+      "description": "Noe gikk galt, prøv igjen senere. Hvis problemet fortsetter, rapporter det i vår [Discord](<https://statsify.net/discord>).",
       "title": "En ukjent feil oppstod"
     },
     "unsupportedFileType": {
@@ -318,7 +318,7 @@
     },
     "playerInput": {
       "label": "Søk etter en spiller",
-      "placeholder": "Skriv inn spillers navn, f.eks.: Fyttikatta"
+      "placeholder": "Skriv inn en spillers navn, f.eks.: Fyttikatta"
     },
     "positionInput": {
       "label": "Søk etter en posisjon",
@@ -387,7 +387,7 @@
     "ended": "Avsluttet",
     "endurance": "Utholdenhet",
     "event-level": "Eventnivå",
-    "event-exp": "Event EXP",
+    "event-exp": "Event-EXP",
     "exp": "EXP",
     "expGained": "EXP tjent",
     "extraUltimates": "Ekstra ultimater",
@@ -410,11 +410,11 @@
     "giftsSent": "Gaver sendt",
     "goals": "Mål",
     "godfather": "Gudfar",
-    "godlikes": "Guddommelig",
+    "godlikes": "Godlikes",
     "gold": "Gull",
     "goldEarned": "Gull opptjent",
     "goldPickedUp": "Gull plukket opp",
-    "goldRate": "Gullsats",
+    "goldRate": "Gullprosent",
     "goldSpent": "Gull brukt",
     "goldTrophies": "Gulltrofeer",
     "grandPrixTokens": "GP-polletter",
@@ -488,8 +488,8 @@
     "level": "Level",
     "levelsGained": "Levler tjent",
     "lifetimeRenown": "Renown totalt",
-    "loginTime": "Innloggingstid",
-    "logoutTime": "Utloggingstid",
+    "loginTime": "Logget inn",
+    "logoutTime": "Logget ut",
     "longestGame": "Lengste spill",
     "lootChests": "Loot Chests",
     "losses": "Tap",
@@ -516,7 +516,7 @@
     "overallWins": "Totalt antall seiere",
     "pearlClutching": "Pearl Clutching",
     "perfectBuilds": "Perfekte Bygg",
-    "pingRange": "Pingrekkevidde",
+    "pingRange": "Pingintervall",
     "playtime": "Spilletid",
     "points": "Poeng",
     "poopCollected": "Bæsj oppsamlet",
@@ -564,7 +564,7 @@
     "support": "Støtte",
     "survivals": "Overlevelser",
     "survivorWins": "Seiere som overlevende",
-    "tags": "Tagger",
+    "tags": "Spillere tagget",
     "tauntsUsed": "Hån brukt",
     "thrownKnifeKills": "Knivkastdrap",
     "title": "Tittel",
@@ -573,11 +573,11 @@
     "totalSlumberTickets": "Slumberbilletter totalt",
     "totalTrophies": "Totalt antall trofeer",
     "trail": "Spor",
-    "transfusion": "Overføring",
+    "transfusion": "Transfusjon",
     "trapKills": "Felledrap",
-    "trigger": "Utløser",
+    "trigger": "Avtrekker",
     "tripleShot": "Trippelskudd",
-    "trophyRate": "Trofésats",
+    "trophyRate": "Troféprosent",
     "ultimate": "Ultimate",
     "ultimatesCrafted": "Ultimater laget",
     "utility": "Nytte",
@@ -595,7 +595,7 @@
     "woolPickedUp": "Ull plukket opp",
     "woolPlaced": "Ull plassert",
     "zombieKills": "Zombiedrap",
-    "potionsBrewed": "Eliksir brygget",
+    "potionsBrewed": "Eliksirer brygget",
     "positions": "Posisjoner",
     "powerupsCollected": "Power-ups samlet",
     "roundsCompleted": "Runder fullført",
@@ -603,7 +603,7 @@
     "totalExp": "Total EXP",
     "gamesFinished": "Spill fullført",
     "flawlessGames": "Feilfrie Spill",
-    "fails": "Feil",
+    "fails": "Mislykkede",
     "mapsCompleted": "Kart Fullført",
     "arcadeWins": "Arcade-Seiere",
     "spec": "Spec",
@@ -613,10 +613,10 @@
     "sheepThrown": "Sauer kastet",
     "sheepKilled": "Sauer drept",
     "magicWool": "Magisk ull",
-    "flagCaptures": "Flaggfangst",
+    "flagCaptures": "Flaggfangster",
     "flagReturns": "Flaggreturer",
-    "airTime": "Lufttid",
-    "potionsSplashed": "Eliksir kastet",
+    "airTime": "Tid i luften",
+    "potionsSplashed": "Eliksirer kastet",
     "powerOrbs": "Kraftkuler",
     "grenadeKills": "Granatdrap"
   },
@@ -624,8 +624,8 @@
     "discord": "$t(emojis:socials.discord) Bli med i vår **$t(socials.discord)** og få **20% kortere cooldowns** $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) Klikk **[her](<https://statsify.net/invite>)** for å invitere Statsify til din egen server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** tilbyr flere funksjoner, slik som personlig tilpassede profilmerker. Finn hele listen over fordeler **[her](<https://statsify.net/premium>)**!",
-    "rankings": "$t(emojis:logos.iron) Se dine topplisteposisjoner med **[Statsify Premium](<https://statsify.net/premium>)** ved å bruke `/rankings`",
-    "verify": "$t(emojis:check) Utfør `/verify` for å utføre kommandoer uten å skrive inn brukernavn, i tillegg til å motta **10 % kortere cooldowns**",
+    "rankings": "$t(emojis:logos.iron) Se dine beste topplisteposisjoner med **[Statsify Premium](<https://statsify.net/premium>)** ved å bruke `/rankings`",
+    "verify": "$t(emojis:check) Utfør `/verify` for å bruke kommandoer uten å skrive inn brukernavnet ditt og få **10 % kortere cooldowns**",
     "resetSession": "$t(emojis:reset) Du kan **nullstille** øktstatistikken din med `/reset session`.",
     "sessions": "$t(emojis:reset) Følg statistikkutviklingen din med økter og `/session`."
   },
@@ -636,11 +636,11 @@
       "button": "Se veiledning"
     },
     "instructions": {
-      "title": "Koble Minecraft kontoen din til Statsify",
+      "title": "Koble Minecraft-kontoen din til Statsify",
       "steps": {
         "one": "Åpne **Minecraft** (`1.7.10` - `1.19.4`) og gå til serverlisten",
         "two": "Koble til **`verify.statsify.net`** og kopier koden som vises",
-        "three": "Gå tilbake til **Discord** og klikk knappen nedenfor, og skriv inn koden din"
+        "three": "Gå tilbake til **Discord** og klikk på knappen nedenfor, og skriv inn koden din"
       },
       "modal": {
         "title": "Skriv inn din verifiseringskode",
@@ -649,7 +649,7 @@
       "button": "Skriv inn verifiseringskode"
     },
     "notVerified": {
-      "description": "Du må verifiseres før du kan avverifiseres!",
+      "description": "Du må være verifisert før du kan fjerne verifiseringen!",
       "title": "Ikke verifisert"
     },
     "requiredVerification": {
