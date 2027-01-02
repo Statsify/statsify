@@ -86,7 +86,7 @@
       "set": "$t(emojis:config.success) 프로필 하단을 갱신했어요."
     },
     "language": {
-      "description": "$t(emojis:config.success) 언어를 `{{locale}}`으(로) 갱신했어요."
+      "description": "$t(emojis:config.success) 언어를 `{{locale}}`로 갱신했어요."
     },
     "theme": {
       "profile": "내 프로필에 테마가 이렇게 보일 거예요",
@@ -110,8 +110,8 @@
       "italic": "기울임 글자",
       "mainHex": "기본 헥스 코드",
       "obfuscated": "난해한 글자",
-      "reset": "초기화 글자",
-      "shadowHex": "그림자가 포함된 헥스 코드",
+      "reset": "서식 초기화",
+      "shadowHex": "그림자 헥스 코드",
       "strikethrough": "취소선 글자",
       "title": "Minecraft 색상 코드",
       "underline": "밑줄 글자"
@@ -141,7 +141,7 @@
         "title": "게임"
       },
       "session": {
-        "description": "Statsify는 `/session` 명령어를 통해 오늘 게임을 시작한 것처럼 전적을 확인할 수 있어요. `/reset session` 명령어를 사용하면 세션 전적을 초기화하고 새 세션을 시작할 수도 있죠.",
+        "description": "Statsify의 `/session` 명령어로 오늘 처음 게임을 시작한 것처럼 전적을 확인할 수 있어요. `/reset session` 명령어를 사용하면 세션 전적을 초기화하고 새 세션을 시작할 수 있어요.",
         "title": "세션"
       },
       "leaderboards": {
@@ -149,7 +149,7 @@
         "title": "순위표"
       },
       "minecraft": {
-        "description": "일반 Minecraft 정보인 스킨, UUID, 망토를 각각 `/skin`, `/uuid`, `/cape` 명령어를 통해 볼 수 있어요. Statsify는 또 Minecraft 문자를 생성할 수 있는 `/text` 명령어와 Minecraft 색상 목록을 볼 수 있는 `/colors` 명령어, Minecraft 서버를 미리 볼 수 있는 `/server` 명령어가 있어요.",
+        "description": "일반 Minecraft 정보인 스킨, UUID, 망토를 각각 `/skin`, `/uuid`, `/cape` 명령어를 통해 볼 수 있어요. Statsify에는 또 Minecraft 문자를 생성할 수 있는 `/text` 명령어와 Minecraft 색상 목록을 볼 수 있는 `/colors` 명령어, Minecraft 서버를 미리 볼 수 있는 `/server` 명령어가 있어요.",
         "title": "Minecraft"
       },
       "title": "Statsify 도움말"
@@ -160,12 +160,12 @@
     },
     "ping": {
       "contributors": "기여자",
-      "core": "핵심 부분",
+      "core": "핵심 멤버",
       "title": "Statsify 크레딧",
       "translators": "번역가"
     },
     "socials": {
-      "author": "플레이어의 소셜 미디어를 봐요"
+      "author": "플레이어 소셜 미디어"
     },
     "tags": {
       "deleted": {
@@ -173,7 +173,7 @@
         "title": "Successfully Deleted"
       },
       "rename": {
-        "description": "태그 `{{originalName}}`의 이름을 `{{newName}}`으로 변경했어요!",
+        "description": "태그 `{{originalName}}`의 이름을 `{{newName}}`(으)로 변경했어요!",
         "title": "Successfully Renamed"
       }
     }
@@ -205,7 +205,7 @@
     },
     "invalidSession": {
       "title": "잘못된 세션",
-      "description": "**{{displayName}}**님이 시작한 세션이 없어요. 인증하고 나면 `/session` 명령어를 실행해서 세션을 만들 수 있어요."
+      "description": "**{{displayName}}**님이 시작한 세션이 없어요. 본인이 인증하고 나면 `/session` 명령어를 실행해서 세션을 만들 수 있어요."
     },
     "invalidSearch": {
       "description": "찾으시는 걸 정확히 알아내지 못했어요!\n사용자 이름이나 UUID나 Discord 멘션을 입력하세요.",
@@ -236,7 +236,7 @@
       "title": "순위표를 찾지 못함"
     },
     "missingMentionVerification": {
-      "description": "<@{{tag}}>님은 **인증되지 않았어요**. 멘션하려면, `/verify` 명령어로 계정을 인증해야 해요.",
+      "description": "<@{{tag}}>님은 **인증되지 않았어요**. 멘션하려면, 상대방이 `/verify` 명령어로 계정을 인증해야 해요.",
       "title": "인증 필요"
     },
     "missingPlayerVerification": {
@@ -273,7 +273,7 @@
     },
     "premiumRequired": {
       "description": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요.",
-      "preview": "사용 가능한 기능을 [여기](https://statsify.net/premium)서 확인하세요. 아래는 이 명령어가 무엇을 하거나/변경하는지에 관한 간략한 미리 보기예요.",
+      "preview": "사용 가능한 모든 기능을 [여기](https://statsify.net/premium)서 확인하세요. 이 명령어로 무엇을 하거나 바꿀 수 있는지 아래에서 간단히 미리 볼 수 있어요.",
       "title": "이 명령어를 실행하려면 Statsify {{tier}}이(가) 필요함"
     },
     "staffOnly": {
@@ -331,7 +331,7 @@
     "unavailable": "사용 불가",
     "username": "사용자 이름"
   },
-  "overall": "개요",
+  "overall": "전체",
   "players": "플레이어",
   "socials": {
     "invite": "[Invite](https://discord.com/oauth2/authorize?client_id={{id}}&permissions=388168&scope=applications.commands%20bot&response_type=code&redirect_uri=https%3A%2F%2Fstatsify.net%2Fbot%2Fthanks)",
@@ -378,7 +378,7 @@
     "diagonalMedium": "50블록 대각선 브릿지",
     "diagonalShort": "30블록 대각선 브릿지",
     "diamonds": "다이아몬드",
-    "doorsOpened": "열린 문",
+    "doorsOpened": "문을 연 횟수",
     "doublesWins": "2인전 승리",
     "eggsFound": "발견한 달걀",
     "emeralds": "에메랄드",
@@ -390,7 +390,7 @@
     "event-exp": "이벤트 경험치",
     "exp": "경험치",
     "expGained": "획득한 경험치",
-    "extraUltimates": "추가 궁극기",
+    "extraUltimates": "추가 궁극 아이템",
     "fastestDetectiveWin": "탐정으로 한 가장 빠른 승리",
     "fastestMurdererWin": "살인자로 한 가장 빠른 승리",
     "fastestWin": "가장 빠른 승리",
@@ -426,7 +426,7 @@
       "date": "날짜",
       "daysAgo": "{{days}}일 전",
       "gexp": "길드 경험치",
-      "gexpPerGame": "게임당 길드 경험치",
+      "gexpPerGame": "게임별 길드 경험치",
       "guild": "길드",
       "guildMaster": "길드 마스터",
       "joinedAt": "가입일",
@@ -457,8 +457,8 @@
     "hidden": "숨겨짐",
     "hiderWins": "하이더로 승리",
     "highestKillstreak": "최다 연속킬",
-    "highestScoreFinals": "개인 최고 파이널",
-    "highestScoreQualifications": "개인 최고 Qualifiers",
+    "highestScoreFinals": "결승 개인 최고 점수",
+    "highestScoreQualifications": "예선 개인 최고 점수",
     "highestStreak": "최다 연속킬",
     "hits": "힛 횟수",
     "humans-killed": "인간 킬",
@@ -487,7 +487,7 @@
     "layers": "레이어",
     "level": "레벨",
     "levelsGained": "획득한 레벨",
-    "lifetimeRenown": "가졌던 명성",
+    "lifetimeRenown": "누적 명성",
     "loginTime": "로그인 시간",
     "logoutTime": "로그아웃 시간",
     "longestGame": "가장 긴 게임",
@@ -498,13 +498,13 @@
     "map": "맵",
     "mastery": "마스터리",
     "maxPoints": "최고 점수",
-    "maxWave": "최고 라운드",
+    "maxWave": "최고 웨이브",
     "mlg": "착지법",
     "mode": "모드",
     "mostVampireKills": "최고 뱀파이어 킬",
     "mounts": "탄 횟수",
     "murdererWins": "살인자로 승리",
-    "mysticsEnchanted": "마법 부여한 신화",
+    "mysticsEnchanted": "마법 부여한 미스틱",
     "mythic-favor": "신화 Favor",
     "networkLevel": "네트워크 레벨",
     "notAvailable": "해당 없음",
@@ -579,7 +579,7 @@
     "tripleShot": "트리플 샷",
     "trophyRate": "트로피 비율",
     "ultimate": "궁극기",
-    "ultimatesCrafted": "제작한 궁극기",
+    "ultimatesCrafted": "제작한 궁극 아이템",
     "utility": "유틸리티",
     "vampires-killed": "뱀파이어 킬",
     "version": "버전",
@@ -610,7 +610,7 @@
     "capturePoints": "점령한 거점",
     "defendPoints": "수비한 거점",
     "draws": "무승부",
-    "sheepThrown": "던진 양",
+    "sheepThrown": "양을 던진 횟수",
     "sheepKilled": "양 킬",
     "magicWool": "마법 양털",
     "flagCaptures": "점령한 깃발",
@@ -623,7 +623,7 @@
   "tips": {
     "discord": "$t(emojis:socials.discord) 저희의 **$t(socials.discord)**에 참가하고 **대기 시간 20% 감소**를 얻어보세요 $t(emojis:heart)",
     "invite": "$t(emojis:socials.discord) **[여기](<https://statsify.net/invite>)**를 눌러 Statsify를 서버에 초대하세요!",
-    "premium": "$t(emojis:logos.gold) **[Statsify 프리미엄](<https://statsify.net/premium>)**은 개인 프로필 배지와 같은 추가 기능을 제공해요. **[여기](<https://statsify.net/premium>)**에서 모든 혜택을 찾아보세요!",
+    "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)**은 나만의 프로필 배지 같은 추가 기능을 제공해요. 모든 혜택은 **[여기](<https://statsify.net/premium>)**에서 확인하세요!",
     "rankings": "$t(emojis:logos.iron) **[Statsify 프리미엄](<https://statsify.net/premium>)**으로 `/rankings` 명령어를 사용해 순위표 순위를 확인하세요",
     "verify": "$t(emojis:check) `/verify` 명령어로 사용자 이름 없이 명령어를 실행하고 **대기 시간 10% 감소**를 얻어보세요",
     "resetSession": "$t(emojis:reset) `/reset session` 명령어로 세션 전적을 **초기화**할 수 있어요.",
@@ -639,7 +639,7 @@
       "title": "Statsify에 Minecraft 계정을 연결하세요",
       "steps": {
         "one": "**Minecraft**(`1.7.10` - `1.19.4`)를 열고 서버 목록으로 이동하세요",
-        "two": "**`verify.statsify.net`**로 접속하고 표시된 코드를 복사하세요",
+        "two": "**`verify.statsify.net`**으로 접속하고 표시된 코드를 복사하세요",
         "three": "**Discord**로 다시 와서 아래 버튼을 누르세요. 그리고, 코드를 입력하세요"
       },
       "modal": {
@@ -657,6 +657,6 @@
       "title": "인증 필요"
     },
     "successfulUnverification": "계정과의 인증을 해제했어요!",
-    "successfulVerification": "**{{displayName}}**으(로) 인증했어요"
+    "successfulVerification": "**{{displayName}}**(으)로 인증했어요"
   }
 }
