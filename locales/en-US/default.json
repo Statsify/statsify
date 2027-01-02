@@ -35,7 +35,7 @@
     "guild-list": "View all guild members by rank",
     "guild-member": "View a guild member's rank, join date and GEXP",
     "guild-overall": "View a guild's level, GEXP and achievements",
-    "guild-top": "View a guild's top GEXP earners by day, week, month",
+    "guild-top": "View a guild's top GEXP earners by day, week or month",
     "help": "See what Statsify can do",
     "session-command": "View {{name}} stats since the session started",
     "session-delete": "Delete your session stats for every game",
@@ -75,7 +75,7 @@
     "tags-create": "Create a support tag",
     "tags-delete": "Delete a support tag",
     "tags-rename": "Rename a support tag",
-    "text": "Make an image of colored Minecraft text",/te
+    "text": "Make an image of colored Minecraft text",
     "theme": "Change the look of your cards",
     "theme-boxes": "Change the box style on your cards",
     "theme-font": "Change the font on your cards",
@@ -90,7 +90,7 @@
     "uuid": "Get someone's Minecraft UUID",
     "verify": "Link your Minecraft account to see your stats without typing your username",
     "watchdog": "View Watchdog and staff ban counts",
-    "reset-session": "Restart your session starts for every game"
+    "reset-session": "Restart your session stats for every game"
   },
   "config": {
     "badge": {
@@ -174,7 +174,7 @@
       "title": "Statsify Help"
     },
     "invite": {
-      "description": "Click the link below to invite Statsify to your discord server.",
+      "description": "Click the link below to invite Statsify to your Discord server.",
       "title": "Statsify Links"
     },
     "ping": {
@@ -211,7 +211,7 @@
       "title": "Higher Tier Required"
     },
     "invalidGuild": {
-      "description_id": "A guild with the id of `{{tag}}` could not be found!",
+      "description_id": "A guild with the ID of `{{tag}}` could not be found!",
       "description_name": "A guild by the name of `{{tag}}` could not be found!",
       "description_player": "A guild with the player `{{tag}}` could not be found!",
       "title": "Invalid Guild"
@@ -219,15 +219,15 @@
     "invalidPlayer": {
       "description_username": "A player by the username of `{{tag}}` could not be found!",
       "description_uuid": "A player with the UUID of `{{tag}}` could not be found!",
-      "description_discordId": "A player with the discord id of `{{tag}}` could not be found!",
+      "description_discordId": "A player with the Discord ID of `{{tag}}` could not be found!",
       "title": "Invalid Player"
     },
     "invalidSession": {
       "title": "Invalid Session",
-      "description": "**{{displayName}}** has no active sessions. They can make a session by running `/session` while being verified."
+      "description": "**{{displayName}}** has no active session. To start one, they need to complete `/verify`, then run `/session`."
     },
     "invalidSearch": {
-      "description": "We couldn't figure out what exactly you were looking for!\nEnter a username, uuid, or discord mention.",
+      "description": "We couldn't figure out what exactly you were looking for!\nEnter a username, UUID or Discord mention.",
       "title": "Invalid Search"
     },
     "invalidServer": {
@@ -263,7 +263,7 @@
       "title": "Missing Verification"
     },
     "missingSelfVerification": {
-      "description": "To be able to run commands without supplying your username, you must be verified. To verify run and complete `/verify` and then try again.",
+      "description": "Run `/verify` to link your Minecraft account and use commands without typing your username.",
       "title": "Missing Verification"
     },
     "noCape": {
@@ -330,18 +330,18 @@
   "leaderboard": {
     "guildInput": {
       "label": "Search by a Guild",
-      "placeholder": "Enter a guild's name, eg: Quote"
+      "placeholder": "Enter a guild's name, e.g. Quote"
     },
     "modal": {
       "title": "Leaderboard Search"
     },
     "playerInput": {
       "label": "Search by a Player",
-      "placeholder": "Enter a player's name, eg: j4cobi"
+      "placeholder": "Enter a player's name, e.g. j4cobi"
     },
     "positionInput": {
       "label": "Search by a Position",
-      "placeholder": "Enter a position, eg: 5000"
+      "placeholder": "Enter a position, e.g. 5000"
     }
   },
   "minecraft": {
@@ -489,7 +489,7 @@
     "kicks": "Kicks",
     "kills": "Kills",
     "killsAsInfected": "Kills as Infected",
-    "killsAsMurderer": "Kills As Murderer",
+    "killsAsMurderer": "Kills as Murderer",
     "killsAsSurvivor": "Kills as Survivor",
     "killsAsAlpha": "Kills as Alpha",
     "killstreaks": "Killstreaks",
@@ -644,7 +644,7 @@
     "invite": "$t(emojis:socials.discord) Click **[here](<https://statsify.net/invite>)** to invite Statsify to your own server!",
     "premium": "$t(emojis:logos.gold) **[Statsify Premium](<https://statsify.net/premium>)** offers additional features such as personalized profile badges. Find the full list of benefits **[here](<https://statsify.net/premium>)**!",
     "rankings": "$t(emojis:logos.iron) View your top leaderboard positions with **[Statsify Premium](<https://statsify.net/premium>)** by using `/rankings`",
-    "verify": "$t(emojis:check) Run `/verify` to run commands without inputting your username as well as receive **10% lower cooldowns**",
+    "verify": "$t(emojis:check) Link your Minecraft account with `/verify` to skip typing your username and get **10% lower cooldowns**",
     "resetSession": "$t(emojis:reset) You can **reset** your session stats with `/reset session`.",
     "sessions": "$t(emojis:reset) Track your stat progression with Sessions and `/session`."
   },
@@ -657,7 +657,7 @@
     "instructions": {
       "title": "Link your Minecraft Account to Statsify",
       "steps": {
-        "one": "Open **Minecraft** (`1.7.10` - `1.19.4`) and go to the server list",
+        "one": "Open **Minecraft** (any version) and go to the server list",
         "two": "Connect to **`verify.statsify.net`** and copy the code displayed",
         "three": "Head back to **Discord** and click the button below, then type in your code"
       },
